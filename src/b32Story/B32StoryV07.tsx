@@ -11,8 +11,8 @@ import { activeSlides, allowsMain, learning, lensPath } from './learningV07';
 import { followStory, hubHref, labHrefV07, readStoryV07, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV07';
 import Markdown from './B32MarkdownV04';
 import { Inline, Sample } from './B32VisualPartsV07';
-import { prompts } from './integratedEvidence';
-import { storyPath } from './content';
+import { prompts } from './storyEvidence';
+import { storyPath } from './storyAddress';
 import './b32V07.css';
 
 const interactive = 'button,a,select,input,textarea,summary,[contenteditable],[tabindex="0"]';
@@ -125,8 +125,8 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
       <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)}>
         <PresentationThemeSelector/>
       </LearningFocusNav>
-      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} content={{
-        storageKey: 'b32-v07-learning-index', groupDetails: false, groupLabel: item => item.title,
+      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} storageKey="b32-v07-learning-index" content={{
+        groupDetails: false, groupLabel: item => item.title,
         screenLabel: (title, ordinal) => `${ordinal} · ${title}`,
         railLabel: item => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', ''),
         summary: <p>관점: {path.name} · {positionText}</p>,

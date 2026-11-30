@@ -1,5 +1,5 @@
 import { parsePath } from 'react-router-dom';
-import { readStoryState, storyPath } from './content';
+import { readStoryState, storyPath } from './storyAddress';
 import { lessonV05 } from './lessonV05';
 import { resultIndex } from './labContent';
 import { learning, allowsMain } from './learningV07';

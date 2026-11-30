@@ -1,4 +1,4 @@
-import { readStoryState, screenHref, storyRecoveryNotice, type ScreenAddress } from './content';
+import { readStoryState, screenHref, storyRecoveryNotice, type ScreenAddress } from './storyAddress';
 
 export function integratedLabOrigin(search: string, screens: readonly ScreenAddress[]) {
   const params = new URLSearchParams(search.slice(0, 1025));

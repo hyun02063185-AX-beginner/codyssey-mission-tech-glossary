@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+test.skip(process.env.B32_V02 !== '1', 'Run with B32_V02=1 for the v0.2 edition.');
 const source=JSON.parse(readFileSync('content/mission-stories/main-m06/_tools/screens.json','utf8')) as {screens:{id:string;scene:string;desktop:string[];journey:string;technology:string}[]};
 test.describe.configure({mode:'parallel'});
 const out=process.env.B32_QA_OUTPUT??'reports/b32-story-web';mkdirSync(out,{recursive:true});

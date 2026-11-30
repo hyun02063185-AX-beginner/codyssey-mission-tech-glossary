@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { endpoint } from './B32IntegratedApiFigures';
+import { endpoint } from './apiTeachingData';
 import { goalTexts } from './learningV07';
 import { parseGfmTable } from './parseStoryboardV04';
 import type { CrudLesson } from './parseQuestsV06';

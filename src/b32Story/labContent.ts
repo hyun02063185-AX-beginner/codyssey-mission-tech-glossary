@@ -4,7 +4,7 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import guideSource from '../../content/mission-stories/main-m06/lab-guide-v0.3-r1.md?raw';
 import mapping from '../../content/mission-stories/main-m06/lab-story-mapping-v0.3-r1.md?raw';
-import { screens, screenHref, storyPath } from './content';
+import { screens, screenHref, storyPath } from './storyAddress';
 import { labPath } from './reviewMode';
 
 const guide = guideSource.replace(/\r\n/g, '\n');

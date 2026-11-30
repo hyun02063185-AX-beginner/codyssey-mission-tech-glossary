@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { readStoryState, type ScreenAddress } from './content';
+import { readStoryState, type ScreenAddress } from './storyAddress';
 import { b32Integrated, b32Review, b32V05, b32V06, b32V07, labPath } from './reviewMode';
 import '../b61Story/storyReturn.css';
 

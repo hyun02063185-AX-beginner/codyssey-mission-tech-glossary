@@ -2,6 +2,8 @@ import { expect, test, type Locator } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+test.skip(process.env.B32_V02 !== '1', 'Run with B32_V02=1 for the v0.2 edition.');
+
 const root = 'content/mission-stories/main-m06';
 const manuscript = readFileSync(`${root}/storyboard-v0.2-r1.md`, 'utf8').replace(/\r\n/g, '\n');
 const guideHrefs = Object.fromEntries([...manuscript.matchAll(/^\[(g\d+)\]: (https:\/\/\S+)$/gm)]

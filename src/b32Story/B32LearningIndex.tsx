@@ -4,11 +4,10 @@ import {
 } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Markdown from './B32MarkdownV04';
-import { storyPath } from './content';
+import { storyPath } from './storyAddress';
 import { learningLocation, type LearningPosition, type LearningScene } from './learningIndexV05';
 import './b32LearningIndex.css';
 
-export const learningIndexKey = 'b32-v05-learning-index';
 const panelId = 'b32-learning-index-panel';
 const drawerId = 'b32-learning-index-drawer';
 const indexHeadingId = 'b32-learning-index-heading';
@@ -43,7 +42,6 @@ function SceneDetails({ scene, showQuestion = true }: { scene: LearningScene; sh
 }
 
 type IndexContent = {
-  storageKey: string;
   summary: ReactNode;
   related?: ReactNode;
   footer: ReactNode;
@@ -211,16 +209,16 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
   </nav>;
 }
 
-export function LearningIndexLayout({ scenes, current, explanationOpen, children, content }: {
+export function LearningIndexLayout({ scenes, current, explanationOpen, children, content, storageKey }: {
   scenes: readonly LearningScene[];
   current: LearningPosition;
   explanationOpen: boolean;
+  storageKey: string;
   content?: IndexContent;
   children: ReactNode;
 }) {
   const mode = useSyncExternalStore(subscribeWidth, widthMode, () => 'desktop' as const);
   const { key: locationKey } = useLocation();
-  const storageKey = content?.storageKey ?? learningIndexKey;
   const [pinned, setPinned] = useState(() => readPinned(storageKey));
   const [drawerKey, setDrawerKey] = useState<string>();
   const [overlay, setOverlay] = useState(false);

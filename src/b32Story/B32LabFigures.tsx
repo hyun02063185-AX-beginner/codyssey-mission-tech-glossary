@@ -3,7 +3,6 @@ import { getLab } from './labContent';
 import { draftRecords } from './B32CycleLinks';
 import B32Figure from './B32Figure';
 import { b32IntegratedReview } from './reviewMode';
-import { reviewLesson } from './reviewLessonContent';
 
 function GitAreas() {
   return <Diagram id="lab-d01-git-areas" title="도식 01 · Git 변경 영역 비교" initial="before" options={{
@@ -156,10 +155,8 @@ function Channels({ initial }: { initial: string }) {
 
 export default function B32LabFigures({ id }: { id: string }) {
   switch (id) {
-    case '02': {
-      const screen = reviewLesson.screens.find(item => item.id === 'S2-2')!;
-      return <><div className="b32-lab-story-figure"><B32Figure desktop={screen.desktop} mobile={screen.mobile}/></div><Channels initial="terminal"/></>;
-    }
+    case '02': return <><div className="b32-lab-story-figure"><B32Figure
+      desktop={['f5-result-v03-desktop.svg', 'main']} mobile={['f5-result-v03-mobile.svg', 'main']}/></div><Channels initial="terminal"/></>;
     case '03': return <GitAreas/>;
     case '04': return <><Subprocess/><Channels initial="python"/></>;
     case '05': return <ContextRequest initial="context"/>;

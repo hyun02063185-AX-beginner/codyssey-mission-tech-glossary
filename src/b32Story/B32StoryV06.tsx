@@ -138,8 +138,7 @@ function positionText({ current, position, scenes }: IndexModel) {
 function IndexFrame({ children, explanationOpen }: { index: number; children: ReactNode; explanationOpen: boolean }) {
   const model = useContext(IndexModelContext)!;
   const { current, scenes, position, related, cross, axes, fullTarget } = model;
-  return <LearningIndexLayout scenes={scenes} current={position} explanationOpen={explanationOpen} content={{
-    storageKey: 'b32-v06-learning-index',
+  return <LearningIndexLayout scenes={scenes} current={position} explanationOpen={explanationOpen} storageKey="b32-v06-learning-index" content={{
     summary: <><p>{positionText(model)}</p><AxisChips selected={axes}/></>,
     related: !!(related.length || cross.length) && <section className="b32-v06-index-related">
       <h3>이 화면과 이어진 학습</h3><Related ids={related} current={current}/>

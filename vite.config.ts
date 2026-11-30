@@ -8,13 +8,14 @@ import { parseLearningV07, readLabIdsV07 } from './src/b32Story/parseLearningV07
 
 const content = new URL('./content/', import.meta.url)
 const mission = new URL('mission-stories/main-m06/', content)
+const validateV07 = (mode: string) => mode === 'production' || mode === 'development' || mode === 'b32-v07'
 
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [
     react(),
-    ...(mode === 'b32-v04' || mode === 'b32-v05' || mode === 'b32-v06' || mode === 'b32-v07' ? [{
-      name: `validate-${mode}-storyboard`,
+    ...(validateV07(mode) || mode === 'b32-v04' || mode === 'b32-v05' || mode === 'b32-v06' ? [{
+      name: `validate-${validateV07(mode) ? 'b32-v07' : mode}-storyboard`,
       apply: 'build' as const,
       buildStart() {
         const assets = {
@@ -28,9 +29,9 @@ export default defineConfig(({ mode }) => ({
           parseStoryboardV04(readFileSync(new URL('storyboard-v0.4.md', mission), 'utf8'), assets)
         } else {
           const lesson = parseStoryboardV05(readFileSync(new URL('storyboard-v0.5.md', mission), 'utf8'), assets)
-          if (mode === 'b32-v06' || mode === 'b32-v07') {
+          if (mode === 'b32-v06' || validateV07(mode)) {
             const previous = parseQuestsV06(readFileSync(new URL('quests-v0.6.md', mission), 'utf8'), lesson.screens, assets.termExists)
-            if (mode === 'b32-v07') {
+            if (validateV07(mode)) {
               const read = (name: string) => readFileSync(new URL(name, mission), 'utf8')
               const v04 = read('assets/evidence/repro-v0.4-claude-2026-11-28.txt')
               const v05 = read('assets/evidence/repro-v0.5-claude-2026-11-28.txt')

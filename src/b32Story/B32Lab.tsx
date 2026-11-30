@@ -10,7 +10,7 @@ import {
   cleanup, getLab, indexSections, labHref, labOverview, labs, mainScreen, optionalCleanup,
   readLabOrigin, resultIndex, storyFor, timeSummary, tripFor,
 } from './labContent';
-import { storyPath, type ScreenAddress } from './content';
+import { storyPath, type ScreenAddress } from './storyAddress';
 import { integratedLabOrigin, integratedStoryFor } from './integratedNavigation';
 import { labPath } from './reviewMode';
 import './b32Lab.css';

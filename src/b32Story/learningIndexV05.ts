@@ -1,4 +1,4 @@
-import { screenHref } from './content';
+import { screenHref } from './storyAddress';
 import { lessonV05 } from './lessonV05';
 
 const { scenes, screens } = lessonV05;

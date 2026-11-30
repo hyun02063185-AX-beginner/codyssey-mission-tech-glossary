@@ -8,7 +8,7 @@ import { learningPositions, learningScenes } from './learningIndexV05';
 import { lessonV05 } from './lessonV05';
 
 const indexNavigation: IndexNavigation = {
-  Frame: ({ index, explanationOpen, children }) => <LearningIndexLayout scenes={learningScenes}
+  Frame: ({ index, explanationOpen, children }) => <LearningIndexLayout scenes={learningScenes} storageKey="b32-v05-learning-index"
     current={learningPositions[index]} explanationOpen={explanationOpen}>{children}</LearningIndexLayout>,
   trigger: <LearningIndexTrigger/>,
   position: index => <LearningPositionStrip scenes={learningScenes} current={learningPositions[index]}/>,

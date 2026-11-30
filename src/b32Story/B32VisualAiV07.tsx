@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { endpoint, httpOutputs, requirements } from './B32IntegratedApiFigures';
-import { gitComparison, gitContext, contextLength, prompts, validatorCases } from './integratedEvidence';
+import { endpoint, httpOutputs, requirements } from './apiTeachingData';
+import { gitComparison, prompts, validatorCases } from './storyEvidence';
 import { draftPrefix, formatProbability, temperatureCandidates, temperatureProbabilities, tokenRun } from './simulationV05';
-import { evidenceOutput, evidenceTable } from './visualDataV07';
+import { contextLength, evidenceOutput, evidenceTable, gitContext } from './visualDataV07';
 import { Choice, ExchangeBand, Inline, Sample, VisualCard, VisualFrame } from './B32VisualPartsV07';
 import type { Lens } from './parseLearningV07';
 

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 
+test.skip(process.env.B32_V02 !== '1', 'Run with B32_V02=1 for the v0.2 flow preview.');
 const story = '/#/missions/main-M06/story';
 const preview = `${story}/flow-preview`;
 const stages = [

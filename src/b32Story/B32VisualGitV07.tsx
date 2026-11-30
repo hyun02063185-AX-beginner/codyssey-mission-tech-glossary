@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { gitComparison, gitContext, gitMemo, record } from './integratedEvidence';
+import { gitComparison, record } from './storyEvidence';
 import { captureCases, gitCases } from './simulationV05';
 import { parseGfmTable } from './parseStoryboardV04';
-import { evidenceOutput, evidenceTable } from './visualDataV07';
+import { evidenceOutput, evidenceTable, gitContext, gitMemo } from './visualDataV07';
 import { Choice, Flow, Inline, Sample, VisualCard } from './B32VisualPartsV07';
 import type { Lens } from './parseLearningV07';
 

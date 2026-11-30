@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.skip(process.env.B32_V07 !== '1', 'Run with B32_V07=1.');
-const story = '/#/missions/main-M06/story';
-const lab = '/#/missions/main-M06/lab';
+const publicRelease = process.env.B32_PUBLIC_RELEASE === '1';
+test.skip(!publicRelease && process.env.B32_V07 !== '1', 'Run with B32_V07=1 or B32_PUBLIC_RELEASE=1.');
+const mount = publicRelease ? '/codyssey-mission-tech-glossary/' : '/';
+const story = mount + '#/missions/main-M06/story';
+const lab = mount + '#/missions/main-M06/lab';
 const capture = process.env.B32_V07_QA_OUTPUT;
 const requests = new WeakMap<Page, string[]>();
 
@@ -193,7 +195,7 @@ test('Lab에서 앵커 이동 직후 용어를 열어도 결과·탐구·문제 
       (link as HTMLAnchorElement).click();
     }, anchor);
     const back = page.getByRole('link', { name: /B3-2 Lab의 이전 화면/ });
-    await expect(back).toHaveAttribute('href', address.slice(1) + '#' + anchor);
+    await expect(back).toHaveAttribute('href', address.slice(mount.length) + '#' + anchor);
     await back.click();
     await expect(page).toHaveURL(new URL(address + '#' + anchor, page.url()).href);
     await expect(page.locator(`details#${anchor}`)).toHaveAttribute('open', '');
