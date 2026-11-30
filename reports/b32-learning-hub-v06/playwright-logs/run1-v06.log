@@ -24,7 +24,7 @@ Running 28 tests using 1 worker
       119 |   await git.click();
       120 |   await page.getByRole('button', { name: '전체 보기' }).click();
       121 |   await expect(page.locator('.b32-v06-axis-controls [aria-live]')).toBeFocused();
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:118:22
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:118:22
 
     Error Context: test-results/b32-learning-hub-v06-축-키보드-토글-하이라이트-탭의-포커스와-기록-교체/error-context.md
 
@@ -58,7 +58,7 @@ Running 28 tests using 1 worker
       223 |   await page.getByRole('navigation', { name: 'B3-2 학습으로 복귀' }).getByRole('link').click();
       224 |   await expect(page).toHaveURL(/scene=4&screen=6&ret=M11$/);
       225 |   await deck(page).getByRole('link', { name: /Main M11으로 돌아가기/ }).click();
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:222:81
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:222:81
 
     Error Context: test-results/b32-learning-hub-v06-Main-→-Lab-→-Main-원본-화면-왕복과-스토리-용어-복귀/error-context.md
 
@@ -82,7 +82,7 @@ Running 28 tests using 1 worker
       274 |     }
       275 |     await i13.getByRole('button', { name: '가상 요청 보내기' }).click();
       276 |     await expect(i13.getByRole('region', { name: '가상 응답' }).getByRole('heading')).toHaveText(status.split(' · ')[0]);
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:273:85
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:273:85
 
     Error Context: test-results/b32-learning-hub-v06-I13의-원고-11행을-조작하고-삭제-ID를-다시-선택한다/error-context.md
 
@@ -104,8 +104,8 @@ Running 28 tests using 1 worker
       44 | }
       45 | async function setPane(page: Page, open = true) {
       46 |   const button = indexButton(page);
-        at zeroOverflow (/Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:43:75)
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:395:7
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
 
     Error Context: test-results/b32-learning-hub-v06-360px-dark-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
 
@@ -125,8 +125,8 @@ Running 28 tests using 1 worker
       44 | }
       45 | async function setPane(page: Page, open = true) {
       46 |   const button = indexButton(page);
-        at zeroOverflow (/Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:43:75)
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:395:7
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
 
     Error Context: test-results/b32-learning-hub-v06-360px-light-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
 
@@ -146,8 +146,8 @@ Running 28 tests using 1 worker
       44 | }
       45 | async function setPane(page: Page, open = true) {
       46 |   const button = indexButton(page);
-        at zeroOverflow (/Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:43:75)
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:395:7
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
 
     Error Context: test-results/b32-learning-hub-v06-390px-dark-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
 
@@ -167,8 +167,8 @@ Running 28 tests using 1 worker
       44 | }
       45 | async function setPane(page: Page, open = true) {
       46 |   const button = indexButton(page);
-        at zeroOverflow (/Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:43:75)
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v06/playwright/b32-learning-hub-v06.spec.ts:395:7
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
 
     Error Context: test-results/b32-learning-hub-v06-390px-light-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
 

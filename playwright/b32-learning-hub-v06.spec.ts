@@ -64,6 +64,13 @@ test.afterEach(async ({ page }) => expect(requests.get(page)).toEqual([]));
 test('허브 정보 순서와 3×3 구조도, 전체 경로와 공식 목표', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(story);
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
+  await heading.press('Tab');
+  const focusedNode = struct(page).locator('button:focus');
+  await expect(focusedNode).toHaveCount(1);
+  await expect(focusedNode).toHaveCSS('outline-style', 'solid');
   const figure = struct(page);
   await expect(figure).toBeVisible();
   await expect(figure.locator('[data-node]')).toHaveCount(5);
@@ -113,6 +120,20 @@ test('구조도 설명 상자가 노드와 겹치지 않고 모바일 두 화살
     paths.map(path => (path as SVGPathElement).getTotalLength()));
   expect(gaps).toHaveLength(2);
   for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(24);
+  const labels = struct(page).locator('.b32-v06-node > :is(strong, span)');
+  await expect(labels).toHaveCount(10);
+  const brokenWords = await labels.evaluateAll(elements => elements.flatMap(element => {
+    const node = element.firstChild;
+    if (!(node instanceof Text)) throw new Error('노드 이름과 역할은 텍스트입니다.');
+    const range = document.createRange();
+    return [...node.data.matchAll(/\S+/g)].flatMap(match => {
+      range.setStart(node, match.index!);
+      range.setEnd(node, match.index! + match[0].length);
+      const tops = [...range.getClientRects()].map(rect => rect.top);
+      return new Set(tops).size > 1 ? [match[0]] : [];
+    });
+  }));
+  expect(brokenWords).toEqual([]);
   await zeroOverflow(page);
 });
 
@@ -137,6 +158,7 @@ test('축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체',
   await main.press('ArrowRight');
   await expect(side).toBeFocused();
   await expect(side).toHaveAttribute('aria-selected', 'true');
+  await expect(side).toHaveCSS('outline-style', 'solid');
   await expect(page).toHaveURL(/hub=side&axis=git,python$/);
   await git.click();
   await python.click();
@@ -159,6 +181,9 @@ test('축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체',
 test('Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 760 });
   await gotoSlide(page, 'M01');
+  const heading = deck(page).getByRole('heading', { level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
   await setPane(page);
   await expect(index(page).getByRole('button', { name: /^도입 / })).toHaveAccessibleName(/^도입 화면 1개/);
   await expect(index(page).getByRole('button', { name: /^정리 / })).toHaveAccessibleName(/^정리 화면 1개/);
@@ -197,7 +222,7 @@ test('Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화', as
   await explanationButton(page).click();
   await deck(page).getByRole('heading', { level: 1 }).press('p');
   await expect(explanationTitle).toBeFocused();
-  await expect(explanationTitle).toHaveCSS('outline-style', 'solid');
+  await expect(explanationTitle).toHaveCSS('outline-style', 'none');
 });
 
 test('연속 조작은 렌더 대기 없이 최신 해시를 읽는다', async ({ page }) => {

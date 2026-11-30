@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · Phase B 구현 완료 · Phase C 1회차 검토 전달 (Claude) |
-| 현재 단계 | **Phase C 1회차: Codex가 [claude-review-1.md](claude-review-1.md) R1–R9·F1–F7 수정 중** |
-| 게이트 | 진행 중 (`READY_FOR_OWNER_PUSH_AND_REVIEW` 아님) |
+| 갱신 | 2026-11-30 · **Phase D 완료** (Claude) |
+| 현재 단계 | **Phase A–D 완료 · Owner Push·검토 대기** |
+| 게이트 | **`READY_FOR_OWNER_PUSH_AND_REVIEW`** ([최종 보고](README.md#최종-보고-항목)) |
 | 브랜치 | `feature/b32-learning-hub-v06` |
 | 기준 커밋 (Base) | `ce5d4eb261dde736116f4951f75eec2fac383615` (`feature/b32-learning-index-v05`, v0.5 구현) |
 | 최신 체크포인트 | 이 문서를 담은 커밋 (`git log -1 --format=%H -- reports/b32-learning-hub-v06/RESUME.md`) |
 | 작업 폴더 | `~/codyssey-mission-tech-glossary-b32-v06` (git worktree) |
-| 검토 모드 · 포트 | `b32-v06` · 4177 (`npm run dev:b32-v06`, 스크립트에 포트 고정 · Phase B 이후) |
+| 검토 모드 · 포트 | `b32-v06` · 4177 (`npm run dev:b32-v06`, 스크립트에 포트 고정) |
 | Push | 하지 않음 (Owner만) |
 
 ## Owner 승인과 전체 요구사항
@@ -41,15 +41,22 @@
 | A 설계·콘텐츠 | Claude | **완료** | 이 체크포인트 | 원고 자체 검증: 단계 15·25·9, 참조 오류 0, 원본 33/33 참조, I1–I12 재사용, §12 대비 추가 3곳(S2-4·S3-2 Main 원본, S3-5 Lab02) |
 | B-0 설계 검토 | Codex → Claude 협의 | **완료** | 이 체크포인트 | 문제 8 · 질문 3 모두 반영([검토](codex-design-review.md), [협의 결과](../../content/mission-stories/main-m06/handover-v0.6.md#8-진행-절차와-상태-기록)). 웹 통합 기준 원고 = 이 커밋 |
 | B 구현 | Codex | **완료** | 이 체크포인트 | 샌드박스 Vitest 627/632(실패 5 = 기존) · spec 28개. Claude 실행 v0.6 Playwright 20 통과 · 7 실패 · 1 스킵([run1](playwright-logs/run1-v06.log)) |
-| C 교차 검토 (최대 2회 추가 수정) | Claude ↔ Codex | **1회차 진행** | — | 교육 중점 3개 PASS, 수정 요청 R1–R9 + 실패 F1–F7 |
-| D 최종 QA·최종 커밋 | Codex → Claude | 대기 | — | |
+| C 교차 검토 (최대 2회 추가 수정) | Claude ↔ Codex | **완료** | `9222f80` (C1) · 최종 커밋 (C2) | 교육 중점 3개 PASS. [검토 1](claude-review-1.md) R1–R9·F1–F7, [검토 2](claude-review-2.md) R10–R11 모두 해결. 수정 2회 사용 |
+| D 최종 QA·최종 커밋 | Codex → Claude | **완료** | 최종 커밋 | Playwright v0.6 30/30 · v0.5 20/20 · v0.4 29/29 · v0.3 16/16 · 기존 69/69 · Vitest 628/633(기존 실패 5) · 빌드 전부 통과 · 신규 실패 0 · API 0회 ([QA](README.md#최종-qa-claude--샌드박스-밖--2026-11-30)) |
 
 ## 남은 작업
 
-3. **C** Claude가 실제 화면 검토(허브가 시각화 우선인지, Main만으로 목표 5개, Side 이야기 연결) → `claude-review-1.md` → Codex 수정(최대 2회).
-4. **D** Codex 샌드박스 검증 + Claude 샌드박스 밖 Playwright·회귀·캡처 → `README.md` 최종 보고(지시서 §19 항목) → 최종 로컬 커밋 → 이 문서 완료 상태로 갱신.
+에이전트 작업은 모두 끝났습니다. 남은 것은 Owner 단계입니다.
 
-## 변경 파일 (Phase A)
+1. Owner Push(아래 명령).
+2. Owner 검토: `npm run dev:b32-v06` → http://localhost:4177/#/missions/main-M06/story 에서 허브 구조도·축 선택·세 탭, Main M01–M15, Side SQ01–SQ05, Lab 04 Practice 머리, SQ03-4 I13을 확인.
+3. GPT 독립 콘텐츠 검토·Owner 원고 승인(최종 게이트), PR 작성·병합·배포 판단.
+
+## 변경 파일
+
+- Phase B–D (Codex 구현, Claude 커밋): 새 `src/b32Story/` v0.6 파일(`B32HubV06.tsx`·`B32StoryV06.tsx`·`B32StructureV06.tsx`·`B32RestCrudV06.tsx`·`B32LabV06.tsx`·`B32LearningReturnV06.tsx`·`parseQuestsV06.ts`·`questsV06.ts`·`routeV06.ts`·`restCrudV06.ts`·`b32HubV06.css`·`questsV06.test.tsx`), `playwright/b32-learning-hub-v06.spec.ts`. v0.6 주입을 위한 최소 수정: `B32Story.tsx`·`B32IntegratedStory.tsx`·`B32StoryV05.tsx`·`B32LearningIndex.tsx`·`B32Lab.tsx`·`B32LearningReturn.tsx`·`labContent.ts`·`reviewMode.ts`, 공용 설정 `package.json`·`playwright.config.ts`·`src/App.tsx`·`vite.config.ts`. 보고: `README.md`·`claude-review-1/2.md`·`playwright-logs/`·`screens/`.
+
+### Phase A
 
 - B-0: `codex-design-review.md` 추가(Codex 작성), 원고·설계·인수인계·RESUME 수정
 - 추가: `content/mission-stories/main-m06/design-v0.6.md`, `quests-v0.6.md`, `handover-v0.6.md`, `reports/b32-learning-hub-v06/owner-instruction.md`, `RESUME.md`, `codex-preanalysis.md`(Codex 작성, Claude 커밋)
@@ -75,6 +82,8 @@ herdr agent read codex-v06 --source visible --lines 20   # 화면 아래 'GPT-6.
 **샌드박스 제한** Codex 샌드박스는 로컬 서버 `listen EPERM`, Chromium 실행 실패(번들 headless 없음, Chrome `SIGABRT`)로 Playwright 시나리오를 돌리지 못합니다. Codex는 spec 작성과 `--list`까지, 실행·캡처는 Claude가 샌드박스 밖에서 합니다.
 
 ## 테스트 결과
+
+- **최종(Phase D, Claude, Chrome 157)**: v0.6 30/30 · v0.5 20/20 · v0.4 29/29 · v0.3 16/16 · 기존 B3-2 69/69 · Vitest 628/633(실패 5 = 기존) · v0.6 단위 48/48 · tsc·공개·4개 검토 빌드 통과 · mission:ui-check 기존 실패만 · 비밀값 0 · 실제 AI API 0회. 상세 [README](README.md).
 
 - Phase C 1회차 전 회귀(Claude, Chrome): v0.5 19 통과 + 1 스킵(캡처 전용) · v0.4 29/29 · v0.3 16/16 · 기존 B3-2 69/69 ([logs](playwright-logs/)).
 

@@ -147,9 +147,9 @@ npx playwright test playwright/b32-story-web.spec.ts playwright/b32-lesson-v02.s
 | --- | --- | --- | --- | --- |
 | A 설계·원고 | Claude | 설계 커밋 | PASS | 자체 검토 [설계 §16](design-v0.6.md#16-자체-검토-phase-a) |
 | B-0 설계 검토 | Codex | `0f4bd3a` | PASS (협의 완료) | [검토](../../../reports/b32-learning-hub-v06/codex-design-review.md) 문제 8 · 질문 3 → 아래 “B-0 협의 결과” |
-| B 구현 | Codex | — | 대기 | |
-| C 교차 검토 | Claude ↔ Codex | — | 대기 | |
-| D 최종 QA | Codex → Claude | — | 대기 | |
+| B 구현 | Codex | 원고 `b61f55a` | PASS | 체크포인트 `0389724` |
+| C 교차 검토 | Claude ↔ Codex | [검토 1](../../../reports/b32-learning-hub-v06/claude-review-1.md) · [검토 2](../../../reports/b32-learning-hub-v06/claude-review-2.md) | PASS | 2회 사용(R1–R11·F1–F7). 미해결 없음 |
+| D 최종 QA | Codex → Claude | 최종 커밋 | PASS | Playwright v0.6 30/30 · v0.5 20/20 · v0.4 29/29 · v0.3 16/16 · 기존 69/69 · Vitest 신규 실패 0 ([QA](../../../reports/b32-learning-hub-v06/README.md)) |
 | Push · 병합 | Owner | — | 대기 | `git push origin feature/b32-learning-hub-v06` |
 
 **진행 기준** workflow.md의 GPT 독립 콘텐츠 검토와 Owner 원고 승인 후 웹 통합 순서는, Owner가 2026-11-30 v0.6 지시서 §16·§20에서 Phase A–D를 중간 승인 없이 연속 진행하도록 지시해 이번 작업에 한해 바뀌었습니다(v0.4·v0.5와 같은 방식). 독립 콘텐츠 검토는 Claude↔Codex 교차 검토로 대신하고, GPT 독립 검토와 Owner 원고 승인은 최종 게이트 `READY_FOR_OWNER_PUSH_AND_REVIEW`에서 Owner가 판단합니다. 이 웹 통합은 Owner 승인 전의 **검토 모드 구현**이며 공개 빌드에 노출하지 않습니다. B3-2 v0.6 한정 인트로 UI 대체(허브)는 지시서 §01·§06의 Owner 승인 예외입니다(공통 UI 기준 v1.2의 예외 기록 요건: 승인자 Owner · 2026-11-30 지시서 · 대상 브랜치 이 브랜치).
