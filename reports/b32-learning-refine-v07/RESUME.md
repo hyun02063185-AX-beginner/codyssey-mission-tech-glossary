@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · **Phase B 완료 · Phase C 수정 1회차 진행** |
-| 현재 단계 | **Phase C 수정 1회차** ([claude-review-1.md](claude-review-1.md) R1–R11을 Codex가 반영 중) |
-| 게이트 | 없음 (완료 게이트 미선언) |
+| 갱신 | 2026-11-30 · **Phase D 완료** (Claude) |
+| 현재 단계 | **Phase A–D 완료 · Owner Push·검토 대기** |
+| 게이트 | **`READY_FOR_OWNER_PUSH_AND_REVIEW`** ([최종 보고](README.md)) |
 | 브랜치 | `feature/b32-learning-refine-v07` |
 | 기준 커밋 (Base) | `f75fd6ae8fc781f0894d5f35e7147d5d04602d0e` (v0.6 최종) |
 | 최신 체크포인트 | 이 문서를 담은 커밋 (`git log -1 --format=%H -- reports/b32-learning-refine-v07/RESUME.md`) |
 | 작업 폴더 | `~/codyssey-mission-tech-glossary-b32-v07` (git worktree) |
-| 검토 모드 · 포트 | `b32-v07` · 4178 (`npm run dev:b32-v07`, Phase B에서 추가) |
+| 검토 모드 · 포트 | `b32-v07` · 4178 (`npm run dev:b32-v07`) · http://localhost:4178/#/missions/main-M06/story |
 | Push | 하지 않음 (Owner만) |
 
 ## 요구사항 요약
@@ -30,8 +30,8 @@
 | 교육 검토 (Phase A 원고 검토 · Phase C 브라우저 검토) | [learning-path-review.md](learning-path-review.md) | Claude |
 | Codex 사전 분석 | [codex-preanalysis.md](codex-preanalysis.md) | Codex |
 | Codex 설계 검토 (B-0) | [codex-design-review.md](codex-design-review.md) · 협의 결과 [설계 §15](../../content/mission-stories/main-m06/design-v0.7.md#15-phase-b-0-협의-결과-2026-11-30) | Codex · Claude |
-| 교차 검토 | `claude-review-<n>.md` (예정) | Claude |
-| QA·최종 보고 | `README.md` (예정) | Codex(QA) + Claude |
+| 교차 검토 | [claude-review-1.md](claude-review-1.md) (2회차는 CSS 1건, [경로 검토](learning-path-review.md)에 기록) | Claude |
+| QA·최종 보고 | [README.md](README.md) · Codex 노트 [Phase B](codex-phase-b-notes.md) · [수정 1·2회차](codex-c1-notes.md) | Codex(QA) + Claude |
 | 원본 (수정 금지) | `storyboard-v0.5.md` · `quests-v0.6.md` · `lab-guide-v0.3-r1.md` · `assets/evidence/*` | — |
 
 ## Phase 진행
@@ -41,15 +41,22 @@
 | A 편집·설계 | Claude (+ Codex 사전 분석) | **완료** | 이 체크포인트 | 원고 자체 검사(스크립트): 단위 17 · Side 9 · Lab 9 · 관점 14/6/10/8 · 시각화 26 · 이전 주소 73/73 · 용어 ID 전부 용어사전에 존재 · 관점 질문 행 = 경로 소속 · 전체 목표 순서 3·4·2·1·5 · Practice 원인 이해 규칙 |
 | B-0 설계 검토 | Codex → Claude 협의 | **완료** | B-0 반영 커밋 (`git log --grep 'B-0' -1`) | 문제 8(높음 6·중간 2)·질문 5 모두 반영: 관점 우선순위·복귀 표·Lab 링크 주입·근거 대응·Lab 07/08 횟수·`rest-5` 그림·AST 파싱·발표 합격 조건 |
 | B 구현 | Codex | **완료** | Phase B 체크포인트 (`git log --grep 'Phase B' -1`) | [노트](codex-phase-b-notes.md): tsc·공개·검토 빌드 5종 통과, v0.7 단위 40/40, 전체 Vitest 668/673(기존 5). Claude 실행 Playwright v0.7 18/22([run1](playwright-logs/run1-v07.log)) |
-| C 교차 검토 (수정 최대 2회) | Claude ↔ Codex | **진행 (1회차)** | | [검토 1](claude-review-1.md): 관점 4·Side 2 전 경로 52화면 캡처 검토. 높음 4 · 중간 4 · 낮음 3 |
-| D 최종 QA·최종 커밋 | Codex → Claude | 대기 | | |
+| C 교차 검토 (수정 최대 2회) | Claude ↔ Codex | **완료** | `dbefed9` (C1) · 최종 커밋 (C2) | [검토 1](claude-review-1.md) R1–R11 해결 → Playwright 26/26. 2회차 CSS 1건. 52화면 교육 검토 2회 PASS. 수정 2회 사용 |
+| D 최종 QA·최종 커밋 | Claude | **완료** | 최종 커밋 | v0.7 26/26 · v0.6 30/30 · v0.5 20/20 · v0.4 29/29 · v0.3 16/16 · 기존 69/69 · Vitest 675/680(기존 5) · tsc·공개·검토 빌드 5종 · 격리 0건 · mission:ui-check 기존 실패만 · API 0회 · 비밀값 0 |
 
-## 다음 할 일
+## 남은 작업
 
-1. Codex가 검토 1 R1–R11 반영 → Claude가 Playwright v0.7 재실행·화면 재검토 → 필요 시 수정 2회차.
-2. Phase D: 전체 회귀(v0.6 30·v0.5 20·v0.4 29·v0.3 16·기존 69·Vitest·빌드·mission:ui-check) → 최종 보고·커밋.
+에이전트 작업은 끝났습니다. 남은 것은 Owner 단계입니다.
 
-## 변경 파일 (Phase A)
+1. Owner Push(아래 명령).
+2. Owner 검토: `npm run dev:b32-v07` → 허브에서 관점 4개 전환, 전체 14단위, `git-result`·`validate-exit`·`side=rest-3`, Lab 07(외부 AI 관점) 확인. 알려진 문제는 [README §9](README.md#9-알려진-문제와-미검증-항목).
+3. GPT 독립 콘텐츠 검토·Owner 원고 승인(최종 게이트), PR·병합·배포 판단.
+
+## 변경 파일
+
+- Phase B–D (Codex 구현, Claude 커밋): 새 `src/b32Story/` v0.7 파일(`B32HubV07`·`B32StoryV07`·`B32WhereV07`·`B32LabV07`·`B32LearningReturnV07`·`B32Visual*V07`·`parseLearningV07`·`learningV07`·`routeV07`·`visualDataV07`·`b32V07.css`·`learningV07.test.tsx`), `playwright/b32-learning-refine-v07.spec.ts`. 공유 파일 선택형 입력만: `B32Lab.tsx`·`B32LabMarkdown.tsx`·`B32LearningIndex.tsx`·`B32LearningReturn.tsx`·`B32IntegratedApiFigures.tsx`(export). 설정: `package.json`·`playwright.config.ts`·`vite.config.ts`·`src/App.tsx`·`reviewMode.ts`. 보고: `README.md`·`claude-review-1.md`·`codex-*`·`playwright-logs/`·`screens/`.
+
+### Phase A
 
 - 추가: `content/mission-stories/main-m06/design-v0.7.md`, `learning-v0.7.md`, `reports/b32-learning-refine-v07/owner-instruction.md`, `RESUME.md`, `content-editorial-decisions.md`, `learning-path-review.md`, `codex-preanalysis.md`(Codex 작성, Claude 커밋)
 - 코드·기존 원고·Lab 원고 변경 0.

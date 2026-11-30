@@ -38,3 +38,9 @@
 - 기존 실패 4건과 새 단언을 함께 실행합니다. 라디오 가장자리 클릭과 좌우 키, 세 앵커의 즉시 왕복, 제목·버튼 초점, 방향 띠, 동적 배지, 모바일 상단 및 1280×720의 핵심 결과 노출을 확인합니다.
 - Chrome 실행 명령은 `B32_V07=1 PLAYWRIGHT_CHANNEL=chrome node_modules/.bin/playwright test playwright/b32-learning-refine-v07.spec.ts`입니다.
 - 기준 HEAD는 `9f06682`입니다. 검토와 Claude의 로컬 커밋 이후 소유자 푸시 명령은 `git push origin feature/b32-learning-refine-v07`입니다.
+
+## 수정 2회차
+
+- `rest-3` 본문 필드의 체크박스에 적용되던 공통 입력 너비와 패딩을 재정의해 ‘text 포함’과 ‘done 포함’을 왼쪽에서 체크박스 옆에 배치했습니다.
+- 1000px 미만에서 요청·응답 카드에 적용되던 공통 세로 여백을 제거해 ‘가상 요청 보내기’와 응답 상자 사이의 간격을 줄였습니다. 화면 변경은 `b32V07.css`에 적용했습니다.
+- `node_modules/.bin/tsc -b` 통과. `node_modules/.bin/vitest run --configLoader runner --no-cache --mode b32-v07 src/b32Story/learningV07.test.tsx` 47/47 통과. 이번 수정의 브라우저 실측은 수행하지 않았습니다.

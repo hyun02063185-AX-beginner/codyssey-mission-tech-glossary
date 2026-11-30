@@ -27,7 +27,7 @@ Running 22 tests using 1 worker
       45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
       46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
       47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+        at <worktree>/playwright/b32-learning-refine-v07.spec.ts:44:58
 
     Error Context: test-results/b32-learning-refine-v07-Git-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
 
@@ -57,7 +57,7 @@ Running 22 tests using 1 worker
       45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
       46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
       47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+        at <worktree>/playwright/b32-learning-refine-v07.spec.ts:44:58
 
     Error Context: test-results/b32-learning-refine-v07-Python-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
 
@@ -87,7 +87,7 @@ Running 22 tests using 1 worker
       45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
       46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
       47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+        at <worktree>/playwright/b32-learning-refine-v07.spec.ts:44:58
 
     Error Context: test-results/b32-learning-refine-v07-외부-AI-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
 
@@ -118,7 +118,7 @@ Running 22 tests using 1 worker
       125 |   await page.getByRole('link', { name: /stage-3 화면으로 돌아가기/ }).click();
       126 |   await expect(page).toHaveURL(/side=stage-3&lens=git&ret=git-ask&from-lab=03$/);
       127 |   await page.getByRole('link', { name: /화면으로 돌아가기/ }).click();
-        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:124:22
+        at <worktree>/playwright/b32-learning-refine-v07.spec.ts:124:22
 
     Error Context: test-results/b32-learning-refine-v07-Si-dda4f-in으로-돌아와도-Git-관점과-출발점이-유지된다/error-context.md
 

@@ -286,6 +286,7 @@
 .v07-probabilities li > div i { position: absolute; height: 100%; top: 0; border-left: 1px dashed var(--v07-ink); }
 .v07-crud-top fieldset { padding: .3rem; min-width: 0; border: 1px solid var(--v07-line); }
 .v07-crud-top fieldset div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.v07-crud-top fieldset input[type="checkbox"] { flex: none; min-width: 0; margin: 0; padding: 0; }
 .v07-crud-top label { min-height: 44px; display: inline-flex; gap: 6px; align-items: center; max-width: 100%; }
 .v07-crud-top label.v07-sr { min-height: 0; }
 .v07-crud-top [data-visual-result] > strong { font-size: 1.25rem; }
@@ -302,6 +303,7 @@
   .v07-where { grid-template-columns: minmax(0, 1fr); }
   .v07-where figcaption { font-size: .8rem; }
   .v07-crud-top { grid-template-columns: minmax(0,1fr); }
+  .v07-crud-top > .v07-card { margin-block: 0; }
 }
 @media (width <= 700px) {
   .v07-where .v07-graph { height: 64px; }
