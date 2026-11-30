@@ -820,21 +820,34 @@ except (error.URLError, TimeoutError, OSError):
 
 **도식 표**
 
-| 요청 (초기 상태에서 하나씩) | 상태 코드 | 응답 본문 | 저장소 변화 | CRUD |
+| 요청 | 상태 코드 | 응답 본문 | 저장소 변화 | CRUD |
 | --- | --- | --- | --- | --- |
 | `GET /memos` | 200 OK | 메모 2개의 배열 | 없음 | 읽기 |
 | `GET /memos/1` | 200 OK | 메모 1 | 없음 | 읽기 |
 | `GET /memos/99` | 404 Not Found | `{"error": "not_found"}` | 없음 | 읽기 |
-| `POST /memos` 본문 `{"text": "커밋 전에 diff 확인"}` | 201 Created · `Location: /memos/3` | 새 메모 3 | 메모 3 추가 | 만들기 |
-| `POST /memos` 본문 `{"text": ""}` | 400 Bad Request | `{"error": "validation_error"}` | 없음 | 만들기 |
+| `POST /memos` 본문 `{"text": "PR 전에 How to Test 확인"}` | 201 Created · `Location: /memos/3` | 새 메모 3 | 메모 3 추가 | 만들기 |
+| `POST /memos` 본문 `{"text": ""}` | 400 Bad Request | `{"error": "validation_error", "message": "text는 비어 있지 않은 글이어야 합니다."}` | 없음 | 만들기 |
 | `PUT /memos/1` 본문 `{"text": "실습 메모 (수정)", "done": true}` | 200 OK | 바뀐 메모 1 전체 | 메모 1 전체 교체 | 고치기 |
-| `PUT /memos/1` 본문 `{"done": true}` | 400 Bad Request | `{"error": "validation_error"}` | 없음 | 고치기 |
+| `PUT /memos/1` 본문 `{"done": true}` | 400 Bad Request | `{"error": "validation_error", "message": "PUT은 text와 done을 모두 보내야 합니다."}` | 없음 | 고치기 |
 | `PATCH /memos/2` 본문 `{"done": true}` | 200 OK | 바뀐 메모 2 | 메모 2의 `done`만 변경 | 고치기 |
 | `DELETE /memos/2` | 204 No Content | (본문 없음) | 메모 2 삭제 | 지우기 |
 | 같은 `DELETE /memos/2` 한 번 더 | 404 Not Found | `{"error": "not_found"}` | 없음 | 지우기 |
 | `DELETE /memos` | 405 Method Not Allowed · `Allow: GET, POST` | `{"error": "method_not_allowed"}` | 없음 | — |
 
-초기 상태: 메모 1 `{"id": 1, "text": "실습 메모: AI가 작성한 초안은 사람이 검토한다.", "done": false}`, 메모 2 `{"id": 2, "text": "커밋 전에 git diff 확인", "done": false}`. 다음 새 메모 번호는 3입니다. **초기화**는 이 상태로 되돌립니다.
+**표 실행 규칙** 각 행은 **초기 상태에서 따로** 실행합니다. 예외로 “같은 `DELETE /memos/2` 한 번 더” 행은 바로 위 `DELETE /memos/2` 행에 이어서 실행합니다. 400·404·405 본문의 `message`는 표에 적은 행만 정확히 비교하고, 나머지는 `error` 값만 비교합니다.
+
+**초기 메모**
+
+```json
+[
+  {"id": 1, "text": "실습 메모: AI가 작성한 초안은 사람이 검토한다.", "done": false},
+  {"id": 2, "text": "커밋 전에 git diff 확인", "done": false}
+]
+```
+
+**다음 ID** 3
+
+**초기화**는 위 두 메모와 다음 ID 3으로 되돌립니다.
 
 **핵심 메시지** HTTP 메서드는 자원 주소에 할 일을, 상태 코드는 처리 결과를 표준 번호로 알리고, 응답 본문의 모양은 API를 만든 사람이 정한다.
 
@@ -920,7 +933,7 @@ with request.urlopen("http://localhost:3000/memos/1", timeout=30) as response:
 
 두 서버 모두 없는 메모에는 **404**를 돌려주지만, 본문은 `{"error": "not_found"}`와 `{"detail": "not_found"}`로 다릅니다. 상태 코드는 HTTP 표준이고, 본문 모양은 만드는 사람과 프레임워크가 정하기 때문입니다.
 
-세 번째 코드가 B3-2가 서 있는 쪽입니다. B3-2는 `urllib.request`로 요청을 보내는 **API 클라이언트**이며, REST API 서버를 개발하는 미션이 아닙니다. 그래서 이 미션의 목표 ①은 서버를 만드는 법이 아니라, 남이 만든 API에 요청을 올바르게 구성하고(M10) 응답에서 결과를 꺼내고(M12) 오류에 대응하는(M11) 법입니다. 처음의 질문에 답하면, 우리는 REST API를 **사용했습니다.** Lab 06에서 보낼 요청 JSON을, Lab 07에서 실제 첫 요청과 오류 구분을 직접 확인해 보세요(Lab 07은 API 키가 필요하고 사용량·비용이 생길 수 있습니다).
+세 번째 코드가 B3-2가 서 있는 쪽입니다. B3-2는 `urllib.request`로 요청을 보내는 **API 클라이언트**이며, REST API 서버를 개발하는 미션이 아닙니다. 그래서 이 미션의 목표 ①은 서버를 만드는 법이 아니라, 남이 만든 API에 요청을 올바르게 구성하고(M10) 응답에서 결과를 꺼내고(M12) 오류에 대응하는(M11) 법입니다. 처음의 질문에 답하면, 확인한 사실은 이렇습니다. 우리는 HTTPS로 JSON을 주고받는 외부 AI API를 **사용하는 클라이언트를 만들었고**, API 서버는 만들지 않았습니다. 이것을 “REST API를 사용했다”고 부르는 것은 공식 목표가 “REST API”를 HTTP와 JSON으로 요청하는 웹 API라는 넓은 뜻으로 썼다고 볼 때의 해석입니다(**추정**, SQ03-3). 코디세이 API가 REST 제약을 모두 지키는지는 확인하지 않았습니다. Lab 06에서 보낼 요청 JSON을, Lab 07에서 실제 첫 요청과 오류 구분을 직접 확인해 보세요(Lab 07은 API 키가 필요하고 사용량·비용이 생길 수 있습니다).
 
 **이해 확인** FastAPI와 Uvicorn의 관계를 Express와 Node.js에 빗대어 말하면? → *FastAPI는 Express처럼 주소·메서드별 처리를 정의하는 웹 프레임워크이고, Uvicorn은 그 앱을 실행해 실제 요청을 받게 하는 서버입니다. Express 앱은 Node.js 런타임 안에서 `app.listen()`으로 서버를 열고, FastAPI 앱은 Uvicorn 같은 ASGI 서버가 실행합니다.*
 

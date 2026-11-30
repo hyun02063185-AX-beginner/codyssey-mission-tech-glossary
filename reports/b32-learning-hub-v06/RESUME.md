@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · Phase A 완료 직후 (Claude) |
-| 현재 단계 | **Phase A 완료 → Phase B-0(Codex 설계 검토) 시작** |
+| 갱신 | 2026-11-30 · Phase B-0 협의 완료 직후 (Claude) |
+| 현재 단계 | **Phase B-0 완료 → Phase B(Codex 구현) 시작** |
 | 게이트 | 진행 중 (`READY_FOR_OWNER_PUSH_AND_REVIEW` 아님) |
 | 브랜치 | `feature/b32-learning-hub-v06` |
 | 기준 커밋 (Base) | `ce5d4eb261dde736116f4951f75eec2fac383615` (`feature/b32-learning-index-v05`, v0.5 구현) |
 | 최신 체크포인트 | 이 문서를 담은 커밋 (`git log -1 --format=%H -- reports/b32-learning-hub-v06/RESUME.md`) |
 | 작업 폴더 | `~/codyssey-mission-tech-glossary-b32-v06` (git worktree) |
-| 검토 모드 · 포트 | `b32-v06` · 4177 (`npm run dev:b32-v06 -- --port 4177`, Phase B 이후) |
+| 검토 모드 · 포트 | `b32-v06` · 4177 (`npm run dev:b32-v06`, 스크립트에 포트 고정 · Phase B 이후) |
 | Push | 하지 않음 (Owner만) |
 
 ## Owner 승인과 전체 요구사항
@@ -39,20 +39,20 @@
 | Phase | 담당 | 상태 | 커밋 | 메모 |
 | --- | --- | --- | --- | --- |
 | A 설계·콘텐츠 | Claude | **완료** | 이 체크포인트 | 원고 자체 검증: 단계 15·25·9, 참조 오류 0, 원본 33/33 참조, I1–I12 재사용, §12 대비 추가 3곳(S2-4·S3-2 Main 원본, S3-5 Lab02) |
-| B-0 설계 검토 | Codex → Claude 협의 | 대기 | — | |
+| B-0 설계 검토 | Codex → Claude 협의 | **완료** | 이 체크포인트 | 문제 8 · 질문 3 모두 반영([검토](codex-design-review.md), [협의 결과](../../content/mission-stories/main-m06/handover-v0.6.md#8-진행-절차와-상태-기록)). 웹 통합 기준 원고 = 이 커밋 |
 | B 구현 | Codex | 대기 | — | |
 | C 교차 검토 (최대 2회 추가 수정) | Claude ↔ Codex | 대기 | — | |
 | D 최종 QA·최종 커밋 | Codex → Claude | 대기 | — | |
 
 ## 남은 작업
 
-1. **B-0** Codex가 `codex-design-review.md`(문제·제안·질문) 작성 → Claude가 원고·설계 보완 후 커밋.
 2. **B** Codex 구현(허브·Main/Side 덱·전체 경로·인덱스·작은 구조도·Practice 머리·URL/복귀·I13·테스트·spec).
 3. **C** Claude가 실제 화면 검토(허브가 시각화 우선인지, Main만으로 목표 5개, Side 이야기 연결) → `claude-review-1.md` → Codex 수정(최대 2회).
 4. **D** Codex 샌드박스 검증 + Claude 샌드박스 밖 Playwright·회귀·캡처 → `README.md` 최종 보고(지시서 §19 항목) → 최종 로컬 커밋 → 이 문서 완료 상태로 갱신.
 
 ## 변경 파일 (Phase A)
 
+- B-0: `codex-design-review.md` 추가(Codex 작성), 원고·설계·인수인계·RESUME 수정
 - 추가: `content/mission-stories/main-m06/design-v0.6.md`, `quests-v0.6.md`, `handover-v0.6.md`, `reports/b32-learning-hub-v06/owner-instruction.md`, `RESUME.md`, `codex-preanalysis.md`(Codex 작성, Claude 커밋)
 - 수정: 없음 (코드·원본 원고·Lab 원고 변경 0)
 
@@ -77,6 +77,8 @@ herdr agent read codex-v06 --source visible --lines 20   # 화면 아래 'GPT-6.
 
 ## 테스트 결과
 
+- 브라우저 실행 환경(이 PC): 번들 Playwright 브라우저 캐시가 없어 **`PLAYWRIGHT_CHANNEL=chrome`**(설치된 Chrome 157)로 실행합니다. Claude가 샌드박스 밖에서 headless 기동을 확인했습니다.
+
 - Phase A: 코드 변경 없음. 원고 구조 검사(Claude 스크립트, 결과는 위 Phase 표). Playwright·Vitest 미실행(구현 전).
 - 기준(v0.5 `ce5d4eb`, 재사용): Playwright v0.5 20/20 · v0.4 29/29 · v0.3 16/16 · 기존 B3-2 69/69 · Vitest 580/585(실패 5 = 기존 `glossary_visual_contract`) · `mission:ui-check` 기존 실패 `all 21 card links introduce a mission`.
 
@@ -95,7 +97,7 @@ cd ~/codyssey-mission-tech-glossary-b32-v06
 git fetch origin && git status -sb && git log --oneline -5
 npm ci
 # 구현(Phase B) 이후
-npm run dev:b32-v06 -- --port 4177      # http://localhost:4177/#/missions/main-M06/story
+npm run dev:b32-v06      # 포트 4177 고정 · http://localhost:4177/#/missions/main-M06/story
 ```
 
 원격에 브랜치가 없으면(Owner가 아직 Push하지 않음) 이 PC의 로컬 커밋만 존재합니다. 초기화 전에 Owner가 아래 Push를 해야 다른 PC에서 이어받을 수 있습니다.
