@@ -1,6 +1,14 @@
 import type { ReactNode } from 'react';
 import Markdown from './B32MarkdownV04';
 
+export function VisualFrame({ visual, title, caption, image = false, children }: {
+  visual: string; title: string; caption: ReactNode; image?: boolean; children: ReactNode;
+}) {
+  return <figure className="v07-visual" data-v07-visual={visual} data-svg={image || undefined} aria-label={title + ' · 핵심 시각화'}>
+    <figcaption>{caption}</figcaption>{children}
+  </figure>;
+}
+
 export function VisualCard({ title, tone, selected, children }: {
   title: string; tone?: string; selected?: boolean; children: ReactNode;
 }) {
@@ -24,6 +32,16 @@ export function Flow({ from, to, reverse = false, interrupted = false, children 
     <div><span className="v07-flow-line" data-interrupted={interrupted || undefined} aria-hidden="true">{interrupted ? '╱' : reverse ? '←' : '→'}</span>
       {children}</div>
     <strong>{reverse ? from : to}</strong>
+  </div>;
+}
+
+export function ExchangeBand({ direction, broken = false, children }: {
+  direction: 'request' | 'response'; broken?: boolean; children: ReactNode;
+}) {
+  return <div className="v07-exchange" role="group" data-direction={direction} data-interrupted={broken || undefined}
+    aria-label={direction === 'request' ? 'Python에서 외부 AI로 요청' : broken ? '외부 AI에서 Python으로 응답이 도착하지 않음' : '외부 AI에서 Python으로 응답'}>
+    <div className="v07-exchange-track" aria-hidden="true"><span/><span/></div>
+    <div className="v07-exchange-label"><strong>Python</strong><span>{children}</span><strong>외부 AI</strong></div>
   </div>;
 }
 

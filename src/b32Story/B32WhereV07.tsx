@@ -18,8 +18,8 @@ export function MissionGraph({ lens, change, location, compact = false, related 
   return <div className="v07-graph" data-compact={compact || undefined} data-related={related || undefined}>
     <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true">
       <defs>{['base', 'active'].map(size => <marker key={size} id={marker + size} viewBox="0 0 10 10"
-        refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth={size === 'active' ? 19 : 12}
-        markerHeight={size === 'active' ? 24 : 16} orient="auto-start-reverse">
+        refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth={size === 'active' ? 26 : 12}
+        markerHeight={size === 'active' ? 38 : 16} preserveAspectRatio="none" orient="auto-start-reverse">
         <path d="M0 0 L10 5 L0 10 Z" fill="currentColor" className={`v07-marker-${size}`}/>
       </marker>)}</defs>
       {learning.hub.edges.map(({ from, to, both }) => {
@@ -30,10 +30,10 @@ export function MissionGraph({ lens, change, location, compact = false, related 
         const direction = active ? reverse ? `${to}-${from}` : `${from}-${to}` : undefined;
         const line = reverse ? `M ${x2} ${y2} L ${x1} ${y1}` : `M ${x1} ${y1} L ${x2} ${y2}`;
         return <g key={key}>
+          {active && !related && <path d={line} className="v07-edge-flow"/>}
           <path d={line} className="v07-edge" data-direction={direction} data-active={active || undefined}
             markerStart={both && !active ? `url(#${marker}base)` : undefined}
             markerEnd={`url(#${marker}${active ? 'active' : 'base'})`}/>
-          {active && !related && <path d={line} className="v07-edge-flow"/>}
         </g>;
       })}
     </svg>

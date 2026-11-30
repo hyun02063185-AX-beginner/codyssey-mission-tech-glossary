@@ -50,15 +50,17 @@ type IndexContent = {
   groupLabel?: (scene: LearningScene) => string;
   groupDetails?: boolean;
   screenMeta?: (id: string) => ReactNode;
+  screenLabel?: (title: string, position: number) => ReactNode;
+  railLabel?: (scene: LearningScene) => ReactNode;
 };
 
-function ScreenLinks({ scene, currentId, screenMeta }: {
-  scene: LearningScene; currentId?: string; screenMeta?: IndexContent['screenMeta'];
+function ScreenLinks({ scene, currentId, screenMeta, screenLabel }: {
+  scene: LearningScene; currentId?: string; screenMeta?: IndexContent['screenMeta']; screenLabel?: IndexContent['screenLabel'];
 }) {
   return <ol className="b32-index-screen-list">
-    {scene.screens.map(screen => <li key={screen.id}>
+    {scene.screens.map((screen, index) => <li key={screen.id}>
       <Link to={screen.href} aria-current={screen.id === currentId ? 'page' : undefined}>
-        <span>{screen.id} · {screen.title}</span>
+        <span>{screenLabel ? screenLabel(screen.title, index + 1) : `${screen.id} · ${screen.title}`}</span>
         {screen.id === currentId && <strong>현재 화면</strong>}
         {screenMeta?.(screen.id)}
       </Link>
@@ -199,7 +201,7 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
             </button>
             <div id={id} hidden={!isOpen} className="b32-index-scene-content">
               {content?.groupDetails !== false && <SceneDetails scene={scene}/>}
-              <ScreenLinks scene={scene} currentId={current.id} screenMeta={content?.screenMeta}/>
+              <ScreenLinks scene={scene} currentId={current.id} screenMeta={content?.screenMeta} screenLabel={content?.screenLabel}/>
             </div>
           </li>;
         })}
@@ -332,7 +334,7 @@ export function LearningIndexLayout({ scenes, current, explanationOpen, children
               }}><span className="b32-index-rail-icon" aria-hidden="true">»</span></button>
             <ol>{scenes.map(scene => <li key={scene.id}><Link to={scene.screens[0].href}
               aria-label={content?.groupLabel?.(scene) ?? `Scene ${scene.id} · ${scene.perspective}`}
-              aria-current={scene.id === sceneId ? 'step' : undefined}>{scene.id}</Link></li>)}</ol>
+              aria-current={scene.id === sceneId ? 'step' : undefined}>{content?.railLabel ? content.railLabel(scene) : scene.id}</Link></li>)}</ol>
           </nav>}
           <div id="b32-index-full" className="b32-index-full" hidden={!panelVisible}>{panel}</div>
         </aside>}

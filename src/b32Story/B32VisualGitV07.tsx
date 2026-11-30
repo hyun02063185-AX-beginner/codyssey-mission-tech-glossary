@@ -45,18 +45,31 @@ export function ProcessChannels({ lens }: { lens: Lens }) {
   const cases = gitCases(evidenceOutput('S3-5'));
   const [index, setIndex] = useState(1);
   const item = cases[index];
+  const pipes = [{ name: 'stdout', value: item.stdout }, { name: 'stderr', value: item.stderr }];
   return <>
     <Choice label="Git 실행 사례" options={cases.map((item, value) => ({ value, label: item.name }))} value={index} onChange={setIndex}/>
-    <p className="v07-command"><code>subprocess.run({JSON.stringify(item.command.split(' '))}, capture_output=True, text=True)</code>
-      <small> · 실행 폴더 {item.cwd}</small></p>
-    <Flow from="Git 프로세스" to="Python 프로세스"><span>{lens === 'git' ? 'Git이 남기는 출력과 종료 상태' : '실행 결과가 돌아오는 길'}</span></Flow>
-    <dl className="v07-channel-lines">
-      <dt>stdout 파이프 →</dt><dd><code>result.stdout = {item.stdout}</code></dd>
-      <dt>stderr 파이프 →</dt><dd><code>result.stderr = {item.stderr}</code></dd>
-      <dt className="v07-os">운영체제 · 종료 상태 ⇢</dt><dd className="v07-os"><code>result.returncode = {item.returncode}</code> · 출력 통로가 아님</dd>
-    </dl>
+    <p className="v07-command"><code>subprocess.run({JSON.stringify(item.command.split(' '))}, capture_output=True, text=True)</code></p>
+    <div className="v07-process-diagram" role="group" aria-label="Git의 출력 통로와 운영체제 종료 상태 경로">
+      <section className="v07-process-git" data-tone="git" data-emphasis={lens === 'git' || undefined}>
+        <h3>Git 프로세스</h3><span>출력을 쓰고 종료 상태를 남김</span>
+      </section>
+      <div className="v07-process-pipes">
+        {pipes.map(({ name, value }) => <div key={name} className="v07-pipe" data-pipe={name}>
+          <strong><code>{name}</code> 파이프</strong><code className="v07-pipe-value">{value}</code>
+        </div>)}
+      </div>
+      <section className="v07-process-python" data-tone="python">
+        <h3>Python 프로세스</h3>
+        {pipes.map(({ name }) => <code key={name}>result.{name}</code>)}
+      </section>
+      <div className="v07-process-os" data-exit-route>
+        <span>Git 종료</span><span><strong>운영체제</strong><small>종료 상태 전달 · 출력 통로가 아님</small></span>
+        <code>result.returncode = {item.returncode}</code>
+      </div>
+    </div>
     <p role="status" data-emphasis={lens === 'python' || undefined}><code>_git()</code> · {item.returncode === 0 ? '성공 · stdout 사용' : '실패 · GitError'}</p>
-    {index === 2 && <p>일반 Git의 동작 예시 · B3-2는 git clone을 실행하지 않습니다.</p>}
+    {index >= 2 && <p className="v07-process-case">실행 폴더 <code>{item.cwd}</code> · {index === 2
+      ? '일반 Git의 동작 예시 · B3-2는 git clone을 실행하지 않습니다.' : '저장소 밖에서 실행해 실패한 사례입니다.'}</p>}
   </>;
 }
 
@@ -70,7 +83,8 @@ export function ContextBuild() {
     <div className="v07-cards v07-three">
       <VisualCard title="GitChanges · 여섯 칸" tone="git"><dl className="v07-compact-dl">{blocks.map(([name, content]) =>
         <div key={name}><dt>{name}</dt><dd><code>{name.endsWith('diff') ? content.split('\n').filter(line => /^\+(?!\+\+)/.test(line)).join('\n') || '비어 있음' : content.trim() || '비어 있음'}</code></dd></div>)}</dl></VisualCard>
-      <VisualCard title="prepare_context() · 세 가지 검사" tone="python"><ol><li>위험 경로 발견 → 멈춤</li><li>민감한 값 → 가리고 계속</li><li>16,000자 초과 → 멈춤</li></ol></VisualCard>
+      <VisualCard title="prepare_context() · 세 가지 검사" tone="python"><ol><li>위험 경로 발견 → 멈춤</li>
+        <li>이메일·인증 토큰·<code>api_key</code> 할당 → 가리고 계속</li><li>16,000자 초과 → 멈춤</li></ol></VisualCard>
       <VisualCard title={length ?? 'Git 문맥'}><Sample>{excerpt}</Sample></VisualCard>
     </div>
     <button type="button" aria-pressed={mask} onClick={() => setMask(!mask)}>가림 예시 보기</button>

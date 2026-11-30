@@ -3,12 +3,14 @@ import B32Figure from './B32Figure';
 import { ApiRequest, DraftVsDiff, HttpOutcomes, MaxTokens, ParameterKeys, PromptRules, RequestLayers, ResponsePath, Temperature, Verdict } from './B32VisualAiV07';
 import { CaptureCompare, CliEntry, ContextBuild, DiffPairs, GitAreas, GitAsk, ProcessChannels, StagingMystery, TwoDiffs } from './B32VisualGitV07';
 import { ApiLayers, ClientServer, Crud, ProviderConsumer, StatusVsBody } from './B32VisualRestV07';
+import { Inline, VisualFrame } from './B32VisualPartsV07';
 import type { LearningSlide, Lens, Visual } from './parseLearningV07';
 
 type Props = { slide: LearningSlide; lens: Lens; restHref?: string };
 type SvgVisual = Extract<Visual, `svg:${string}`>;
+type StandardVisual = Exclude<Visual, SvgVisual | 'sim:verdict'>;
 
-const renderers: Record<Exclude<Visual, SvgVisual>, (props: Props) => ReactNode> = {
+const renderers: Record<StandardVisual, (props: Props) => ReactNode> = {
   'figure:cli-entry': () => <CliEntry/>,
   'figure:git-ask': ({ lens }) => <GitAsk lens={lens}/>,
   'figure:capture-compare': () => <CaptureCompare/>,
@@ -22,7 +24,6 @@ const renderers: Record<Exclude<Visual, SvgVisual>, (props: Props) => ReactNode>
   'figure:api-request': ({ restHref }) => <ApiRequest sideHref={restHref}/>,
   'sim:http-outcomes': () => <HttpOutcomes/>,
   'figure:response-path': () => <ResponsePath/>,
-  'sim:verdict': () => <Verdict/>,
   'figure:draft-vs-diff': ({ lens }) => <DraftVsDiff lens={lens}/>,
   'figure:staging-mystery': () => <StagingMystery/>,
   'sim:git-areas': () => <GitAreas/>,
@@ -38,12 +39,13 @@ const renderers: Record<Exclude<Visual, SvgVisual>, (props: Props) => ReactNode>
 export default function B32VisualsV07(props: Props) {
   const { slide } = props;
   const visual = slide.visual;
+  if (visual === 'sim:verdict') return <Verdict title={slide.title}/>;
   const [, asset, state] = visual.split(':');
   const image = visual.startsWith('svg:');
-  return <figure className="v07-visual" data-v07-visual={visual} data-svg={image || undefined} aria-label={slide.title + ' · 핵심 시각화'}>
-    <figcaption>{slide.crud ? '교육용 시뮬레이션 · 브라우저 안의 가상 메모 저장소 · 실제 서버·네트워크 요청 없음'
-      : slide.evidence[0]}</figcaption>
+  const caption = slide.crud ? '교육용 시뮬레이션 · 브라우저 안의 가상 메모 저장소 · 실제 서버·네트워크 요청 없음'
+    : <Inline>{slide.evidence[0]}</Inline>;
+  return <VisualFrame visual={visual} title={slide.title} caption={caption} image={image}>
     {image ? <B32Figure desktop={[`${asset}-desktop.svg`, state]} mobile={[`${asset}-mobile.svg`, state]}/>
-      : renderers[visual as Exclude<Visual, SvgVisual>](props)}
-  </figure>;
+      : renderers[visual as StandardVisual](props)}
+  </VisualFrame>;
 }

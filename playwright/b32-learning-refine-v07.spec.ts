@@ -22,6 +22,7 @@ const visual = (page: Page) => slide(page).locator('[data-v07-visual]');
 const next = (page: Page) => slide(page).getByRole('button', { name: /^다음/ });
 const open = (page: Page) => slide(page).getByRole('button', { name: '설명 보기 (P)' });
 const position = (page: Page) => slide(page).locator('[data-v07-progress]');
+const labTerm = (page: Page) => page.getByRole('link', { name: 'git-diff', exact: true }).and(page.locator('a[href*="?b32-lab="]'));
 async function standAlone(page: Page) {
   await expect(visual(page)).toHaveCount(1);
   await expect(slide(page).locator('[role=tablist]')).toHaveCount(0);
@@ -65,6 +66,45 @@ for (const [lens, { name, units, counts }] of Object.entries(paths)) {
   });
 }
 
+test('허브 알약의 가장자리·키보드 선택과 제목 띠·연결 글 배치', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(story);
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
+
+  const titleRows = await page.locator('.v07-hub-title > *').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+  expect(titleRows).toHaveLength(3);
+  expect(titleRows[0]).toBeLessThan(titleRows[1]);
+  expect(titleRows[1]).toBeLessThan(titleRows[2]);
+  const labelRows = await page.locator('.v07-lens-select label').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+  expect(labelRows).toHaveLength(4);
+  expect(new Set(labelRows).size).toBe(1);
+  const graph = page.getByRole('figure', { name: '전체 미션 구조도' });
+  const overlaps = await graph.locator('.v07-edge-label').evaluateAll(nodes => {
+    const rects = nodes.map(node => node.getBoundingClientRect());
+    return rects.some((a, i) => rects.slice(i + 1).some(b =>
+      a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top));
+  });
+  expect(overlaps).toBe(false);
+  await expect(page.getByRole('region', { name: 'Side Quest 목록' }).locator('code').getByText('git add', { exact: true })).toBeVisible();
+
+  const git = page.getByRole('radio', { name: 'Git', exact: true });
+  await page.locator('.v07-lens-select label').filter({ has: git }).click({ position: { x: 3, y: 12 } });
+  await expect(git).toBeChecked();
+  await expect(page).toHaveURL(/\?lens=git$/);
+  await expect(graph.getByRole('button', { name: 'Git', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('ArrowRight');
+  const python = page.getByRole('radio', { name: 'Python', exact: true });
+  await expect(python).toBeChecked();
+  await expect(python).toBeFocused();
+  await expect(page.locator('.v07-lens-select label').filter({ has: python })).toHaveCSS('outline-width', '3px');
+  await expect(page).toHaveURL(/\?lens=python$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(git).toBeChecked();
+  await expect(page).toHaveURL(/\?lens=git$/);
+});
+
 for (const [quest, count] of [['stage', 4], ['rest', 5]] as const) {
   test(`${quest} 탐구 내부 ${count}단계와 단일 시각화`, async ({ page }) => {
     await page.goto(story + `?side=${quest}-1`);
@@ -85,7 +125,10 @@ test('같은 단위의 관점 질문과 인덱스가 다르고 키보드로 이�
   await expect(slide(page).getByRole('heading', { level: 1 })).not.toHaveText(prior!);
   await page.getByRole('button', { name: /학습 인덱스/ }).click();
   const index = page.getByRole('navigation', { name: '학습 인덱스', exact: true });
-  await expect(index.getByRole('link', { name: /현재 화면/ })).toHaveAttribute('aria-current', 'page');
+  const current = index.getByRole('link', { name: /현재 화면/ });
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expect(current).toHaveText(/^3 · /);
+  await expect(current).not.toContainText('git-result');
   await expect(index.getByRole('link', { name: 'Lab 04', exact: true })).toBeVisible();
   await expect(index.getByRole('link', { name: 'Lab 03', exact: true })).toHaveCount(0);
   await index.getByRole('button', { name: '닫기' }).click();
@@ -99,8 +142,14 @@ test('같은 단위의 관점 질문과 인덱스가 다르고 키보드로 이�
 test('색과 상관없이 현재 동작을 방향·구획·노드로 구분한다', async ({ page }) => {
   for (const [id, dir] of [['git-result', 'git-python'], ['api-request', 'python-ai'], ['response-extract', 'ai-python'], ['http-response', 'ai-python']]) {
     await page.goto(story + '?unit=' + id);
-    await expect(page.locator(`.v07-where [data-direction="${dir}"]`)).toHaveAttribute('data-active', 'true');
-    await expect(page.locator(`.v07-where [data-direction="${dir}"]`)).not.toHaveAttribute('marker-start');
+    const edge = page.locator(`.v07-where [data-direction="${dir}"]`);
+    await expect(edge).toHaveAttribute('data-active', 'true');
+    await expect(edge).not.toHaveAttribute('marker-start');
+    await expect(edge).toHaveCSS('stroke-width', '3px');
+    const marker = await edge.getAttribute('marker-end');
+    const activeArrow = page.locator('.v07-where marker').filter({ has: page.locator('.v07-marker-active') });
+    expect(marker).toBe(`url(#${await activeArrow.getAttribute('id')})`);
+    await expect(activeArrow).toHaveAttribute('markerHeight', '38');
   }
   await page.goto(story + '?unit=validate-exit');
   await expect(page.locator('.v07-where .v07-divisions [data-active]')).toHaveText('검증');
@@ -119,13 +168,36 @@ test('Side에서 Lab·용어·Side·Main으로 돌아와도 Git 관점과 출발
   await page.getByRole('link', { name: 'Lab 03', exact: true }).click();
   await page.getByRole('link', { name: '실행 기록 보기' }).click();
   await expect(page).toHaveURL(/lab\/03\?lens=git&from=stage-3&ret=git-ask#results$/);
-  await page.getByRole('link', { name: 'git-diff', exact: true }).first().click();
-  await page.getByRole('link', { name: /B3-2 Lab의 이전 화면/ }).click();
+  const term = labTerm(page);
+  await expect(term).toHaveAttribute('href', /%7Cresults$/);
+  await term.click();
+  const back = page.getByRole('link', { name: /B3-2 Lab의 이전 화면/ });
+  await expect(back).toHaveAttribute('href', /lens=git&from=stage-3&ret=git-ask#results$/);
+  await back.click();
   await expect(page).toHaveURL(/lens=git&from=stage-3&ret=git-ask#results$/);
   await page.getByRole('link', { name: /stage-3 화면으로 돌아가기/ }).click();
   await expect(page).toHaveURL(/side=stage-3&lens=git&ret=git-ask&from-lab=03$/);
   await page.getByRole('link', { name: /화면으로 돌아가기/ }).click();
   await expect(page).toHaveURL(/unit=git-ask&lens=git$/);
+});
+
+test('Lab에서 앵커 이동 직후 용어를 열어도 결과·탐구·문제 해결로 복귀한다', async ({ page }) => {
+  const address = lab + '/03?lens=git&from=stage-3&ret=git-ask';
+  for (const anchor of ['results', 'b', 'c']) {
+    await page.goto(address);
+    const term = labTerm(page);
+    await expect(term).toHaveAttribute('href', /%7C$/);
+    await term.evaluate((link, target) => {
+      const jump = document.querySelector<HTMLAnchorElement>(`nav[aria-label="관련 스토리와 실습 자료"] a[href$="#${target}"]`)!;
+      jump.click();
+      (link as HTMLAnchorElement).click();
+    }, anchor);
+    const back = page.getByRole('link', { name: /B3-2 Lab의 이전 화면/ });
+    await expect(back).toHaveAttribute('href', address.slice(1) + '#' + anchor);
+    await back.click();
+    await expect(page).toHaveURL(new URL(address + '#' + anchor, page.url()).href);
+    await expect(page.locator(`details#${anchor}`)).toHaveAttribute('open', '');
+  }
 });
 
 test('Main과 Lab 목차의 결과 행, 준비 Lab의 관점', async ({ page }) => {
@@ -165,14 +237,26 @@ test('검증 시나리오와 설명·인덱스 상태가 서로 간섭하지 않
   await page.goto(story + '?unit=validate-exit');
   const title = await slide(page).getByRole('heading', { level: 1 }).textContent();
   await visual(page).getByRole('button', { name: /① 200/ }).click();
+  const caption = visual(page).locator('figcaption');
+  await expect(caption).toHaveText('수업용 구성 시나리오');
   await visual(page).getByRole('button', { name: /② 200/ }).click();
+  await expect(caption).toHaveText('수업용 구성 시나리오');
   await expect(visual(page).locator('[data-visual-result]')).toContainText('종료 코드 1');
+  await visual(page).getByRole('button', { name: /④ 응답 없음/ }).click();
+  await expect(caption).toHaveText('구현');
   await visual(page).getByRole('button', { name: /③ 400/ }).click();
+  await expect(caption).toHaveText('실제 기록');
   await expect(page).toHaveURL(/unit=validate-exit$/);
   await expect(slide(page).getByRole('heading', { level: 1 })).toHaveText(title!);
   await expect(position(page)).toHaveText('Main 13 / 14');
   await page.keyboard.press('p');
-  await expect(page.getByRole('region', { name: /검증·후처리/ })).toBeVisible();
+  const explanation = page.getByRole('region', { name: /검증·후처리/ });
+  await expect(explanation).toBeVisible();
+  await expect(explanation.getByRole('heading', { level: 2 })).toBeFocused();
+  await expect(explanation.getByRole('heading', { level: 2 })).toHaveCSS('outline-style', 'none');
+  await page.keyboard.press('Tab');
+  await expect(explanation.getByRole('button', { name: '닫기' })).toBeFocused();
+  await expect(explanation.getByRole('button', { name: '닫기' })).toHaveCSS('outline-width', '3px');
   await page.keyboard.press('Escape');
   await expect(open(page)).toBeFocused();
   await page.getByRole('button', { name: /학습 인덱스/ }).click();
@@ -181,6 +265,54 @@ test('검증 시나리오와 설명·인덱스 상태가 서로 간섭하지 않
   await next(page).click();
   await slide(page).getByRole('button', { name: /^← 이전/ }).click();
   await expect(visual(page).getByRole('button', { name: /② 200/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Git 파이프와 OS 종료 경로를 시나리오별로 표시한다', async ({ page }) => {
+  await page.goto(story + '?unit=git-result&lens=python');
+  const heading = slide(page).getByRole('heading', { level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
+  const graphic = visual(page).getByRole('group', { name: /Git의 출력 통로/ });
+  await expect(graphic.locator('[data-pipe="stdout"]')).toContainText('README.md');
+  await expect(graphic.locator('[data-pipe="stderr"]')).toContainText("''");
+  await expect(graphic.locator('[data-exit-route]')).toContainText('result.returncode = 0');
+  await expect(visual(page).getByText(/실행 폴더/)).toHaveCount(0);
+  await visual(page).getByRole('button', { name: /^③/ }).click();
+  await expect(graphic.locator('[data-pipe="stderr"]')).toContainText('복제');
+  await expect(visual(page).getByText(/실행 폴더/)).toBeVisible();
+  await visual(page).getByRole('button', { name: /^④/ }).click();
+  await expect(graphic.locator('[data-exit-route]')).toContainText('result.returncode = 128');
+  await expect(visual(page).getByText(/실행 폴더/)).toContainText('outside');
+});
+
+test('HTTP 띠 방향과 연결 실패, 요청 JSON 안의 내용과 P 전문', async ({ page }) => {
+  for (const [id, direction, transform] of [
+    ['api-request', 'request', 'none'], ['http-response', 'response', 'matrix(-1, 0, 0, 1, 0, 0)'],
+    ['response-extract', 'response', 'matrix(-1, 0, 0, 1, 0, 0)'],
+  ]) {
+    await page.goto(story + '?unit=' + id);
+    const exchange = visual(page).locator(`[data-direction="${direction}"]`);
+    await expect(exchange.locator('.v07-exchange-track')).toHaveCSS('transform', transform);
+    if (id === 'http-response') {
+      await visual(page).getByRole('button', { name: '연결 실패·시간 초과' }).click();
+      await expect(exchange).toHaveAttribute('data-interrupted', 'true');
+      await expect(exchange).toContainText('상태 코드 없음');
+      await expect(exchange.locator('.v07-exchange-track span').last()).toBeVisible();
+    }
+  }
+  await page.goto(story + '?unit=request-json');
+  const messages = visual(page).locator('[data-tone="ai"] .v07-request-messages');
+  await expect(messages.getByRole('heading', { name: /^system/ })).toBeVisible();
+  await expect(messages.getByRole('heading', { name: /^user/ })).toBeVisible();
+  await expect(messages.locator('pre').first()).toHaveText('You write Git commit messages in Korean. …');
+  await open(page).click();
+  await page.getByText('커밋 작성 규칙 전문', { exact: true }).click();
+  await expect(page.locator('.v07-explanation details[open] pre').first()).toContainText(/You write Git commit messages in Korean\. .+/);
+
+  await page.goto(story + '?unit=context');
+  await expect(visual(page).getByText(/이메일·인증 토큰/)).toContainText('api_key 할당');
+  await page.goto(story + '?unit=git-ask');
+  await expect(visual(page).locator('figcaption code').getByText('be21c49', { exact: true })).toBeVisible();
 });
 
 test('CRUD 조건 선택은 같은 화면에서 PATCH·삭제·연속 삭제를 재현한다', async ({ page }) => {
@@ -231,6 +363,15 @@ for (const [width, height] of [[1280, 720], [1440, 900], [390, 844], [360, 740]]
           await visual(page).getByRole('button', { name: '가상 요청 보내기' }).click();
         }
         if (query) {
+          if (width < 700) {
+            const head = slide(page).locator('.v07-slide-head');
+            expect((await head.boundingBox())!.height).toBeLessThanOrEqual(88);
+            const [controls, progress] = await head.evaluate(node => [
+              node.querySelector('button')!.getBoundingClientRect().bottom,
+              node.querySelector('[data-v07-progress]')!.getBoundingClientRect().top,
+            ]);
+            expect(progress).toBeGreaterThanOrEqual(controls);
+          }
           const box = await page.locator(width >= 1000 ? '.v07-where' : '.v07-where .v07-graph').boundingBox();
           expect(box!.height).toBeLessThanOrEqual(width >= 1000 ? 96 : 64);
           if (width === 1280) {

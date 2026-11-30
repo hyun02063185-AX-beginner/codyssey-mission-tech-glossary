@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import glossary from '../data/generated/glossary.json';
@@ -31,9 +31,18 @@ function preferredResultOrigin(id: string, screens: string[]) {
   return screens.includes(primary) ? primary : screens.find(screen => tripFor(screen, id));
 }
 
-function TermLinks({ terms, back }: { terms: string[]; back?: string }) {
+function TermLinks({ terms, back, latestBack }: { terms: string[]; back?: string; latestBack?: () => string | undefined }) {
+  const navigate = useNavigate();
+  const href = (id: string, value?: string) => `/terms/${id}${value ? `?b32-lab=${encodeURIComponent(value)}` : ''}`;
   return <div className="b32-lab-mini-links">{terms.map(id => termIds.has(id)
-    ? <Link key={id} to={`/terms/${id}${back ? `?b32-lab=${encodeURIComponent(back)}` : ''}`}>{id}</Link>
+    ? <Link key={id} to={href(id, back)} onClick={latestBack ? event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // HashRouter may still be committing a same-Lab anchor navigation.
+      const latest = latestBack();
+      if (!latest || latest === back) return;
+      event.preventDefault();
+      navigate(href(id, latest));
+    } : undefined}>{id}</Link>
     : null)}</div>;
 }
 
@@ -74,6 +83,7 @@ export type LabEdition = {
   returnId?: string;
   anchorHref: (hash: string) => string;
   termValue: (id: string) => string;
+  latestTermValue?: (id: string) => string | undefined;
 };
 
 function LabIndex({ integrated, edition }: { integrated: boolean; edition?: LabEdition }) {
@@ -206,7 +216,8 @@ function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
       <h2>실습 정리</h2><B32LabMarkdown text={cleanup}/>
       <LabDetails label="선택 · 실습 폴더 정리 (강사 안내 시)"><B32LabMarkdown text={optionalCleanup}/></LabDetails>
     </section>}
-    <section><h2>관련 용어</h2><TermLinks terms={lab.terms} back={edition?.termValue(id) ?? `${id}:${origin}`}/></section>
+    <section><h2>관련 용어</h2><TermLinks terms={lab.terms} back={edition?.termValue(id) ?? `${id}:${origin}`}
+      latestBack={edition?.latestTermValue ? () => edition.latestTermValue!(id) : undefined}/></section>
     <nav className="b32-lab-bottom b32-lab-mini-links" aria-label="Lab 둘러보기">
       {prev && <Link to={navigation?.href(prev.id) ?? labHref(prev.id)}>← Lab {prev.id} · {prev.title}</Link>}
       <Link to={navigation?.href() ?? labPath}>{navigation && index < 0 ? '관점의 Practice 목록으로' : 'Lab 목차'}</Link>

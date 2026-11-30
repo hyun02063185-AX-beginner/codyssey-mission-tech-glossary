@@ -1,3 +1,4 @@
+import { parsePath } from 'react-router-dom';
 import { readStoryState, storyPath } from './content';
 import { lessonV05 } from './lessonV05';
 import { resultIndex } from './labContent';
@@ -119,6 +120,13 @@ export function labTokenV07(id: string | undefined, context: LabContext, anchor 
   const suffix = labHrefV07(id, context).split('?')[1] ?? '';
   const kind = id ? `lab:${id}` : `index:${row ?? ''}`;
   return `v07|${kind}|${suffix}|${anchor}`;
+}
+
+export function labTokenFromHashV07(id: string, route: string) {
+  const { pathname, search, hash } = parsePath(route);
+  if (!learning.labs.has(id) || pathname?.toLowerCase() !== `${labPath}/${id}`.toLowerCase()) return;
+  const anchor = hash?.slice(1) ?? '';
+  return labTokenV07(id, readLabV07(id, search ?? '').context, allowedAnchors.has(anchor) ? anchor : '');
 }
 
 export function termReturnV07(search: string) {

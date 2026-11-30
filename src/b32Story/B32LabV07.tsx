@@ -6,7 +6,7 @@ import Markdown from './B32MarkdownV04';
 import { learning, labCauses, lensPath } from './learningV07';
 import { lessonV05 } from './lessonV05';
 import { getLab } from './labContent';
-import { hubHref, labBackHref, labHrefV07, labTokenV07, readLabV07, storyHref } from './routeV07';
+import { hubHref, labBackHref, labHrefV07, labTokenFromHashV07, labTokenV07, readLabV07, storyHref } from './routeV07';
 import './b32V07.css';
 
 export default function B32LabV07() {
@@ -58,7 +58,8 @@ export default function B32LabV07() {
       returnHref: current && labBackHref(current.id, context),
       returnId: from,
       anchorHref: same,
-      termValue: id => labTokenV07(id, context, /^#(?:results|b|c)$/.test(hash) ? hash.slice(1) : ''),
+      termValue: id => labTokenFromHashV07(id, pathname + search + hash) ?? labTokenV07(id, context),
+      latestTermValue: id => labTokenFromHashV07(id, window.location.hash.slice(1)),
       navigation: {
         labs: path.labs.map(id => getLab(id)!),
         hubHref: hubHref(lens), href: plain, rewriteMarkdownLink: rewrite,

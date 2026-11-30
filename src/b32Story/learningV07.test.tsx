@@ -8,7 +8,7 @@ import B32VisualsV07 from './B32VisualsV07';
 import { lessonV05 } from './lessonV05';
 import { activeSlides, labCauses, learning, lensPath } from './learningV07';
 import { parseLearningV07, readLabIdsV07, lensIds, validateCrudV07, type LearningSources } from './parseLearningV07';
-import { followStory, hubHref, labBackHref, labHrefV07, labTokenV07, readLabV07, readStoryV07, storyHref, storyLabHref, termReturnV07, termStoryHref } from './routeV07';
+import { followStory, hubHref, labBackHref, labHrefV07, labTokenFromHashV07, labTokenV07, readLabV07, readStoryV07, storyHref, storyLabHref, termReturnV07, termStoryHref } from './routeV07';
 import { labPath } from './reviewMode';
 import { storyPath } from './content';
 
@@ -97,6 +97,40 @@ describe('관점별 화면과 시각화', () => {
       expect(html).not.toMatch(/role="tablist"|도식 보기 선택|도식 단계 이동|이전 단계|다음 단계/);
     }
   });
+
+  const renderUnit = (id: string) => renderToStaticMarkup(<MemoryRouter>
+    <B32VisualsV07 slide={learning.units.get(id)!} lens="all"/>
+  </MemoryRouter>);
+
+  it('Git의 두 파이프와 운영체제 종료 상태는 별개의 경로다', () => {
+    const html = renderUnit('git-result');
+    expect(html).toMatch(/data-pipe="stdout"[\s\S]*data-pipe="stderr"[\s\S]*result\.stdout[\s\S]*result\.stderr/);
+    expect(html).toMatch(/data-exit-route="true"[\s\S]*운영체제[\s\S]*result\.returncode = 0/);
+    expect(html).not.toContain('실행 폴더');
+  });
+
+  it('HTTP 요청과 응답 방향을 나누고 기본 검증 시나리오의 근거를 표시한다', () => {
+    expect(renderUnit('api-request')).toContain('data-direction="request"');
+    expect(renderUnit('http-response')).toContain('data-direction="response"');
+    expect(renderUnit('response-extract')).toContain('data-direction="response"');
+    expect(renderUnit('validate-exit')).toContain('<figcaption>수업용 구성 시나리오</figcaption>');
+  });
+
+  it('요청 JSON 구조 안에 system·user 발췌를 넣는다', () => {
+    const html = renderUnit('request-json');
+    expect(html).toMatch(/data-tone="ai"[\s\S]*&quot;messages&quot;: \[[\s\S]*class="v07-request-messages"[\s\S]*system[\s\S]*user/);
+    expect(html).toContain('<code>You write Git commit messages in Korean. …</code>');
+  });
+
+  it('허브 질문과 근거에는 인라인 코드를 쓰고 context 검사 문구는 승인 원고를 따른다', () => {
+    const html = renderToStaticMarkup(<MemoryRouter><B32HubV07 lens="all" notice="" dismiss={() => {}}/></MemoryRouter>);
+    expect(html).toMatch(/aria-label="Side Quest 목록"[\s\S]*<code>git add<\/code>/);
+    expect(html).toMatch(/aria-label="Practice Lab 목록"[\s\S]*<code>git diff --cached<\/code>/);
+    expect(renderUnit('git-ask')).toMatch(/<figcaption>[^<]*<code>be21c49<\/code>/);
+    const context = renderUnit('context');
+    expect(context).toContain('이메일·인증 토큰·<code>api_key</code> 할당');
+    expect(context).not.toContain('이메일·Bearer 토큰');
+  });
 });
 
 describe('v0.7 정규 주소와 학습 왕복', () => {
@@ -172,5 +206,13 @@ describe('v0.7 정규 주소와 학습 왕복', () => {
     expect(termReturnV07(returnQuery('b32-story', 'https://outside.example'))).toBeUndefined();
     expect(termReturnV07(returnQuery('b32-lab', row) + '&b32-story=unit%3Dintro')).toBeUndefined();
     expect(hubHref('git')).toBe(storyPath + '?lens=git');
+  });
+
+  it.each(['results', 'b', 'c'])('클릭 시점의 Lab 주소에서 #%s와 관점을 복원한다', anchor => {
+    const base = labPath + '/03?lens=git&from=stage-3&ret=git-ask';
+    const token = labTokenFromHashV07('03', base + '#' + anchor)!;
+    expect(termReturnV07(returnQuery('b32-lab', token))?.href).toBe(base + '#' + anchor);
+    expect(labTokenFromHashV07('03', base.replace('/03?', '/04?') + '#' + anchor)).toBeUndefined();
+    expect(labTokenFromHashV07('03', base + '#unknown')).toBe(labTokenFromHashV07('03', base));
   });
 });

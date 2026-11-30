@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, parsePath, useNavigate } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
@@ -8,12 +8,16 @@ import { hubHref, labHrefV07, readStoryV07, storyHref } from './routeV07';
 import { MissionGraph } from './B32WhereV07';
 import Markdown from './B32MarkdownV04';
 import { getLab } from './labContent';
+import { Inline } from './B32VisualPartsV07';
 
 export default function B32HubV07({ lens, notice, dismiss }: { lens: Lens; notice: string; dismiss: () => void }) {
   const { hub } = learning;
   const path = lensPath(lens);
   const navigate = useNavigate();
   const title = useRef<HTMLHeadingElement>(null);
+  const [pendingLens, setPendingLens] = useState<Lens>();
+  const checkedLens = pendingLens ?? lens;
+  useLayoutEffect(() => { setPendingLens(undefined); }, [lens]);
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -25,6 +29,8 @@ export default function B32HubV07({ lens, notice, dismiss }: { lens: Lens; notic
     if (latest.kind !== 'hub') return;
     const target = toggle && latest.lens === value ? 'all' : value;
     if (latest.lens !== target) {
+      // Native radios reflect the click before HashRouter commits the new URL state.
+      setPendingLens(target);
       dismiss();
       navigate(hubHref(target), { replace: true });
     }
@@ -35,13 +41,13 @@ export default function B32HubV07({ lens, notice, dismiss }: { lens: Lens; notic
   return <PresentationSurface>
     <LearningFocusNav missionId="main-m06" active="story" storyHref={hubHref(lens)}><PresentationThemeSelector/></LearningFocusNav>
     <main className="b32-v07 v07-hub" data-lens={lens}>
-      <header><p className="v07-kicker">B3-2 · 본과정 M06</p><h1 tabIndex={-1} ref={title}>{hub.title}</h1><p>{hub.subtitle}</p></header>
+      <header className="v07-hub-title"><p className="v07-kicker">B3-2 · 본과정 M06</p><h1 tabIndex={-1} ref={title}>{hub.title}</h1><p>{hub.subtitle}</p></header>
       <figure className="v07-hub-graph" aria-label="전체 미션 구조도">
         <MissionGraph lens={lens} change={value => select(value, true)}/><figcaption className="v07-sr">{hub.description}</figcaption>
       </figure>
       <fieldset className="v07-lens-select"><legend className="v07-sr">학습 관점</legend>
-        {lensIds.map(id => <label key={id} data-tone={id}><input type="radio" name="b32-v07-lens" checked={id === lens}
-          onChange={() => select(id)}/>{lensPath(id).name}</label>)}
+        {lensIds.map(id => <label key={id} data-tone={id}><input type="radio" name="b32-v07-lens" checked={id === checkedLens}
+          onChange={() => select(id)}/><span>{lensPath(id).name}</span></label>)}
       </fieldset>
       <p className="v07-sr" role="status">{path.name} 관점 · Main {path.order.length} · Side {path.side.length} · Practice {path.labs.length}</p>
       <p>{hub.lensGuide}</p>
@@ -61,11 +67,11 @@ export default function B32HubV07({ lens, notice, dismiss }: { lens: Lens; notic
           <ul>{path.side.map(id => {
             const quest = learning.quests.get(id)!;
             return <li key={id}><Link to={storyHref({ id: quest.steps[0].id, lens })}>{quest.title}</Link>
-              <p>{quest.question}</p><small>화면 {quest.steps.length}개</small></li>;
+              <p><Inline>{quest.question}</Inline></p><small>화면 {quest.steps.length}개</small></li>;
           })}</ul></section>
         <section aria-label="Practice Lab 목록"><h2>Practice Lab · {path.labs.length}</h2>
           <ul>{path.labs.map(id => <li key={id}><Link to={labHrefV07(id, { lens })}>Lab {id} · {getLab(id)?.originalTitle}</Link>
-            <p>{learning.labs.get(id)?.question}</p>{['07', '08'].includes(id) && <small>API 키 필요 · 사용량·비용 발생 가능</small>}</li>)}</ul></section>
+            <p><Inline>{learning.labs.get(id)!.question}</Inline></p>{['07', '08'].includes(id) && <small>API 키 필요 · 사용량·비용 발생 가능</small>}</li>)}</ul></section>
       </div>
       <details className="v07-orientation"><summary>공식 학습 목표와 강의 안내</summary>
         <ol>{goalTexts.map((goal, index) => <li key={goal}><Markdown>{goal}</Markdown>

@@ -4,7 +4,7 @@ import { endpoint, httpOutputs, requirements } from './B32IntegratedApiFigures';
 import { gitComparison, gitContext, contextLength, prompts, validatorCases } from './integratedEvidence';
 import { draftPrefix, formatProbability, temperatureCandidates, temperatureProbabilities, tokenRun } from './simulationV05';
 import { evidenceOutput, evidenceTable } from './visualDataV07';
-import { Choice, Flow, Inline, Sample, VisualCard } from './B32VisualPartsV07';
+import { Choice, ExchangeBand, Inline, Sample, VisualCard, VisualFrame } from './B32VisualPartsV07';
 import type { Lens } from './parseLearningV07';
 
 type Reply = { model: string; choices: [{ message: { content: string }; finish_reason: string }]; usage: Record<string, number> };
@@ -32,15 +32,19 @@ export function PromptRules() {
 
 export function RequestLayers({ lens }: { lens: Lens }) {
   const check = evidenceOutput('S4-4').split('===== 3. 확인 =====')[1].trim().split('\n').slice(0, 2);
+  const systemPreview = prompts.commit.trim().split(/(?<=[.!?])\s+/)[0];
   return <>
     <VisualCard title="API의 약속 · 키 이름과 구조" tone="ai" selected={lens === 'ai'}>
-      <code>{'{ "model": …, "messages": [ { "role": "system", "content": … }, { "role": "user", "content": … } ] }'}</code>
+      <code>{'{ "model": …, "messages": ['}</code>
+      <div className="v07-request-messages">
+        <VisualCard title="system · 원하는 글의 형식" tone="python"><code>{'{ "role": "system", "content":'}</code>
+          <Sample>{systemPreview + ' …'}</Sample><code>{'},'}</code></VisualCard>
+        <VisualCard title={`user · Git 문맥 ${contextLength}자`} tone="python" selected={lens === 'git'}>
+          <code>{'{ "role": "user", "content":'}</code>
+          <Sample>{gitContext.split('\n').filter(Boolean).slice(0, 2).join('\n') + '\n…'}</Sample><code>{'}'}</code></VisualCard>
+      </div>
+      <code>{'] }'}</code>
     </VisualCard>
-    <div className="v07-cards">
-      <VisualCard title="system · 원하는 글의 형식" tone="python"><Sample>{prompts.commit.trim().split('\n')[0] + '\n…'}</Sample></VisualCard>
-      <VisualCard title={`user · Git 문맥 ${contextLength}자`} tone="python" selected={lens === 'git'}>
-        <Sample>{gitContext.split('\n').filter(Boolean).slice(0, 2).join('\n') + '\n…'}</Sample></VisualCard>
-    </div>
     <p data-emphasis={lens === 'python' || undefined}>Python 딕셔너리 → <code>json.dumps(…, ensure_ascii=False)</code> → JSON 글 → UTF-8 바이트</p>
     <p><small>Lab 06 재현 · {check.join(' · ')}</small></p>
   </>;
@@ -112,7 +116,7 @@ export function MaxTokens() {
 
 export function ApiRequest({ sideHref }: { sideHref?: string }) {
   return <>
-    <Flow from="Python" to="외부 AI">HTTPS · 암호화된 연결</Flow>
+    <ExchangeBand direction="request">HTTPS · 암호화된 연결</ExchangeBand>
     <div className="v07-cards v07-three">
       <VisualCard title="01 · URL과 메서드" tone="python"><code>POST {endpoint}</code></VisualCard>
       <VisualCard title="02 · 인증 헤더"><code>Authorization: Bearer ••••<br/>Content-Type: application/json</code>
@@ -135,8 +139,9 @@ export function HttpOutcomes() {
   const item = httpCases[index];
   return <>
     <Choice label="HTTP 응답 사례" options={httpCases.map(({ label }, value) => ({ value, label }))} value={index} onChange={setIndex}/>
-    <Flow from="외부 AI" to="Python" reverse interrupted={index === 3}>
-      {index === 3 ? '응답 없음' : '응답을 보낸 HTTP 서버가 상태 코드를 넣음'} · <strong>{item.state}</strong></Flow>
+    <ExchangeBand direction="response" broken={index === 3}>
+      {index === 3 ? '응답 없음' : '응답을 보낸 HTTP 서버가 상태 코드를 넣음'} · <strong>{item.state}</strong>
+    </ExchangeBand>
     <p role="status"><code>{item.handled}</code> · {item.detail} · 요청 1회 · 재시도 없음</p>
     {index === 1 && <p>실제 · 2026-11-25 · 첫 실행의 400 응답 본문은 HTML이었습니다. 키를 다시 입력한 다음에는 200을 받았습니다.</p>}
   </>;
@@ -145,7 +150,7 @@ export function HttpOutcomes() {
 export function ResponsePath() {
   const { message, finish_reason } = reply.choices[0];
   return <>
-    <Flow from="외부 AI" to="Python" reverse>응답 JSON</Flow>
+    <ExchangeBand direction="response">응답 JSON</ExchangeBand>
     <p className="v07-callout">실제 · 최소 연결 테스트(“안녕하세요”) 응답 · 커밋·PR 초안 요청의 응답이 아님</p>
     <VisualCard title="API가 정한 JSON 구조" tone="ai">
       <ol className="v07-path-code">{['choices', '[0]', 'message', 'content'].map(piece => <li key={piece}><code>{piece}</code></li>)}</ol>
@@ -162,19 +167,19 @@ const verdicts = [
   { label: '③ 400', http: '400', check: '검증 단계에 도달하지 않음', output: '없음', error: '오류: AI API 응답 오류 (HTTP 400).', exit: 1, source: '실제 400 기록 · 2026-11-25' },
   { label: '④ 응답 없음', http: '상태 코드 없음', check: '검증 단계에 도달하지 않음', output: '없음', error: '네트워크 연결에 실패', exit: 1, source: '구현 · 네트워크 오류 분기' },
 ];
-export function Verdict() {
+export function Verdict({ title }: { title: string }) {
   const [index, setIndex] = useState(1);
   const item = verdicts[index];
-  return <>
+  const caption = index < 2 ? '수업용 구성 시나리오' : index === 2 ? '실제 기록' : '구현';
+  return <VisualFrame visual="sim:verdict" title={title} caption={caption}>
     <Choice label="검증 시나리오" options={verdicts.map(({ label }, value) => ({ value, label }))} value={index} onChange={setIndex}/>
-    {index < 2 && <p className="v07-callout">수업용 구성 시나리오</p>}
     <dl className="v07-verdict" data-visual-result aria-live="polite">
       <dt>HTTP 상태 코드</dt><dd><strong>{item.http}</strong> <small>{index < 2 ? '구성 · 응답 성공을 가정' : item.source}</small></dd>
       <dt>검증 · 후처리</dt><dd>{item.check} <small>{index < 2 ? item.source : '구현 · 응답 처리'}</small></dd>
       <dt>프로그램 종료</dt><dd><strong>종료 코드 {item.exit}</strong> · 요청 1회 · <code>stdout</code> {item.output} · <code>stderr</code> {item.error}
         {' '}<small>구현 · {item.exit ? '실패 시 재시도 없음' : '성공 시 0'}</small></dd>
     </dl>
-  </>;
+  </VisualFrame>;
 }
 
 export function DraftVsDiff({ lens }: { lens: Lens }) {

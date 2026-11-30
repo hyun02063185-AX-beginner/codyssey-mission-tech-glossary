@@ -10,7 +10,8 @@ import type { LearningScene } from './learningIndexV05';
 import { activeSlides, allowsMain, learning, lensPath } from './learningV07';
 import { followStory, hubHref, labHrefV07, readStoryV07, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV07';
 import Markdown from './B32MarkdownV04';
-import { Inline } from './B32VisualPartsV07';
+import { Inline, Sample } from './B32VisualPartsV07';
+import { prompts } from './integratedEvidence';
 import { storyPath } from './content';
 import './b32V07.css';
 
@@ -126,6 +127,8 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
       </LearningFocusNav>
       <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} content={{
         storageKey: 'b32-v07-learning-index', groupDetails: false, groupLabel: item => item.title,
+        screenLabel: (title, ordinal) => `${ordinal} · ${title}`,
+        railLabel: item => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', ''),
         summary: <p>관점: {path.name} · {positionText}</p>,
         footer: <div className="v07-index-footer">
           <h3>Practice Lab</h3><ul>{path.labs.map(lab => <li key={lab}><Link to={storyLabHref(lab, current)}>Lab {lab}</Link></li>)}</ul>
@@ -170,6 +173,8 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
               <button type="button" onClick={closePanel}>닫기</button></header>
             <div key={screenKey} className="v07-explanation-body" tabIndex={0}>
               <Markdown>{slide.explanation}</Markdown>
+              {slide.visual === 'figure:request-layers' && <details><summary>커밋 작성 규칙 전문</summary>
+                <Sample>{prompts.commit.trim()}</Sample></details>}
               {slide.table && <Markdown>{slide.table}</Markdown>}
               {slide.code.map(({ lang, value }, i) => <pre className="v07-sample" tabIndex={0} key={i}><code className={`language-${lang}`}>{value}</code></pre>)}
               {slide.crud && <><h3>예제 요청과 결과 표</h3><Markdown>{slide.crud.table}</Markdown><Markdown>{slide.crud.rules}</Markdown></>}
