@@ -6,8 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · **Phase A 완료** (Claude) |
-| 현재 단계 | **Phase B-0 (Codex 설계 검토) 시작 전** |
+| 갱신 | 2026-11-30 · **Phase B-0 완료** (Codex 검토 → Claude 반영) |
+| 현재 단계 | **Phase B (Codex 구현) 진행** · 웹 통합 기준 원고 = B-0 반영 커밋 |
 | 게이트 | 없음 (완료 게이트 미선언) |
 | 브랜치 | `feature/b32-learning-refine-v07` |
 | 기준 커밋 (Base) | `f75fd6ae8fc781f0894d5f35e7147d5d04602d0e` (v0.6 최종) |
@@ -29,7 +29,7 @@
 | 편집 판단표 (KEEP/REVISE/MERGE/MOVE/RETIRE) | [content-editorial-decisions.md](content-editorial-decisions.md) | Claude |
 | 교육 검토 (Phase A 원고 검토 · Phase C 브라우저 검토) | [learning-path-review.md](learning-path-review.md) | Claude |
 | Codex 사전 분석 | [codex-preanalysis.md](codex-preanalysis.md) | Codex |
-| Codex 설계 검토 (B-0) | `codex-design-review.md` (예정) | Codex |
+| Codex 설계 검토 (B-0) | [codex-design-review.md](codex-design-review.md) · 협의 결과 [설계 §15](../../content/mission-stories/main-m06/design-v0.7.md#15-phase-b-0-협의-결과-2026-11-30) | Codex · Claude |
 | 교차 검토 | `claude-review-<n>.md` (예정) | Claude |
 | QA·최종 보고 | `README.md` (예정) | Codex(QA) + Claude |
 | 원본 (수정 금지) | `storyboard-v0.5.md` · `quests-v0.6.md` · `lab-guide-v0.3-r1.md` · `assets/evidence/*` | — |
@@ -39,15 +39,15 @@
 | Phase | 담당 | 상태 | 커밋 | 메모 |
 | --- | --- | --- | --- | --- |
 | A 편집·설계 | Claude (+ Codex 사전 분석) | **완료** | 이 체크포인트 | 원고 자체 검사(스크립트): 단위 17 · Side 9 · Lab 9 · 관점 14/6/10/8 · 시각화 26 · 이전 주소 73/73 · 용어 ID 전부 용어사전에 존재 · 관점 질문 행 = 경로 소속 · 전체 목표 순서 3·4·2·1·5 · Practice 원인 이해 규칙 |
-| B-0 설계 검토 | Codex → Claude 협의 | 대기 | | 중첩 UI 제거 · 재사용 방식 · 관점별 탐색 · 시각적 단순성 · 버전 격리 |
-| B 구현 | Codex | 대기 | | `b32-v07` 전용 |
+| B-0 설계 검토 | Codex → Claude 협의 | **완료** | B-0 반영 커밋 (`git log --grep 'B-0' -1`) | 문제 8(높음 6·중간 2)·질문 5 모두 반영: 관점 우선순위·복귀 표·Lab 링크 주입·근거 대응·Lab 07/08 횟수·`rest-5` 그림·AST 파싱·발표 합격 조건 |
+| B 구현 | Codex | **진행** | | `b32-v07` 전용 (설계 §11) |
 | C 교차 검토 (수정 최대 2회) | Claude ↔ Codex | 대기 | | 실제 브라우저에서 관점 4개·Side 2편 처음부터 |
 | D 최종 QA·최종 커밋 | Codex → Claude | 대기 | | |
 
 ## 다음 할 일
 
-1. Codex에게 B-0 설계 검토 요청 → `codex-design-review.md`. Claude가 협의 결과를 설계·원고에 반영하고 커밋.
-2. Codex Phase B 구현(설계 §11). Claude는 원고 수정 요청에 응답.
+1. Codex Phase B 구현(설계 §11). Claude는 원고 수정 요청에 응답.
+2. 구현 완료 후 Claude가 샌드박스 밖에서 Playwright 실행 → Phase B 체크포인트 커밋 → Phase C 교차 검토.
 
 ## 변경 파일 (Phase A)
 

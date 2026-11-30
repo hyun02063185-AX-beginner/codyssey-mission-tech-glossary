@@ -193,7 +193,8 @@ Practice Lab   /lab/NN?lens=<lens>&from=<id>  ← 관점의 Practice 목록 순�
 - Lab 01–09 본문·명령·안전장치·기록(`lab-guide-v0.3-r1.md`)은 바꾸지 않습니다.
 - v0.7 Lab 머리(기존 Lab 슬롯 사용): You Are Here(원고 `미션 위치`, 실선) · `Practice · <관점> · Lab 03 (3 / 4)` · **실행**(한 줄) → **관찰**(질문) → **원인 이해**(현재 관점 경로에 있는 단위만 링크) · 출발점 복귀 · Lab 07·08 `API 키 필요 · 실제 요청 1회 · 사용량·비용 발생 가능` 배지.
 - 원인 이해 링크는 현재 관점 경로에 있는 단위만 보입니다. 원고 검증 규칙: 각 관점 목록의 Lab은 그 관점 경로의 단위를 하나 이상 원인 이해로 가져야 합니다. **예외: Lab 01(준비 Lab)** — Git 관점에서는 원인 이해 링크 없이 “준비 Lab” 표시.
-- Lab의 이전·다음·목차 순서는 현재 관점의 Practice 목록입니다. 목록에 없는 Lab을 주소로 열면 그 화면은 전체 관점의 Practice 기준으로 보이고 주소의 `lens`는 `all`로 정규화합니다(안내).
+- Lab의 이전·다음·목차 순서는 현재 관점의 Practice 목록입니다. 목록에 없는 Lab(본문의 준비·정리 링크나 직접 주소로 연 경우)은 **관점을 유지한 채** 열고 머리에 `이 관점의 Practice 목록 밖 Lab`을 표시하며, 이전·다음 대신 `관점의 Practice 목록으로`만 둡니다(§10.4).
+- Lab 03의 원인 이해 `stage-3`처럼 Side 단계는 그 퀘스트가 현재 관점의 Side 목록에 있을 때만 링크합니다.
 
 ## 6. 시각화
 
@@ -202,7 +203,8 @@ Practice Lab   /lab/NN?lens=<lens>&from=<id>  ← 관점의 Practice 목록 순�
 1. 한 슬라이드에 핵심 시각화 **하나**. 근거 배지는 시각화 틀 안 한 줄.
 2. **하위 덱 0**: 시각화 안에 자체 이전·다음·`n / N`을 두지 않습니다.
 3. **주제 전환 탭 0**: 다른 학습 주제로 바꾸는 모드 버튼을 두지 않습니다. 허용되는 조작은 같은 질문 안의 **조건 선택**(사례·시나리오·커밋/PR 규칙·add 전후·메서드), **값 조작**(슬라이더), **실행**(생성 시작·가상 요청)뿐이며, `role="group"` + `aria-pressed` 또는 라디오로 만들고 `tablist`를 쓰지 않습니다.
-4. 정적 그림으로 충분한 단위에는 조작을 두지 않습니다(`figure:` 13개 중 조작 0, `context`·`two-diffs` 등은 전환 하나).
+4. 정적 그림으로 충분한 단위에는 조작을 두지 않습니다. 기존 SVG 2 · 새 정적 그림(`figure:`) 12 · 시뮬레이션(`sim:`) 12이며, `figure:` 12개는 조작 0입니다. 시뮬레이션의 조작 종류는 §6.2 표의 `조작` 열이 정한 것만 둡니다(`context` 켜기/끄기 하나, `two-diffs` 한 선택 그룹의 상황 셋).
+7. 구현 표식: 슬라이드마다 핵심 시각화 root 하나에 `data-v07-visual="<시각화 ID>"`. 시각화 안에 `tablist`, 기존 `도식 보기 선택`·`도식 단계 이동` 그룹, 자체 이전·다음이 없어야 합니다(QA 단언).
 5. 기존 컴포넌트(`B32IntegratedFigures`의 I1–I10, `CaptureV05`, `TemperatureV05`, `B32MaxTokensV05`, `B32RestCrudV06`)를 **통째로 마운트하지 않습니다.** 데이터·순수 로직(`integratedEvidence.ts`, `simulationV05.ts`, `restCrudV06.ts`, `lessonV05`의 기록)과 작은 표현 조각(`GitAreasContents` 등)만 가져와 v0.7 전용 컴포넌트로 그립니다(Codex 사전 분석 §4).
 6. 실제 기록·재현·구현·교육용 예시·시뮬레이션·미확인의 구분 배지를 유지합니다. 실제 AI API 호출·외부 네트워크 요청 0.
 
@@ -237,14 +239,15 @@ Practice Lab   /lab/NN?lens=<lens>&from=<id>  ← 관점의 Practice 목록 순�
 | `figure:status-vs-body` | rest-4 | 새 그림 | 원고 | — |
 | `figure:provider-consumer` | rest-5 | 새 그림 | 원고 | — |
 
-세부 내용은 원고 각 단위의 `시각화 명세`가 정합니다. 레이아웃·색은 허브 토큰(§8.1)을 씁니다. 방향이 있는 그림(`api-request`, `http-response`, `response-extract`, `git-result`, `capture`)은 허브 구조도와 같은 좌우 배치(Git 왼쪽 · Python 가운데 · 외부 AI 오른쪽)를 따릅니다. 그래서 요청은 오른쪽으로, 응답은 왼쪽으로 흐릅니다.
+세부 내용은 원고 각 단위의 `시각화 명세`가 정합니다. **근거 데이터의 정확한 출처·필드·사례 ID는 [Codex B-0 검토의 “시각화 26개 자료 대조” 표](../../../reports/b32-learning-refine-v07/codex-design-review.md#시각화-26개-자료-대조)를 구현 기준으로 채택합니다**(R0·R4·R6·R8·R9는 v0.4 기록, R10·R11·R12는 v0.5 기록. R10은 `lessonV05` S3-5에서, Temperature는 S4-5a 전체 표를 해석한 뒤 커밋 4행만 렌더, `finish_reason`은 S4-7 JSON에서 직접 추출, I8 대응표·I5 출력·I1 상태는 순수 데이터로 export 또는 이관). 기록에서 읽은 수(535·933·8/101/109 등)는 다시 계산하지 않습니다. 레이아웃·색은 허브 토큰(§8.1)을 씁니다. 방향이 있는 그림(`api-request`, `http-response`, `response-extract`, `git-result`, `capture`)은 허브 구조도와 같은 좌우 배치(Git 왼쪽 · Python 가운데 · 외부 AI 오른쪽)를 따릅니다. 그래서 요청은 오른쪽으로, 응답은 왼쪽으로 흐릅니다.
 
 ## 7. 현재 위치 — You Are Here
 
 ### 7.1 구조
 
-- 허브 구조도와 같은 5노드·4연결·색을 작게 그립니다(PC 높이 ≤ 96px, ≤ 700px에서 ≤ 64px). Python 노드 안에 구획 칩 세 개 `문맥 · 요청 · 검증`.
-- 오른쪽(좁으면 아래)에 글자 `지금 여기 · <위치 이름>`(원고 `동작 위치` 표의 이름).
+- 허브 구조도와 같은 5노드·4연결·색을 작게 그립니다. Python 노드 안에 구획 칩 세 개 `문맥 · 요청 · 검증`.
+- 글자 `지금 여기 · <위치 이름>`(원고 `동작 위치` 표의 이름)은 1000px 이상에서 구조도 오른쪽 같은 줄, 좁으면 구조도 아래 한 줄.
+- 높이(실제 렌더 상자로 측정): 1000px 이상은 **구조도와 글자를 포함한 위치 줄 전체 ≤ 96px**, 700px 이하는 **구조도 ≤ 64px + 글자 한 줄**.
 - 접근성: `figure` + 접근성 이름 `현재 위치: Git → Python · 변경 정보와 실행 결과 수집`. 클릭 동작 없음. 선·화살촉은 `aria-hidden` SVG.
 
 ### 7.2 강조 규칙
@@ -319,7 +322,8 @@ Practice Lab   /lab/NN?lens=<lens>&from=<id>  ← 관점의 Practice 목록 순�
 - 본문에 원본 머리·원본 화면 링크·근거 상세·복습 영역·“같은 원본을 쓰는 다른 경로”를 두지 않습니다.
 - **P 패널**: 해설 → (있으면) 비교 표·코드 비교·도식 표 → 이해 확인(접힘) → 근거 배지 전체 → 관련 실습·관련 탐구(현재 관점 목록에 있는 것만) → 용어(용어사전 링크, 복귀 주소에 관점 포함).
 - 경로 끝: 마지막 단위의 `다음`은 비활성, 그 자리에 `학습 허브로` · 현재 관점의 Side·Practice 첫 항목 링크. “완료”라는 말을 쓰지 않습니다. Side 마지막 단계는 `미션 연결 단위로`(`git-ask`·`api-request`) · `학습 허브로` · (ret이 있으면) 복귀.
-- 발표 높이: 1280×720, P·인덱스 닫힘, Dark에서 상단 줄 + 현재 위치 + h1 + 시각화 위 60% 이상이 첫 화면에 보여야 합니다. 1440×900에서는 메시지와 이전·다음까지 스크롤 없이 보이는 것을 목표로 하고 측정값을 보고합니다.
+- 발표 높이: 1280×720, P·인덱스 닫힘, Dark·Light에서 상단 줄 + 현재 위치 + h1이 보이고, `첫 화면 안에 보이는 시각화 높이 ÷ 시각화 전체 높이 ≥ 0.6`이어야 합니다. 비율과 별도로 시각화의 **핵심 결과**가 첫 화면에 보여야 합니다(`validate-exit`: 세 층과 선택 시나리오의 HTTP 값·판정·종료 코드, `rest-3`: 보내기 버튼과 상태 줄·CRUD 칩·저장소 변화 요약). 임의 `overflow:hidden`으로 맞추지 않습니다. 1440×900에서는 메시지·조작·이전·다음까지의 실측을 보고합니다.
+- 밀도가 높은 두 시각화: `validate-exit`은 세 층을 짧은 흐름으로 두고 검사 항목 전체는 P로. `rest-3`은 1000px 이상에서 입력과 결과를 나란히, 좁으면 세로로 쌓고, 요청·응답 JSON·헤더·저장소 표는 같은 시각화 안의 요약 아래에 둡니다(PATCH, DELETE 두 번, 204 본문 없음, 404를 360px까지 확인).
 
 대표 시안 1 · `git-result` (Python 관점)
 
@@ -395,7 +399,9 @@ v0.5 `LearningIndexLayout`(PC 고정 열 · 1240–1439px에서 P와 함께면 �
 
 ## 9. 원고 형식 계약
 
-`learning-v0.7.md` 하나를 웹이 직접 읽습니다(`?raw`). 펜스 코드 밖에서만 구획·필드를 읽습니다.
+`learning-v0.7.md` 하나를 웹이 직접 읽습니다(`?raw`). **줄 단위가 아니라 Markdown AST(GFM)로** 읽습니다. 펜스 코드 안의 `#`는 제목이 아니고, 필드는 “문단의 첫 노드가 굵은 글씨이고 그 글자가 아래 필드 이름 중 하나와 정확히 같은” 경우만입니다(해설 안의 `**API 키**는` 같은 강조는 필드가 아님). 표 셀은 기존 `parseGfmTable`처럼 첫~마지막 자식 범위를 읽어 인라인 Markdown과 코드를 보존합니다. 구획 머리 아래·표 앞의 설명 문단은 허용하고 무시합니다.
+
+필수·선택: `svg:` 시각화는 `시각화 명세` 없음, `figure:`·`sim:`은 `시각화 명세` 목록 1개 필수. 단위의 `관련 실습`·`관련 탐구`·`비교 표`, Side 단계의 `관련 실습`과 표·코드 필드는 선택. Practice는 `### Lab NN`(가운뎃점 없음). `원인 이해`는 단위 또는 Side 단계 ID.
 
 | 구획 | 형식 |
 | --- | --- |
@@ -414,52 +420,78 @@ v0.5 `LearningIndexLayout`(PC 고정 열 · 1240–1439px에서 P와 함께면 �
 2. 관점 4개, 순서의 단위가 모두 정의됨, 모든 단위가 한 관점 이상에 있음. 관점마다 그 관점 경로의 모든 단위에 `관점 질문` 행이 있고, 경로에 없는 관점의 행은 없음.
 3. 전체 관점: 목표 1–5가 각각 한 단위 이상, 첫 등장 순서 3·4·2·1·5, 첫 단위 `도입`.
 4. Side Quest **정확히 2편**, 단계 ID 접두가 퀘스트 ID. 위치 ID·`없음`만 허용.
-5. 위치·시각화 ID가 등록 목록(§6.2)에 있음. `svg:` 자산이 존재. 근거 기록(R0·R4·R6·R8·R9·R10·R12, S-화면 결과)이 근거 파일에 존재.
-6. 용어 ID가 용어사전에 존재. `lab:NN` 01–09. Practice 원인 이해 규칙(§5.2).
+5. 위치 ID는 원고 `동작 위치` 표에, 시각화 ID는 §6.2 등록 목록에 있음(두 목록은 다름). `svg:` 두 자산·상태가 존재. 시각화 ID별 근거 대응(출처·필드·사례 ID)을 코드에 한 번 선언하고 그 기록이 존재하는지 검사(R0·R4·R6·R8·R9·R10·R11·R12, S-화면 결과). `시각화 명세` 산문에서 ID를 추출하지 않음.
+6. 용어 ID가 용어사전에 존재. `lab:NN`이 Lab 원고에 등록된 ID. 관련 탐구 ID가 퀘스트. Practice 원인 이해 규칙(§5.2): 관점 목록의 각 Lab은 그 관점 경로의 **단위**를 하나 이상 원인으로 가짐(Lab 01 예외). Side 단계 원인은 존재만 검사하고 표시 여부는 §5.2.
 7. 이전 주소 대응: v0.6 Main 15·Side 25단계·v0.5 33화면을 빠짐없이 덮음. 대상이 존재.
 8. I13 표 11행·초기 메모·다음 ID를 전이 함수로 재현(v0.6 규칙과 같음).
 
 ## 10. URL 계약
 
-경로는 기존 HashRouter의 `/missions/main-M06/story`·`/missions/main-M06/lab/:labId?`를 그대로 씁니다(공개 route 변경 없음 → Owner Gate 아님). 아래 쿼리는 `b32-v07` 모드에서만 해석합니다.
+경로는 기존 HashRouter의 `/missions/main-M06/story`·`/missions/main-M06/lab/:labId?`를 그대로 씁니다(공개 route 변경 없음 → Owner Gate 아님). 아래 쿼리는 `b32-v07` 모드에서만, v0.7 전용 모듈 하나(`routeV07`)가 생성과 해석을 함께 맡습니다(canonical과 복귀 주소가 같은 함수, 허용 목록 기반, 임의 URL을 복귀 대상으로 받지 않음).
 
 ### 10.1 형식
 
 | 화면 | 주소 (`#` 뒤) | 정규형 |
 | --- | --- | --- |
-| 허브 | `/missions/main-M06/story` · `…?lens=git` | `lens` ∈ git·python·ai, 전체는 생략 |
+| 허브 | `/missions/main-M06/story` · `…?lens=git` | `lens` ∈ git·python·ai. **전체는 늘 `lens` 생략** |
 | Main 단위 | `…/story?unit=git-result&lens=python` | 키 순서 `unit`·`lens`·`ret`·`from-lab` |
-| Side 단계 | `…/story?side=stage-2&lens=git` | `side`·`lens`·`ret`·`from-lab` |
-| 복귀 맥락 | `&ret=git-ask` | 한 단계. 단위 또는 Side 단계 ID. 자기 자신이면 무효 |
-| Lab에서 돌아옴 | `&from-lab=03` | 안내 띠만, 다음 이동에 넘기지 않음 |
-| Lab | `/missions/main-M06/lab/03?lens=git&from=git-ask` · `…&ret=git-ask` | `lens`·`from`·`ret` |
-| 용어사전 | `/terms/<id>?b32-story=<인코딩한 스토리 쿼리>` · Lab에서는 `b32-lab=<값>` | 복귀 주소에 관점 포함. 값 형식은 Codex가 v0.7 전용으로 정하고 검증(내부 대상만, 임의 URL 불가) |
+| Side 단계 | `…/story?side=stage-2&lens=git&ret=git-ask` | `side`·`lens`·`ret`·`from-lab` |
+| Lab | `/missions/main-M06/lab/03?lens=git&from=git-ask` · Side에서: `…/lab/03?lens=git&from=stage-3&ret=git-ask` | `lens`·`from`·`ret` |
+| 용어사전 (스토리에서) | `/terms/<id>?b32-story=<정규 스토리 쿼리를 인코딩>` | 스토리 쿼리는 같은 해석기로 검증 |
+| 용어사전 (Lab에서) | `/terms/<id>?b32-lab=<v0.7 Lab 토큰>` | 토큰 = Lab 상세 또는 목차 구분 · Lab ID 또는 결과 행 · 정규 Lab 쿼리(`lens`·`from`·`ret`) · 허용 앵커(`results`·`b`·`c`). 형식은 Codex가 정하되 중복 키·두 복귀 키 동시·경로와 맞지 않는 ID·길이 초과·비정규 값은 거부(복귀 링크 없음) |
 
-- 관점은 모든 내부 링크(이전·다음·인덱스·관련 링크·Lab·용어·복귀)에 실려 **유지**됩니다. 바꾸는 곳은 허브뿐입니다.
-- 링크는 v0.7 전용 생성기 하나에서 만들고, 주소 해석도 같은 모듈 하나가 합니다(canonical과 복귀 주소가 같은 함수).
+### 10.2 관점 우선순위
 
-### 10.2 기록
+1. 관점은 모든 내부 링크(이전·다음·인덱스·관련 링크·Lab·용어·복귀)에 실려 **유지**됩니다. 사용자가 관점을 바꾸는 곳은 허브뿐입니다.
+2. 정상 링크는 **현재 관점에서 유효한 곳만** 만듭니다(관련 실습·탐구 필터, Side 마지막 단계의 `미션 연결 단위로`는 그 단위가 현재 관점 경로에 있을 때만, 없으면 `학습 허브로`와 유효한 복귀만).
+3. 목록 밖 **Side**·**Lab**을 직접 주소나 Lab 본문 링크로 열면 관점을 **유지**한 채 엽니다. 인덱스에는 그 퀘스트를 `직접 연 탐구`로 표시하고 퀘스트 안 이동을 제공합니다. Lab은 `이 관점의 Practice 목록 밖 Lab` 표시(§5.2).
+4. **관점이 바뀌는 유일한 예외**: 현재 관점 경로에 없는 **Main 단위**를 주소로 직접 열거나 이전 주소를 변환한 경우. 그 단위를 담은 첫 관점(전체 → Git → Python → 외부 AI)으로 바꾸고 안내 `이 화면은 선택한 관점의 경로에 없어 <관점> 관점으로 열었습니다.`
+5. 관점을 복구하거나 바꾼 뒤 `ret`·`from`을 다시 검사합니다. 새 관점 경로에 없는 Main 단위를 가리키면 그 키만 버리고 안내합니다. Side 단계를 가리키면 유지합니다.
+
+### 10.3 복귀(`ret`·`from`·`from-lab`) 규칙
+
+| 이동 | `ret` / `from` |
+| --- | --- |
+| Main → Main (이전·다음·인덱스) | `ret` 없음 |
+| Main → Side (관련 탐구·인덱스) | `ret=<출발 Main 단위>` |
+| Side → Side (퀘스트 안 이전·다음, 인덱스로 다른 퀘스트) | `ret` 유지 |
+| Side → Main (`미션 연결 단위로`·인덱스) | `ret=<출발 Side 단계>` (한 단계) |
+| `← 돌아가기` (복귀 링크) | 대상 화면으로, `ret` 없음 |
+| 허브로 | `ret` 없음 (관점은 유지) |
+| Main → Lab | `from=<단위>` |
+| Side → Lab | `from=<Side 단계>` + 현재 `ret`(있으면) |
+| Lab → 돌아가기 | `?<from 화면>&lens&ret&from-lab=NN` |
+| 같은 Lab의 앵커(`#results`·`#b`·`#c`) · Lab → 용어 → Lab | `lens`·`from`·`ret` 유지 |
+| Lab 이전·다음·목차 | `lens` 유지, `from`·`ret` 버림 |
+| Lab 머리의 `원인 이해` 링크 → 단위·단계 | `lens`만. 별도 Lab 복귀 링크 없음(브라우저 뒤로) |
+
+- `ret`이 자기 자신이면 무효. `from-lab`은 Lab ID 허용 목록으로 검증하고, 안내를 닫거나(replace) 다른 화면으로 이동하면 제거합니다.
+- 대표 왕복(테스트): `git-ask` → `stage-3`(ret=git-ask) → Lab 03(from=stage-3, ret=git-ask) → `#results` → 용어 → Lab 03 → `stage-3` → `git-ask`. Git 관점 Lab 목차 결과 행 → 용어 → 같은 행.
+
+### 10.4 기록
 
 - push: 이전·다음·키보드·인덱스·관련 링크·시작 버튼·목록 링크·복귀 링크.
-- replace: 정규화, 안내 닫기(`from-lab` 제거), 허브 관점 변경.
+- replace: 정규화(이전 주소 변환 포함), 안내 닫기, 허브 관점 변경.
 - 새로고침·뒤로·앞으로는 같은 해석 함수. 연속 입력은 최신 해시에서 다시 계산(v0.6 방식).
 
-### 10.3 잘못된 주소와 이전 주소
+### 10.5 잘못된 주소와 이전 주소 (처리 순서)
+
+해석 순서: ① 길이(1024자 초과 → 허브·안내) → ② 화면 키 결정: v0.7 키(`unit`·`side`)가 **단일·유효**하면 그것, 아니면 이전 키(`path/step`, `scene/screen`, `scene`만), 둘 다 아니면 허브(이전 허브 키 `hub`·`axis`는 허브 관점으로) → ③ 관점(§10.2) → ④ 보조 키(`ret`·`from-lab`) 검증·변환 → ⑤ 모르는 키 제거 → ⑥ 정규 주소로 replace + 안내 한 번.
 
 | 입력 | 처리 |
 | --- | --- |
-| `unit=<없는 ID>` | 허브(관점 유지) · 복구 안내 |
-| `unit`이 `lens` 경로에 없음 | 그 단위를 담은 첫 관점(전체 → Git → Python → 외부 AI)으로 바꿔 열기 · 안내 `이 화면은 선택한 관점의 경로에 없어 <관점> 관점으로 열었습니다.` |
-| `side=<없는 단계>` / 퀘스트만 | 허브 · 안내 |
-| `unit`과 `side`를 함께 · 화면 키 중복 | 허브 · 안내 |
+| `unit=<없는 ID>` · `side=<없는 단계>` · 퀘스트 ID만 | 허브(관점 유지) · 복구 안내 |
+| `unit`과 `side`를 함께 · 같은 화면 키 중복 | 이전 키가 단일·유효하면 그것, 아니면 허브 · 안내 |
 | `lens=foo` · 중복 | `lens` 버리고 전체 · 안내 |
 | 잘못된 `ret`·`from-lab` | 화면 유지, 그 키만 버림 |
-| 1024자 초과 | 허브 · 안내 |
-| v0.6 `path=main&step=Mnn` · `path=side&step=SQnn-k` · v0.5 `scene=&screen=` | 원고 `이전 주소 대응` 표로 이동, `lens`는 그 단위를 담은 첫 관점. 안내는 표의 `안내` 종류(이동·일부 이동·보관). 보관은 허브 + 보관 안내 |
-| v0.6 `hub=main/side/lab` · `axis=git` (하나) · `axis=git,ai` (여럿) | 허브 · `axis` 하나면 그 관점, 여럿이면 전체 · 안내 |
-| Lab `from`이 옛 ID(`M10`·`SQ03-5`·`S4-6`) | 대응 표로 바꾼 ID를 출발점으로 · Lab 화면은 그대로 |
-| Lab `lens`가 목록에 없는 Lab | 전체 기준 · 정규화 안내 |
-| 용어사전 복귀 값 오류 | 용어 화면은 그대로, 복귀 링크 없음 |
+| 모르는 키 | 화면 유지, 그 키만 버림 · 안내 |
+| v0.6 `path=main&step=Mnn` · `path=side&step=SQnn-k` · v0.5 `scene=&screen=` · `scene`만(그 Scene 첫 화면) | 원고 `이전 주소 대응` 표로 바꾼 뒤 정규 주소. 안내는 표의 `안내` 종류(이동 · 보관 내용 일부 이동 · 보관). 보관은 허브 + 보관 안내 |
+| 이전 주소 안의 `ret`·`from-lab` | `ret`은 같은 표로 변환(보관 대상·자기 자신이면 버림), `from-lab`은 Lab ID면 유지 |
+| v0.6 `hub=main/side/lab` · `axis=git` · `axis=git,ai` | 허브 · `axis` 하나면 그 관점, 여럿이면 전체 · 안내 |
+| Lab `from`·`ret`이 이전 ID(`M10`·`SQ03-5`·`S4-6`) | 같은 표로 변환. 보관 대상이면 Lab은 그대로 두고 복귀 링크 없이 안내 |
+| 이전 용어 복귀 값(v0.6 `b32-lab=07:SQ03-5:M10` 형식) | 지원하지 않음. 용어 화면은 그대로, 복귀 링크 없음. `b32-story`는 스토리 쿼리이므로 위 해석기로 변환 |
+
+`S4-1`(REST·HTTPS)은 `api-request`로 이동하며, REST 정의는 그 화면의 범위 칩이 Side B로 안내합니다.
 
 ## 11. 구현 범위와 격리 (Codex 인수인계)
 
@@ -471,7 +503,11 @@ v0.5 `LearningIndexLayout`(PC 고정 열 · 1240–1439px에서 P와 함께면 �
 
 ### 11.2 최소 수정만 허용 (기본 동작 보존, 회귀 테스트로 확인)
 
-`reviewMode.ts`(모드 상수) · `App.tsx`(v0.7 lazy 분기를 v0.6 앞에) · `vite.config.ts`(v0.7 build 검증 분기) · `B32LearningReturn.tsx`(v0.7 lazy 분기) · `B32Lab.tsx`(관점별 목록·링크를 주입하는 **선택형** 슬롯이 꼭 필요할 때만) · `B32Story.tsx`(선택형 슬롯이 필요할 때만; 기존 기본값을 바꾸지 않음) · 공유 표현 조각을 export만 추가.
+`reviewMode.ts`(모드 상수) · `App.tsx`(v0.7 Story·Lab lazy 분기를 v0.6 앞에) · `vite.config.ts`(v0.7 build 검증 분기. Node에서 읽는 순수 검사와 원시 파일 입력만, React·`?raw` 런타임 진입점을 끌어오지 않음) · `B32LearningReturn.tsx`(v0.7 lazy 분기. 잘못된 v0.7 토큰이 기존 판의 복귀 처리로 넘어가지 않게) · 공유 표현 조각·순수 데이터의 **export 추가**.
+
+- **Lab** (B-0 P3): `B32Lab.tsx`에 v0.7일 때만 쓰는 선택형 입력 — 정렬된 Lab 목록(현재 관점), 내부 href 생성기(목차·결과 인덱스·상세 머리·GNB·상태 카드·준비 Lab·이전·다음·잘못된 ID 복귀), 결과 행 용어 토큰. `B32LabMarkdown.tsx`에 v0.7일 때만 쓰는 **링크 재작성** 선택형 입력(`#lab-NN`·`#실습-정리`·내부 앵커를 생성기에 위임). 본문 글·명령·복사·비용 표시는 그대로. 입력이 없으면 기존 동작과 완전히 같아야 함.
+- **Story** (B-0 P3): v0.7은 **전용 마크업**으로 §8.2 순서를 만들고, `PresentationSurface`·`LearningFocusNav`·`LearningIndexLayout`과 P·키보드 동작 조각만 공유합니다(필요하면 작은 훅으로 export). `B32Story.tsx`의 기본 구조는 바꾸지 않습니다. 인덱스에서 Main 뒤에 Side·Practice를 놓기 위해 `scenes`와 `content.footer`를 씁니다(`content.related`는 Main보다 먼저 렌더됨).
+- `B32Figure`의 v0.3 SVG 자산을 쓰기 위해 `b32IntegratedReview`에 v0.7을 포함하거나 v0.7 전용 동등 로더를 둡니다. 공유 코드에서 v0.7 원고·시각화·CSS로 가는 무조건 import를 만들지 않습니다.
 
 ### 11.3 금지
 
@@ -488,7 +524,7 @@ v0.5 `LearningIndexLayout`(PC 고정 열 · 1240–1439px에서 P와 함께면 �
 | 범위 | 확인 |
 | --- | --- |
 | 단위 (Vitest) | §9 빌드 검증 8종 · 관점 경로 계산(N·n/N·시작·이전·다음·인덱스) · 관련 링크 필터 · §10 주소 해석 표 전부(canonical·안내 유무) · 이전 주소 대응 전부 · I13 11행 · 허브 정적 렌더(관점 4개의 질문·목록 개수) |
-| Playwright v0.7 | 허브 관점 전환 → 질문·Main/Side/Practice 목록·시작 위치 변경 · 관점 4개를 처음부터 끝까지 다음으로 이동하며 `n / N`·h1(관점 질문) 확인 · You Are Here 방향(`git-result` git→python, `api-request` python→ai, `response-extract`·`http-response` ai→python, `validate-exit` verify 구획, `human-judgment` draft 노드) · 슬라이드 안 `[role=tablist]` 0 · 시각화 안 자체 이전·다음 0 · 새로고침·뒤로 가기 후 관점 유지 · Main → Side → 복귀, Main → Lab → 복귀(관점 유지), Lab → 용어 → Lab · 이전 주소 대응 표본(M10·SQ03-4·SQ05-2·S4-6·`axis=git`) · `validate-exit` 시나리오 ② 종료 코드 1 · `rest-3` 가상 요청(PATCH·DELETE 두 번) · 외부 호스트 요청 0 · 1280×720·1440×900·390×844 × Dark/Light 캡처, 가로 넘침 0, 축 검사(키보드로 관점 선택·P·인덱스) |
+| Playwright v0.7 | 허브 관점 전환 → 질문·Main/Side/Practice 목록·시작 위치 변경 · 관점 4개를 처음부터 끝까지 다음으로 이동하며 `n / N`·h1(관점 질문) 확인 · You Are Here 방향(`git-result` git→python, `api-request` python→ai, `response-extract`·`http-response` ai→python, `validate-exit` verify 구획, `human-judgment` draft 노드) · 슬라이드 안 `[role=tablist]` 0 · 시각화 안 자체 이전·다음 0 · 새로고침·뒤로 가기 후 관점 유지 · Main → Side → 복귀, Main → Lab → 복귀(관점 유지), Lab → 용어 → Lab · 이전 주소 대응 표본(M10·SQ03-4·SQ05-2·S4-6·`axis=git`) · `validate-exit` 시나리오 ② 종료 코드 1 · `rest-3` 가상 요청(PATCH·DELETE 두 번) · 외부 호스트 요청 0 · 1280×720·1440×900·390×844·360×740 × Dark/Light 캡처, 가로 넘침 0, 키보드(관점 선택·P·인덱스) · 모든 활성 화면에서 `[data-v07-visual]` 정확히 1개·`[role=tablist]` 0·`도식 보기 선택`/`도식 단계 이동` 0·시각화 안 이전·다음 0 · 대표 조작 전후에 `unit`/`side`·h1·`n / N` 유지 · P·인덱스 열고 닫아도 조작 상태 유지, 화면 이동 시 초기화 · §10.3 대표 왕복 · 목록 밖 Side·Lab 직접 진입 시 관점 유지 · 경로 밖 Main 직접 진입 시 관점 복구 안내 |
 | 회귀 | v0.6 30 · v0.5 20 · v0.4 29 · v0.3 16 · 기존 B3-2 69 · 전체 Vitest(기준 628/633, 실패 5 = `glossary_visual_contract` 기존) · `tsc` · 공개 빌드 · `b32-v07`·`b32-v06`·`b32-v05`·`b32-v04`·`b32-review` 빌드 · 다른 모드 산출물에 v0.7 원고 문자열·CSS·저장 키가 없음 · `mission:ui-check`(기존 실패 `all 21 card links introduce a mission`만) · 비밀값 검사 |
 
 Codex 샌드박스에서 서버·브라우저가 막히면(v0.6 기록: `listen EPERM`, Chromium 없음) Codex는 spec 작성과 `--list`까지, 실행·캡처는 Claude가 샌드박스 밖에서 `PLAYWRIGHT_CHANNEL=chrome`으로 합니다. 수집만 하고 통과로 보고하지 않습니다.
@@ -524,3 +560,20 @@ Codex 샌드박스에서 서버·브라우저가 막히면(v0.6 기록: `listen 
 | 민감정보 | PASS | 키·이메일·로컬 절대 경로 없음 |
 | 콘텐츠 독립 검토 | 미실시 | Claude↔Codex 교차 검토로 대신. GPT 독립 검토는 Owner 최종 게이트 |
 | 웹 통합·공개 승인 | 미검증 | Phase B–D |
+
+## 15. Phase B-0 협의 결과 (2026-11-30)
+
+[Codex 설계 검토](../../../reports/b32-learning-refine-v07/codex-design-review.md)의 문제 8건·질문 5건을 모두 반영했습니다. 이 절을 담은 커밋이 **웹 통합 기준 원고**입니다.
+
+| 번호 | 결정 | 반영 |
+| --- | --- | --- |
+| P1 · Q1 | 관점은 유지가 원칙. 목록 밖 Side·Lab은 관점 유지 + `직접 연 탐구`/`목록 밖 Lab` 표시. 관점 변경은 경로 밖 Main 직접 진입·이전 주소 변환에서만. 전체는 `lens` 생략으로 통일. 복구 후 `ret`·`from` 재검사. 미션 연결 링크는 현재 관점에 있을 때만 | §5.2 · §10.2 |
+| P2 · Q2 | 이동별 `ret`/`from` 표. Lab 이전·다음·목차는 `lens`만 유지. v0.7 `b32-lab` 토큰에 Lab/목차·행·정규 쿼리·허용 앵커 포함. 이전 `b32-lab` 형식은 지원 안 함(복귀 없음). 처리 순서와 `scene`만·이전 `ret` 변환 명시. Lab 예시의 자기 복귀 수정 | §10.1 · §10.3 · §10.5 |
+| P3 | `B32Lab` 선택형 목록·href·토큰 입력, `B32LabMarkdown` 링크 재작성 입력. Story는 v0.7 전용 마크업 + 공유 조각. 빌드 격리 조건 | §11.2 |
+| P4 · Q5 | 근거 대응은 B-0 자료 대조 표를 구현 기준으로. `git-ask`는 실행 순서를 주장하지 않음(표 순서). `validate-exit` ①·②는 `수업용 구성 시나리오`로 표시하고 층마다 근거 배지. `context`의 `+` 두 줄 명시. `finish_reason`은 S4-7 JSON에서 | §6.2 · 원고 `git-ask`·`context`·`validate-exit` |
+| P5 | Lab 07 = `commit` 1회, Lab 08 = Lab 07 COMMIT을 두고 `pr` 1회(건너뛰었으면 +1). `rest-5`의 GET은 교육용 예시 클라이언트에서만, B3-2는 다른 줄에 실제 POST 대상으로 | 원고 Practice · `rest-5` |
+| P6 | AST(GFM) 파싱, 필드 이름 정확 일치, 필수·선택 필드, Lab 제목, 설명 문단 허용, 위치·시각화 등록 목록 분리, R11 포함 | §9 |
+| P7 | `figure:` 12 · `sim:` 12 · SVG 2. `data-v07-visual` 표식과 금지 UI 단언, 조작 전후 위치 유지 | §6.1 · §12.1 |
+| P8 · Q4 | 위치 줄 높이 = 구조도+글자(1000px 이상 ≤ 96px), 좁은 폭은 구조도 ≤ 64px + 글자 한 줄. 첫 화면 비율 ≥ 0.6과 별도로 핵심 결과 노출. `validate-exit` 검사 목록은 P, `rest-3` 나란히/세로 쌓기. 360px 테스트 추가 | §7.1 · §8.2 · §12.1 |
+| Q3 | 목록 밖 준비·정리 Lab 링크는 관점 유지(목록 밖 Lab 표시). `stage-3` 원인 링크는 `stage`가 현재 관점 Side 목록에 있을 때만 | §5.2 |
+
