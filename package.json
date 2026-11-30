@@ -51,7 +51,8 @@
     "mission:ui-check": "node scripts/check_mission_ui.mjs",
     "dev:b32-review": "npm run data:build && vite --mode b32-review",
     "dev:b32-v04": "npm run data:build && vite --mode b32-v04",
-    "dev:b32-v05": "npm run data:build && vite --mode b32-v05"
+    "dev:b32-v05": "npm run data:build && vite --mode b32-v05",
+    "dev:b32-v06": "npm run data:build && vite --mode b32-v06 --port 4177 --strictPort"
   },
   "dependencies": {
     "react": "^19.0.0",

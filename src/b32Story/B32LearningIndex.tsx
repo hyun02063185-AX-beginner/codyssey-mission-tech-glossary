@@ -26,8 +26,8 @@ function widthMode() {
   return window.matchMedia(railQuery).matches ? 'rail' : 'desktop';
 }
 
-function readPinned() {
-  try { return localStorage.getItem(learningIndexKey) === 'open'; } catch { return false; }
+function readPinned(storageKey: string) {
+  try { return localStorage.getItem(storageKey) === 'open'; } catch { return false; }
 }
 
 function SceneDetails({ scene, showQuestion = true }: { scene: LearningScene; showQuestion?: boolean }) {
@@ -42,12 +42,25 @@ function SceneDetails({ scene, showQuestion = true }: { scene: LearningScene; sh
   </>;
 }
 
-function ScreenLinks({ scene, currentId }: { scene: LearningScene; currentId?: string }) {
+type IndexContent = {
+  storageKey: string;
+  summary: ReactNode;
+  related?: ReactNode;
+  footer: ReactNode;
+  groupLabel?: (scene: LearningScene) => string;
+  groupDetails?: boolean;
+  screenMeta?: (id: string) => ReactNode;
+};
+
+function ScreenLinks({ scene, currentId, screenMeta }: {
+  scene: LearningScene; currentId?: string; screenMeta?: IndexContent['screenMeta'];
+}) {
   return <ol className="b32-index-screen-list">
     {scene.screens.map(screen => <li key={screen.id}>
       <Link to={screen.href} aria-current={screen.id === currentId ? 'page' : undefined}>
         <span>{screen.id} · {screen.title}</span>
         {screen.id === currentId && <strong>현재 화면</strong>}
+        {screenMeta?.(screen.id)}
       </Link>
     </li>)}
   </ol>;
@@ -119,13 +132,14 @@ export function LearningIndexTrigger() {
     aria-haspopup={controls.mobile ? 'dialog' : undefined} onClick={controls.toggle}>학습 인덱스</button>;
 }
 
-function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, titleRef }: {
+function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, titleRef, content }: {
   scenes: readonly LearningScene[];
   current: LearningPosition;
   expanded: ReadonlySet<string>;
   setExpanded: (next: Set<string>) => void;
   close: () => void;
   visible: boolean;
+  content?: IndexContent;
   titleRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
@@ -151,7 +165,7 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
     }
   }
 
-  const allExpanded = expanded.size === scenes.length;
+  const allExpanded = scenes.every(scene => expanded.has(scene.id));
   return <nav className="b32-index-panel" aria-label="학습 인덱스" onKeyDown={onKeyDown}>
     <div className="b32-index-head">
       <h2 id={indexHeadingId} ref={titleRef} tabIndex={-1}>학습 인덱스</h2>
@@ -161,9 +175,10 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
         </button>
         <button type="button" onClick={close}>닫기</button>
       </div>
-      <p>지금 Scene {current.scene.id} · {current.scene.perspective} · 화면 {current.withinScene} / {current.scene.screens.length} · 전체 {current.overall} / {current.total}</p>
+      {content ? content.summary : <p>지금 Scene {current.scene.id} · {current.scene.perspective} · 화면 {current.withinScene} / {current.scene.screens.length} · 전체 {current.overall} / {current.total}</p>}
     </div>
     <div className="b32-index-scroll" ref={scroll}>
+      {content?.related}
       <ol className="b32-index-scenes">
         {scenes.map(scene => {
           const isOpen = expanded.has(scene.id);
@@ -177,31 +192,33 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
                 else next.add(scene.id);
                 setExpanded(next);
               }}>
-              <span>Scene {scene.id} · {scene.perspective}</span>
+              <span>{content?.groupLabel?.(scene) ?? `Scene ${scene.id} · ${scene.perspective}`}</span>
               <strong>{scene.title}</strong>
               <span>화면 {scene.screens.length}개 {isCurrent && <strong>· 지금 여기</strong>}</span>
             </button>
             <div id={id} hidden={!isOpen} className="b32-index-scene-content">
-              <SceneDetails scene={scene}/>
-              <ScreenLinks scene={scene} currentId={current.id}/>
+              {content?.groupDetails !== false && <SceneDetails scene={scene}/>}
+              <ScreenLinks scene={scene} currentId={current.id} screenMeta={content?.screenMeta}/>
             </div>
           </li>;
         })}
       </ol>
-      <Link className="b32-index-intro-link" to={storyPath}>강의 소개와 학습 로드맵</Link>
+      {content ? content.footer : <Link className="b32-index-intro-link" to={storyPath}>강의 소개와 학습 로드맵</Link>}
     </div>
   </nav>;
 }
 
-export function LearningIndexLayout({ scenes, current, explanationOpen, children }: {
+export function LearningIndexLayout({ scenes, current, explanationOpen, children, content }: {
   scenes: readonly LearningScene[];
   current: LearningPosition;
   explanationOpen: boolean;
+  content?: IndexContent;
   children: ReactNode;
 }) {
   const mode = useSyncExternalStore(subscribeWidth, widthMode, () => 'desktop' as const);
   const { key: locationKey } = useLocation();
-  const [pinned, setPinned] = useState(readPinned);
+  const storageKey = content?.storageKey ?? learningIndexKey;
+  const [pinned, setPinned] = useState(() => readPinned(storageKey));
   const [drawerKey, setDrawerKey] = useState<string>();
   const [overlay, setOverlay] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>();
@@ -249,7 +266,7 @@ export function LearningIndexLayout({ scenes, current, explanationOpen, children
 
   function savePinned(open: boolean) {
     setPinned(open);
-    try { localStorage.setItem(learningIndexKey, open ? 'open' : 'closed'); } catch { /* Keep the current view usable. */ }
+    try { localStorage.setItem(storageKey, open ? 'open' : 'closed'); } catch { /* Keep the current view usable. */ }
   }
 
   function close() {
@@ -296,7 +313,7 @@ export function LearningIndexLayout({ scenes, current, explanationOpen, children
   }
 
   const panel = <IndexPanel scenes={scenes} current={current} expanded={displayedScenes} setExpanded={setExpanded}
-    close={close} titleRef={titleRef} visible={mobile ? drawerOpen : panelVisible}/>;
+    close={close} content={content} titleRef={titleRef} visible={mobile ? drawerOpen : panelVisible}/>;
   return <IndexContext.Provider value={{ trigger, open: mobile ? drawerOpen : desktopOpen, mobile, toggle }}>
     <div className="b32-index-layout" data-index={desktopOpen ? (rail ? 'rail' : 'column') : 'closed'}
       data-index-overlay={rail && panelVisible || undefined}>
@@ -313,7 +330,7 @@ export function LearningIndexLayout({ scenes, current, explanationOpen, children
                 else { focusTitle.current = true; setOverlay(true); }
               }}><span className="b32-index-rail-icon" aria-hidden="true">»</span></button>
             <ol>{scenes.map(scene => <li key={scene.id}><Link to={scene.screens[0].href}
-              aria-label={`Scene ${scene.id} · ${scene.perspective}`}
+              aria-label={content?.groupLabel?.(scene) ?? `Scene ${scene.id} · ${scene.perspective}`}
               aria-current={scene.id === sceneId ? 'step' : undefined}>{scene.id}</Link></li>)}</ol>
           </nav>}
           <div id="b32-index-full" className="b32-index-full" hidden={!panelVisible}>{panel}</div>

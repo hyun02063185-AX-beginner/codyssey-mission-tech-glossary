@@ -14,14 +14,19 @@ const indexNavigation: IndexNavigation = {
   position: index => <LearningPositionStrip scenes={learningScenes} current={learningPositions[index]}/>,
 };
 
+type Original = typeof lessonV05.screens[number];
+type Illustration = Extract<Original['figure'], { kind: 'interactive' }>;
+
+export function renderDiagramV05(id: Illustration['id'], initial: string, screen: Original) {
+  if (id === 'I4') return <CaptureV05 initial={initial} output={screen.result!.output}/>;
+  if (id === 'I5' && initial === 'git-cases') return <GitCasesV05 output={screen.result!.output}/>;
+  if (id === 'I11') return <TemperatureV05 initial={initial} table={screen.table!}/>;
+  if (id === 'I12') return <B32MaxTokensV05/>;
+  return <B32IntegratedFigures id={id} initial={initial}/>;
+}
+
 export default function B32StoryV05() {
   return <IntegratedStoryView lesson={lessonV05}
     roadmap={<LearningRoadmap scenes={learningScenes} description={lessonV05.intro.roadmap}/>}
-    indexNavigation={indexNavigation} renderDiagram={(id, initial, screen) => {
-      if (id === 'I4') return <CaptureV05 initial={initial} output={screen.result!.output}/>;
-      if (id === 'I5' && initial === 'git-cases') return <GitCasesV05 output={screen.result!.output}/>;
-      if (id === 'I11') return <TemperatureV05 initial={initial} table={screen.table!}/>;
-      if (id === 'I12') return <B32MaxTokensV05/>;
-      return <B32IntegratedFigures id={id} initial={initial}/>;
-    }}/>;
+    indexNavigation={indexNavigation} renderDiagram={renderDiagramV05}/>;
 }

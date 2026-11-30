@@ -6,8 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · Phase B-0 협의 완료 직후 (Claude) |
-| 현재 단계 | **Phase B-0 완료 → Phase B(Codex 구현) 시작** |
+| 갱신 | 2026-11-30 · Phase B 구현 완료 · Phase C 1회차 검토 전달 (Claude) |
+| 현재 단계 | **Phase C 1회차: Codex가 [claude-review-1.md](claude-review-1.md) R1–R9·F1–F7 수정 중** |
 | 게이트 | 진행 중 (`READY_FOR_OWNER_PUSH_AND_REVIEW` 아님) |
 | 브랜치 | `feature/b32-learning-hub-v06` |
 | 기준 커밋 (Base) | `ce5d4eb261dde736116f4951f75eec2fac383615` (`feature/b32-learning-index-v05`, v0.5 구현) |
@@ -40,13 +40,12 @@
 | --- | --- | --- | --- | --- |
 | A 설계·콘텐츠 | Claude | **완료** | 이 체크포인트 | 원고 자체 검증: 단계 15·25·9, 참조 오류 0, 원본 33/33 참조, I1–I12 재사용, §12 대비 추가 3곳(S2-4·S3-2 Main 원본, S3-5 Lab02) |
 | B-0 설계 검토 | Codex → Claude 협의 | **완료** | 이 체크포인트 | 문제 8 · 질문 3 모두 반영([검토](codex-design-review.md), [협의 결과](../../content/mission-stories/main-m06/handover-v0.6.md#8-진행-절차와-상태-기록)). 웹 통합 기준 원고 = 이 커밋 |
-| B 구현 | Codex | 대기 | — | |
-| C 교차 검토 (최대 2회 추가 수정) | Claude ↔ Codex | 대기 | — | |
+| B 구현 | Codex | **완료** | 이 체크포인트 | 샌드박스 Vitest 627/632(실패 5 = 기존) · spec 28개. Claude 실행 v0.6 Playwright 20 통과 · 7 실패 · 1 스킵([run1](playwright-logs/run1-v06.log)) |
+| C 교차 검토 (최대 2회 추가 수정) | Claude ↔ Codex | **1회차 진행** | — | 교육 중점 3개 PASS, 수정 요청 R1–R9 + 실패 F1–F7 |
 | D 최종 QA·최종 커밋 | Codex → Claude | 대기 | — | |
 
 ## 남은 작업
 
-2. **B** Codex 구현(허브·Main/Side 덱·전체 경로·인덱스·작은 구조도·Practice 머리·URL/복귀·I13·테스트·spec).
 3. **C** Claude가 실제 화면 검토(허브가 시각화 우선인지, Main만으로 목표 5개, Side 이야기 연결) → `claude-review-1.md` → Codex 수정(최대 2회).
 4. **D** Codex 샌드박스 검증 + Claude 샌드박스 밖 Playwright·회귀·캡처 → `README.md` 최종 보고(지시서 §19 항목) → 최종 로컬 커밋 → 이 문서 완료 상태로 갱신.
 
@@ -76,6 +75,8 @@ herdr agent read codex-v06 --source visible --lines 20   # 화면 아래 'GPT-6.
 **샌드박스 제한** Codex 샌드박스는 로컬 서버 `listen EPERM`, Chromium 실행 실패(번들 headless 없음, Chrome `SIGABRT`)로 Playwright 시나리오를 돌리지 못합니다. Codex는 spec 작성과 `--list`까지, 실행·캡처는 Claude가 샌드박스 밖에서 합니다.
 
 ## 테스트 결과
+
+- Phase C 1회차 전 회귀(Claude, Chrome): v0.5 19 통과 + 1 스킵(캡처 전용) · v0.4 29/29 · v0.3 16/16 · 기존 B3-2 69/69 ([logs](playwright-logs/)).
 
 - 브라우저 실행 환경(이 PC): 번들 Playwright 브라우저 캐시가 없어 **`PLAYWRIGHT_CHANNEL=chrome`**(설치된 Chrome 157)로 실행합니다. Claude가 샌드박스 밖에서 headless 기동을 확인했습니다.
 

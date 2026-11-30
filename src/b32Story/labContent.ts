@@ -100,7 +100,7 @@ export const labs = labIds.map((id, index) => {
     throw new Error(`B3-2 Lab ${id} 원고 구성 오류`);
   }
   return {
-    id, title: reviewTitles[id] ?? title, meta: meta.replace(/^> ?/gm, ''), cost: cost.replace(/^> ?/gm, ''),
+    id, originalTitle: title, title: reviewTitles[id] ?? title, meta: meta.replace(/^> ?/gm, ''), cost: cost.replace(/^> ?/gm, ''),
     minutes, optionalMinutes, calls, startState, key, terms,
     purpose: md(core.slice(0, 1)).replace(/^\*\*목적\*\* /, ''), conditions: md(conditions),
     questions: md(core.slice(question, command)), commands: md(core.slice(command, observe)),

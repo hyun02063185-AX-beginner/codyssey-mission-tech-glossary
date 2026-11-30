@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { defaultUrlTransform } from 'react-markdown';
 import Markdown from './B32MarkdownV04';
 import { Link } from 'react-router-dom';
-import B32Story, { type IndexNavigation } from './B32Story';
+import B32Story, { type IndexNavigation, type DeckNavigation } from './B32Story';
 import B32Figure from './B32Figure';
 import B32LabMarkdown, { CodeBlock } from './B32LabMarkdown';
 import B32IntegratedFigures from './B32IntegratedFigures';
@@ -16,25 +16,27 @@ import './b32Integrated.css';
 
 const labTarget = /^lab:(0[1-9])$/;
 
-function ReferenceLink({ href, screen, children }: { href: string; screen: string; children: ReactNode }) {
+type LabLink = (lab: string) => string;
+
+function ReferenceLink({ href, screen, children, labLink }: { href: string; screen: string; children: ReactNode; labLink?: LabLink }) {
   const lab = labTarget.exec(href)?.[1];
-  return lab ? <Link to={labHref(lab, screen)}>{children}</Link>
+  return lab ? <Link to={labLink?.(lab) ?? labHref(lab, screen)}>{children}</Link>
     : <a href={href} target="_blank" rel="noreferrer">{children} ↗</a>;
 }
 
-function references(items: StoryReference[], screen: string) {
-  return items.map(({ href, label }) => <ReferenceLink key={`${href}:${label}`} href={href} screen={screen}>{label}</ReferenceLink>);
+export function references(items: StoryReference[], screen: string, labLink?: LabLink) {
+  return items.map(({ href, label }) => <ReferenceLink key={`${href}:${label}`} href={href} screen={screen} labLink={labLink}>{label}</ReferenceLink>);
 }
 
-function explanation(screen: Pick<IntegratedScreen, 'id' | 'explanation'>, referenceSource: string) {
+export function explanation(screen: Pick<IntegratedScreen, 'id' | 'explanation'>, referenceSource: string, labLink?: LabLink) {
   return <Markdown
     urlTransform={url => labTarget.test(url) ? url : defaultUrlTransform(url)}
-    components={{ a: ({ href, children }) => href ? <ReferenceLink href={href} screen={screen.id}>{children}</ReferenceLink> : <>{children}</> }}>
+    components={{ a: ({ href, children }) => href ? <ReferenceLink href={href} screen={screen.id} labLink={labLink}>{children}</ReferenceLink> : <>{children}</> }}>
     {`${screen.explanation}\n\n${referenceSource}`}
   </Markdown>;
 }
 
-function header(screen: Pick<IntegratedScreen, 'question' | 'badges'>) {
+export function header(screen: Pick<IntegratedScreen, 'question' | 'badges'>) {
   return <>
     <Markdown components={{ p: ({ children }) => <p className="b32-integrated-question">{children}</p> }}>{screen.question}</Markdown>
     <ul className="b32-integrated-badges" aria-label="화면 근거">
@@ -43,37 +45,58 @@ function header(screen: Pick<IntegratedScreen, 'question' | 'badges'>) {
   </>;
 }
 
-function body<Id extends string>(screen: EditionLesson<Id>['screens'][number],
-  renderDiagram: (id: Id, initial: string, screen: EditionLesson<Id>['screens'][number]) => ReactNode) {
-  const { figure, table, practice, result, observation } = screen;
+type EditionScreen<Id extends string> = EditionLesson<Id>['screens'][number];
+type DiagramRenderer<Id extends string> = (id: Id, initial: string, screen: EditionScreen<Id>) => ReactNode;
+
+export function originalFigure<Id extends string>(screen: EditionScreen<Id>, renderDiagram: DiagramRenderer<Id>) {
+  const { figure } = screen;
+  if (figure.kind === 'svg') return <B32Figure {...figureSources(figure)}/>;
+  if (figure.kind === 'interactive') return renderDiagram(figure.id, figure.state, screen);
+}
+
+export function originalTable(table: string) {
+  return <B32LabMarkdown integrated text={table}/>;
+}
+
+export function originalPractice(practice: NonNullable<IntegratedScreen['practice']>) {
   return <>
-    {figure.kind === 'svg' && <B32Figure {...figureSources(figure)}/>}
-    {figure.kind === 'interactive' && renderDiagram(figure.id, figure.state, screen)}
-    {table && <B32LabMarkdown integrated text={table}/>}
+    <h2>함께 실습</h2><Markdown>{practice.title}</Markdown>
+    <CodeBlock text={practice.command} kind="bash" record="" sends={false} politeCopyFeedback/>
+    {practice.notes && <Markdown>{practice.notes}</Markdown>}
+  </>;
+}
+
+export function originalResult(result: NonNullable<IntegratedScreen['result']>) {
+  return <CodeBlock text={result.output} kind="text" record={`실습 결과 · ${result.badge}`} sends={false}/>;
+}
+
+function body<Id extends string>(screen: EditionScreen<Id>, renderDiagram: DiagramRenderer<Id>) {
+  const { table, practice, result, observation } = screen;
+  return <>
+    {originalFigure(screen, renderDiagram)}
+    {table && originalTable(table)}
     {(practice || result || observation) && <section className="b32-integrated-practice" aria-label={practice ? '함께 실습' : '실습 결과'}>
-      {practice && <>
-        <h2>함께 실습</h2><Markdown>{practice.title}</Markdown>
-        <CodeBlock text={practice.command} kind="bash" record="" sends={false} politeCopyFeedback/>
-        {practice.notes && <Markdown>{practice.notes}</Markdown>}
-      </>}
-      {result && <CodeBlock text={result.output} kind="text" record={`실습 결과 · ${result.badge}`} sends={false}/>}
+      {practice && originalPractice(practice)}
+      {result && originalResult(result)}
       {observation && <div><h3>관찰 질문</h3><Markdown>{observation}</Markdown></div>}
     </section>}
   </>;
 }
 
-export function IntegratedStoryView<Id extends string>({ lesson, renderDiagram, roadmap, indexNavigation }: {
+export function IntegratedStoryView<Id extends string>({ lesson, renderDiagram, roadmap, indexNavigation, deck, labLink }: {
   lesson: EditionLesson<Id>;
   renderDiagram: (id: Id, initial: string, screen: EditionLesson<Id>['screens'][number]) => ReactNode;
   roadmap?: ReactNode;
   indexNavigation?: IndexNavigation;
+  deck?: DeckNavigation;
+  labLink?: LabLink;
 }) {
-  return <B32Story
+  return <B32Story deck={deck}
     integrated={{
       lesson, header, indexNavigation,
       body: screen => body(screen, renderDiagram),
-      explanation: screen => explanation(screen, lesson.referenceSource),
-      guides: screen => references(screen.explanationGuides, screen.id),
+      explanation: screen => explanation(screen, lesson.referenceSource, labLink),
+      guides: screen => references(screen.explanationGuides, screen.id, labLink),
       introActions: <>{roadmap}<nav className="b32-integrated-entry" aria-label="실습 자료">
         <Link to={labPath}>Lab 목차</Link>
         <Link to={`${labPath}#결과로-찾아보기`}>결과로 찾아보기</Link>

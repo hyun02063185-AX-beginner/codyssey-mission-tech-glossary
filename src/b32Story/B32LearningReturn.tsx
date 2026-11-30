@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { readStoryState, type ScreenAddress } from './content';
-import { b32Integrated, b32Review, b32V05, labPath } from './reviewMode';
+import { b32Integrated, b32Review, b32V05, b32V06, labPath } from './reviewMode';
 import '../b61Story/storyReturn.css';
 
+const QuestReturn = b32V06 ? lazy(() => import('./B32LearningReturnV06')) : null;
 const IntegratedReturn = b32V05 ? lazy(async () => {
   const { lessonV05 } = await import('./lessonV05');
   return { default: () => <LearningReturn screens={lessonV05.screens}/> };
@@ -16,6 +17,9 @@ export default function B32LearningReturn() {
   const { pathname, search } = useLocation();
   if (!/^\/terms\/[a-z0-9-]+$/.test(pathname)) return null;
   const params = new URLSearchParams(search);
+  if (QuestReturn && (params.has('b32-story') || params.has('b32-lab'))) {
+    return <Suspense fallback={null}><QuestReturn/></Suspense>;
+  }
   if (IntegratedReturn && (params.has('b32-story') || params.has('b32-lab'))) {
     return <Suspense fallback={null}><IntegratedReturn/></Suspense>;
   }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
@@ -57,8 +57,18 @@ function ResultIndex({ integrated }: { integrated: boolean }) {
   </section>;
 }
 
-function LabIndex({ integrated }: { integrated: boolean }) {
+export type LabEdition = {
+  indexHeader: ReactNode;
+  practiceHeader: (id: string) => ReactNode;
+  returnHref?: string;
+  returnId?: string;
+  anchorHref: (hash: string) => string;
+  termValue: (id: string) => string;
+};
+
+function LabIndex({ integrated, edition }: { integrated: boolean; edition?: LabEdition }) {
   return <>
+    {edition?.indexHeader}
     <header className="b32-lab-heading">
       <p className="b32-lab-kicker">B3-2 · 따라 하기 실습</p>
       <h1 tabIndex={-1}>실습 목차</h1>
@@ -123,12 +133,12 @@ function LabCommands({ commands, id }: { commands: string; id: string }) {
   return mobile ? <LabDetails label="PC에서 실습 · 실행 명령">{content}</LabDetails> : content;
 }
 
-function LabLesson({ lab, origin, hash, integratedScreens }: {
-  lab: typeof labs[number]; origin: string; hash: string; integratedScreens?: readonly ScreenAddress[];
+function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
+  lab: typeof labs[number]; origin: string; hash: string; integratedScreens?: readonly ScreenAddress[]; edition?: LabEdition;
 }) {
   const { id } = lab;
   const trip = integratedScreens ? undefined : tripFor(origin, id);
-  const integratedReturn = integratedScreens && integratedStoryFor(origin, id, integratedScreens);
+  const integratedReturn = edition ? edition.returnHref : integratedScreens && integratedStoryFor(origin, id, integratedScreens);
   const index = labs.indexOf(lab);
   const prev = labs[index - 1];
   const next = labs[index + 1];
@@ -136,12 +146,13 @@ function LabLesson({ lab, origin, hash, integratedScreens }: {
   return <>
     <header className="b32-lab-heading">
       <nav className="b32-lab-heading-links" aria-label="실습 탐색">
-        {integratedScreens ? integratedReturn && <Link className="b32-lab-back" to={integratedReturn}>← 스토리 {origin}으로 돌아가기</Link>
+        {integratedScreens ? integratedReturn && <Link className="b32-lab-back" to={integratedReturn}>← {edition ? edition.returnId : `스토리 ${origin}`}으로 돌아가기</Link>
           : <Link className="b32-lab-back" to={storyFor(origin, id)}>← {returnLabel}로 돌아가기</Link>}
         <Link to={labPath}>Lab 목차</Link>
       </nav>
       <p className="b32-lab-kicker">B3-2 · Lab {id}</p>
       <h1 tabIndex={-1}>{lab.title}</h1>
+      {edition?.practiceHeader(id)}
       <B32LabMarkdown text={lab.purpose}/>
       <div className="b32-lab-meta"><B32LabMarkdown text={lab.meta}/></div>
       {lab.cost && <div className="b32-lab-cost"><B32LabMarkdown text={lab.cost}/></div>}
@@ -149,8 +160,9 @@ function LabLesson({ lab, origin, hash, integratedScreens }: {
         <p><strong>시작 조건</strong> <B32LabMarkdown inline text={lab.startState}/></p>}
       <nav className="b32-lab-mini-links" aria-label="관련 스토리와 실습 자료">
         <Link to={`${labPath}${startStateHash}`}>실습 상태 카드</Link>
-        <Link to="#results">실행 기록 보기</Link>
-        <Link to="#c">문제 해결 바로가기</Link>
+        <Link to={edition?.anchorHref('#results') ?? '#results'}>실행 기록 보기</Link>
+        {edition && <Link to={edition.anchorHref('#b')}>추가 탐구 바로가기</Link>}
+        <Link to={edition?.anchorHref('#c') ?? '#c'}>문제 해결 바로가기</Link>
         {!['01', '02', '03'].includes(id) && <Link to={labHref('01')}>연습 저장소 준비</Link>}
         {!integratedScreens && linkedScreens(id, origin).map(screen =>
           <Link key={screen} to={storyFor(screen, id)}>{screen === 'intro' ? '강의 소개' : `스토리 ${screen}`}</Link>)}
@@ -181,7 +193,7 @@ function LabLesson({ lab, origin, hash, integratedScreens }: {
       <h2>실습 정리</h2><B32LabMarkdown text={cleanup}/>
       <LabDetails label="선택 · 실습 폴더 정리 (강사 안내 시)"><B32LabMarkdown text={optionalCleanup}/></LabDetails>
     </section>}
-    <section><h2>관련 용어</h2><TermLinks terms={lab.terms} back={`${id}:${origin}`}/></section>
+    <section><h2>관련 용어</h2><TermLinks terms={lab.terms} back={edition?.termValue(id) ?? `${id}:${origin}`}/></section>
     <nav className="b32-lab-bottom b32-lab-mini-links" aria-label="Lab 둘러보기">
       {prev && <Link to={labHref(prev.id)}>← Lab {prev.id} · {prev.title}</Link>}
       <Link to={labPath}>Lab 목차</Link>
@@ -190,7 +202,7 @@ function LabLesson({ lab, origin, hash, integratedScreens }: {
   </>;
 }
 
-export default function B32Lab({ integratedScreens }: { integratedScreens?: readonly ScreenAddress[] }) {
+export default function B32Lab({ integratedScreens, edition }: { integratedScreens?: readonly ScreenAddress[]; edition?: LabEdition }) {
   const { labId } = useParams();
   const { hash, search, key } = useLocation();
   const lab = getLab(labId);
@@ -220,10 +232,10 @@ export default function B32Lab({ integratedScreens }: { integratedScreens?: read
         <PresentationThemeSelector/>
       </LearningFocusNav>
       <main className="b32-lab-page" ref={article} key={labId ?? 'index'}>
-        {lab ? <LabLesson lab={lab} origin={origin} hash={hash} integratedScreens={integratedScreens}/> : labId ? <>
+        {lab ? <LabLesson lab={lab} origin={origin} hash={hash} integratedScreens={integratedScreens} edition={edition}/> : labId ? <>
           <h1 tabIndex={-1}>Lab을 찾을 수 없습니다</h1>
           <Link to={labPath}>9개 Lab 목차 보기</Link>
-        </> : <LabIndex integrated={Boolean(integratedScreens)}/>}
+        </> : <LabIndex integrated={Boolean(integratedScreens)} edition={edition}/>}
       </main>
     </div>
   </PresentationSurface>;

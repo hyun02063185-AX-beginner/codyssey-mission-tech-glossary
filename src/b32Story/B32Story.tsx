@@ -33,19 +33,36 @@ export type IndexNavigation = {
   position: (index: number) => ReactNode;
 };
 
-type IntegratedPresentation<Id extends string> = {
-  lesson: EditionLesson<Id>;
+type EditionScreen = EditionLesson<string>['screens'][number];
+type DeckScreen = Pick<EditionScreen, 'id' | 'scene' | 'title' | 'caption' | 'message' | 'technology'
+  | 'question' | 'check' | 'wrapUp' | 'terms' | 'explanation' | 'explanationGuides'>;
+
+type IntegratedPresentation<Screen extends DeckScreen> = {
+  lesson: Pick<EditionLesson<string>, 'intro' | 'scenes'> & { screens: readonly Screen[] };
   introActions: ReactNode;
   introOrientation: ReactNode;
-  header: (screen: EditionLesson<Id>['screens'][number]) => ReactNode;
-  body: (screen: EditionLesson<Id>['screens'][number]) => ReactNode;
-  explanation: (screen: EditionLesson<Id>['screens'][number]) => ReactNode;
-  guides: (screen: EditionLesson<Id>['screens'][number]) => ReactNode;
+  header: (screen: Screen) => ReactNode;
+  body: (screen: Screen) => ReactNode;
+  explanation: (screen: Screen) => ReactNode;
+  guides: (screen: Screen) => ReactNode;
   indexNavigation?: IndexNavigation;
 };
 
-type ReviewOptions<Id extends string> = {
-  integrated?: IntegratedPresentation<Id>;
+export type DeckNavigation = {
+  state: { overview: false; index: number; canonical: string; notice: string; returnId?: string };
+  href: (index: number) => string;
+  latestMove: (offset: -1 | 1) => string | undefined;
+  dismissReturnHref: string;
+  termHref: (id: string) => string;
+  select?: { label: string; options: { label: string; index: number }[] };
+  extraHeader?: ReactNode;
+  extraReview?: ReactNode;
+  hideCaption?: boolean;
+};
+
+type ReviewOptions<Screen extends DeckScreen> = {
+  deck?: DeckNavigation;
+  integrated?: IntegratedPresentation<Screen>;
   lesson?: typeof approvedLesson;
   readReturn?: (search: string, screen: string) => string | undefined;
   practice?: (screen: string, copy: string) => ReactNode;
@@ -53,12 +70,12 @@ type ReviewOptions<Id extends string> = {
   drafts?: (previous: string) => ReactNode;
 };
 
-export default function B32Story<Id extends string>({ lesson = approvedLesson, readReturn, practice, returnNote, drafts, integrated }: ReviewOptions<Id>) {
+export default function B32Story<Screen extends DeckScreen>({ lesson = approvedLesson, readReturn, practice, returnNote, drafts, integrated, deck }: ReviewOptions<Screen>) {
   const { intro, scenes, screens } = integrated?.lesson ?? lesson;
   const isIntegrated = Boolean(integrated);
   const StoryMarkdown = isIntegrated ? B32MarkdownV04 : Markdown;
-  const href = (index: number) => screenHref(index, screens);
-  const sceneLinks = Object.entries(scenes).map(([id, scene]) => ({
+  const href = deck?.href ?? ((index: number) => screenHref(index, screens));
+  const sceneLinks = (deck && integrated?.indexNavigation ? [] : Object.entries(scenes)).map(([id, scene]) => ({
     id, label: `Scene ${id}`, title: scene.title, href: href(screens.findIndex(screen => screen.scene === id)),
   }));
   const location = useLocation();
@@ -66,7 +83,7 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   const query = new URLSearchParams(location.search.slice(0, 1025));
   const labParameter = location.search.length <= 1024 && query.has('from-lab') && readReturn;
   if (labParameter) query.delete('from-lab');
-  const integratedState = integrated && integratedStoryState(location.search, screens);
+  const integratedState = deck?.state ?? (integrated && integratedStoryState(location.search, screens));
   const state = integratedState ?? readStoryState(labParameter ? (query.size ? `?${query}` : '') : location.search, screens);
   const screen = screens[state.index];
   const integratedScreen = integrated?.lesson.screens[state.index];
@@ -74,10 +91,10 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   const returnId = integratedState
     ? integratedState.returnId
     : !state.notice && readReturn?.(location.search, state.overview ? 'intro' : screen.id);
-  const canonical = returnId
+  const canonical = deck?.state.canonical ?? (returnId
     ? `${state.canonical}${state.overview ? '?' : '&'}from-lab=${returnId}`
-    : state.canonical;
-  const dismissReturn = () => navigate(state.canonical, { replace: true });
+    : state.canonical);
+  const dismissReturn = () => navigate(deck?.dismissReturnHref ?? state.canonical, { replace: true });
   const authored = legacyScreen && authoredScreen(screen.id);
   const check = screen.check ?? (authored && { ...splitLearningCheck(authored.check), label: '이해 확인' });
   const reviewLayout = Boolean(practice || integrated);
@@ -86,26 +103,30 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   const explanationHeading = useRef<HTMLHeadingElement>(null);
   const explanationButton = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState('');
+  const noticeScreen = useRef('');
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (state.notice) setNotice(state.notice);
-    else if (isIntegrated && returnId) setNotice('');
+    if (state.notice) {
+      noticeScreen.current = screen.id;
+      setNotice(state.notice);
+    } else if (deck ? noticeScreen.current !== screen.id : isIntegrated && returnId) setNotice('');
     if ((!state.overview || labParameter) && location.pathname + location.search !== canonical) {
       navigate(canonical, { replace: true });
     }
-  }, [state.notice, state.overview, canonical, isIntegrated, returnId, labParameter, location.pathname, location.search, navigate]);
+  }, [state.notice, state.overview, canonical, isIntegrated, returnId, labParameter, location.pathname, location.search, navigate, Boolean(deck), screen.id]);
 
   useEffect(() => {
     document.title = state.overview ? `B3-2 · ${intro.title}` : `${screen.id} · ${screen.title}`;
     return () => { document.title = '코디세이 기술용어 사전'; };
   }, [state.overview, screen.id, screen.title]);
 
+  const slideLocation = deck ? screen.id : location;
   useLayoutEffect(() => {
     setOpen(false);
     if (reviewLayout) window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
-  }, [location, reviewLayout]);
+  }, [slideLocation, reviewLayout]);
 
   useLayoutEffect(() => {
     if (open) explanationHeading.current?.focus({
@@ -164,6 +185,11 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   }
 
   function moveBy(offset: -1 | 1) {
+    if (deck) {
+      const target = deck.latestMove(offset);
+      if (target) navigate(target);
+      return;
+    }
     // HashRouter updates the address before React commits the next slide.
     const current = parsePath(window.location.hash.slice(1));
     const index = current.pathname === storyPath || current.pathname === location.pathname
@@ -189,7 +215,7 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   const slide = <>
       <div className="b32-deck" onKeyDown={handleSlideKeys}>
         <article className="b32-lesson" data-returned={returnId ? true : undefined} data-screen={screen.id} aria-labelledby="b32-message">
-          {notice && !(isIntegrated && returnId) && <p role="status">{notice} <button onClick={() => setNotice('')}>안내 닫기</button></p>}
+          {notice && !(!deck && isIntegrated && returnId) && <p role="status">{notice} <button onClick={() => setNotice('')}>안내 닫기</button></p>}
           <header className="b32-heading">
             <div className="b32-heading-top">
               <div className="b32-slide-meta">
@@ -214,6 +240,7 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
             {!integrated && <Markdown components={{ p: ({ children }) => <p className="b32-caption">{children}</p> }}>{screen.caption}</Markdown>}
             {practice && legacyScreen?.practice && practice(screen.id, legacyScreen.practice)}
             {returnId && returnNote?.(returnId, screen.id, dismissReturn)}
+            {deck?.extraHeader}
           </header>
           {integratedScreen && integrated ? <>
             {indexNavigation ? indexNavigation.position(state.index) : <nav className="b32-perspectives" aria-label="Scene 관점">
@@ -221,17 +248,20 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
                 {scene.label} · {integrated.lesson.scenes[scene.id].perspective}
               </Link>)}
             </nav>}
-            <div className="b32-integrated-caption"><StoryMarkdown>{screen.caption}</StoryMarkdown></div>
+            {!deck?.hideCaption && <div className="b32-integrated-caption"><StoryMarkdown>{screen.caption}</StoryMarkdown></div>}
             <div key={screen.id} className="b32-integrated-material">{integrated.body(integratedScreen)}</div>
           </> : legacyScreen && <>
             <B32Figure journey desktop={['f0-journey-v02-desktop.svg', legacyScreen.journey]} mobile={['f0-journey-v02-mobile.svg', legacyScreen.journey]} />
             <B32Figure desktop={legacyScreen.desktop} mobile={legacyScreen.mobile} />
           </>}
           <nav className="b32-controls" aria-label="B3-2 강의 조작">
-            <label>Scene <select aria-label="Scene 선택" value={screen.scene}
+            {deck?.select ? <label>{deck.select.label} <select aria-label={deck.select.label} value={state.index}
+              onChange={event => move(Number(event.target.value))}>
+              {deck.select.options.map(item => <option key={item.index} value={item.index}>{item.label}</option>)}
+            </select></label> : <label>Scene <select aria-label="Scene 선택" value={screen.scene}
               onChange={event => move(screens.findIndex(item => item.scene === event.target.value))}>
               {Object.entries(scenes).map(([id, item]) => <option key={id} value={id}>{id} · {item.title}</option>)}
-            </select></label>
+            </select></label>}
             <span>{state.index + 1} / {screens.length}</span>
             <button disabled={!state.index} onClick={() => moveBy(-1)}>이전</button>
             <button disabled={state.index === screens.length - 1} onClick={() => moveBy(1)}>다음</button>
@@ -258,9 +288,9 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
   </>;
   const IndexFrame = indexNavigation?.Frame;
   return <PresentationSurface>
-    <div className="b32-story" data-b32-review={reviewLayout || undefined} data-b32-integrated={integrated ? true : undefined}>
+    <div className="b32-story" data-b32-review={reviewLayout || undefined} data-b32-integrated={integrated ? true : undefined} data-b32-v06={deck ? true : undefined}>
       <LearningFocusNav missionId="main-m06" active="story" storyHref={href(state.index)}>
-        <Link to={storyPath}>강의 소개 보기</Link>
+        <Link to={storyPath}>{deck ? '학습 허브' : '강의 소개 보기'}</Link>
         <PresentationThemeSelector />
       </LearningFocusNav>
       {IndexFrame ? <IndexFrame index={state.index} explanationOpen={open}>{slide}</IndexFrame> : slide}
@@ -284,10 +314,11 @@ export default function B32Story<Id extends string>({ lesson = approvedLesson, r
         </>}
         <details><summary>관련 용어사전 · 학습가이드</summary><p>{integrated ? 'B3-2 개념지도 미구현' : '개념지도 준비 중 · 미제공'}</p>
           <div className="b32-links">
-            {screen.terms.map(id => <Link key={id} to={`/terms/${id}?b32-story=${encodeURIComponent(href(state.index).split('?')[1])}`}>{id} · 용어사전</Link>)}
+            {screen.terms.map(id => <Link key={id} to={deck?.termHref(id) ?? `/terms/${id}?b32-story=${encodeURIComponent(href(state.index).split('?')[1])}`}>{id} · 용어사전</Link>)}
             {integratedScreen && integrated ? integrated.guides(integratedScreen) : legacyScreen?.guide.map(chapter => <a key={chapter} href={guideLinks[chapter]} target="_blank" rel="noreferrer">{chapter} 학습가이드 ↗</a>)}
           </div>
         </details>
+        {deck?.extraReview}
       </div>
     </div>
   </PresentationSurface>;
