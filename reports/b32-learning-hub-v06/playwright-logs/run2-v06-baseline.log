@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] playwright/b32-learning-hub-v06.spec.ts:470:1 › 1280×720 발표 높이를 v0.5 기준 서버와 비교한다
+[2/2] playwright/b32-learning-hub-v06.spec.ts:490:1 › 390px Lab 04 관찰 목록의 체크박스 들여쓰기를 v0.5와 비교한다
+  2 passed (9.5s)

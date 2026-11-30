@@ -1,0 +1,35 @@
+
+Running 30 tests using 1 worker
+
+[1/30] playwright/b32-learning-hub-v06.spec.ts:64:1 › 허브 정보 순서와 3×3 구조도, 전체 경로와 공식 목표
+[2/30] playwright/b32-learning-hub-v06.spec.ts:94:1 › 구조도 설명 상자가 노드와 겹치지 않고 모바일 두 화살촉이 구별된다
+[3/30] playwright/b32-learning-hub-v06.spec.ts:119:1 › 축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체
+[4/30] playwright/b32-learning-hub-v06.spec.ts:159:1 › Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화
+[5/30] playwright/b32-learning-hub-v06.spec.ts:203:1 › 연속 조작은 렌더 대기 없이 최신 해시를 읽는다
+[6/30] playwright/b32-learning-hub-v06.spec.ts:220:3 › SQ01 다섯 단계 및 탐구 경계
+[7/30] playwright/b32-learning-hub-v06.spec.ts:220:3 › SQ02 다섯 단계 및 탐구 경계
+[8/30] playwright/b32-learning-hub-v06.spec.ts:220:3 › SQ03 다섯 단계 및 탐구 경계
+[9/30] playwright/b32-learning-hub-v06.spec.ts:220:3 › SQ04 다섯 단계 및 탐구 경계
+[10/30] playwright/b32-learning-hub-v06.spec.ts:220:3 › SQ05 다섯 단계 및 탐구 경계
+[11/30] playwright/b32-learning-hub-v06.spec.ts:237:1 › Main → Side → Lab 앵커 → 용어 → Lab → Side → Main
+[12/30] playwright/b32-learning-hub-v06.spec.ts:265:1 › Main → Lab → Main, 원본 화면 왕복과 스토리 용어 복귀
+[13/30] playwright/b32-learning-hub-v06.spec.ts:286:1 › 전체 경로 33개 기존 주소와 기존 Lab 출발지가 같은 화면을 유지한다
+[14/30] playwright/b32-learning-hub-v06.spec.ts:298:1 › 잘못된 주소를 복구하고 잘못된 용어 토큰에는 복귀를 표시하지 않는다
+[15/30] playwright/b32-learning-hub-v06.spec.ts:314:1 › I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다
+[16/30] playwright/b32-learning-hub-v06.spec.ts:350:1 › I7·I11·I12·I13 조작은 P 및 인덱스 전환 동안 유지된다
+[17/30] playwright/b32-learning-hub-v06.spec.ts:380:1 › 모바일 drawer 초점, Esc, 선택 후 새 제목과 뒤로 가기
+[18/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 360px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[19/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 360px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[20/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 390px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[21/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 390px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[22/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1000px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[23/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1000px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[24/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1280px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[25/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1280px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[26/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1440px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[27/30] playwright/b32-learning-hub-v06.spec.ts:403:5 › 1440px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[28/30] playwright/b32-learning-hub-v06.spec.ts:470:1 › 1280×720 발표 높이를 v0.5 기준 서버와 비교한다
+[29/30] playwright/b32-learning-hub-v06.spec.ts:490:1 › 390px Lab 04 관찰 목록의 체크박스 들여쓰기를 v0.5와 비교한다
+[30/30] playwright/b32-learning-hub-v06.spec.ts:507:1 › 대표 화면 캡처
+  2 skipped
+  28 passed (1.3m)

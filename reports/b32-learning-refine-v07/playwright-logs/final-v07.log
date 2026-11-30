@@ -1,0 +1,30 @@
+
+Running 26 tests using 1 worker
+
+[1/26] playwright/b32-learning-refine-v07.spec.ts:42:3 › 전체 관점의 질문·목록·시작과 전체 Main 순서
+[2/26] playwright/b32-learning-refine-v07.spec.ts:42:3 › Git 관점의 질문·목록·시작과 전체 Main 순서
+[3/26] playwright/b32-learning-refine-v07.spec.ts:42:3 › Python 관점의 질문·목록·시작과 전체 Main 순서
+[4/26] playwright/b32-learning-refine-v07.spec.ts:42:3 › 외부 AI 관점의 질문·목록·시작과 전체 Main 순서
+[5/26] playwright/b32-learning-refine-v07.spec.ts:69:1 › 허브 알약의 가장자리·키보드 선택과 제목 띠·연결 글 배치
+[6/26] playwright/b32-learning-refine-v07.spec.ts:109:3 › stage 탐구 내부 4단계와 단일 시각화
+[7/26] playwright/b32-learning-refine-v07.spec.ts:109:3 › rest 탐구 내부 5단계와 단일 시각화
+[8/26] playwright/b32-learning-refine-v07.spec.ts:121:1 › 같은 단위의 관점 질문과 인덱스가 다르고 키보드로 이동한다
+[9/26] playwright/b32-learning-refine-v07.spec.ts:142:1 › 색과 상관없이 현재 동작을 방향·구획·노드로 구분한다
+[10/26] playwright/b32-learning-refine-v07.spec.ts:160:1 › Side에서 Lab·용어·Side·Main으로 돌아와도 Git 관점과 출발점이 유지된다
+[11/26] playwright/b32-learning-refine-v07.spec.ts:184:1 › Lab에서 앵커 이동 직후 용어를 열어도 결과·탐구·문제 해결로 복귀한다
+[12/26] playwright/b32-learning-refine-v07.spec.ts:203:1 › Main과 Lab 목차의 결과 행, 준비 Lab의 관점
+[13/26] playwright/b32-learning-refine-v07.spec.ts:221:1 › 직접 연 탐구와 주소 복구에서 관점을 유지하거나 명시적으로 복구한다
+[14/26] playwright/b32-learning-refine-v07.spec.ts:236:1 › 검증 시나리오와 설명·인덱스 상태가 서로 간섭하지 않는다
+[15/26] playwright/b32-learning-refine-v07.spec.ts:270:1 › Git 파이프와 OS 종료 경로를 시나리오별로 표시한다
+[16/26] playwright/b32-learning-refine-v07.spec.ts:288:1 › HTTP 띠 방향과 연결 실패, 요청 JSON 안의 내용과 P 전문
+[17/26] playwright/b32-learning-refine-v07.spec.ts:318:1 › CRUD 조건 선택은 같은 화면에서 PATCH·삭제·연속 삭제를 재현한다
+[18/26] playwright/b32-learning-refine-v07.spec.ts:336:1 › 모바일 인덱스 drawer의 초점·Esc 복귀와 라디오 키보드 탐색
+[19/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 1280×720 dark 발표 높이 및 가로 넘침
+[20/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 1280×720 light 발표 높이 및 가로 넘침
+[21/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 1440×900 dark 발표 높이 및 가로 넘침
+[22/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 1440×900 light 발표 높이 및 가로 넘침
+[23/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 390×844 dark 발표 높이 및 가로 넘침
+[24/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 390×844 light 발표 높이 및 가로 넘침
+[25/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 360×740 dark 발표 높이 및 가로 넘침
+[26/26] playwright/b32-learning-refine-v07.spec.ts:355:5 › 360×740 light 발표 높이 및 가로 넘침
+  26 passed (51.5s)

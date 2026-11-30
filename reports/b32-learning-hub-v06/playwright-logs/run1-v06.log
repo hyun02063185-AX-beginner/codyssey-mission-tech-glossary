@@ -1,0 +1,193 @@
+
+Running 28 tests using 1 worker
+
+[1/28] playwright/b32-learning-hub-v06.spec.ts:64:1 › 허브 정보 순서와 3×3 구조도, 전체 경로와 공식 목표
+[2/28] playwright/b32-learning-hub-v06.spec.ts:94:1 › 축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체
+  1) playwright/b32-learning-hub-v06.spec.ts:94:1 › 축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체 ─────────────────
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /hub=side$/
+    Received string:  "http://127.0.0.1:4177/#/missions/main-M06/story?hub=side&axis=git"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="ko" data-accent-theme="forest">…</html>
+           - unexpected value "http://127.0.0.1:4177/#/missions/main-M06/story?hub=side&axis=git"
+
+
+      116 |   await git.click();
+      117 |   await python.click();
+    > 118 |   await expect(page).toHaveURL(/hub=side$/);
+          |                      ^
+      119 |   await git.click();
+      120 |   await page.getByRole('button', { name: '전체 보기' }).click();
+      121 |   await expect(page.locator('.b32-v06-axis-controls [aria-live]')).toBeFocused();
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:118:22
+
+    Error Context: test-results/b32-learning-hub-v06-축-키보드-토글-하이라이트-탭의-포커스와-기록-교체/error-context.md
+
+
+[3/28] playwright/b32-learning-hub-v06.spec.ts:127:1 › Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화
+[4/28] playwright/b32-learning-hub-v06.spec.ts:150:1 › 연속 조작은 렌더 대기 없이 최신 해시를 읽는다
+[5/28] playwright/b32-learning-hub-v06.spec.ts:167:3 › SQ01 다섯 단계 및 탐구 경계
+[6/28] playwright/b32-learning-hub-v06.spec.ts:167:3 › SQ02 다섯 단계 및 탐구 경계
+[7/28] playwright/b32-learning-hub-v06.spec.ts:167:3 › SQ03 다섯 단계 및 탐구 경계
+[8/28] playwright/b32-learning-hub-v06.spec.ts:167:3 › SQ04 다섯 단계 및 탐구 경계
+[9/28] playwright/b32-learning-hub-v06.spec.ts:167:3 › SQ05 다섯 단계 및 탐구 경계
+[10/28] playwright/b32-learning-hub-v06.spec.ts:184:1 › Main → Side → Lab 앵커 → 용어 → Lab → Side → Main
+[11/28] playwright/b32-learning-hub-v06.spec.ts:212:1 › Main → Lab → Main, 원본 화면 왕복과 스토리 용어 복귀
+  2) playwright/b32-learning-hub-v06.spec.ts:212:1 › Main → Lab → Main, 원본 화면 왕복과 스토리 용어 복귀 ────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('.b32-review').getByRole('link', { name: /용어사전/ }).first()
+        - locator resolved to <a data-discover="true" href="#/terms/http-status-code?b32-story=path%3Dmain%26step%3DM11%26from-lab%3D07">http-status-code · 용어사전</a>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+      - element was detached from the DOM, retrying
+
+
+      220 |   await expect(page).toHaveURL(/scene=4&screen=6&ret=M11$/);
+      221 |   await page.locator('.b32-review').getByText('관련 용어사전 · 학습가이드').click();
+    > 222 |   await page.locator('.b32-review').getByRole('link', { name: /용어사전/ }).first().click();
+          |                                                                                 ^
+      223 |   await page.getByRole('navigation', { name: 'B3-2 학습으로 복귀' }).getByRole('link').click();
+      224 |   await expect(page).toHaveURL(/scene=4&screen=6&ret=M11$/);
+      225 |   await deck(page).getByRole('link', { name: /Main M11으로 돌아가기/ }).click();
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:222:81
+
+    Error Context: test-results/b32-learning-hub-v06-Main-→-Lab-→-Main-원본-화면-왕복과-스토리-용어-복귀/error-context.md
+
+
+[12/28] playwright/b32-learning-hub-v06.spec.ts:229:1 › 전체 경로 33개 기존 주소와 기존 Lab 출발지가 같은 화면을 유지한다
+[13/28] playwright/b32-learning-hub-v06.spec.ts:241:1 › 잘못된 주소를 복구하고 잘못된 용어 토큰에는 복귀를 표시하지 않는다
+[14/28] playwright/b32-learning-hub-v06.spec.ts:257:1 › I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다
+  3) playwright/b32-learning-hub-v06.spec.ts:257:1 › I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다 ──────────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('[data-diagram="I13"]').getByLabel('done', { exact: true })
+
+
+      271 |       if (payload.text !== undefined) await i13.getByLabel('text', { exact: true }).fill(payload.text);
+      272 |       await i13.getByLabel('done 포함').setChecked(payload.done !== undefined);
+    > 273 |       if (payload.done !== undefined) await i13.getByLabel('done', { exact: true }).selectOption(String(payload.done));
+          |                                                                                     ^
+      274 |     }
+      275 |     await i13.getByRole('button', { name: '가상 요청 보내기' }).click();
+      276 |     await expect(i13.getByRole('region', { name: '가상 응답' }).getByRole('heading')).toHaveText(status.split(' · ')[0]);
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:273:85
+
+    Error Context: test-results/b32-learning-hub-v06-I13의-원고-11행을-조작하고-삭제-ID를-다시-선택한다/error-context.md
+
+
+[15/28] playwright/b32-learning-hub-v06.spec.ts:287:1 › I7·I11·I12·I13 조작은 P 및 인덱스 전환 동안 유지된다
+[16/28] playwright/b32-learning-hub-v06.spec.ts:317:1 › 모바일 drawer 초점, Esc, 선택 후 새 제목과 뒤로 가기
+[17/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+  4) playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px dark 허브·대표 덱·Lab에 문서 넘침이 없다 ─────────────
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 360
+    Received:    396
+
+      41 | }
+      42 | async function zeroOverflow(page: Page) {
+    > 43 |   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+         |                                                                           ^
+      44 | }
+      45 | async function setPane(page: Page, open = true) {
+      46 |   const button = indexButton(page);
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
+
+    Error Context: test-results/b32-learning-hub-v06-360px-dark-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
+
+
+[18/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px light 허브·대표 덱·Lab에 문서 넘침이 없다
+  5) playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px light 허브·대표 덱·Lab에 문서 넘침이 없다 ────────────
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 360
+    Received:    396
+
+      41 | }
+      42 | async function zeroOverflow(page: Page) {
+    > 43 |   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+         |                                                                           ^
+      44 | }
+      45 | async function setPane(page: Page, open = true) {
+      46 |   const button = indexButton(page);
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
+
+    Error Context: test-results/b32-learning-hub-v06-360px-light-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
+
+
+[19/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+  6) playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px dark 허브·대표 덱·Lab에 문서 넘침이 없다 ─────────────
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 390
+    Received:    396
+
+      41 | }
+      42 | async function zeroOverflow(page: Page) {
+    > 43 |   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+         |                                                                           ^
+      44 | }
+      45 | async function setPane(page: Page, open = true) {
+      46 |   const button = indexButton(page);
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
+
+    Error Context: test-results/b32-learning-hub-v06-390px-dark-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
+
+
+[20/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px light 허브·대표 덱·Lab에 문서 넘침이 없다
+  7) playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px light 허브·대표 덱·Lab에 문서 넘침이 없다 ────────────
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 390
+    Received:    396
+
+      41 | }
+      42 | async function zeroOverflow(page: Page) {
+    > 43 |   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+         |                                                                           ^
+      44 | }
+      45 | async function setPane(page: Page, open = true) {
+      46 |   const button = indexButton(page);
+        at zeroOverflow (<worktree>/playwright/b32-learning-hub-v06.spec.ts:43:75)
+        at <worktree>/playwright/b32-learning-hub-v06.spec.ts:395:7
+
+    Error Context: test-results/b32-learning-hub-v06-390px-light-허브·대표-덱·Lab에-문서-넘침이-없다/error-context.md
+
+
+[21/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1000px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[22/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1000px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[23/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1280px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[24/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1280px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[25/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1440px dark 허브·대표 덱·Lab에 문서 넘침이 없다
+[26/28] playwright/b32-learning-hub-v06.spec.ts:340:5 › 1440px light 허브·대표 덱·Lab에 문서 넘침이 없다
+[27/28] playwright/b32-learning-hub-v06.spec.ts:400:1 › 1280×720 발표 높이를 v0.5 기준 서버와 비교한다
+[28/28] playwright/b32-learning-hub-v06.spec.ts:420:1 › 대표 화면 캡처
+  7 failed
+    playwright/b32-learning-hub-v06.spec.ts:94:1 › 축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체 ──────────────────
+    playwright/b32-learning-hub-v06.spec.ts:212:1 › Main → Lab → Main, 원본 화면 왕복과 스토리 용어 복귀 ─────────
+    playwright/b32-learning-hub-v06.spec.ts:257:1 › I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다 ───────────────
+    playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px dark 허브·대표 덱·Lab에 문서 넘침이 없다 ──────────────
+    playwright/b32-learning-hub-v06.spec.ts:340:5 › 360px light 허브·대표 덱·Lab에 문서 넘침이 없다 ─────────────
+    playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px dark 허브·대표 덱·Lab에 문서 넘침이 없다 ──────────────
+    playwright/b32-learning-hub-v06.spec.ts:340:5 › 390px light 허브·대표 덱·Lab에 문서 넘침이 없다 ─────────────
+  1 skipped
+  20 passed (2.4m)

@@ -48,7 +48,12 @@
     "b21:u5-check": "node scripts/check_b21_u5_browser.mjs",
     "b21:map-first-check": "node scripts/check_b21_map_first.mjs",
     "b21:area-focus-check": "node scripts/check_b21_area_focus.mjs",
-    "mission:ui-check": "node scripts/check_mission_ui.mjs"
+    "mission:ui-check": "node scripts/check_mission_ui.mjs",
+    "dev:b32-review": "npm run data:build && vite --mode b32-review",
+    "dev:b32-v04": "npm run data:build && vite --mode b32-v04",
+    "dev:b32-v05": "npm run data:build && vite --mode b32-v05",
+    "dev:b32-v06": "npm run data:build && vite --mode b32-v06 --port 4177 --strictPort",
+    "dev:b32-v07": "npm run data:build && vite --mode b32-v07 --port 4178 --strictPort"
   },
   "dependencies": {
     "react": "^19.0.0",

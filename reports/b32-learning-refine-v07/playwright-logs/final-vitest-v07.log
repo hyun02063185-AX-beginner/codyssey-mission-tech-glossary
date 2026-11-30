@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 <worktree>
+
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  18:28:45
+   Duration  3.31s (transform 628ms, setup 0ms, import 1.59s, tests 1.57s, environment 0ms)
+

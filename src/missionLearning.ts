@@ -1,4 +1,4 @@
-import {guideRoot as b32GuideRoot} from './b32Story/content';
+import {guideRoot as b32GuideRoot} from './b32Story/storyAddress';
 import { highlightTerms, missionAnswers, missions, normalizeMissionId } from './encyclopedia';
 import { learnerAcademic, learnerMission, learnerTerm } from './learnerView';
 import mapRegistry from './data/generated/map-registry.json';
