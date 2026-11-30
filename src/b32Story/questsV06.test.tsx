@@ -5,9 +5,11 @@ import design from '../../content/mission-stories/main-m06/design-v0.6.md?raw';
 import handover from '../../content/mission-stories/main-m06/handover-v0.6.md?raw';
 import owner from '../../reports/b32-learning-hub-v06/owner-instruction.md?raw';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import B32StoryV06 from './B32StoryV06';
+import B32LabV05 from './B32LabV05';
+import B32LabV06 from './B32LabV06';
 import { lessonV05 } from './lessonV05';
 import { axes, parseQuestsV06 } from './parseQuestsV06';
 import { hubItems, mainGroups, matchedAxis, questsV06, sideGroups, toggleAxis } from './questsV06';
@@ -130,7 +132,38 @@ describe('v0.6 원고 검증과 재사용', () => {
     expect(orientation).toContain('data-state="all"');
     expect(hub.indexOf('전체 미션 구조도')).toBeLessThan(hub.indexOf('role="tablist"'));
     expect(render(`${storyPath}?scene=4&screen=5a`)).toContain('data-diagram="I11"');
-    expect(render(`${storyPath}?path=side&step=SQ03-4`)).toContain('data-diagram="I13"');
+    const crud = render(`${storyPath}?path=side&step=SQ03-4`);
+    expect(crud).toContain('data-diagram="I13"');
+    expect(crud).toContain('가상 메모 저장소 (초기 상태)');
+    expect(crud).not.toContain('초기 메모 저장소');
+    const main = render(`${storyPath}?path=main&step=M03`);
+    expect(main).toContain('근거 자세히');
+    expect(main).toContain('원본 S3-4');
+    const full = render(`${storyPath}?scene=4&screen=6&ret=M11`);
+    expect(full).not.toContain('근거 자세히');
+    expect(full).toContain('b32-story=scene%3D4%26screen%3D6%26ret%3DM11');
+    expect(full).toContain('M11 화면으로 돌아가기');
+  });
+
+  test('390px Lab 04의 관찰 목록은 두 검토 판에서 같은 마크업을 쓴다', () => {
+    const checklist = (Lab: typeof B32LabV05 | typeof B32LabV06) => {
+      const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[`${labPath}/04`]}>
+        <Routes><Route path={`${labPath}/:labId`} element={<Lab/>}/></Routes>
+      </MemoryRouter>);
+      const core = markup.split('<section class="b32-lab-core" id="a">')[1];
+      return core?.match(/<ul class="contains-task-list">[\s\S]*?<\/ul>/)?.[0];
+    };
+    vi.stubGlobal('window', {
+      innerWidth: 390,
+      matchMedia: (media: string) => ({ matches: media === '(max-width:599px)' }),
+    });
+    try {
+      const previous = checklist(B32LabV05);
+      expect(previous).toContain('type="checkbox"');
+      expect(checklist(B32LabV06)).toBe(previous);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

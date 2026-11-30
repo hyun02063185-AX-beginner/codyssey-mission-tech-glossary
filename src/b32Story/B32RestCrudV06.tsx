@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Markdown from './B32MarkdownV04';
 import { originalTable } from './B32IntegratedStory';
 import { Simulation } from './B32FiguresV05';
@@ -8,6 +8,7 @@ import { crudExample, initialStore, memoPath, memoTargets, methods, runCrud, sta
 const crudNames = { GET: '읽기', POST: '만들기', PUT: '고치기', PATCH: '고치기', DELETE: '지우기' };
 
 export default function B32RestCrudV06({ lesson }: { lesson: CrudLesson }) {
+  const doneLabel = useId();
   const [initialRequest, ...cases] = lesson.rows.map(([label]) => crudExample(label));
   const [store, setStore] = useState(() => initialStore(lesson));
   const [method, setMethod] = useState<Method>(initialRequest.method);
@@ -60,7 +61,7 @@ export default function B32RestCrudV06({ lesson }: { lesson: CrudLesson }) {
         <label><input type="checkbox" checked={includeText} onChange={event => setIncludeText(event.target.checked)}/> text 포함</label>
         <label>text <input type="text" value={text} disabled={!includeText} onChange={event => setText(event.target.value)}/></label>
         <label><input type="checkbox" checked={includeDone} onChange={event => setIncludeDone(event.target.checked)}/> done 포함</label>
-        <label>done <select value={String(done)} disabled={!includeDone} onChange={event => setDone(event.target.value === 'true')}>
+        <label><span id={doneLabel}>done</span> <select aria-labelledby={doneLabel} value={String(done)} disabled={!includeDone} onChange={event => setDone(event.target.value === 'true')}>
           <option value="true">true</option><option value="false">false</option>
         </select></label>
       </fieldset>}
@@ -72,7 +73,7 @@ export default function B32RestCrudV06({ lesson }: { lesson: CrudLesson }) {
       <div className="b32-v06-controls"><button type="button" onClick={send}>가상 요청 보내기</button><button type="button" onClick={reset}>초기화</button></div>
       <p aria-live="polite" aria-atomic="true" className="b32-crud-status">{last
         ? `${last.request} · ${last.result.status} ${statusText[last.result.status]} · ${last.result.summary}`
-        : '초기 메모 저장소'}</p>
+        : null}</p>
       {last && <section aria-label="가상 응답">
         <h4>{last.result.status} {statusText[last.result.status]}</h4>
         <p>보낸 요청 <code>{last.request}</code></p>
@@ -81,7 +82,7 @@ export default function B32RestCrudV06({ lesson }: { lesson: CrudLesson }) {
         <pre aria-label="응답 본문">{last.result.body === null ? '(본문 없음)' : JSON.stringify(last.result.body, null, 2)}</pre>
       </section>}
       <section aria-label="가상 메모 저장소">
-        <h4>가상 메모 저장소</h4>
+        <h4>가상 메모 저장소 ({last ? '요청 후' : '초기 상태'})</h4>
         <table><thead><tr><th scope="col">ID</th><th scope="col">메모</th><th scope="col">done</th></tr></thead>
           <tbody>{store.memos.map(memo => <tr key={memo.id}><th scope="row">{memo.id}</th>
             <td>{memo.text} {last?.result.changed?.id === memo.id && <strong>{last.result.changed.label}</strong>}</td><td>{String(memo.done)}</td></tr>)}</tbody>

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, parsePath, useLocation, useNavigate } from 'react-router-dom';
 import B32Story, { type DeckNavigation, type IndexNavigation } from './B32Story';
-import { IntegratedStoryView, explanation, header, originalFigure, originalPractice, originalResult, originalTable, references } from './B32IntegratedStory';
+import { IntegratedStoryView, explanation, originalFigure, originalPractice, originalResult, originalTable, references } from './B32IntegratedStory';
 import { LearningIndexLayout, LearningIndexTrigger, LearningPositionStrip } from './B32LearningIndex';
 import B32HubV06, { goalLabel, GoalListV06 } from './B32HubV06';
 import B32StructureV06, { AxisChips } from './B32StructureV06';
@@ -23,13 +23,13 @@ const modelById = new Map(questsV06.stages.map(step => {
   const used = [...new Set(step.materials.flatMap(material => material.kind === 'original' ? [material.source] : []))];
   const terms = [...new Set([...step.sourceScreens.flatMap(screen => screen.terms), ...step.extraTerms])];
   const guides = [...new Map(used.flatMap(screen => screen.explanationGuides).map(guide => [guide.href, guide])).values()];
-  const badges = [...new Set([...used.flatMap(screen => screen.badges.map(value => `원본 ${screen.id} · ${value}`)), ...step.badges])];
-  return [step.id, { step, used, guides, badges, terms }];
+  const evidenceKinds = [...new Set(used.flatMap(screen => screen.badges.map(value => value.split(/ · | \(/, 1)[0])))];
+  return [step.id, { step, used, guides, evidenceKinds, terms }];
 }));
 type QuestModel = NonNullable<ReturnType<typeof modelById.get>>;
-const slideScreens = new Map([...modelById].map(([id, { step, badges, terms, guides }]) => [id, {
+const slideScreens = new Map([...modelById].map(([id, { step, terms, guides }]) => [id, {
   id, title: step.title, scene: step.group, technology: step.path === 'main' ? goalLabel(step.group) : `${step.group} · ${step.label}`,
-  message: step.message, question: step.question, caption: '', badges, terms, explanationGuides: guides,
+  message: step.message, question: step.question, caption: '', terms, explanationGuides: guides,
   explanation: step.explanation, check: step.check, wrapUp: null,
 }]));
 
@@ -77,6 +77,26 @@ function QuestBody({ step, current }: { step: QuestStep; current: StoryContext }
     </div>}
     {blockContent(material, current)}
   </section>)}</div>;
+}
+
+function QuestHeader({ model }: { model: QuestModel }) {
+  return <>
+    <Markdown components={{ p: ({ children }) => <p className="b32-integrated-question">{children}</p> }}>{model.step.question}</Markdown>
+    <div className="b32-v06-evidence" aria-label="화면 근거">
+      {!!model.evidenceKinds.length && <>
+        <p><strong>근거</strong> {model.evidenceKinds.join(' · ')}</p>
+        <details><summary>근거 자세히</summary>
+          <ul>{model.used.map(screen => <li key={screen.id}>
+            <strong>원본 {screen.id}</strong>
+            <ul>{screen.badges.map(badge => <li key={badge}><Markdown>{badge}</Markdown></li>)}</ul>
+          </li>)}</ul>
+        </details>
+      </>}
+      {model.step.badges.map(badge => <span key={badge} className="b32-lab-badge">
+        <Markdown components={{ p: ({ children }) => <>{children}</> }}>{badge}</Markdown>
+      </span>)}
+    </div>
+  </>;
 }
 
 function QuestExplanation({ model, labLink }: { model: QuestModel; labLink: (lab: string) => string }) {
@@ -176,7 +196,7 @@ function QuestReview({ model, current, related, cross }: { model: QuestModel; cu
             다음 탐구 {followingQuest.id}
           </Link>}
         <Link to={storyPath}>학습 허브</Link>
-        {current.ret && <Link to={storyHref(storyPosition(current.ret)!)}>{current.ret}으로 돌아가기</Link>}
+        {current.ret && <Link to={storyHref(storyPosition(current.ret)!)}>{current.ret} 화면으로 돌아가기</Link>}
       </nav>}
   </div>;
 }
@@ -209,8 +229,7 @@ function Slide({ current }: { current: Extract<ReturnType<typeof readStoryV06>, 
     dismissReturnHref: storyHref({ ...current, fromLab: undefined }),
     termHref: term => storyTermHref(term, current),
     extraHeader: returnTarget && <div className="b32-return-note b32-v06-cross-return">
-      <Link to={storyHref(returnTarget)}>← {returnTarget.path === 'main' ? 'Main ' : returnTarget.path === 'side' ? 'Side ' : '원본 '}
-        {returnTarget.id}으로 돌아가기</Link>
+      <Link to={storyHref(returnTarget)}>← {returnTarget.id} 화면으로 돌아가기</Link>
     </div>,
     select: model && { label: '단계 선택', options: screens.map((screen, index) => ({ label: `${screen.id} · ${screen.title}`, index })) },
     extraReview: model && <QuestReview model={model} current={current} related={indexModel.related} cross={indexModel.cross}/>,
@@ -219,7 +238,7 @@ function Slide({ current }: { current: Extract<ReturnType<typeof readStoryV06>, 
 
   return <IndexModelContext.Provider value={indexModel}>
     {model ? <B32Story<(typeof screens)[number]> deck={deck} returnNote={(id, _, dismiss) => <LabNotice id={id} dismiss={dismiss}/>} integrated={{
-      lesson: { ...lessonV05, screens }, introActions: null, introOrientation: null, indexNavigation, header,
+      lesson: { ...lessonV05, screens }, introActions: null, introOrientation: null, indexNavigation, header: () => <QuestHeader model={model}/>,
       body: () => <QuestBody step={model.step} current={current}/>,
       explanation: () => <QuestExplanation model={model} labLink={labLink}/>,
       guides: () => references(model.guides, current.id, labLink),

@@ -183,6 +183,7 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
         {scenes.map(scene => {
           const isOpen = expanded.has(scene.id);
           const isCurrent = scene.id === current.scene.id;
+          const label = content?.groupLabel?.(scene) ?? `Scene ${scene.id} · ${scene.perspective}`;
           const id = `b32-index-scene-${scene.id}`;
           return <li key={scene.id}>
             <button className="b32-index-scene-toggle" type="button" aria-expanded={isOpen} aria-controls={id}
@@ -192,7 +193,7 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
                 else next.add(scene.id);
                 setExpanded(next);
               }}>
-              <span>{content?.groupLabel?.(scene) ?? `Scene ${scene.id} · ${scene.perspective}`}</span>
+              {label !== scene.title && <span>{label}</span>}
               <strong>{scene.title}</strong>
               <span>화면 {scene.screens.length}개 {isCurrent && <strong>· 지금 여기</strong>}</span>
             </button>

@@ -146,7 +146,7 @@ function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
   return <>
     <header className="b32-lab-heading">
       <nav className="b32-lab-heading-links" aria-label="실습 탐색">
-        {integratedScreens ? integratedReturn && <Link className="b32-lab-back" to={integratedReturn}>← {edition ? edition.returnId : `스토리 ${origin}`}으로 돌아가기</Link>
+        {integratedScreens ? integratedReturn && <Link className="b32-lab-back" to={integratedReturn}>← {edition ? `${edition.returnId} 화면` : `스토리 ${origin}`}으로 돌아가기</Link>
           : <Link className="b32-lab-back" to={storyFor(origin, id)}>← {returnLabel}로 돌아가기</Link>}
         <Link to={labPath}>Lab 목차</Link>
       </nav>

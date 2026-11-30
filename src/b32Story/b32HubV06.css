@@ -129,7 +129,7 @@
 .b32-v06-edge-label {
   position: absolute;
   z-index: 2;
-  transform: translateX(-50%);
+  transform: translate(-50%, -100%);
   white-space: nowrap;
   color: var(--presentation-muted);
   background: var(--presentation-bg);
@@ -137,6 +137,7 @@
   pointer-events: none;
 }
 .b32-v06-edge-label.is-vertical { transform: translate(13px, -50%); }
+.b32-v06-edge-label.is-vertical[data-from="user"] { transform: translateX(13px); }
 .b32-v06-axis-controls,.b32-v06-tab-row,.b32-v06-tabs,.b32-v06-controls {
   display: flex;
   align-items: center;
@@ -148,6 +149,13 @@
 .b32-v06-axis-guide { margin: 6px auto 16px; max-width: 65ch; text-align: center; color: var(--presentation-muted); }
 :is(.b32-hub, [data-b32-v06], .b32-v06-practice-head) :is(button, a, summary, select, input):focus-visible {
   outline: 3px solid var(--accent-focus, var(--presentation-accent));
+  outline-offset: 2px;
+}
+:is(.b32-v06-title h1, [data-b32-v06] #b32-message, [data-b32-v06] #b32-explanation-title):focus:not(:focus-visible) {
+  outline: none;
+}
+:is(.b32-v06-title h1, [data-b32-v06] #b32-message, [data-b32-v06] #b32-explanation-title):focus-visible {
+  outline: 2px solid var(--presentation-accent);
   outline-offset: 2px;
 }
 .b32-v06-axis-controls p:focus { outline: 3px solid var(--presentation-accent); outline-offset: 3px; }
@@ -246,7 +254,7 @@
 .b32-v06-structure.is-compact .b32-v06-structure-grid {
   --node-gap: 14px;
   height: 54px;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) 21px minmax(0, 1fr);
   row-gap: 3px;
 }
 .b32-v06-structure.is-compact .b32-v06-node {
@@ -255,7 +263,15 @@
   min-height: 0;
   border-width: 1px;
 }
-.b32-v06-structure.is-compact .b32-v06-node strong { font-size: .625rem; }
+.b32-v06-structure.is-compact .b32-v06-node strong { font-size: 12px; line-height: 1; }
+.b32-v06-structure.is-compact :is([data-node="user"], [data-node="draft"]) {
+  justify-self: center;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--axis);
+}
 .b32-v06-structure.is-compact .b32-v06-node[data-active] { border-width: 3px; }
 .b32-v06-mobile-axes { display: none; }
 .b32-v06-cross-return a { display: inline-flex; align-items: center; min-height: 44px; }
@@ -273,8 +289,25 @@
 }
 .b32-v06-material .b32-figure { max-width: 100%; margin: auto; }
 .b32-v06-material > section { margin: 10px 0; }
+.b32-v06-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  color: var(--presentation-muted);
+  font-size: 14px;
+}
+.b32-v06-evidence summary {
+  display: list-item;
+  align-content: center;
+  min-height: 44px;
+  color: var(--presentation-ink);
+  cursor: pointer;
+}
+.b32-v06-evidence details[open] { order: 1; flex-basis: 100%; }
+.b32-v06-evidence details > ul { margin: 0; padding-inline-start: 1.3em; }
 [data-b32-v06] .b32-explanation-body summary { min-height: 44px; align-content: center; cursor: pointer; }
-.b32-v06-index-related h3 { margin: 4px 0; font-size: .93rem; }
+.b32-v06-index-related h3 { margin: 4px 0; font-size: .93rem; color: var(--presentation-ink); }
 .b32-v06-index-related .b32-v06-cross-links { gap: 2px; margin: 0; }
 .b32-v06-index-footer { display: grid; margin-top: 12px; }
 .b32-v06-cross-links a { overflow-wrap: anywhere; }
@@ -288,6 +321,18 @@
   border-radius: 10px;
 }
 .b32-v06-practice-head nav { display: block; }
+.b32-v06-practice-head .b32-v06-cross-links {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline-start: 0;
+}
+.b32-v06-practice-head .b32-v06-cross-links a {
+  display: block;
+  width: fit-content;
+  min-width: 0;
+  align-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .b32-v06-practice-head p { margin: .25em 0; }
 .b32-v06-cost { font-weight: 750; color: var(--presentation-ink); border-inline-start: 3px solid var(--presentation-accent); padding-inline-start: 8px; }
 
@@ -301,6 +346,7 @@
 .b32-crud :is(th, td) { padding: 4px 6px; text-align: start; border: 1px solid var(--presentation-line); }
 .b32-crud-status { font-weight: 750; }
 @media (min-width: 1000px) {
+  .b32-hub .b32-v06-structure-grid { row-gap: 58px; }
   .b32-v06-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 999px) {
@@ -311,8 +357,8 @@
   .b32-hub { padding: 18px 10px 42px; }
   .b32-hub .b32-v06-title { margin-bottom: 16px; }
   .b32-v06-structure-grid {
-    --node-gap: clamp(13px, 4vw, 24px);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr) minmax(0, 1fr);
+    --node-gap: clamp(24px, 5vw, 34px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 17px;
   }
   .b32-v06-structure .b32-v06-node { border-radius: 12px; min-height: 84px; }

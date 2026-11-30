@@ -91,6 +91,31 @@ test('허브 정보 순서와 3×3 구조도, 전체 경로와 공식 목표', a
   await expect(deck(page)).toHaveAttribute('data-screen', 'S1-1');
 });
 
+test('구조도 설명 상자가 노드와 겹치지 않고 모바일 두 화살촉이 구별된다', async ({ page }) => {
+  await page.goto(story);
+  for (const width of [1000, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(struct(page).locator('.b32-v06-edge-label[data-from="user"]')).toBeVisible();
+    await expect.poll(() => struct(page).evaluate(figure => {
+      const labels = [...figure.querySelectorAll('.b32-v06-edge-label')];
+      const nodes = [...figure.querySelectorAll('[data-node]')];
+      const touches = (a: Element, b: Element) => {
+        const x = a.getBoundingClientRect(), y = b.getBoundingClientRect();
+        return x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom;
+      };
+      return labels.some((label, index) => [...labels.slice(index + 1), ...nodes].some(other => touches(label, other)));
+    }), { message: `${width}px 연결 설명 또는 노드 겹침` }).toBe(false);
+  }
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(struct(page).locator('marker')).toHaveAttribute('markerWidth', '6');
+  const gaps = await struct(page).locator('path[marker-start]').evaluateAll(paths =>
+    paths.map(path => (path as SVGPathElement).getTotalLength()));
+  expect(gaps).toHaveLength(2);
+  for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(24);
+  await zeroOverflow(page);
+});
+
 test('축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체', async ({ page }) => {
   await page.goto(url('M01'));
   await page.goto(story);
@@ -116,7 +141,14 @@ test('축 키보드 토글, 하이라이트, 탭의 포커스와 기록 교체',
   await git.click();
   await python.click();
   await expect(page).toHaveURL(/hub=side$/);
-  await git.click();
+  await expect(python).toHaveAttribute('aria-pressed', 'false');
+
+  await struct(page).evaluate(figure => {
+    figure.querySelector<HTMLButtonElement>('[data-node="git"]')!.click();
+    figure.querySelector<HTMLButtonElement>('[data-node="python"]')!.click();
+  });
+  await expect(page).toHaveURL(/hub=side&axis=git,python$/);
+  await expect(python).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '전체 보기' }).click();
   await expect(page.locator('.b32-v06-axis-controls [aria-live]')).toBeFocused();
   await expect(page.getByRole('button', { name: '전체 보기' })).toBeDisabled();
@@ -128,6 +160,8 @@ test('Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화', as
   await page.setViewportSize({ width: 1100, height: 760 });
   await gotoSlide(page, 'M01');
   await setPane(page);
+  await expect(index(page).getByRole('button', { name: /^도입 / })).toHaveAccessibleName(/^도입 화면 1개/);
+  await expect(index(page).getByRole('button', { name: /^정리 / })).toHaveAccessibleName(/^정리 화면 1개/);
   for (const [offset, step] of quests.main.steps.entries()) {
     await expect(deck(page)).toHaveAttribute('data-screen', step.id);
     await expect(top(page).getByLabel('현재 슬라이드')).toHaveText(`${offset + 1} / 15`);
@@ -145,6 +179,25 @@ test('Main 15단계의 버튼·키보드·드롭다운·인덱스 동기화', as
   await expect(deck(page).getByRole('figure', { name: /^현재 기술 축:/ })).toHaveAccessibleName(/Python.*Git/);
   await page.reload();
   await expect(index(page).locator('[aria-current=page]')).toContainText('M03');
+  const labels = deck(page).locator('.b32-v06-structure [data-tone="git"] strong, .b32-v06-structure [data-tone="python"] strong, .b32-v06-structure [data-tone="ai"] strong');
+  await expect(labels).toHaveCount(3);
+  for (const label of await labels.all()) await expect(label).toHaveCSS('font-size', '12px');
+  expect((await deck(page).locator('.b32-v06-structure').boundingBox())!.height).toBeLessThanOrEqual(56);
+  const evidence = deck(page).locator('.b32-v06-evidence');
+  await expect(evidence).toContainText('근거');
+  await expect(evidence.locator('details')).not.toHaveAttribute('open', '');
+  await evidence.getByText('근거 자세히', { exact: true }).click();
+  await expect(evidence.getByText('원본 S3-4', { exact: true })).toBeVisible();
+  await evidence.getByText('근거 자세히', { exact: true }).click();
+
+  await explanationButton(page).click();
+  const explanationTitle = page.locator('#b32-explanation-title');
+  await expect(explanationTitle).toBeFocused();
+  await expect(explanationTitle).toHaveCSS('outline-style', 'none');
+  await explanationButton(page).click();
+  await deck(page).getByRole('heading', { level: 1 }).press('p');
+  await expect(explanationTitle).toBeFocused();
+  await expect(explanationTitle).toHaveCSS('outline-style', 'solid');
 });
 
 test('연속 조작은 렌더 대기 없이 최신 해시를 읽는다', async ({ page }) => {
@@ -201,11 +254,11 @@ test('Main → Side → Lab 앵커 → 용어 → Lab → Side → Main', async 
   await expect(page).toHaveURL(/b32-lab=07%3ASQ03-5%3AM10$/);
   await page.getByRole('navigation', { name: 'B3-2 Lab으로 복귀' }).getByRole('link').click();
   await expect(page).toHaveURL(/\/lab\/07\?from=SQ03-5&ret=M10$/);
-  await page.getByRole('link', { name: /SQ03-5으로 돌아가기/ }).click();
+  await page.getByRole('link', { name: '← SQ03-5 화면으로 돌아가기' }).click();
   await expect(page).toHaveURL(/step=SQ03-5&ret=M10&from-lab=07$/);
   await page.getByRole('button', { name: '복귀 안내 닫기' }).click();
   await expect(page).toHaveURL(/step=SQ03-5&ret=M10$/);
-  await deck(page).getByRole('link', { name: /Main M10으로 돌아가기/ }).click();
+  await deck(page).getByRole('link', { name: '← M10 화면으로 돌아가기' }).click();
   await expect(page).toHaveURL(/step=M10$/);
 });
 
@@ -214,15 +267,19 @@ test('Main → Lab → Main, 원본 화면 왕복과 스토리 용어 복귀', a
   await page.locator('.b32-review').getByText('이어 보기', { exact: true }).click();
   await page.locator('.b32-review').getByRole('link', { name: /^Lab 07 ·/ }).click();
   await expect(page).toHaveURL(/\/lab\/07\?from=M11$/);
-  await page.getByRole('link', { name: /M11으로 돌아가기/ }).click();
+  await page.getByRole('link', { name: '← M11 화면으로 돌아가기' }).click();
   await expect(page).toHaveURL(/step=M11&from-lab=07$/);
   await deck(page).getByRole('link', { name: '원본 화면 보기 S4-6' }).first().click();
   await expect(page).toHaveURL(/scene=4&screen=6&ret=M11$/);
-  await page.locator('.b32-review').getByText('관련 용어사전 · 학습가이드').click();
-  await page.locator('.b32-review').getByRole('link', { name: /용어사전/ }).first().click();
+  await expect(deck(page)).toHaveAttribute('data-screen', 'S4-6');
+  const glossary = page.locator('.b32-review details').filter({ has: page.getByText('관련 용어사전 · 학습가이드', { exact: true }) });
+  await glossary.locator('summary').click();
+  const term = glossary.getByRole('link', { name: 'http-status-code · 용어사전', exact: true });
+  await expect(term).toHaveAttribute('href', /b32-story=scene%3D4%26screen%3D6%26ret%3DM11$/);
+  await term.click();
   await page.getByRole('navigation', { name: 'B3-2 학습으로 복귀' }).getByRole('link').click();
   await expect(page).toHaveURL(/scene=4&screen=6&ret=M11$/);
-  await deck(page).getByRole('link', { name: /Main M11으로 돌아가기/ }).click();
+  await deck(page).getByRole('link', { name: '← M11 화면으로 돌아가기' }).click();
   await expect(deck(page)).toHaveAttribute('data-screen', 'M11');
 });
 
@@ -234,7 +291,7 @@ test('전체 경로 33개 기존 주소와 기존 Lab 출발지가 같은 화면
     await expect(top(page).getByLabel('현재 슬라이드')).toHaveText(`${index + 1} / 33`);
   }
   await page.goto(lab + '/07?from=S4-6');
-  await page.getByRole('link', { name: /S4-6으로 돌아가기/ }).click();
+  await page.getByRole('link', { name: '← S4-6 화면으로 돌아가기' }).click();
   await expect(page).toHaveURL(/scene=4&screen=6&from-lab=07$/);
 });
 
@@ -261,6 +318,9 @@ test('I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다', asy
   await expect(i13).toContainText('실제 서버·네트워크 요청 없음');
   await expect(i13).toContainText('기본으로 422');
   await expect(i13).toContainText('서버 내부 동작 미확인');
+  const storage = i13.getByRole('region', { name: '가상 메모 저장소' });
+  await expect(storage.getByRole('heading', { name: '가상 메모 저장소 (초기 상태)' })).toBeVisible();
+  await expect(i13.getByText('초기 메모 저장소', { exact: true })).toHaveCount(0);
   for (const [label, status, body] of crudRows) {
     if (!label.startsWith('같은 ')) await i13.getByRole('button', { name: '초기화' }).click();
     const { method, target, payload } = crudExample(label);
@@ -270,9 +330,12 @@ test('I13의 원고 11행을 조작하고 삭제 ID를 다시 선택한다', asy
       await i13.getByLabel('text 포함').setChecked(payload.text !== undefined);
       if (payload.text !== undefined) await i13.getByLabel('text', { exact: true }).fill(payload.text);
       await i13.getByLabel('done 포함').setChecked(payload.done !== undefined);
-      if (payload.done !== undefined) await i13.getByLabel('done', { exact: true }).selectOption(String(payload.done));
+      const done = i13.getByLabel('done', { exact: true });
+      if (payload.done !== undefined) await done.selectOption(String(payload.done));
+      else await expect(done).toBeDisabled();
     }
     await i13.getByRole('button', { name: '가상 요청 보내기' }).click();
+    await expect(storage.getByRole('heading', { name: '가상 메모 저장소 (요청 후)' })).toBeVisible();
     await expect(i13.getByRole('region', { name: '가상 응답' }).getByRole('heading')).toHaveText(status.split(' · ')[0]);
     if (body.startsWith('`')) expect(JSON.parse((await i13.getByLabel('응답 본문').textContent())!)).toEqual(JSON.parse(body.slice(1, -1)));
     if (status.startsWith('204')) await expect(i13.getByLabel('응답 본문')).toHaveText('(본문 없음)');
@@ -387,11 +450,18 @@ for (const width of [360, 390, 1000, 1280, 1440]) {
         await setPane(page);
         await explanationButton(page).click();
         await expect(page.locator('.b32-index-layout')).toHaveAttribute('data-index', width === 1280 ? 'rail' : 'column');
+        if (width === 1280) await page.getByRole('button', { name: '학습 인덱스 펼치기' }).click();
+        const relatedHeading = index(page).getByRole('heading', { name: '이 화면과 이어진 학습' });
+        await expect(relatedHeading).toBeVisible();
+        await expect(relatedHeading).toHaveCSS('color', await index(page).evaluate(element => getComputedStyle(element).color));
         await zeroOverflow(page);
       }
       await page.goto(lab + '/04');
       await expect(page.getByText('관찰 질문', { exact: true }).first()).toBeVisible();
       await expect(page.getByText('보충', { exact: true })).toBeVisible();
+      const practice = page.locator('.b32-v06-practice-head');
+      await practice.getByText('보충', { exact: true }).click();
+      await expect(practice.getByRole('link', { name: /원본 S3-4 ·.*capture_output/ })).toBeVisible();
       await zeroOverflow(page);
     });
   }
@@ -415,6 +485,23 @@ test('1280×720 발표 높이를 v0.5 기준 서버와 비교한다', async ({ p
     await gotoSlide(page, step);
     expect((await page.locator('.b32-v06-position').boundingBox())!.height).toBeLessThanOrEqual(v05.position + 1);
   }
+});
+
+test('390px Lab 04 관찰 목록의 체크박스 들여쓰기를 v0.5와 비교한다', async ({ page }) => {
+  test.skip(!baselineOrigin, 'Set B32_V06_V05_BASE_URL to the local b32-v05 server.');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const offsets = async () => {
+    const core = page.locator('.b32-lab-core');
+    const boxes = core.getByRole('checkbox');
+    await expect(boxes.first()).toBeVisible();
+    const left = (await core.boundingBox())!.x;
+    return Promise.all((await boxes.all()).map(async box => (await box.boundingBox())!.x - left));
+  };
+  await page.goto(baselineOrigin + lab + '/04');
+  const prior = await offsets();
+  await page.goto(lab + '/04');
+  expect(await offsets()).toEqual(prior);
+  await zeroOverflow(page);
 });
 
 test('대표 화면 캡처', async ({ page }) => {

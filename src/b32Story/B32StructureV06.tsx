@@ -23,13 +23,15 @@ export function AxisChips({ selected, all = false }: { selected: readonly Axis[]
 export default function B32StructureV06({ selected, toggle }: { selected: readonly Axis[]; toggle?: (axis: Axis) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const marker = useId();
-  const [geometry, setGeometry] = useState({ width: 100, height: 100, lines: defaultLines });
-  const { width, height, lines } = geometry;
+  const descriptionId = useId();
   const compact = !toggle;
+  const [geometry, setGeometry] = useState({ width: 100, height: 100, arrowSize: compact ? 4 : 10, lines: defaultLines });
+  const { width, height, arrowSize, lines } = geometry;
 
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
+    const mobile = window.matchMedia('(max-width:700px)');
     const nodes = new Map([...element.querySelectorAll<HTMLElement>('[data-node]')].map(node => [node.dataset.node, node]));
     function measure() {
       const bounds = element!.getBoundingClientRect();
@@ -41,24 +43,29 @@ export default function B32StructureV06({ selected, toggle }: { selected: readon
         return {
           start: vertical ? point(a.left + a.width / 2, a.bottom) : point(a.right, a.top + a.height / 2),
           end: vertical ? point(b.left + b.width / 2, b.top) : point(b.left, b.top + b.height / 2),
-          labelY: vertical ? undefined : Math.max(a.bottom, b.bottom) - bounds.top + 4,
+          // The top gap has one row for the user's command and a second for the horizontal labels.
+          labelY: from === 'user' ? a.bottom - bounds.top + 5
+            : vertical ? undefined : Math.min(a.top, b.top) - bounds.top - 5,
         };
       });
-      setGeometry({ width: bounds.width, height: bounds.height, lines: points });
+      setGeometry({ width: bounds.width, height: bounds.height, arrowSize: compact ? 4 : mobile.matches ? 6 : 10, lines: points });
     }
     measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    nodes.forEach(node => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    observer?.observe(element);
+    nodes.forEach(node => observer?.observe(node));
+    mobile.addEventListener('change', measure);
+    return () => {
+      observer?.disconnect();
+      mobile.removeEventListener('change', measure);
+    };
+  }, [compact]);
 
   const label = compact ? `현재 기술 축: ${selected.map(axis => axisNames[axis]).join(', ')}` : '전체 미션 구조도';
-  return <figure className={`b32-v06-structure${compact ? ' is-compact' : ''}`} aria-label={label}>
+  return <figure className={`b32-v06-structure${compact ? ' is-compact' : ''}`} aria-label={label} aria-describedby={compact ? descriptionId : undefined}>
     <div className="b32-v06-structure-grid" ref={root} aria-hidden={compact || undefined}>
       <svg className="b32-v06-edges" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-        <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth={compact ? 4 : 10} markerHeight={compact ? 4 : 10} orient="auto-start-reverse">
+        <defs><marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth={arrowSize} markerHeight={arrowSize} orient="auto-start-reverse">
           <polygon points="0,0 10,5 0,10 2.5,5" fill="currentColor"/>
         </marker></defs>
         {hub.edges.map((edge, index) => {
@@ -70,7 +77,7 @@ export default function B32StructureV06({ selected, toggle }: { selected: readon
       </svg>
       {hub.nodes.map(({ role, name, description, axis }) => {
         const pressed = axis ? selected.includes(axis) : undefined;
-        const contents = <><strong>{name}</strong>{!compact && <span>{description}</span>}
+        const contents = <><strong className={compact && !axis ? 'b32-index-visually-hidden' : undefined}>{name}</strong>{!compact && <span>{description}</span>}
           {!compact && axis && <small className="b32-v06-node-selected" aria-hidden="true">{pressed ? '선택됨' : '\u00a0'}</small>}</>;
         if (toggle && axis) return <button key={role} className="b32-v06-node" type="button" data-node={role} data-tone={role}
           data-neutral={(selected.length > 0 && !pressed) || undefined} aria-pressed={pressed} aria-label={name} onClick={() => toggle(axis)}>{contents}</button>;
@@ -80,13 +87,13 @@ export default function B32StructureV06({ selected, toggle }: { selected: readon
       {!compact && hub.edges.map((edge, index) => {
         const { start, end, labelY } = lines[index];
         const vertical = edge.from === 'user' || edge.to === 'draft';
-        return <span key={edge.from + edge.to} aria-hidden="true" className={`b32-v06-edge-label${vertical ? ' is-vertical' : ''}`}
+        return <span key={edge.from + edge.to} aria-hidden="true" data-from={edge.from} className={`b32-v06-edge-label${vertical ? ' is-vertical' : ''}`}
           style={{ left: `${(start.x + end.x) / 2 / width * 100}%`, top: `${(labelY ?? (start.y + end.y) / 2) / height * 100}%` }}>
           <Markdown components={{ p: ({ children }) => <>{children}</> }}>{edge.description}</Markdown>
         </span>;
       })}
     </div>
-    {compact ? <span className="b32-v06-mobile-axes" aria-hidden="true"><AxisChips selected={selected} all/></span>
-      : <figcaption className="b32-index-visually-hidden">{hub.description}</figcaption>}
+    {compact && <span className="b32-v06-mobile-axes" aria-hidden="true"><AxisChips selected={selected} all/></span>}
+    <figcaption id={descriptionId} className="b32-index-visually-hidden">{hub.description}</figcaption>
   </figure>;
 }

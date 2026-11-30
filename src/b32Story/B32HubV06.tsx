@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, parsePath, useNavigate } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import B32Figure from './B32Figure';
@@ -7,10 +7,11 @@ import Markdown from './B32MarkdownV04';
 import B32StructureV06, { AxisChips } from './B32StructureV06';
 import { learningScenes } from './learningIndexV05';
 import { getLab } from './labContent';
+import { storyPath } from './content';
 import { lessonV05 } from './lessonV05';
 import type { Axis } from './parseQuestsV06';
 import { axisNames, hubItems, hubTabNames, hubTabs, mainGroups, matchedAxis, questsV06, sideGroups, toggleAxis } from './questsV06';
-import { hubHref, labHrefV06, relatedHref, type StoryLocation, type StoryContext } from './routeV06';
+import { hubHref, labHrefV06, readStoryV06, relatedHref, type StoryLocation, type StoryContext } from './routeV06';
 
 const { hub, main, practice } = questsV06;
 const { intro } = lessonV05;
@@ -53,11 +54,26 @@ export default function B32HubV06({ state, notice, dismissNotice }: {
     return () => { document.title = '코디세이 기술용어 사전'; };
   }, []);
 
-  function setTab(tab: typeof activeTab) {
-    if (tab !== activeTab) navigate(hubHref(tab, activeAxes), { replace: true });
+  function currentHub() {
+    // HashRouter writes the new address before React commits the matching view.
+    const { pathname, search } = parsePath(window.location.hash.slice(1));
+    if (pathname?.toLowerCase() !== storyPath.toLowerCase()) return;
+    const latest = readStoryV06(search ?? '');
+    if (latest.kind === 'hub') return latest;
   }
+
+  function setTab(tab: typeof activeTab) {
+    const latest = currentHub();
+    if (latest && tab !== latest.tab) navigate(hubHref(tab, latest.axes), { replace: true });
+  }
+
+  function toggleHubAxis(axis: Axis) {
+    const latest = currentHub();
+    if (latest) navigate(hubHref(latest.tab, toggleAxis(latest.axes, axis)), { replace: true });
+  }
+
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>) {
-    const selectedIndex = hubTabs.indexOf(activeTab);
+    const selectedIndex = hubTabs.indexOf(currentHub()?.tab ?? activeTab);
     const last = hubTabs.length - 1;
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? last : event.key === 'ArrowLeft' ? (selectedIndex || hubTabs.length) - 1
       : event.key === 'ArrowRight' ? (selectedIndex + 1) % hubTabs.length : undefined;
@@ -73,14 +89,15 @@ export default function B32HubV06({ state, notice, dismissNotice }: {
       <header className="b32-v06-title">
         <p>B3-2 · 본과정 M06</p><h1 ref={heading} tabIndex={-1}>{intro.title}</h1><p>{hub.subtitle}</p>
       </header>
-      <B32StructureV06 selected={activeAxes} toggle={axis => navigate(hubHref(activeTab, toggleAxis(activeAxes, axis)), { replace: true })}/>
+      <B32StructureV06 selected={activeAxes} toggle={toggleHubAxis}/>
       <div className="b32-v06-axis-controls">
         <p ref={axisStatus} tabIndex={-1} aria-live="polite" aria-atomic="true">기술 축: {activeAxes.length
           ? `${activeAxes.map(axis => axisNames[axis]).join(' · ')} · ${hubTabNames[activeTab]} 관련 ${related} / ${items.length}`
           : '전체'}</p>
         <button type="button" disabled={!activeAxes.length} onClick={() => {
           axisStatus.current?.focus({ preventScroll: true });
-          navigate(hubHref(activeTab), { replace: true });
+          const latest = currentHub();
+          if (latest) navigate(hubHref(latest.tab), { replace: true });
         }}>전체 보기</button>
       </div>
       <p className="b32-v06-axis-guide">{hub.axisGuide}</p>
