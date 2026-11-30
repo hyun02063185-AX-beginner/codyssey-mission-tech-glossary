@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Link } from 'react-router-dom';
@@ -9,6 +9,8 @@ import { b32V04RemarkPlugins } from './B32MarkdownV04';
 const evidence = import.meta.glob('../../content/mission-stories/main-m06/assets/evidence/*2026-11-25.txt', {
   eager: true, query: '?url', import: 'default',
 }) as Record<string, string>;
+
+export const LabMarkdownLinks = createContext<((href: string) => string | undefined) | undefined>(undefined);
 
 export function CodeBlock({ text, kind, record, sends, politeCopyFeedback = false }: {
   text: string; kind: string; record: string; sends: boolean; politeCopyFeedback?: boolean;
@@ -51,9 +53,12 @@ function recordFor(prefix: string) {
 export default function B32LabMarkdown({ text, inline = false, lab, integrated = b32IntegratedReview }: {
   text: string; inline?: boolean; lab?: string; integrated?: boolean;
 }) {
+  const rewriteLink = useContext(LabMarkdownLinks);
   return <Markdown remarkPlugins={integrated ? b32V04RemarkPlugins : [remarkGfm]} components={{
     p: ({ children }) => inline ? <>{children}</> : <p>{children}</p>,
     a: ({ href = '', children }) => {
+      const rewritten = rewriteLink?.(href);
+      if (rewritten) return <Link to={rewritten}>{children}</Link>;
       if (/^#lab-\d{2}$/.test(href)) return <Link to={labHref(href.slice(-2))}>{children}</Link>;
       if (href === '#실습-정리') return <Link to={labHref('09', undefined, href)}>{children}</Link>;
       if (href.startsWith('#')) return <Link to={`${labPath}${href}`}>{children}</Link>;

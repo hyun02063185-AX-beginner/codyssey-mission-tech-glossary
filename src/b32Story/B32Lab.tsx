@@ -4,7 +4,7 @@ import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import glossary from '../data/generated/glossary.json';
 import { returnFocus } from './B32CycleLinks';
-import B32LabMarkdown, { LabDetails } from './B32LabMarkdown';
+import B32LabMarkdown, { LabDetails, LabMarkdownLinks } from './B32LabMarkdown';
 import B32LabFigures from './B32LabFigures';
 import {
   cleanup, getLab, indexSections, labHref, labOverview, labs, mainScreen, optionalCleanup,
@@ -37,7 +37,7 @@ function TermLinks({ terms, back }: { terms: string[]; back?: string }) {
     : null)}</div>;
 }
 
-function ResultIndex({ integrated }: { integrated: boolean }) {
+function ResultIndex({ integrated, navigation }: { integrated: boolean; navigation?: LabNavigation }) {
   return <section id={resultHash.slice(1)} tabIndex={-1}>
     <h2>결과로 찾아보기</h2>
     <ul className="b32-result-index">
@@ -46,18 +46,28 @@ function ResultIndex({ integrated }: { integrated: boolean }) {
         <B32LabMarkdown text={row.meaning}/>
         <div className="b32-lab-mini-links">
           {row.targets.map(({ lab, tier }) => <Link key={`${lab}-${tier}`}
-            to={labHref(lab, integrated ? undefined : preferredResultOrigin(lab, row.screens), tierAnchors[tier])}>
+            to={navigation?.href(lab, tierAnchors[tier]) ?? labHref(lab, integrated ? undefined : preferredResultOrigin(lab, row.screens), tierAnchors[tier])}>
             Lab {lab} · {tier === 'A' ? '실행 기록' : tier === 'B' ? '추가 탐구' : '문제 해결'}
           </Link>)}
           {!integrated && row.screens.map(screen => <Link key={screen} to={storyFor(screen)}>스토리 {screen}</Link>)}
         </div>
-        <TermLinks terms={row.terms} back={`index:${index}`}/>
+        <TermLinks terms={row.terms} back={navigation?.resultTermValue(index) ?? `index:${index}`}/>
       </li>)}
     </ul>
   </section>;
 }
 
+type LabNavigation = {
+  labs: readonly (typeof labs)[number][];
+  hubHref: string;
+  href: (id?: string, hash?: string) => string;
+  rewriteMarkdownLink: (href: string) => string | undefined;
+  resultTermValue: (row: number) => string;
+  notice?: ReactNode;
+};
+
 export type LabEdition = {
+  navigation?: LabNavigation;
   indexHeader: ReactNode;
   practiceHeader: (id: string) => ReactNode;
   returnHref?: string;
@@ -67,33 +77,34 @@ export type LabEdition = {
 };
 
 function LabIndex({ integrated, edition }: { integrated: boolean; edition?: LabEdition }) {
+  const navigation = edition?.navigation;
   return <>
     {edition?.indexHeader}
     <header className="b32-lab-heading">
       <p className="b32-lab-kicker">B3-2 · 따라 하기 실습</p>
       <h1 tabIndex={-1}>실습 목차</h1>
       <p>Git 변경이 AI 초안이 되기까지</p>
-      <div className="b32-lab-index-summary">
+      {!navigation && <div className="b32-lab-index-summary">
         <div>핵심 실습 <B32LabMarkdown inline text={timeSummary[0]}/></div>
         <div>추가 탐구 <B32LabMarkdown inline text={timeSummary[1]}/></div>
         <div>핵심 API <B32LabMarkdown inline text={timeSummary[2]}/></div>
-      </div>
+      </div>}
       <nav className="b32-lab-mini-links" aria-label="실습 공통 자료">
-        <Link to={resultHash}>결과로 찾아보기</Link>
-        {indexSections.map(([id, title]) => <Link key={id} to={`#${id}`}>{title}</Link>)}
-        <Link to={labHref('09', undefined, '#실습-정리')}>실습 정리</Link>
+        <Link to={navigation?.href(undefined, resultHash) ?? resultHash}>결과로 찾아보기</Link>
+        {indexSections.map(([id, title]) => <Link key={id} to={navigation?.href(undefined, `#${id}`) ?? `#${id}`}>{title}</Link>)}
+        <Link to={navigation?.href('09', '#실습-정리') ?? labHref('09', undefined, '#실습-정리')}>실습 정리</Link>
       </nav>
     </header>
     <ol className="b32-lab-index">
-      {labs.map(lab => <li key={lab.id}>
+      {(navigation?.labs ?? labs).map(lab => <li key={lab.id}>
         <p className="b32-lab-kicker">Lab {lab.id}</p>
-        <h2><Link to={labHref(lab.id)}>{lab.title}</Link></h2>
+        <h2><Link to={navigation?.href(lab.id) ?? labHref(lab.id)}>{lab.title}</Link></h2>
         <p>핵심 {lab.minutes} · 추가 <B32LabMarkdown inline text={lab.optionalMinutes}/> · API {lab.calls.replaceAll('*', '')}회</p>
         <p>키 <B32LabMarkdown inline text={lab.key}/>{!integrated && <> · <Link to={storyFor(mainScreen(lab.id))}>스토리 {mainScreen(lab.id)}</Link></>}</p>
       </li>)}
     </ol>
     <LabDetails label="학습 경로와 이용 방법"><B32LabMarkdown text={labOverview}/></LabDetails>
-    <ResultIndex integrated={integrated}/>
+    <ResultIndex integrated={integrated} navigation={navigation}/>
     {indexSections.map(([id, title, text]) => <section key={id} id={id} tabIndex={-1}>
       <h2>{title}</h2><B32LabMarkdown text={text}/>
     </section>)}
@@ -139,16 +150,18 @@ function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
   const { id } = lab;
   const trip = integratedScreens ? undefined : tripFor(origin, id);
   const integratedReturn = edition ? edition.returnHref : integratedScreens && integratedStoryFor(origin, id, integratedScreens);
-  const index = labs.indexOf(lab);
-  const prev = labs[index - 1];
-  const next = labs[index + 1];
+  const navigation = edition?.navigation;
+  const order = navigation?.labs ?? labs;
+  const index = order.indexOf(lab);
+  const prev = index >= 0 ? order[index - 1] : undefined;
+  const next = index >= 0 ? order[index + 1] : undefined;
   const returnLabel = origin === 'intro' ? '강의 소개' : origin;
   return <>
     <header className="b32-lab-heading">
       <nav className="b32-lab-heading-links" aria-label="실습 탐색">
         {integratedScreens ? integratedReturn && <Link className="b32-lab-back" to={integratedReturn}>← {edition ? `${edition.returnId} 화면` : `스토리 ${origin}`}으로 돌아가기</Link>
           : <Link className="b32-lab-back" to={storyFor(origin, id)}>← {returnLabel}로 돌아가기</Link>}
-        <Link to={labPath}>Lab 목차</Link>
+        <Link to={navigation?.href() ?? labPath}>{navigation && index < 0 ? '관점의 Practice 목록으로' : 'Lab 목차'}</Link>
       </nav>
       <p className="b32-lab-kicker">B3-2 · Lab {id}</p>
       <h1 tabIndex={-1}>{lab.title}</h1>
@@ -159,11 +172,11 @@ function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
       {lab.conditions ? <B32LabMarkdown text={lab.conditions}/> : id === '01' &&
         <p><strong>시작 조건</strong> <B32LabMarkdown inline text={lab.startState}/></p>}
       <nav className="b32-lab-mini-links" aria-label="관련 스토리와 실습 자료">
-        <Link to={`${labPath}${startStateHash}`}>실습 상태 카드</Link>
+        <Link to={navigation?.href(undefined, startStateHash) ?? `${labPath}${startStateHash}`}>실습 상태 카드</Link>
         <Link to={edition?.anchorHref('#results') ?? '#results'}>실행 기록 보기</Link>
         {edition && <Link to={edition.anchorHref('#b')}>추가 탐구 바로가기</Link>}
         <Link to={edition?.anchorHref('#c') ?? '#c'}>문제 해결 바로가기</Link>
-        {!['01', '02', '03'].includes(id) && <Link to={labHref('01')}>연습 저장소 준비</Link>}
+        {!['01', '02', '03'].includes(id) && <Link to={navigation?.href('01') ?? labHref('01')}>연습 저장소 준비</Link>}
         {!integratedScreens && linkedScreens(id, origin).map(screen =>
           <Link key={screen} to={storyFor(screen, id)}>{screen === 'intro' ? '강의 소개' : `스토리 ${screen}`}</Link>)}
       </nav>
@@ -195,9 +208,9 @@ function LabLesson({ lab, origin, hash, integratedScreens, edition }: {
     </section>}
     <section><h2>관련 용어</h2><TermLinks terms={lab.terms} back={edition?.termValue(id) ?? `${id}:${origin}`}/></section>
     <nav className="b32-lab-bottom b32-lab-mini-links" aria-label="Lab 둘러보기">
-      {prev && <Link to={labHref(prev.id)}>← Lab {prev.id} · {prev.title}</Link>}
-      <Link to={labPath}>Lab 목차</Link>
-      {next && <Link to={labHref(next.id)}>Lab {next.id} · {next.title} →</Link>}
+      {prev && <Link to={navigation?.href(prev.id) ?? labHref(prev.id)}>← Lab {prev.id} · {prev.title}</Link>}
+      <Link to={navigation?.href() ?? labPath}>{navigation && index < 0 ? '관점의 Practice 목록으로' : 'Lab 목차'}</Link>
+      {next && <Link to={navigation?.href(next.id) ?? labHref(next.id)}>Lab {next.id} · {next.title} →</Link>}
     </nav>
   </>;
 }
@@ -206,6 +219,7 @@ export default function B32Lab({ integratedScreens, edition }: { integratedScree
   const { labId } = useParams();
   const { hash, search, key } = useLocation();
   const lab = getLab(labId);
+  const navigation = edition?.navigation;
   const origin = !lab ? '' : integratedScreens ? integratedLabOrigin(search, integratedScreens) : readLabOrigin(search, lab.id);
   const article = useRef<HTMLElement>(null);
 
@@ -225,18 +239,21 @@ export default function B32Lab({ integratedScreens, edition }: { integratedScree
   }, [hash, key, lab]);
 
   return <PresentationSurface>
-    <div className="b32-lab">
-      <LearningFocusNav missionId="main-m06" active="story" hideStory={Boolean(integratedScreens)} storyHref={origin && !integratedScreens ? storyFor(origin) : storyPath}>
-        <Link to={labPath}>Lab 목차</Link>
-        <Link to={`${labPath}${resultHash}`}>결과로 찾아보기</Link>
-        <PresentationThemeSelector/>
-      </LearningFocusNav>
-      <main className="b32-lab-page" ref={article} key={labId ?? 'index'}>
-        {lab ? <LabLesson lab={lab} origin={origin} hash={hash} integratedScreens={integratedScreens} edition={edition}/> : labId ? <>
-          <h1 tabIndex={-1}>Lab을 찾을 수 없습니다</h1>
-          <Link to={labPath}>9개 Lab 목차 보기</Link>
-        </> : <LabIndex integrated={Boolean(integratedScreens)} edition={edition}/>}
-      </main>
-    </div>
+    <LabMarkdownLinks.Provider value={navigation?.rewriteMarkdownLink}>
+      <div className="b32-lab">
+        <LearningFocusNav missionId="main-m06" active="story" hideStory={Boolean(integratedScreens) && !navigation} storyHref={navigation?.hubHref ?? (origin && !integratedScreens ? storyFor(origin) : storyPath)}>
+          <Link to={navigation?.href() ?? labPath}>Lab 목차</Link>
+          <Link to={navigation?.href(undefined, resultHash) ?? `${labPath}${resultHash}`}>결과로 찾아보기</Link>
+          <PresentationThemeSelector/>
+        </LearningFocusNav>
+        <main className="b32-lab-page" ref={article} key={labId ?? 'index'}>
+          {navigation?.notice}
+          {lab ? <LabLesson lab={lab} origin={origin} hash={hash} integratedScreens={integratedScreens} edition={edition}/> : labId ? <>
+            <h1 tabIndex={-1}>Lab을 찾을 수 없습니다</h1>
+            <Link to={navigation?.href() ?? labPath}>{navigation ? '관점의 Practice 목록으로' : '9개 Lab 목차 보기'}</Link>
+          </> : <LabIndex integrated={Boolean(integratedScreens)} edition={edition}/>}
+        </main>
+      </div>
+    </LabMarkdownLinks.Provider>
   </PresentationSurface>;
 }

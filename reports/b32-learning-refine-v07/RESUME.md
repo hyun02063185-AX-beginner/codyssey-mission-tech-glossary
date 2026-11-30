@@ -6,8 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-11-30 · **Phase B-0 완료** (Codex 검토 → Claude 반영) |
-| 현재 단계 | **Phase B (Codex 구현) 진행** · 웹 통합 기준 원고 = B-0 반영 커밋 |
+| 갱신 | 2026-11-30 · **Phase B 완료 · Phase C 수정 1회차 진행** |
+| 현재 단계 | **Phase C 수정 1회차** ([claude-review-1.md](claude-review-1.md) R1–R11을 Codex가 반영 중) |
 | 게이트 | 없음 (완료 게이트 미선언) |
 | 브랜치 | `feature/b32-learning-refine-v07` |
 | 기준 커밋 (Base) | `f75fd6ae8fc781f0894d5f35e7147d5d04602d0e` (v0.6 최종) |
@@ -40,14 +40,14 @@
 | --- | --- | --- | --- | --- |
 | A 편집·설계 | Claude (+ Codex 사전 분석) | **완료** | 이 체크포인트 | 원고 자체 검사(스크립트): 단위 17 · Side 9 · Lab 9 · 관점 14/6/10/8 · 시각화 26 · 이전 주소 73/73 · 용어 ID 전부 용어사전에 존재 · 관점 질문 행 = 경로 소속 · 전체 목표 순서 3·4·2·1·5 · Practice 원인 이해 규칙 |
 | B-0 설계 검토 | Codex → Claude 협의 | **완료** | B-0 반영 커밋 (`git log --grep 'B-0' -1`) | 문제 8(높음 6·중간 2)·질문 5 모두 반영: 관점 우선순위·복귀 표·Lab 링크 주입·근거 대응·Lab 07/08 횟수·`rest-5` 그림·AST 파싱·발표 합격 조건 |
-| B 구현 | Codex | **진행** | | `b32-v07` 전용 (설계 §11) |
-| C 교차 검토 (수정 최대 2회) | Claude ↔ Codex | 대기 | | 실제 브라우저에서 관점 4개·Side 2편 처음부터 |
+| B 구현 | Codex | **완료** | Phase B 체크포인트 (`git log --grep 'Phase B' -1`) | [노트](codex-phase-b-notes.md): tsc·공개·검토 빌드 5종 통과, v0.7 단위 40/40, 전체 Vitest 668/673(기존 5). Claude 실행 Playwright v0.7 18/22([run1](playwright-logs/run1-v07.log)) |
+| C 교차 검토 (수정 최대 2회) | Claude ↔ Codex | **진행 (1회차)** | | [검토 1](claude-review-1.md): 관점 4·Side 2 전 경로 52화면 캡처 검토. 높음 4 · 중간 4 · 낮음 3 |
 | D 최종 QA·최종 커밋 | Codex → Claude | 대기 | | |
 
 ## 다음 할 일
 
-1. Codex Phase B 구현(설계 §11). Claude는 원고 수정 요청에 응답.
-2. 구현 완료 후 Claude가 샌드박스 밖에서 Playwright 실행 → Phase B 체크포인트 커밋 → Phase C 교차 검토.
+1. Codex가 검토 1 R1–R11 반영 → Claude가 Playwright v0.7 재실행·화면 재검토 → 필요 시 수정 2회차.
+2. Phase D: 전체 회귀(v0.6 30·v0.5 20·v0.4 29·v0.3 16·기존 69·Vitest·빌드·mission:ui-check) → 최종 보고·커밋.
 
 ## 변경 파일 (Phase A)
 

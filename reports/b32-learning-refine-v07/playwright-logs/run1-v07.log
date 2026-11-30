@@ -1,0 +1,144 @@
+
+Running 22 tests using 1 worker
+
+[1/22] playwright/b32-learning-refine-v07.spec.ts:41:3 › 전체 관점의 질문·목록·시작과 전체 Main 순서
+[2/22] playwright/b32-learning-refine-v07.spec.ts:41:3 › Git 관점의 질문·목록·시작과 전체 Main 순서
+  1) playwright/b32-learning-refine-v07.spec.ts:41:3 › Git 관점의 질문·목록·시작과 전체 Main 순서 ────────────────
+
+    Error: locator.check: Clicking the checkbox did not change its state
+    Call log:
+      - waiting for getByRole('radio', { name: 'Git', exact: true })
+        - locator resolved to <input type="radio" name="b32-v07-lens"/>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+        - click action done
+        - waiting for scheduled navigations to finish
+        - navigations have finished
+
+
+      42 |     await page.goto(story);
+      43 |     const defaultQuestion = await page.getByRole('region', { name: '선택한 관점' }).getByRole('heading').textContent();
+    > 44 |     await page.getByRole('radio', { name, exact: true }).check();
+         |                                                          ^
+      45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
+      46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
+      47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
+        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+
+    Error Context: test-results/b32-learning-refine-v07-Git-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
+
+
+[3/22] playwright/b32-learning-refine-v07.spec.ts:41:3 › Python 관점의 질문·목록·시작과 전체 Main 순서
+  2) playwright/b32-learning-refine-v07.spec.ts:41:3 › Python 관점의 질문·목록·시작과 전체 Main 순서 ─────────────
+
+    Error: locator.check: Clicking the checkbox did not change its state
+    Call log:
+      - waiting for getByRole('radio', { name: 'Python', exact: true })
+        - locator resolved to <input type="radio" name="b32-v07-lens"/>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+        - click action done
+        - waiting for scheduled navigations to finish
+        - navigations have finished
+
+
+      42 |     await page.goto(story);
+      43 |     const defaultQuestion = await page.getByRole('region', { name: '선택한 관점' }).getByRole('heading').textContent();
+    > 44 |     await page.getByRole('radio', { name, exact: true }).check();
+         |                                                          ^
+      45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
+      46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
+      47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
+        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+
+    Error Context: test-results/b32-learning-refine-v07-Python-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
+
+
+[4/22] playwright/b32-learning-refine-v07.spec.ts:41:3 › 외부 AI 관점의 질문·목록·시작과 전체 Main 순서
+  3) playwright/b32-learning-refine-v07.spec.ts:41:3 › 외부 AI 관점의 질문·목록·시작과 전체 Main 순서 ──────────────
+
+    Error: locator.check: Clicking the checkbox did not change its state
+    Call log:
+      - waiting for getByRole('radio', { name: '외부 AI', exact: true })
+        - locator resolved to <input type="radio" name="b32-v07-lens"/>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+        - click action done
+        - waiting for scheduled navigations to finish
+        - navigations have finished
+
+
+      42 |     await page.goto(story);
+      43 |     const defaultQuestion = await page.getByRole('region', { name: '선택한 관점' }).getByRole('heading').textContent();
+    > 44 |     await page.getByRole('radio', { name, exact: true }).check();
+         |                                                          ^
+      45 |     if (lens !== 'all') await expect(page.getByRole('region', { name: '선택한 관점' }).getByRole('heading')).not.toHaveText(defaultQuestion!);
+      46 |     for (const [index, list] of ['Main Quest', 'Side Quest', 'Practice Lab'].entries()) {
+      47 |       await expect(page.getByRole('region', { name: list + ' 목록' }).getByRole('listitem')).toHaveCount(counts[index]);
+        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:44:58
+
+    Error Context: test-results/b32-learning-refine-v07-외부-AI-관점의-질문·목록·시작과-전체-Main-순서/error-context.md
+
+
+[5/22] playwright/b32-learning-refine-v07.spec.ts:69:3 › stage 탐구 내부 4단계와 단일 시각화
+[6/22] playwright/b32-learning-refine-v07.spec.ts:69:3 › rest 탐구 내부 5단계와 단일 시각화
+[7/22] playwright/b32-learning-refine-v07.spec.ts:81:1 › 같은 단위의 관점 질문과 인덱스가 다르고 키보드로 이동한다
+[8/22] playwright/b32-learning-refine-v07.spec.ts:99:1 › 색과 상관없이 현재 동작을 방향·구획·노드로 구분한다
+[9/22] playwright/b32-learning-refine-v07.spec.ts:111:1 › Side에서 Lab·용어·Side·Main으로 돌아와도 Git 관점과 출발점이 유지된다
+  4) playwright/b32-learning-refine-v07.spec.ts:111:1 › Side에서 Lab·용어·Side·Main으로 돌아와도 Git 관점과 출발점이 유지된다 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /lens=git&from=stage-3&ret=git-ask#results$/
+    Received string:  "http://127.0.0.1:4178/#/missions/main-M06/lab/03?lens=git&from=stage-3&ret=git-ask"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 5000ms
+        14 × locator resolved to <html lang="ko" data-accent-theme="forest">…</html>
+           - unexpected value "http://127.0.0.1:4178/#/missions/main-M06/lab/03?lens=git&from=stage-3&ret=git-ask"
+
+
+      122 |   await page.getByRole('link', { name: 'git-diff', exact: true }).first().click();
+      123 |   await page.getByRole('link', { name: /B3-2 Lab의 이전 화면/ }).click();
+    > 124 |   await expect(page).toHaveURL(/lens=git&from=stage-3&ret=git-ask#results$/);
+          |                      ^
+      125 |   await page.getByRole('link', { name: /stage-3 화면으로 돌아가기/ }).click();
+      126 |   await expect(page).toHaveURL(/side=stage-3&lens=git&ret=git-ask&from-lab=03$/);
+      127 |   await page.getByRole('link', { name: /화면으로 돌아가기/ }).click();
+        at /Users/hyun020631854123/codyssey-mission-tech-glossary-b32-v07/playwright/b32-learning-refine-v07.spec.ts:124:22
+
+    Error Context: test-results/b32-learning-refine-v07-Si-dda4f-in으로-돌아와도-Git-관점과-출발점이-유지된다/error-context.md
+
+
+[10/22] playwright/b32-learning-refine-v07.spec.ts:131:1 › Main과 Lab 목차의 결과 행, 준비 Lab의 관점
+[11/22] playwright/b32-learning-refine-v07.spec.ts:149:1 › 직접 연 탐구와 주소 복구에서 관점을 유지하거나 명시적으로 복구한다
+[12/22] playwright/b32-learning-refine-v07.spec.ts:164:1 › 검증 시나리오와 설명·인덱스 상태가 서로 간섭하지 않는다
+[13/22] playwright/b32-learning-refine-v07.spec.ts:186:1 › CRUD 조건 선택은 같은 화면에서 PATCH·삭제·연속 삭제를 재현한다
+[14/22] playwright/b32-learning-refine-v07.spec.ts:204:1 › 모바일 인덱스 drawer의 초점·Esc 복귀와 라디오 키보드 탐색
+[15/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 1280×720 dark 발표 높이 및 가로 넘침
+[16/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 1280×720 light 발표 높이 및 가로 넘침
+[17/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 1440×900 dark 발표 높이 및 가로 넘침
+[18/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 1440×900 light 발표 높이 및 가로 넘침
+[19/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 390×844 dark 발표 높이 및 가로 넘침
+[20/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 390×844 light 발표 높이 및 가로 넘침
+[21/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 360×740 dark 발표 높이 및 가로 넘침
+[22/22] playwright/b32-learning-refine-v07.spec.ts:223:5 › 360×740 light 발표 높이 및 가로 넘침
+  4 failed
+    playwright/b32-learning-refine-v07.spec.ts:41:3 › Git 관점의 질문·목록·시작과 전체 Main 순서 ─────────────────
+    playwright/b32-learning-refine-v07.spec.ts:41:3 › Python 관점의 질문·목록·시작과 전체 Main 순서 ──────────────
+    playwright/b32-learning-refine-v07.spec.ts:41:3 › 외부 AI 관점의 질문·목록·시작과 전체 Main 순서 ───────────────
+    playwright/b32-learning-refine-v07.spec.ts:111:1 › Side에서 Lab·용어·Side·Main으로 돌아와도 Git 관점과 출발점이 유지된다 
+  18 passed (49.6s)

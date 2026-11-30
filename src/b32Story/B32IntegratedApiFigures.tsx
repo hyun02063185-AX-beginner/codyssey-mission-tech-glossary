@@ -36,7 +36,7 @@ const programOutputs: Output[] = [
   { name: 'HTTP 400', exit: 1, stderr: httpFailure, requests: 1, evidence: evidenceOwner + ' · 종료 코드 기준은 구현' },
 ];
 
-const httpOutputs = [
+export const httpOutputs = [
   ['HTTP 401·403', '인증 또는 권한 오류'], ['그 밖의 HTTP 오류', 'AI API 응답 오류 (HTTP 번호)'],
   ['네트워크 연결 실패 또는 30초 초과', '네트워크 연결에 실패'],
   ['응답이 JSON 아님', '올바른 JSON이 아닙니다'], ['content 없음 또는 빈 값', 'AI API 응답에 텍스트가 없습니다'],
@@ -60,7 +60,7 @@ export function OutputChannels({ initial }: { initial: string }) {
   </IntegratedDiagram>;
 }
 
-const endpoint = 'https://copa.codyssey.kr/v1/chat/completions';
+export const endpoint = 'https://copa.codyssey.kr/v1/chat/completions';
 const payload = {
   model: connectResponse.model,
   messages: [
@@ -141,7 +141,7 @@ export function ApiRequest({ initial }: { initial: string }) {
   </IntegratedDiagram>;
 }
 
-const requirements: Record<'commit' | 'pr', { label: string; quote: string; note?: string }[]> = {
+export const requirements: Record<'commit' | 'pr', { label: string; quote: string; note?: string }[]> = {
   commit: [
     { label: '커밋 제목 한 줄과 선택 본문', quote: 'one informative subject, then an optional blank line and body' },
     { label: '제목 최대 72자, 50자 권장', quote: 'The subject must be at most 72 characters (prefer 50).', note: '50자 권장은 프롬프트에서 부탁만 함' },
