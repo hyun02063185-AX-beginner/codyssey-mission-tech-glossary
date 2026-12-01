@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-01 · r1 GPT 검토 반영 (Claude Code) |
+| Updated | 2026-12-01 · 파일럿 개선 설계·공통 제작 가이드 초안 (Claude Code) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | branch `content/b41-story-s1-design` · base `8d71ca529660b012cd773cf82b3a7c7a0bae3ce3` · HEAD = 이 파일을 담은 커밋 |
 | 단계 | **S1 콘텐츠 설계 초안 r1** (GPT 독립 검토 수정 ①~③ 반영) |
 | 게이트 | `START_GATE = PASS` (S1 착수) · `STORY_GATE = PARTIAL` (Owner 장면 방향 판단 대기) · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S1 초안 `a5396ef`·r1 `0f531f1` **원격 push 완료** · S2-P1 파일럿은 아래 §S2-P1 · PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | S1 초안 `a5396ef`·r1 `0f531f1`·S2-P1 `196843b` **원격 push 완료** · 파일럿 개선 설계는 아래 §S2-D(Owner push 대기) · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -105,6 +105,17 @@ USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none — Codex B-0·구현·수정 각
 3. 공통 컴포넌트 `MissionStoryOverview`에 "준비 중 장면"(비활성) 표시를 추가함 — UI v1.2 공통 규칙 확장으로 볼지. 기존 Story 렌더링은 그대로.
 4. 장면 2·6·7·10 구현 여부와 순서, 공개 라우트·자료 카드 등록(Owner Gate).
 
+## S2-D 파일럿 개선 설계·공통 제작 가이드 (설계 — Owner 검토 대기)
+
+| 항목 | 값 |
+| --- | --- |
+| 지시 | Owner 작업지시 "B4-1 미션 스토리 개선 및 공통 제작 가이드 정립"(2026-12-01) — 분석·설계 문서만, UI 구현 없음 |
+| 브랜치 | `docs/b41-pilot-design-guide` · base `196843b` (S2-P1) |
+| 산출물 | A. [미션 스토리 공통 제작 가이드 v0.1](mission-story-production-guide.md) · B. [B4-1 파일럿 개선 설계서 v0.1](../../content/mission-stories/main-m07/pilot-improvement-design-v0.1.md) |
+| 게이트 | `READY_FOR_B41_PILOT_DESIGN_REVIEW` · `CONTENT_GATE = 미진행` |
+| 핵심 판단 | 10장면·질문 유지 / 화면 틀 개선(질문·설명 먼저, 테두리 한 겹, Dark 기본) / 장면 2·6 구현 승격 제안 / B4 구조도 31개 = 재사용 18·통합 5·학습가이드 잔류 8 |
+| Owner 확인 | 설계서 §9 (가이드 승인, Dark 범위 = UI v1.3 개정 또는 B4-1 예외, 중심 질문 문장, 장면 2·6·7·10 범위, 장면 1·8 조작 변경) |
+
 ## 재개 방법 (새 PC)
 
 ```sh
@@ -140,6 +151,15 @@ LEAD_AGENT: Claude Code · REVIEW_AGENT: GPT — 수정 부분 재검토 대기 
 SCOPE: story-s1-v0.1.md 장면 6·7·8 문장, design-s1-v0.1.md 장면 6·7·8 사실 줄, 이 파일 상태 칸. 장면 구성·다른 장면·보호 경로 무변경
 REUSED_BASELINE: a5396ef 검사 결과 · 전체 재분석 없음 (B4 bin/monitor.sh 34~45·61~100·106~149행만 재확인)
 QA_RUN: git diff --check, 변경 파일 링크·앵커, 보호 경로, 비밀값 검사
+USAGE: 미측정
+
+# S2-D (파일럿 개선 설계·공통 가이드)
+WORK_LEVEL: L2 — 문서 설계만, Claude 단독 (Codex·Herdr 호출 없음: 코드 변경 없음, 구현 리스크는 S2-P2 사전 검토로)
+LEAD_AGENT: Claude Code · REVIEW_AGENT: Owner 검토 대기
+SCOPE: touched = docs/mission-guides/mission-story-production-guide.md(신규), content/mission-stories/main-m07/pilot-improvement-design-v0.1.md(신규), 이 파일
+       protected = src/ data/ public/ scripts/ playwright/ 설정, 다른 미션 스토리, S1 설계·원고, UI 기준·운영 정책 원문, B4 저장소
+REUSED_BASELINE: S1 설계 정독 결과, S2-P1 캡처·QA (196843b). B4 0~7강은 목차 전체·Mermaid 31개 전문·장면 2·6 관련 절만 이번에 다시 읽음
+QA_RUN: git diff --check, 상대 링크·앵커 검사, 보호 경로 무변경, 비밀값·로컬 경로 검사, 설계 사실 ↔ S1 설계·B4 근거 대조(작성자 자체)
 USAGE: 미측정
 ```
 
