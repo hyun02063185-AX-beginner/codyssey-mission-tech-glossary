@@ -13,7 +13,7 @@
 | 이 저장소 | branch `content/b41-story-s1-design` · base `8d71ca529660b012cd773cf82b3a7c7a0bae3ce3` · HEAD = 이 파일을 담은 커밋 |
 | 단계 | **S1 콘텐츠 설계 초안 r1** (GPT 독립 검토 수정 ①~③ 반영) |
 | 게이트 | `START_GATE = PASS` (S1 착수) · `STORY_GATE = PARTIAL` (Owner 장면 방향 판단 대기) · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | 초안 `a5396ef` **원격 push 완료**(Notion S0 확인) · r1 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | S1 초안 `a5396ef`·r1 `0f531f1` **원격 push 완료** · S2-P1 파일럿은 아래 §S2-P1 · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -36,11 +36,33 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 | 순서 | 담당 | 작업 |
 | --- | --- | --- |
-| 1 | Owner | r1 커밋 push |
+| 1 | Owner | ~~r1 커밋 push~~ 완료(`0f531f1`) |
 | 2 | GPT | r1의 수정 부분(장면 6·7·8)만 재검토 |
 | 3 | Owner | 설계 §9의 결정 1·2(10장면·막 구성, 점검 중심 여부) 판단. 가능하면 본인 학습 체크포인트 제공 |
 | 4 | Claude | 남은 지적 반영 → 원고 승인 대상 커밋 → `CONTENT_GATE` 판정 요청 |
 | 5 | Codex (S2 B-0) | 승인 원고 기준 구현 사전 검토 1회: Story 형식(슬라이드형/구조도형), `main-m07` 자료 등록·라우트(Owner Gate 여부), You Are Here 구조도 컴포넌트, 개념지도 데이터·엔진 재사용, 분야 지도 오버레이 systemd 오해 위험 |
+
+## S2-P1 시각화 우선 파일럿 (진행 중)
+
+| 항목 | 값 |
+| --- | --- |
+| 지시 | [Notion S2-P1 작업지시](https://app.notion.com/p/42962d4e0380810296d1e118d5f01808) — 비공개 검토용 파일럿. 10장면 완성·공개·main 병합 승인 아님 |
+| 브랜치 | `feature/b41-visual-first-pilot` · base `0f531f1d7f94f9b02daabe9301536bd5aa4b993a` (S1 r1) |
+| 대상 장면 | 1·3·4·5·8·9 (번호 유지). 2·6·7·10은 원고만 유지, 화면에 완성 강의처럼 노출하지 않음 |
+| 역할 | Claude: 원본 구조도 인벤토리·교육 UX 검토·커밋 / Codex(Herdr): B-0 미리보기 방식·구현·기술 QA, commit·push 금지 |
+
+### 원본 구조도 ↔ 화면 대응 (Claude 인벤토리, B4 `76571114`)
+
+| 장면 | 재사용할 B4 구조도 (노드·방향 보존) | 화면에서 추가하는 상태·연출 | 원고와의 차이·주의 |
+| --- | --- | --- | --- |
+| 1 서버의 위치 | 1강 시각자료 ①(`01-server-overview.md` §2 "시각자료 ①") — Mac{터미널→OrbStack} → Ubuntu{Linux·SSH/UFW·계정/ACL·Agent·monitor·cron·log·logrotate}, 화살표 `점검 대상`(점선)·`실행`·`기록`·`관리`(점선) · 보조: 시각자료 ④ | 층 선택 → "명령이 실행되는 곳" 표시, A/B/C 구획 강조 = You Are Here 바탕 | ①의 "Linux → 각 장치" 화살표는 소속 표시이며 패킷 흐름 아님(원본 주석 그대로 유지) |
+| 3 열 수 있는 폴더 | 3강 §3-2 — Ubuntu → `agent-common`{admin·dev·test}, `agent-core`{admin·dev} | 계정 선택 → 소속 그룹 선 강조 → **폴더 3칸**(upload_files·api_keys·log) R/W·거부 변화 | 원본에는 폴더가 없음 → 3강 §10·RW matrix(회귀 기록) 기반 **추가 연출**. 칸 값은 `[회귀 기록]`, 그룹은 `[실측 S3-A]` |
+| 4 Agent 출발 점검 | 4강 §9-4 Boot Sequence(1~5 → READY, 각 단계 FAIL → 중단) · 보조 §6-8(설정 파일 → 셸 로드 → 환경변수 → 프로세스) | 1→5 순차 재생, `AGENT_KEY_PATH` 디렉터리/파일 토글 → 2단계 FAIL·3~5 Skipped 가지 | 원본 FAIL 가지는 모든 단계에 있음. 파일 경로 사례는 **2단계 FAIL만 실측**(final-evidence §3 시도 1) — 다른 단계 FAIL을 실측처럼 재생하지 않음 |
+| 5 살아 있다는 판정 | 5강 §3-1 구조도 2(설정 → 프로세스 OK/FAIL/PENDING → 포트 OK/FAIL/PENDING → 기타 점검 → 집계 → exit 1/2/0) · 5강 §1-2 · 1강 시각자료 ③ | Agent 실행/중단 토글 → PID·LISTEN 소유 PID·판정·exit 변화(S6-A/B 값) | 원고 장면 5는 **프로세스+포트 → exit**만. 구조도 2의 "기타 점검" 가지는 장면 6 소관이므로 흐리게/접힘. exit 순서 FAIL·PENDING→1, ERROR→2, 그 외 0 |
+| 8 매분 실행 | 7강 §2-2 sequenceDiagram(cron → crontab 읽기 → agent-admin으로 monitor.sh 실행 → 점검 → log append → exit → "종료 코드는 기록하지 않음") · §0-1 왼쪽 절반 | 시간축 재생·일시정지·초기화, 매분 로그 +1줄, 실행 결과(exit) 선택 | r1 장면 7·8: 조기 종료 시 줄 없음, `exit 1`은 비정상 종료 상태이나 cron은 장애로 해석·복구 안 함, `PID:N/A` ≠ cron 성공 증거. 1강 ④ "매 실행 1줄"은 이 예외를 생략 → 화면 문구는 r1 기준 |
+| 9 기록 정리 | 7강 §0-1(timer → service 크기 확인 → 9 MiB 이상 순환 / 미만 아무것도 안 함) · §9-2 순환 구조도 | 하루 단위 재생, 운영/격리 시험 토글, 파일 1+9 상태 | §9-2 단계 순서(rename 먼저 → 밀기 → 삭제)는 logrotate 내부 처리 순서와 다를 수 있음(미실측) → **최종 상태 변화만** 보여 주고 내부 순서는 단정하지 않음. Owner 판단 항목 |
+
+공통: 사용자 조작 결과는 `시뮬레이션`, 원본 화면 값은 `실측 S#`, 경계 시험은 `시험 입력`으로 표기. S1~S10 PNG는 수정·합성하지 않고 근거 링크로만.
 
 ## 재개 방법 (새 PC)
 
