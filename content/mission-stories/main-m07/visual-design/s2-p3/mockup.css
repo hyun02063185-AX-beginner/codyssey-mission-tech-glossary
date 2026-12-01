@@ -1,0 +1,89 @@
+/* B4-1 S2-P3 시각 설계 시안 — 공통 화면 틀 (구현 코드 아님)
+   Dark 값은 src/missionUI/presentationTheme.css의 --presentation-* (dark)와 같다. 새 팔레트 없음. */
+:root {
+  --bg: #111827; --panel: #1d2736; --ink: #eef2f7; --muted: #bdc8d7; --faint: #9cabbf;
+  --line: #64748b; --chip: #293549; --chip-h: #344359;
+  --accent: #ffad86; --accent-soft: #4b2c26;   /* 실패·거부 */
+  --sel: #9cc8ff; --sel-soft: #203957;         /* 선택 */
+  --ok: #86dfb0; --ok-soft: #183f32;           /* 정상·허용 */
+  --warn: #edcf8e; --warn-soft: #403622;       /* PENDING·확인 불가 */
+  --font: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --mono: 'D2Coding', 'Consolas', 'Menlo', monospace;
+  color-scheme: dark;
+}
+/* 뷰포트 폭에 비례하는 기준 글자: 1920px ≈ 18.6px, 1280px ≈ 15px */
+html { font-size: clamp(14px, calc(0.55vw + 8px), 22px); }
+* { box-sizing: border-box; }
+body {
+  margin: 0; height: 100vh; overflow: hidden; background: var(--bg); color: var(--ink);
+  font-family: var(--font); display: grid;
+  grid-template-rows: 52px auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+code, .mono { font-family: var(--mono); }
+
+/* ── 화면 이동: GNB (공통 LearningFocusNav 자리) ── */
+.gnb { display: flex; align-items: center; gap: 12px; padding: 4px 16px; border-bottom: 1px solid var(--line); }
+.gnb .title { font-weight: 700; font-size: 15px; }
+.gnb .spacer { flex: 1; }
+
+/* ── 위치·이동 줄: 위치(표시) + 이전/다음(화면 이동) ── */
+.locbar { display: flex; align-items: center; gap: 1rem; padding: .55rem 2.4rem; }
+.acts { display: flex; gap: .35rem; font-size: .82rem; color: var(--faint); }
+.acts span { padding: .1rem .55rem; border-radius: 999px; }
+.acts .now { color: var(--ink); background: var(--chip); font-weight: 700; }
+.scene-name { font-size: .95rem; color: var(--muted); }
+.scene-name b { color: var(--ink); }
+.locbar .spacer { flex: 1; }
+
+/* 화면 이동 버튼: 테두리만, 화살표 + 명사 */
+.nav { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 1rem;
+  border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink);
+  font: inherit; font-size: .9rem; }
+.nav.quiet { border-color: transparent; color: var(--muted); white-space: nowrap; }
+
+/* ── 질문·핵심 설명 ── */
+.qa { padding: .4rem 2.4rem 1rem; border-bottom: 1px solid var(--line); }
+.qa h1 { margin: 0; font-size: 2.05rem; line-height: 1.25; letter-spacing: -.01em; }
+.qa p { margin: .45rem 0 0; font-size: 1.18rem; line-height: 1.5; color: var(--muted); max-width: 78em; }
+.qa p b { color: var(--ink); }
+
+/* ── 시각화 무대 ── */
+.stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); padding: .8rem 2.4rem .4rem; }
+.controls { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; min-height: 44px; }
+.controls .label { font-size: .85rem; color: var(--faint); }
+.stage svg { width: 100%; height: 100%; display: block; }
+
+/* 상태 선택: 붙어 있는 세그먼트. 선택값은 채움 + 선택색 테두리로 계속 보인다 */
+.seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--chip); }
+.seg button { min-height: 40px; padding: 0 1.1rem; border: 2px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--muted); font: inherit; font-size: .95rem; }
+.seg button[aria-pressed="true"] { background: var(--sel-soft); border-color: var(--sel); color: var(--ink); font-weight: 700; }
+
+/* 기능 실행: 동사 + 재생 기호, 채운 버튼 */
+.action { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 1.1rem;
+  border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font: inherit; font-size: .92rem; font-weight: 700; }
+
+/* ── 근거 줄 ── */
+.source { display: flex; align-items: center; gap: 1rem; padding: .5rem 2.4rem .7rem; border-top: 1px solid var(--line);
+  font-size: .85rem; color: var(--faint); }
+.source b { color: var(--muted); font-weight: 600; }
+.source > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source .spacer { flex: 1; }
+.mock-tag { white-space: nowrap; font-size: .75rem; color: var(--faint); border: 1px dashed var(--line); border-radius: 6px; padding: .15rem .5rem; }
+
+/* ── SVG 공통 ── */
+svg text { font-family: var(--font); fill: var(--ink); }
+svg .mono { font-family: var(--mono); }
+svg .muted { fill: var(--muted); }
+svg .faint { fill: var(--faint); }
+svg .node { fill: var(--panel); }
+svg .zone { fill: #172131; }
+svg .edge { stroke: var(--muted); stroke-width: 3; fill: none; }
+svg .edge.dash { stroke-dasharray: 10 8; }
+svg .sel { stroke: var(--sel); stroke-width: 4; }
+svg .dim { opacity: .32; }
+/* 결과 표시: 누를 수 없는 이름표 — 테두리 없음, 면 색 + 굵은 글자 */
+svg .res-ok { fill: var(--ok-soft); }   svg .res-ok-t { fill: var(--ok); font-weight: 800; }
+svg .res-no { fill: var(--accent-soft); } svg .res-no-t { fill: var(--accent); font-weight: 800; }
+svg .res-pe { fill: var(--warn-soft); } svg .res-pe-t { fill: var(--warn); font-weight: 800; }

@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · 운영 표준 v1.2 확정(Visual First·환경 독립 Herdr) — B4-1 화면 구현 없음. 직전: S2-P2 파일럿 개선 구현 |
+| Updated | 2026-12-02 · **S2-P3 대표 장면 1·3·5 시각 설계 시안** + UI 기준 v1.3 개정안 — 구현 없음. 직전: 운영 표준 v1.2 확정 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `39abf08a26f4f74ab071b7fbd7e460a1063a8487`(S2-D) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2) |
-| 단계 | **S2-P2 비공개 파일럿 개선 구현** — 장면 1·2·3·4·5·6·8·9 (7·10 원고만). S1 원고 r1·S2-D 설계 기준 |
-| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · `READY_FOR_B41_PILOT_OWNER_VISUAL_REVIEW` · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` (Owner 실제 화면 검수 전 완료 선언 안 함) |
-| Push / 병합 / 공개 | `a5396ef`·`0f531f1`·`196843b`·S2-D `39abf08`·S2-P2 `8cad587`·표준 개정안 `333cec2` **원격 push 완료**(2026-12-02 `git fetch`로 확인) · 표준 확정 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
+| 단계 | **S2-P3 시각 설계** — 대표 장면 1·3·5 시안(구현 아님). 비공개 파일럿 S2-P2(장면 1·2·3·4·5·6·8·9)는 보존 |
+| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · **`VISUAL_DESIGN_GATE = PARTIAL`**(대표 장면 — GPT·Owner 대기) · `READY_FOR_B41_VISUAL_DESIGN_OWNER_REVIEW` · `CONTENT_GATE = 미진행` · `VISUAL_QA_GATE = 미진행` · `RELEASE_GATE = 미진행` |
+| Push / 병합 / 공개 | `a5396ef`·`0f531f1`·`196843b`·S2-D `39abf08`·S2-P2 `8cad587`·표준 개정안 `333cec2`·확정 `eaa10fd` **원격 push 완료**(2026-12-02 `git fetch`로 확인) · S2-P3 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -40,8 +40,8 @@ S2-P1·S2-P2는 텍스트 설계서(S1 설계·S2-D 개선 설계)를 기준으�
 
 | 순서 | 담당 | 작업 | 게이트 |
 | --- | --- | --- | --- |
-| 1 | Claude | 장면 1·3·5의 재사용 원본 확정(장면 1 = 1강 시각자료 ①, 장면 3 = 3강 §3-2 + RW matrix, 장면 5 = 5강 §3-1 구조도 2 — 위 인벤토리) · 장면 × (질문·형식·원본·조작 UI 종류·텍스트/표 예외 근거) 표 · S2-P2 캡처를 [가이드 §5-1](mission-story-production-guide.md#5-1-강의-화면대형-pc-디자인-판정-필수) L1~L6로 판정해 바꿀 점을 근거화 | D1·D2 |
-| 2 | Claude | 시안 3개 — HTML/SVG, **1920×1080과 1280×720 틀**, Dark 기준, 구현 코드 아님. 장면 1 정적 구조도 · 장면 3 조건→결과 시뮬레이션 · 장면 5 판정 흐름(가장 복잡한 분기) | D3·D4 |
+| 1 ✓ | Claude | 장면 1·3·5의 재사용 원본 확정(장면 1 = 1강 시각자료 ①, 장면 3 = 3강 §3-2 + RW matrix, 장면 5 = 5강 §3-1 구조도 2 — 위 인벤토리) · 장면 × (질문·형식·원본·조작 UI 종류·텍스트/표 예외 근거) 표 · S2-P2 캡처를 [가이드 §5-1](mission-story-production-guide.md#5-1-강의-화면대형-pc-디자인-판정-필수) L1~L6로 판정해 바꿀 점을 근거화 | D1·D2 |
+| 2 ✓ | Claude (+ Codex 독립 검토) | 시안 3개 — HTML/SVG, **1920×1080과 1280×720 틀**, Dark 기준, 구현 코드 아님. 장면 1 정적 구조도 · 장면 3 조건→결과 시뮬레이션 · 장면 5 판정 흐름(가장 복잡한 분기) | D3·D4 |
 | 3 | GPT | 시안 캡처·장면 표 독립 검토 | D5 |
 | 4 | Owner | 대표 시안 방향 승인 → 커밋 SHA + 파일 경로 기록. **S2-P3는 여기서 끝난다** | D6 → 대표 장면 `VISUAL_DESIGN_GATE` |
 | | | **이후 작업 — S2-P3 범위 밖, Owner의 별도 지시로 시작.** 어떤 구현도 해당 장면의 `VISUAL_DESIGN_GATE`와 `CONTENT_GATE`가 모두 PASS인 뒤에만 시작한다 | |
@@ -225,6 +225,86 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 | Codex 확정 검토 | `codexf`(gpt-6.2-sol **medium**, read-only·on-request·`--no-daemon`, pane PATH): 1차 8건(med 6·low 2) 반영 → 재확인 6건 RESOLVED, 2건 NOT_RESOLVED는 **Owner 판단으로 남김** — #5 L1~L6 판정자를 사람으로 한정할지(현재: 구현 담당 이외 검토자 + Owner 실제 화면 확인), #7 대표 시안이 핵심 유형을 모두 덮어야 하는지(현재: Owner 지시대로 "고려해 선정" + 미포함 유형은 확대 전 추가 시안) |
 | GPT | 독립 정책 검토 **PASS WITH MINOR REVISION** → 확정 커밋에서 반영: 대형 PC·강의 화면 뷰포트(1920×1080·1440×900)와 판정 L1~L6, 시각화를 위한 시각화 금지·텍스트/표 예외 근거·그림 안 필수 라벨 유지, 대표 시안 선정·단계적 확대 |
 
+## S2-P3 대표 장면 시각 설계 (VISUAL_DESIGN_GATE)
+
+| 항목 | 값 |
+| --- | --- |
+| 지시 | Owner "B4-1 S2-P3 — Visual First 대표 장면 시각 설계"(2026-12-02). 구현 착수 없음 |
+| 기준 | 운영 표준 v1.2 · [공통 제작 가이드 v1.0](mission-story-production-guide.md) §0·§5·§5-1·§8 · base `eaa10fd` |
+| 산출물 | **[시안 검토 페이지 (PNG 15장)](../../content/mission-stories/main-m07/visual-design/s2-p3/README.md)** · 원본 `scene-01/03/05.html` + `mockup.css` · [UI 기준 v1.3 개정안](mission-ui-standard.md#v13-개정안--신규-story-강의-화면-owner-승인-대기--2026-12-02) |
+| 역할 | Claude(Opus 5.5 high): 시각 설계·사실 대조·캡처·측정·기록 / Codex `codexv3`(gpt-6.2-sol medium, read-only·on-request·`--no-daemon`): 범위 한정 독립 검토(사실·장면 6 경계·L1~L6, 이미지 직접 확인) 1차 + 재확인 1회 |
+| 게이트 | `VISUAL_DESIGN_GATE = PARTIAL` (D1~D4 완료, D5 GPT·D6 Owner 대기) · `READY_FOR_B41_VISUAL_DESIGN_OWNER_REVIEW` |
+
+**Owner 결정 (2026-12-02):** ① AI의 독립 시각 검수 허용, Owner 실제 화면 최종 검수 필수 ② 대표 시안 먼저 승인 후 확대, 승인받지 않은 새 시각화 유형은 적용 전 추가 시안 ③ 환경 검증 반복 안 함 → 가이드 §5-1·§8에 반영.
+
+### D1 · 재사용 인벤토리 (장면 1·3·5)
+
+| 장면 | 재사용 원본 (B4 `76571114`) | 유지 | 바꾼 것과 이유 |
+| --- | --- | --- | --- |
+| 1 | 1강 시각자료 ① (`01-server-overview.md` 117행) | 노드 11개·화살표 방향·라벨(실행·기록·점검 대상·관리·명령 전달)·"패킷 흐름 아님" 주석 | Ubuntu 내부를 A/B/C 구역 3열로 배치(강의 막 구성·You Are Here 바탕). "Linux → SSH·계정·Agent" 소속 화살표는 운영체제 띠(포함)로 표현 — 출처 줄에 명시 |
+| 3 | 3강 §3-2 그림(Ubuntu → 그룹 → 계정) + §10 폴더 표 + §12 결과 표 | 계정 3·그룹 2·소속 관계, 폴더 소유 그룹·2770 | 계정 → 그룹 → 폴더 3열 관계도로 확장(원본에 폴더 없음 — S2-P1 판정과 같음). 결과는 폴더 안 이름표 |
+| 5 | 5강 §3-1 구조도 2 (191행) + §5-8·§6-3 표 | 프로세스·포트 가지(OK·FAIL·PENDING)·집계 질문·`exit 0/1` | 세로 흐름을 가로로(강의 화면 폭). 설정 확인·기타 점검은 흐리게, ERROR 판정은 각주 → 장면 6. 포트 가지에 IPv6 전용 PENDING·"주인 미평가" 주석 추가(§6-3) |
+
+통합 판정(S2-D 31개)은 그대로다. 장면 1의 보조 자료(1강 ④)·장면 5의 1강 ③·5강 구조도 1은 이번 시안에 쓰지 않았다(질문 하나에 그림 하나).
+
+### D2 · 장면 표
+
+| 장면 | 질문 | 형식 (§3-1) | 조작 UI | 텍스트·표 예외 | 장면 밖으로 보낸 것 |
+| --- | --- | --- | --- | --- | --- |
+| 1 서버의 위치 | 이번 미션의 서버는 어디에 있고, 무엇으로 이루어져 있을까? | 정적 계층 구조도 | 상태 선택(전체·A·B·C) · 기능 실행(▶ 명령 전달 보기 — 시안에서는 정지 화면) | 없음 | 0강 `B()` 함수 설명 → 강사 노트 |
+| 3 열 수 있는 폴더 | 같은 서버에 들어온 세 계정은 왜 열 수 있는 폴더가 다를까? | 관계도 + 계정별 결과 | 상태 선택(계정 3) · 결과 표시(폴더 이름표) | 없음 (원고의 3×3 표는 폴더 안 이름표로 흡수) | sudo 예외 문장 → 장면 6, setgid·ACL 상세 → 3강 |
+| 5 살아 있다는 판정 | `monitor.sh`는 Agent가 "살아 있다"는 것을 무엇으로 판정할까? | 판단 흐름도 + 실측 두 상태 | 상태 선택(실행 중·종료 후) · 결과 표시(판정·exit) | 없음 | UFW·자원·WARNING·ERROR(exit 2) → 장면 6 |
+
+사실 대조 (Claude, B4 원문): 장면 1 노드·라벨 = 1강 ①, Ubuntu 24.04.5 = 최종 내역서 4행. 장면 3 그룹 소속 = S3-A 출력, 소유자:그룹·2770 = S3-B1, 결과 = 회귀 기록 RW matrix(task22 55~64행) — 세 출처 일치. 장면 5 S6-A PID 180046·180047·소유 180047·HEALTHY·exit 0, S6-B PROCESS FAIL·PORT FAIL·UNHEALTHY·exit 1·fail=2 = 최종 내역서 §S6.
+
+### D3 · 시안
+
+[검토 페이지](../../content/mission-stories/main-m07/visual-design/s2-p3/README.md) — 시안 9장(1920×1080 2~3상태 + 1280×720) · 비교용 S2-P2 파일럿 6장(같은 뷰포트). Dark만 그렸다(Light는 구현 단계에서 같은 좌표로 — UI v1.3 개정안 §2).
+
+### D4 · 구성·전달력 검토와 대형 화면 판정
+
+측정(§5 #10, 참고값 — PASS 근거 아님). 시각화 높이는 조작 줄 포함, 글자는 시각화 안 가장 작은 라벨:
+
+| | 파일럿 S2-P2 (1920) | 시안 1920×1080 | 1440×900 | 1280×720 | 1000×720 |
+| --- | --- | --- | --- | --- | --- |
+| 시각화 폭 | 1172px 고정 (세 장면) | 1750~1817px | 1303~1353px | 967~1099px | 891~926px |
+| 시각화 높이 / 질문+설명 높이 | 240~440 / 약 110 | 668~727 / 116~120 | 510~554 / 99~103 | 418~424 / 94~97 | 365~394 / 112~114 |
+| 가장 작은 라벨 | 12~14px (최대 16px) | 21~23px | 16~17px | 12.4~13px | **10.9~11.9px** |
+| 가로 넘침 | 없음 | 없음 | 없음 | 없음 | 없음 |
+
+§5-1 L1~L6 (1920 캡처):
+
+| 장면 | 파일럿 S2-P2 (Claude) | 시안 — Claude (설계자, 예상 판정) | 시안 — Codex (독립, 이미지 확인) |
+| --- | --- | --- | --- |
+| 1 | L1·L2·L3·L6 수정 필요 — 1172px 열·하단 절반 빈 화면, 글자 12~16px, 구조가 글 줄로만 보임 | L1~L6 PASS | L1~L6 PASS |
+| 3 | L1·L2·L5 수정 필요 — 결과 카드 2줄, 관계선 없음, 화면 대부분 빈 공간 | L1~L6 PASS | L1~L6 PASS |
+| 5 | L1·L2·L6 수정 필요 — 카드 3장, 판단 가지 없음 | L1~L6 PASS, L5는 결과 칩 크기 경계 | 1차 L3·L5·L6 FAIL → 수정 후 재확인 L1~L4·L6 PASS, **L5 FAIL**(결과 칩이 판정 경로와 시각적으로 이어지지 않음) |
+
+**Codex 독립 검토** — 1차 8건(high 2·med 4·low 2), 재확인 1회: 4건 RESOLVED(장면 5 exit 2 문장 제거, 장면 1 `orb` 실행 위치 문장, "명령줄 패턴" 표현 등), 4건 재지적 → Claude가 수정하고 재검토는 하지 않음(1회 재확인 원칙): HEALTHY 각주 "ERROR가 하나라도 있으면 → 장면 6"과 그림 설명(aria) 조건, 포트 주석을 "주인 미평가"(§6-3)로 정정, 장면 3 그림 설명을 시험 범위로 한정, 장면 1 명령 전달 화살표가 Ubuntu 면에 가려지던 문제와 출처 줄의 변형 명시. **남은 디자인 판단:** 장면 5 결과 칩과 집계(판정) 사이의 연결 표현 — GPT·Owner 검토 항목.
+
+### D5 · D6
+
+| | 상태 |
+| --- | --- |
+| D5 GPT 독립 검토 | 대기 — 검토 페이지 PNG와 위 D2 표 |
+| D6 Owner 방향 승인 | 대기 — 승인 시 커밋 SHA + 파일 경로(`content/mission-stories/main-m07/visual-design/s2-p3/`)를 여기에 기록 |
+
+### 남은 위험·미검증
+
+- **1000×720에서 가장 작은 라벨 약 11px** — 시안 틀(1920·1280) 밖이지만 구현 QA 뷰포트다. 구현 때 작은 폭에서 부제 줄을 줄이거나 배치를 바꿔야 한다(L3).
+- Light 모드, 모바일(390·360) 배치는 그리지 않았다 — 구현 시안 확대 단계에서 다룬다.
+- 시안의 상태 전환 스크립트는 캡처용이다. 시뮬레이션 구현이 아니다.
+- 장면 1 "▶ 명령 전달 보기"는 3단계(입력 → 전달 → 결과 복귀) 애니메이션이라 **승인받지 않은 새 유형(단계 애니메이션)** 이다 — 대표 시안 승인과 별도로 장면 8과 함께 시안을 받는다.
+
+### 운영 표준 문서를 파일럿 코드와 분리해 main에 반영하는 방안 (보고만, 병합 안 함)
+
+이 브랜치에는 미승인 파일럿 코드(`src/b41Pilot/`·`playwright/b41-pilot.spec.ts`·공통 `MissionStoryOverview` 변경 등)와 B4-1 원고·시안이 섞여 있다. 표준만 먼저 반영하려면:
+
+1. `origin/main`에서 새 브랜치(예: `docs/mission-standard-v1.2`)를 만든다.
+2. 이 브랜치에서 **표준 파일만** 가져온다: `AGENTS.md` · `README.md` · `docs/mission-guides/{mission-start-gate,mission-story-production-guide,workflow,learning-operation-policy,mission-repo-starter}.md` (+ v1.3 승인 시 `mission-ui-standard.md`). `git checkout docs/b41-pilot-design-guide -- <파일들>`.
+3. main에 없는 경로를 가리키는 링크를 정리한다: 가이드 머리말의 B4-1 파일럿 설계서, 시작 게이트 적용 기록의 B4-1 언급, UI 개정안의 S2-P3 시안 링크 → 브랜치 고정 링크로 바꾸거나 "B4-1 작업 브랜치" 문구로.
+4. 링크 검사 후 PR. `src/`·`playwright/`·`content/`·`b4-1-status.md`는 포함하지 않는다. B4-1 작업 브랜치는 그대로 두고 나중에 main을 병합해 받는다.
+
 ## 재개 방법 (새 PC)
 
 ```sh
@@ -307,6 +387,14 @@ REUSED_BASELINE: 333cec2 (개정안 + Codex 1차 검토) · Windows Herdr TUI �
 QA_RUN: git diff --check, 상대 링크·앵커 검사 0건, CRLF 유지 확인, Notion 반영 후 재조회, Codex 정합성 검토(Notion 정본 발췌 파일 대조)
 ENVIRONMENT: 위와 같음 (재검증 없음)
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none
+
+# S2-P3 대표 장면 시각 설계
+WORK_LEVEL: L3 프로젝트의 시각 설계 단계 · LEAD_AGENT: Claude Code (Opus 5.5 high) · REVIEW_AGENT: Codex `codexv3` (gpt-6.2-sol medium, read-only, 1차 8건 + 재확인 1회) · GPT·Owner 대기
+SCOPE: touched = content/mission-stories/main-m07/visual-design/s2-p3/*(신규: html 3·css·README·png 15), docs/mission-guides/{mission-ui-standard(v1.3 개정안 절),mission-story-production-guide(Owner 결정 2줄·§6 한 행),b4-1-status}.md
+       protected = src/(b41Pilot 포함) · playwright/ · 다른 미션 · canonical/Atlas/용어/개념지도 · 공개 라우트 · B4 저장소(읽기 전용 clone)
+REUSED_BASELINE: S2-P1 인벤토리·S2-D 31개 판정 · B4 사실 대조(S1 설계) · Windows Herdr 절차(재검증 없음)
+QA_RUN: 시안 렌더 4뷰포트 측정(가로 넘침 0), 파일럿 같은 뷰포트 캡처·측정, B4 원문 사실 대조, Codex 독립 검토, 링크 검사
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 캡처 출력 경로를 POSIX 형식으로 줘 1회 재실행
 ```
 
 ## 작업 중 확인한 사실 충돌
