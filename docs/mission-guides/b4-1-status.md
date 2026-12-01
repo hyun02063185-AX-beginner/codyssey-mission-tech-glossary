@@ -64,6 +64,47 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 공통: 사용자 조작 결과는 `시뮬레이션`, 원본 화면 값은 `실측 S#`, 경계 시험은 `시험 입력`으로 표기. S1~S10 PNG는 수정·합성하지 않고 근거 링크로만.
 
+### S2-P1 구현과 기술 QA 인계
+
+- `feature/b41-visual-first-pilot` · base `0f531f1` · 작업 시작 HEAD `a90ebea` · Owner B-0 승인에 따라 비공개 로컬 구현. 파일럿에서 1·3·4·5·8·9를 열 수 있고, 2·6·7·10은 번호를 유지한 원고 전용 항목이다.
+- `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1`. 개발 모드와 `b41-p1`을 함께 요구한다. 원고 r1 발췌 문구와 B4 `76571114` 고정 근거 링크는 `src/b41Pilot/copy.ts`에 모았다.
+- 변경 범위는 `src/b41Pilot/`, `src/App.tsx`, `src/b32Story/reviewMode.ts`, 공통 Story 개요·선택기와 단위 테스트, `package.json`, `playwright.config.ts`, `playwright/b41-pilot.spec.ts`, 이 문서다. 보호 경로 diff 검사에서 원고·공개 자료 카드·canonical·Atlas·지도 변경이 없음을 확인했다.
+- `tsc -b` PASS. 파일럿 상태 머신·공통 Story UI·미션 자료·B3-2 영향 Vitest 9파일 174개 PASS. 기본 `vite build` PASS(500 kB 초과 청크 경고). `dist` 398개 파일의 이름·본문에서 파일럿 경로·청크·CSS·고유 문구·고정 근거 SHA 미검출. 기존 Story 및 B3-2 v0.7 Lab 청크 확인.
+- Playwright는 Codex 샌드박스에서 `127.0.0.1:4180` 바인딩 `EPERM` → Claude가 샌드박스 밖에서 실행(아래).
+
+### Claude 교육 UX 검토 (실제 화면 1회 → Codex 수정 → 지적 영역 재확인)
+
+| # | 장면·상태 | 지적 | 결과 |
+| --- | --- | --- | --- |
+| F1 | 장면 선택기 이동 | You Are Here가 이동할 때마다 쌓임(3→4→5 = 1→2→3개). 원인: 구조도와 장면 시각화가 같은 React key | 수정, Playwright 단언 추가 · PASS |
+| F2 | 3·4·5·8·9 | 전체 구조도(PC 약 300px)가 핵심 시각화를 첫 화면 밖으로 밀어냄 | 장면 1만 전체, 나머지는 현재 막만 펼친 compact + "전체 구조 펼치기"(aria-expanded). 1280×720에서 질문+핵심 시각화가 첫 화면에 보임 · 360px 높이 216.6px(목표 약 200px, 테스트 기준 240px로 Claude가 조정) |
+| F3 | 1 · 층 선택 | 사실 설명에 "시뮬레이션" 배지, "명령이 실행되는 곳"이 없음 | Mac 입력 → OrbStack 전달 → Ubuntu 실행·sudo, "개념" 배지 |
+| F4 | 9 · 격리 시험 9 MiB 이상 | 정적 파일 격자뿐, 변화가 안 보임 | 순환 전/후 두 상태 나란히(모바일 위아래), 이전 `.9` 삭제 표시. 내부 처리 순서는 단정하지 않음 |
+| F5 | 테스트 | option 비활성 오판, 범례 중복 strict-mode | 수정 |
+
+교육 내용 확인(PASS): 장면 3 거부 칸·근거 배지, 장면 4 파일 경로는 2단계 FAIL+3~5 Skipped만·"검증할 때 수동 실행", 장면 5 S6-A/B 값·exit 우선순위·"기타 점검 → 장면 6", 장면 8 r1 문구(조기 종료 +0줄, `PID:N/A` ≠ cron 성공, exit 기록·복구 안 함), 장면 9 운영 "아무것도 안 함"·"실시간 최대 크기 보장 아님". S1~S10 PNG 합성 없음, 근거는 B4 `76571114` 고정 링크.
+
+### QA 결과
+
+```txt
+PHASE: S2-P1 · WORK_LEVEL: L3 (Phase별 최소 역할) · LEAD: Claude(콘텐츠·UX·커밋) + Codex codex-p1(구현·기술 QA, GPT-6.2-Sol high, workspace-write)
+tsc -b: PASS (Codex) · Vitest 영향 9파일 174개: PASS (Codex) · vite build: PASS, 500 kB 초과 청크 경고(기존)
+dist 미포함: PASS — 398개 파일에서 파일럿 경로·청크·CSS·고유 문구 없음 (Codex)
+Playwright b41-pilot (B41_PILOT=1, Chrome, Claude 실행): 9 passed · 1 skipped(공개 빌드 전용)
+  - 1280×720·1000×720·360×800·390×844: 6장면 전체, 가로 넘침 없음, 44px 조작, 키보드·터치, 모션 감소, 재생·일시정지·재개·초기화·한 단계 이동
+  - 기본 모드에서 파일럿 경로 미노출, 공개 B4-1 카드 "준비 중" 유지, B3-2 v0.7 유지
+기존 Story 회귀 (기본 모드, 공통 MissionStoryOverview 변경 영향, Claude 실행): 54 passed — mission-story-ui-v12 · b2-1-learning-story · b31-story-map · b61-story-web · b11-three-pillars
+캡처: 4개 뷰포트 × 인트로 + 6장면 × 초기/조작 상태 = 52장 — 저장소에 커밋하지 않음(로컬 검토용)
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none — Codex B-0·구현·수정 각 1회, Claude 검토 1회
+```
+
+### Owner 시각 검토 항목 (REVIEW_GATE = Owner visual review pending)
+
+1. 6장면의 시각화 방식과 밀도가 "강의 화면"으로 충분한가 — 특히 장면 1(전체 구조)과 compact You Are Here의 균형.
+2. 장면 9 순환 순서: B4 7강 §9-2 그림은 "rename → 새 파일 → 밀기 → 삭제" 순서, 파일럿은 **전/후 상태만** 표시. 원본 그림 순서 정정 여부는 B4 저장소 쪽 판단.
+3. 공통 컴포넌트 `MissionStoryOverview`에 "준비 중 장면"(비활성) 표시를 추가함 — UI v1.2 공통 규칙 확장으로 볼지. 기존 Story 렌더링은 그대로.
+4. 장면 2·6·7·10 구현 여부와 순서, 공개 라우트·자료 카드 등록(Owner Gate).
+
 ## 재개 방법 (새 PC)
 
 ```sh
