@@ -1,6 +1,6 @@
 # 미션 시작 게이트 (START GATE) — Git 실행 계약
 
-> **상위 기준:** [코디세이 미션 운영 표준 v1.0 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.0 · 2026-12-01**
+> **상위 기준:** [코디세이 미션 운영 표준 v1.1 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.1 · 2026-12-01** (v1.0의 START GATE·생애주기·역할은 그대로, v1.1은 Notion §5-A 토큰·컨텍스트 효율 조항 추가 — 이 문서 §4)
 > **템플릿:** [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) · **적용 지시:** [Herdr 작업지시 — GitHub 미션 시작 게이트 적용](https://app.notion.com/p/42962d4e038081ac9b4de4daffb6b028)
 > **상태:** Owner가 승인한 운영 방향을 바탕으로 한 표준이며 **코디세이 운영기관의 공식 규정이 아니다.** 이 문서는 에이전트가 Git에서 읽는 **실행 계약**이고, 정책 전문은 Notion에 있다. 둘이 다르면 아래 §8의 불일치 규칙을 따른다.
 
@@ -75,6 +75,7 @@
 - 원고 승인 커밋과 코드 구현 커밋을 분리한다.
 - 현행 [`AGENTS.md`](../../AGENTS.md)의 **Claude 로컬 커밋 → Owner push** 규칙을 우회하지 않는다. 완료 보고에는 정확한 `git push origin <branch>` 명령을 포함한다.
 - Herdr는 에이전트를 연결하는 **실행 인터페이스**이며 정책·완료의 정본이 아니다. pane ID·포트는 환경마다 다시 만든다.
+- **작업 등급 (v1.1):** START GATE에서 L1 단순(1개 에이전트, 기본 검사) / L2 일반(주 담당 + 영향 범위 독립 검토 1회) / L3 복잡·고위험(역할이 겹치지 않게 배치, 주 담당이 범위를 좁힌 뒤 넘김)을 정한다. 검토는 1차 → 수정 → 지적 영역 1회 재확인이 기본이며, 품질·안전·Owner Gate는 줄이지 않는다. 상세는 Notion 표준 §5-A.
 
 ## 5. B3-2에서 승격한 일반 제작 원칙
 
@@ -116,7 +117,7 @@
 # RESUME — [미션 / 작업]
 - Updated: YYYY-MM-DD
 - Repo / Branch / Base SHA / HEAD:
-- Notion mission card / standard version: v1.0 (2026-12-01)
+- Notion mission card / standard version: v1.1 (2026-12-01)
 - Phase / Gate: (M0~S3) · START/FEATURE/STORY/CONTENT/RELEASE = PASS/PARTIAL/BLOCKED/미진행
 - Changed / unchanged / protected files:
 - Owner-verified facts and evidence (SHA, logs, screens):
@@ -126,7 +127,10 @@
 - Pending Owner decision:
 - Push / merge / publish state:
 - Rebuild on a fresh Mac: git clone → runtime setup → verification
+- (v1.1) WORK_LEVEL · LEAD_AGENT · REVIEW_AGENT · REUSED_BASELINE · QA_RUN · USAGE(미측정이면 "미측정")
 ```
+
+v1.1 항목은 이 RESUME 또는 기존 QA 기록 **한 곳에만** 더한다. 토큰 보고 파일을 따로 만들지 않는다.
 
 로컬 절대경로·Herdr pane ID·포트는 참고용 힌트다. 원격에 push되지 않은 로컬 커밋은 Mac 초기화 시 사라지므로, 초기화 전에 Owner push가 필요하다고 보고한다.
 
@@ -140,4 +144,5 @@
 
 | 날짜 | 표준 | Git 기준 | 내용 |
 | --- | --- | --- | --- |
-| 2026-12-01 | v1.0 | base `c335c22` (B3-2 v0.7 PR #54 병합) · 브랜치 `docs/mission-start-standard-v1` | 이 문서·[미션 저장소 스타터](mission-repo-starter.md) 추가, `AGENTS.md`·[workflow](workflow.md)·[학습 운영 정책](learning-operation-policy.md)·README에 진입 링크 연결. Owner push·병합 전 |
+| 2026-12-01 | v1.0 | base `c335c22` (B3-2 v0.7 PR #54 병합) · 브랜치 `docs/mission-start-standard-v1` | 이 문서·[미션 저장소 스타터](mission-repo-starter.md) 추가, `AGENTS.md`·[workflow](workflow.md)·[학습 운영 정책](learning-operation-policy.md)·README에 진입 링크 연결. PR #55로 main 병합(`8d71ca5`) |
+| 2026-12-01 | v1.1 | base `8d71ca5` · 브랜치 `content/b41-story-s1-design` | 진입 문서 표기 v1.1, §4 작업 등급 한 줄, §7 RESUME v1.1 항목. B4-1 S1 설계 작업과 함께 반영(Notion §5-A "별도 표준 PR 반복 금지") |

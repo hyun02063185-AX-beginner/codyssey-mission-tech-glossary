@@ -2,7 +2,7 @@
 
 > 적용 범위: 코디세이 미션의 장별 학습가이드·미션 스토리·미션 개념지도 및 연계 강의용 콘텐츠. 기존 [거버넌스 계약](../knowledge-encyclopedia/06-agent-governance-model.md)의 Orchestrator·Knowledge Architect·Review Profile·Quality Harness·Owner Gate를 대체하지 않는다. 아래의 GPT·Claude Code·Codex는 제작 단계의 담당 도구다.
 
-**START GATE (2026-12-01):** 모든 미션 작업은 이 절차보다 먼저 [Notion 미션 운영 표준 v1.0](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)과 [미션 시작 게이트](mission-start-gate.md)를 따른다. 미션 ID·공식 원문·Notion 미션 카드·저장소·Owner 목표가 연결되고 미션을 실제로 수행한 뒤(S0)에 아래 1단계를 시작한다.
+**START GATE (2026-12-01):** 모든 미션 작업은 이 절차보다 먼저 [Notion 미션 운영 표준 v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)과 [미션 시작 게이트](mission-start-gate.md)를 따른다. 미션 ID·공식 원문·Notion 미션 카드·저장소·Owner 목표가 연결되고 미션을 실제로 수행한 뒤(S0)에 아래 1단계를 시작한다.
 
 **모든 신규 미션 스토리 제작·검토·웹 통합 전에 [학습 운영 정책 및 교육 철학](learning-operation-policy.md)을 반드시 읽는다.** 대면 강의 필수 초기 안내와 스토리(흐름)·미션 개념지도(집중 관계)·용어사전(확장)·가이드(실행)의 역할을 기준으로 기획·검수한다.
 
