@@ -1,6 +1,6 @@
 # 새 미션 GitHub 저장소 스타터
 
-> **상위 기준:** [코디세이 미션 운영 표준 v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) §B·§D · 실행 계약 [미션 시작 게이트](mission-start-gate.md)
+> **상위 기준:** [코디세이 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.2 개정안(Owner 승인 대기) · [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) §B·§D · 실행 계약 [미션 시작 게이트](mission-start-gate.md)
 >
 > **새 미션 저장소를 실제로 만들 때만** 쓴다. **기존 미션 저장소(예: `Codyssey_B3-1`)와 이 기술용어사전 저장소에는 이 구성을 복제하지 않는다.** 이미 있는 README·AGENTS·상태 문서 같은 동등 문서에 Notion 링크만 보강한다.
 
@@ -52,7 +52,7 @@ src/ 또는 bin/             # 실제 산출물(미션 유형에 따라 다름)
 # [미션 ID] 실행 시작 정보
 - Notion 미션 카드: [URL]
 - 운영 표준: https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e
-- 표준 버전: v1.1 (2026-12-01)
+- 표준 버전: v1.1 (2026-12-01) — v1.2 승인 후 v1.2
 - 공식 원문: [URL 또는 확인 필요]
 - 완료 조건: [필수 / 보너스 / 검증 — 분리해서]
 - 개발 환경·복구: [OS, sudo, 설치, clone 뒤 재개 방법]

@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-01 · S2-P2 파일럿 개선 구현 (Claude Code + Codex, Herdr) |
+| Updated | 2026-12-01 · 운영 표준 v1.2 개정안(Visual First·환경 독립 Herdr) — B4-1 화면 구현 없음. 직전: S2-P2 파일럿 개선 구현 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
@@ -32,7 +32,23 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 **변경하지 않음:** `src/`·`data/`·`public/`·`scripts/`·`playwright/`·설정, 기존 `content/mission-stories/*`, 용어·개념지도·분야 지도 데이터, UI v1.2, B4-1 미션 저장소.
 
-## 다음 작업
+## 다음 작업 — 표준 v1.2 승인 후 B4-1 S2-P3
+
+S2-P1·S2-P2는 텍스트 설계서(S1 설계·S2-D 개선 설계)를 기준으로 구현해 시각 시안 승인 단계가 없었다. S2-P3는 [공통 제작 가이드 §8](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12)의 두 게이트를 처음 적용한다. 구현은 `VISUAL_DESIGN_GATE = PASS` 전에 시작하지 않는다.
+
+| 순서 | 담당 | 작업 | 게이트 |
+| --- | --- | --- | --- |
+| 0 | Owner | 표준 v1.2 개정안 승인 · 이 브랜치 push · S2-P2 파일럿 화면에 대한 방향 지적(무엇이 맞지 않았는지) | — |
+| 1 | Claude | 재사용 인벤토리 갱신(S2-P1 표 + S2-D 31개 판정 재사용) · 장면 × (질문·시각화 형식·원본·조작 UI 종류) 표 · S2-P2 화면을 §5 #10~#12로 측정해 무엇을 바꿀지 근거화 | D1·D2 |
+| 2 | Claude | 대표 장면 시각 설계 **시안**(HTML/SVG, 1280×720 틀, 구현 코드 아님): 형식별 1개씩 — 정적 구조도(장면 1), 조건→결과 시뮬레이션(장면 3 또는 2), 단계 애니메이션(장면 8), 전·후 비교(장면 9) — + 밀도 최고 장면(장면 6) · Dark 기준 | D3·D4 |
+| 3 | GPT | 시안 캡처·장면 표 독립 검토 (PASS·수정 필요·미검증) | D5 |
+| 4 | Owner | 시안 방향 승인 → 승인 시안의 커밋 SHA + 파일 경로 기록 | D6 → `VISUAL_DESIGN_GATE` |
+| 5 | Claude → GPT → Owner | 승인 시안에 맞춰 원고 개정(장면 8 문장을 파일럿 문장과 맞춤 포함) → GPT 수정 부분 검토 → Owner가 게시 대상 원고 커밋 승인 | `CONTENT_GATE` (S1 완료) |
+| 6 | Codex (Herdr, `-s workspace-write`) | 승인 시안·승인 원고 커밋 기준 구현 — **Windows workspace-write 첫 사용이므로 시작 시 파일 쓰기·Vitest 실행 정상 동작을 먼저 확인**([시작 게이트 §7-A](mission-start-gate.md#7-a-환경-독립-herdr-협업-실행-v12)) | — |
+| 7 | Claude → Owner | 시안 대비·§5 #1~#13 캡처 검수(구현 담당 이외), 지적 → Codex 수정 → 지적 영역 1회 재확인 → Owner 실제 화면 확인 | Q1~Q7 → `VISUAL_QA_GATE` |
+| — | Owner | 별도: UI 기준 v1.3(Dark 범위·조작 UI 공통 모양), 장면 7·10 구현 시기, 공개 라우트·자료 카드(Owner Gate) | — |
+
+<details><summary>이전 다음 작업 표 (S2-P2 시점, 보존)</summary>
 
 | 순서 | 담당 | 작업 |
 | --- | --- | --- |
@@ -41,6 +57,8 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 | 3 | Owner | 공통 제작 가이드 v0.1: 파일럿 검수 결과로 초안 확정 여부 |
 | 4 | Claude | Owner 검수 지적 반영 범위 정리 → 장면 8 원고 문장(S1 원고 r1)을 파일럿 문장과 맞추는 원고 개정 → `CONTENT_GATE` 판정 요청 |
 | 5 | Owner | 장면 7·10 구현 시기, 공개 라우트·자료 카드 등록(Owner Gate) |
+
+</details>
 
 <details><summary>이전 다음 작업 표 (S1 r1 시점, 보존)</summary>
 
@@ -192,6 +210,17 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 3. UI 기준 v1.3 개정(신규 Story Dark 기본) 승인 — 이번 파일럿은 B4-1 비공개 범위의 적용.
 4. 장면 7·10 구현 시기, 공개 등록(Owner Gate). 이전 항목: 공통 `MissionStoryOverview` 비활성 장면 표시, 장면 9 순서·5강 구조도 "ERROR 기록" 문구(B4 저장소 판단).
 
+## 운영 표준 v1.2 개정안 — Visual First·환경 독립 Herdr (Owner 검토 대기)
+
+| 항목 | 값 |
+| --- | --- |
+| 지시 | Owner "공통 미션 운영 표준 v1.2 개정"(2026-12-01). B4-1 화면 구현 착수 없음 |
+| 게이트 | `READY_FOR_VISUAL_FIRST_STANDARD_OWNER_REVIEW` |
+| Notion | [v1.2 개정안 (하위 페이지)](https://app.notion.com/p/42962d4e0380817497e0e5d19aff2430) — 정본 v1.1 본문은 승인 전 무변경 |
+| Git | [시작 게이트](mission-start-gate.md) §3·§5-A·§7·§7-A · [공통 제작 가이드 v0.2](mission-story-production-guide.md) §0·§1-5·§2-6·§3·§5·§6·§8 · [workflow](workflow.md) · [학습 운영 정책](learning-operation-policy.md) §3·§9 · `AGENTS.md` · README · [저장소 스타터](mission-repo-starter.md) 머리말 |
+| Codex 검토 | 범위 한정 읽기 전용(Herdr, `read-only`·`on-request`·`--no-daemon`): 1차 10건(high 2·med 7·low 1) 모두 반영 → 재확인 9건 RESOLVED, 1건 NEW_ISSUE(AGENTS 효력 문구 범위) → Claude 수정, 재검토 안 함(1회 재확인 원칙) |
+| GPT | 독립 정책 검토 대기 (Notion 개정안 페이지 기준) |
+
 ## 재개 방법 (새 PC)
 
 ```sh
@@ -255,6 +284,16 @@ SCOPE: touched = src/b41Pilot/*(Provenance.tsx 신규), playwright/b41-pilot.spe
 REUSED_BASELINE: S2-P1 상태 머신·QA 196843b, S2-D 설계 39abf08
 QA_RUN: 위 §S2-P2 QA 결과
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: F6 1회 재수정(원인 측정 없이 지시한 탓)
+
+# 표준 v1.2 개정안 (Visual First·환경 독립 Herdr)
+WORK_LEVEL: L2 — 문서 개정만 (정책 변경이므로 독립 검토 1회 + Owner 승인)
+LEAD_AGENT: Claude Code (Opus 5.5 high) · REVIEW_AGENT: Codex `codexr` (gpt-6.2-sol high, read-only, 1차 + 지적 영역 재확인 1회) · GPT 대기
+SCOPE: touched = AGENTS.md, README.md, docs/mission-guides/{mission-start-gate,mission-story-production-guide,workflow,learning-operation-policy,mission-repo-starter,b4-1-status}.md
+       + Notion 하위 페이지 1개(개정안). protected = src/ data/ public/ scripts/ playwright/ 설정, UI 기준 원문, 원고·설계, Notion 정본 본문, 다른 미션
+REUSED_BASELINE: 8cad587 · 2026-12-01 Windows Herdr TUI read-only 검증 결과. 코드 무변경 → 빌드·Vitest·Playwright 재실행 안 함
+QA_RUN: git diff --check, 변경 파일 상대 링크·앵커 검사(0건), 보호 경로 무변경, Codex 정책 정합성 검토
+ENVIRONMENT: Windows 11 · PowerShell 7.7 Store판 · Herdr TUI 0.9.5 · Codex CLI 0.172.0 (pane PATH 조정 + --no-daemon)
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 링크 검사 명령이 stdin 대기로 1회 중단(재실행)
 ```
 
 ## 작업 중 확인한 사실 충돌
