@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-01 · 운영 표준 v1.2 개정안(Visual First·환경 독립 Herdr) — B4-1 화면 구현 없음. 직전: S2-P2 파일럿 개선 구현 |
+| Updated | 2026-12-02 · 운영 표준 v1.2 확정(Visual First·환경 독립 Herdr) — B4-1 화면 구현 없음. 직전: S2-P2 파일럿 개선 구현 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
-| Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
+| Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `39abf08a26f4f74ab071b7fbd7e460a1063a8487`(S2-D) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2) |
 | 단계 | **S2-P2 비공개 파일럿 개선 구현** — 장면 1·2·3·4·5·6·8·9 (7·10 원고만). S1 원고 r1·S2-D 설계 기준 |
 | 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · `READY_FOR_B41_PILOT_OWNER_VISUAL_REVIEW` · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` (Owner 실제 화면 검수 전 완료 선언 안 함) |
-| Push / 병합 / 공개 | `a5396ef`·`0f531f1`·`196843b`·S2-D `39abf08` **원격 push 완료** · S2-P2 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | `a5396ef`·`0f531f1`·`196843b`·S2-D `39abf08`·S2-P2 `8cad587`·표준 개정안 `333cec2` **원격 push 완료**(2026-12-02 `git fetch`로 확인) · 표준 확정 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -32,21 +32,24 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 **변경하지 않음:** `src/`·`data/`·`public/`·`scripts/`·`playwright/`·설정, 기존 `content/mission-stories/*`, 용어·개념지도·분야 지도 데이터, UI v1.2, B4-1 미션 저장소.
 
-## 다음 작업 — 표준 v1.2 승인 후 B4-1 S2-P3
+## 다음 작업 — B4-1 S2-P3 (표준 v1.2 적용, 2026-12-02부터 효력 · Git 문서 main 병합은 Owner 최종 검토 후)
 
-S2-P1·S2-P2는 텍스트 설계서(S1 설계·S2-D 개선 설계)를 기준으로 구현해 시각 시안 승인 단계가 없었다. S2-P3는 [공통 제작 가이드 §8](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12)의 두 게이트를 처음 적용한다. 구현은 `VISUAL_DESIGN_GATE = PASS` 전에 시작하지 않는다.
+S2-P1·S2-P2는 텍스트 설계서(S1 설계·S2-D 개선 설계)를 기준으로 구현해 시각 시안 승인 단계가 없었다. S2-P3는 표준 v1.2의 [시각 게이트](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12)를 처음 적용한다.
+
+**S2-P3 범위 (Owner 지시 2026-12-02):** 대표 장면 **1·3·5**의 실제 시각 설계 시안. B4-1 GitHub 0~7강의 기존 구조도·관계도·순서도를 우선 활용한다(S2-P1 인벤토리·S2-D 31개 판정 재사용). 기존 파일럿 구현(`src/b41Pilot/`)과 검증 기록은 보존하고 바꾸지 않는다. **대표 시안 Owner 승인 전에는 전체 장면 구현을 하지 않는다.**
 
 | 순서 | 담당 | 작업 | 게이트 |
 | --- | --- | --- | --- |
-| 0 | Owner | 표준 v1.2 개정안 승인 · 이 브랜치 push · S2-P2 파일럿 화면에 대한 방향 지적(무엇이 맞지 않았는지) | — |
-| 1 | Claude | 재사용 인벤토리 갱신(S2-P1 표 + S2-D 31개 판정 재사용) · 장면 × (질문·시각화 형식·원본·조작 UI 종류) 표 · S2-P2 화면을 §5 #10~#12로 측정해 무엇을 바꿀지 근거화 | D1·D2 |
-| 2 | Claude | 대표 장면 시각 설계 **시안**(HTML/SVG, 1280×720 틀, 구현 코드 아님): 형식별 1개씩 — 정적 구조도(장면 1), 조건→결과 시뮬레이션(장면 3 또는 2), 단계 애니메이션(장면 8), 전·후 비교(장면 9) — + 밀도 최고 장면(장면 6) · Dark 기준 | D3·D4 |
-| 3 | GPT | 시안 캡처·장면 표 독립 검토 (PASS·수정 필요·미검증) | D5 |
-| 4 | Owner | 시안 방향 승인 → 승인 시안의 커밋 SHA + 파일 경로 기록 | D6 → `VISUAL_DESIGN_GATE` |
-| 5 | Claude → GPT → Owner | 승인 시안에 맞춰 원고 개정(장면 8 문장을 파일럿 문장과 맞춤 포함) → GPT 수정 부분 검토 → Owner가 게시 대상 원고 커밋 승인 | `CONTENT_GATE` (S1 완료) |
-| 6 | Codex (Herdr, `-s workspace-write`) | 승인 시안·승인 원고 커밋 기준 구현 — **Windows workspace-write 첫 사용이므로 시작 시 파일 쓰기·Vitest 실행 정상 동작을 먼저 확인**([시작 게이트 §7-A](mission-start-gate.md#7-a-환경-독립-herdr-협업-실행-v12)) | — |
-| 7 | Claude → Owner | 시안 대비·§5 #1~#13 캡처 검수(구현 담당 이외), 지적 → Codex 수정 → 지적 영역 1회 재확인 → Owner 실제 화면 확인 | Q1~Q7 → `VISUAL_QA_GATE` |
-| — | Owner | 별도: UI 기준 v1.3(Dark 범위·조작 UI 공통 모양), 장면 7·10 구현 시기, 공개 라우트·자료 카드(Owner Gate) | — |
+| 1 | Claude | 장면 1·3·5의 재사용 원본 확정(장면 1 = 1강 시각자료 ①, 장면 3 = 3강 §3-2 + RW matrix, 장면 5 = 5강 §3-1 구조도 2 — 위 인벤토리) · 장면 × (질문·형식·원본·조작 UI 종류·텍스트/표 예외 근거) 표 · S2-P2 캡처를 [가이드 §5-1](mission-story-production-guide.md#5-1-강의-화면대형-pc-디자인-판정-필수) L1~L6로 판정해 바꿀 점을 근거화 | D1·D2 |
+| 2 | Claude | 시안 3개 — HTML/SVG, **1920×1080과 1280×720 틀**, Dark 기준, 구현 코드 아님. 장면 1 정적 구조도 · 장면 3 조건→결과 시뮬레이션 · 장면 5 판정 흐름(가장 복잡한 분기) | D3·D4 |
+| 3 | GPT | 시안 캡처·장면 표 독립 검토 | D5 |
+| 4 | Owner | 대표 시안 방향 승인 → 커밋 SHA + 파일 경로 기록. **S2-P3는 여기서 끝난다** | D6 → 대표 장면 `VISUAL_DESIGN_GATE` |
+| | | **이후 작업 — S2-P3 범위 밖, Owner의 별도 지시로 시작.** 어떤 구현도 해당 장면의 `VISUAL_DESIGN_GATE`와 `CONTENT_GATE`가 모두 PASS인 뒤에만 시작한다 | |
+| 5 | Claude | 승인 방향을 나머지 장면(2·4·6·8·9, 7·10 원고)에 확대 적용 — 새 시각화 유형(단계 애니메이션 8, 전·후 비교 9)은 대표 시안 추가 승인 | (확대) |
+| 6 | Claude → GPT → Owner | 승인 시안에 맞춘 원고 개정(장면 8 문장 포함) → 수정 부분 검토 → 원고 커밋 승인 | `CONTENT_GATE` |
+| 7 | Codex (`-s workspace-write`) → Claude → Owner | 구현(Windows workspace-write 첫 사용: 파일 쓰기·Vitest 정상 동작 먼저 확인) → 구현 담당 이외 검수 6뷰포트 · §5-1 | `VISUAL_QA_GATE` |
+
+**별도 작업 — UI 표준 v1.3 (이번에 변경하지 않음):** 신규 미션 스토리 Dark 기본, 조작 UI 네 종류의 공통 모양, 큰 화면 공간 활용(가이드 §5-1의 공통 UI 반영 여부). 장면 7·10 구현 시기, 공개 라우트·자료 카드는 Owner Gate.
 
 <details><summary>이전 다음 작업 표 (S2-P2 시점, 보존)</summary>
 
@@ -210,23 +213,24 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 3. UI 기준 v1.3 개정(신규 Story Dark 기본) 승인 — 이번 파일럿은 B4-1 비공개 범위의 적용.
 4. 장면 7·10 구현 시기, 공개 등록(Owner Gate). 이전 항목: 공통 `MissionStoryOverview` 비활성 장면 표시, 장면 9 순서·5강 구조도 "ERROR 기록" 문구(B4 저장소 판단).
 
-## 운영 표준 v1.2 개정안 — Visual First·환경 독립 Herdr (Owner 검토 대기)
+## 운영 표준 v1.2 — Visual First·환경 독립 Herdr (확정 · Owner 최종 검토 대기)
 
 | 항목 | 값 |
 | --- | --- |
-| 지시 | Owner "공통 미션 운영 표준 v1.2 개정"(2026-12-01). B4-1 화면 구현 착수 없음 |
-| 게이트 | `READY_FOR_VISUAL_FIRST_STANDARD_OWNER_REVIEW` |
-| Notion | [v1.2 개정안 (하위 페이지)](https://app.notion.com/p/42962d4e0380817497e0e5d19aff2430) — 정본 v1.1 본문은 승인 전 무변경 |
-| Git | [시작 게이트](mission-start-gate.md) §3·§5-A·§7·§7-A · [공통 제작 가이드 v0.2](mission-story-production-guide.md) §0·§1-5·§2-6·§3·§5·§6·§8 · [workflow](workflow.md) · [학습 운영 정책](learning-operation-policy.md) §3·§9 · `AGENTS.md` · README · [저장소 스타터](mission-repo-starter.md) 머리말 |
+| 지시 | Owner "공통 미션 운영 표준 v1.2 개정"(2026-12-01) → "v1.2 확정 — GPT 독립 검토 반영"(2026-12-02). B4-1 화면 구현 착수 없음 |
+| 게이트 | `READY_FOR_VISUAL_FIRST_STANDARD_FINAL_REVIEW` (개정안 단계: `READY_FOR_VISUAL_FIRST_STANDARD_OWNER_REVIEW`) |
+| Notion | [정본](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.1 → **v1.2 개정**(2026-12-02) · [v1.2 개정안 페이지](https://app.notion.com/p/42962d4e0380817497e0e5d19aff2430)는 변경 이력으로 보존 |
+| Git | [시작 게이트](mission-start-gate.md) §3·§5-A·§7·§7-A · [공통 제작 가이드 v1.0](mission-story-production-guide.md) §0·§1-5·§2-6·§3·§5·§5-1·§6·§8 · [workflow](workflow.md) · [학습 운영 정책](learning-operation-policy.md) §3·§9 · `AGENTS.md` · README · [저장소 스타터](mission-repo-starter.md) 머리말 |
 | Codex 검토 | 범위 한정 읽기 전용(Herdr, `read-only`·`on-request`·`--no-daemon`): 1차 10건(high 2·med 7·low 1) 모두 반영 → 재확인 9건 RESOLVED, 1건 NEW_ISSUE(AGENTS 효력 문구 범위) → Claude 수정, 재검토 안 함(1회 재확인 원칙) |
-| GPT | 독립 정책 검토 대기 (Notion 개정안 페이지 기준) |
+| Codex 확정 검토 | `codexf`(gpt-6.2-sol **medium**, read-only·on-request·`--no-daemon`, pane PATH): 1차 8건(med 6·low 2) 반영 → 재확인 6건 RESOLVED, 2건 NOT_RESOLVED는 **Owner 판단으로 남김** — #5 L1~L6 판정자를 사람으로 한정할지(현재: 구현 담당 이외 검토자 + Owner 실제 화면 확인), #7 대표 시안이 핵심 유형을 모두 덮어야 하는지(현재: Owner 지시대로 "고려해 선정" + 미포함 유형은 확대 전 추가 시안) |
+| GPT | 독립 정책 검토 **PASS WITH MINOR REVISION** → 확정 커밋에서 반영: 대형 PC·강의 화면 뷰포트(1920×1080·1440×900)와 판정 L1~L6, 시각화를 위한 시각화 금지·텍스트/표 예외 근거·그림 안 필수 라벨 유지, 대표 시안 선정·단계적 확대 |
 
 ## 재개 방법 (새 PC)
 
 ```sh
 git clone https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary.git
 cd codyssey-mission-tech-glossary
-git fetch origin && git switch docs/b41-pilot-design-guide   # S2-P2 커밋은 Owner push 후에만 원격에 존재
+git fetch origin && git switch docs/b41-pilot-design-guide   # 표준 확정 커밋은 Owner push 후에만 원격에 존재
 git log --oneline -3
 # 근거 저장소(읽기 전용)
 git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1.git && git -C Codyssey_B4-1 checkout 76571114afaa03983cab33016fa9b5d047e1a6e2
@@ -294,6 +298,15 @@ REUSED_BASELINE: 8cad587 · 2026-12-01 Windows Herdr TUI read-only 검증 결과
 QA_RUN: git diff --check, 변경 파일 상대 링크·앵커 검사(0건), 보호 경로 무변경, Codex 정책 정합성 검토
 ENVIRONMENT: Windows 11 · PowerShell 7.7 Store판 · Herdr TUI 0.9.5 · Codex CLI 0.172.0 (pane PATH 조정 + --no-daemon)
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 링크 검사 명령이 stdin 대기로 1회 중단(재실행)
+
+# 표준 v1.2 확정 (GPT 검토 반영)
+WORK_LEVEL: L2 · LEAD_AGENT: Claude Code (Opus 5.5 high) · REVIEW_AGENT: Codex `codexf` (gpt-6.2-sol medium, read-only, 1차 8건 + 재확인 1회) · GPT PASS WITH MINOR REVISION
+SCOPE: touched = 표준 개정안과 같은 8파일 + Notion 정본 페이지(v1.1→v1.2)·개정안 페이지(변경 이력 표시)
+       protected = src/ data/ public/ scripts/ playwright/ 설정, UI 기준 원문(v1.3 미착수), B4-1 파일럿 구현·원고·설계, 다른 미션
+REUSED_BASELINE: 333cec2 (개정안 + Codex 1차 검토) · Windows Herdr TUI 검증 결과. 코드 무변경 → 빌드·브라우저 회귀 안 함
+QA_RUN: git diff --check, 상대 링크·앵커 검사 0건, CRLF 유지 확인, Notion 반영 후 재조회, Codex 정합성 검토(Notion 정본 발췌 파일 대조)
+ENVIRONMENT: 위와 같음 (재검증 없음)
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none
 ```
 
 ## 작업 중 확인한 사실 충돌
