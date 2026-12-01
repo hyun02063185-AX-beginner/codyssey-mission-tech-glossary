@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-01 · 파일럿 개선 설계·공통 제작 가이드 초안 (Claude Code) |
+| Updated | 2026-12-01 · S2-P2 파일럿 개선 구현 (Claude Code + Codex, Herdr) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
-| 이 저장소 | branch `content/b41-story-s1-design` · base `8d71ca529660b012cd773cf82b3a7c7a0bae3ce3` · HEAD = 이 파일을 담은 커밋 |
-| 단계 | **S1 콘텐츠 설계 초안 r1** (GPT 독립 검토 수정 ①~③ 반영) |
-| 게이트 | `START_GATE = PASS` (S1 착수) · `STORY_GATE = PARTIAL` (Owner 장면 방향 판단 대기) · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S1 초안 `a5396ef`·r1 `0f531f1`·S2-P1 `196843b` **원격 push 완료** · 파일럿 개선 설계는 아래 §S2-D(Owner push 대기) · PR 없음 · 병합·공개 없음 |
+| 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `39abf08a26f4f74ab071b7fbd7e460a1063a8487`(S2-D) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2) |
+| 단계 | **S2-P2 비공개 파일럿 개선 구현** — 장면 1·2·3·4·5·6·8·9 (7·10 원고만). S1 원고 r1·S2-D 설계 기준 |
+| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · `READY_FOR_B41_PILOT_OWNER_VISUAL_REVIEW` · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` (Owner 실제 화면 검수 전 완료 선언 안 함) |
+| Push / 병합 / 공개 | `a5396ef`·`0f531f1`·`196843b`·S2-D `39abf08` **원격 push 완료** · S2-P2 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -36,13 +36,25 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 | 순서 | 담당 | 작업 |
 | --- | --- | --- |
+| 1 | Owner | S2-P2 커밋 push → 로컬 미리보기로 8장면 실제 화면 검수 (아래 §S2-P2 Owner 확인) |
+| 2 | Owner | UI 기준 v1.3(신규 Story Dark 기본) 개정 승인 여부 — 별도 승인 대상 |
+| 3 | Owner | 공통 제작 가이드 v0.1: 파일럿 검수 결과로 초안 확정 여부 |
+| 4 | Claude | Owner 검수 지적 반영 범위 정리 → 장면 8 원고 문장(S1 원고 r1)을 파일럿 문장과 맞추는 원고 개정 → `CONTENT_GATE` 판정 요청 |
+| 5 | Owner | 장면 7·10 구현 시기, 공개 라우트·자료 카드 등록(Owner Gate) |
+
+<details><summary>이전 다음 작업 표 (S1 r1 시점, 보존)</summary>
+
+| 순서 | 담당 | 작업 |
+| --- | --- | --- |
 | 1 | Owner | ~~r1 커밋 push~~ 완료(`0f531f1`) |
 | 2 | GPT | r1의 수정 부분(장면 6·7·8)만 재검토 |
 | 3 | Owner | 설계 §9의 결정 1·2(10장면·막 구성, 점검 중심 여부) 판단. 가능하면 본인 학습 체크포인트 제공 |
 | 4 | Claude | 남은 지적 반영 → 원고 승인 대상 커밋 → `CONTENT_GATE` 판정 요청 |
 | 5 | Codex (S2 B-0) | 승인 원고 기준 구현 사전 검토 1회: Story 형식(슬라이드형/구조도형), `main-m07` 자료 등록·라우트(Owner Gate 여부), You Are Here 구조도 컴포넌트, 개념지도 데이터·엔진 재사용, 분야 지도 오버레이 systemd 오해 위험 |
 
-## S2-P1 시각화 우선 파일럿 (진행 중)
+</details>
+
+## S2-P1 시각화 우선 파일럿 (완료 · S2-P2로 개선)
 
 | 항목 | 값 |
 | --- | --- |
@@ -116,18 +128,90 @@ USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none — Codex B-0·구현·수정 각
 | 핵심 판단 | 10장면·질문 유지 / 화면 틀 개선(질문·설명 먼저, 테두리 한 겹, Dark 기본) / 장면 2·6 구현 승격 제안 / B4 구조도 31개 = 재사용 18·통합 5·학습가이드 잔류 8 |
 | Owner 확인 | 설계서 §9 (가이드 승인, Dark 범위 = UI v1.3 개정 또는 B4-1 예외, 중심 질문 문장, 장면 2·6·7·10 범위, 장면 1·8 조작 변경) |
 
+## S2-P2 파일럿 개선 구현 (Owner 시각 검수 대기)
+
+| 항목 | 값 |
+| --- | --- |
+| 지시 | Owner "B4-1 S2-P2 — 파일럿 개선 구현"(2026-12-01) · GPT 검토(공통 가이드·개선 설계 방향 적합) 보완 반영 |
+| 기준 | [개선 설계서](../../content/mission-stories/main-m07/pilot-improvement-design-v0.1.md) §3~§7 · [공통 제작 가이드](mission-story-production-guide.md) §1~§5 (초안 유지) |
+| 범위 | 개선 1·3·4·5·8·9, 신규 시뮬레이션 2·6, 7·10 원고만(번호 유지·비활성). 비공개 미리보기 모드(`b41-p1`)만 |
+| 역할 | Claude: 명세·사실 확인(monitor.sh·B4 기록)·교육 UX 검토·Playwright 실행·상태 문서·커밋 / Codex(Herdr `codex-p2`): 사전 검토 1회·구현·단위 테스트·기술 QA·지적 수정. commit·push·stash 없음 |
+| Dark | 장면 화면만 `PresentationSurface` + 학습자료 메뉴 `PresentationThemeSelector`(B3-1 선례), 인트로는 사이트 테마. 새 팔레트 없음, 공통 CSS·컴포넌트 무변경. UI v1.3 개정은 별도 승인 |
+
+### GPT 검토 보완 반영
+
+- **장면 8 — 종료 코드로 로그 여부를 정하지 않음.** `B4: bin/monitor.sh`(36~46·77~100·107~141·336~337행)와 B4 기록으로 다섯 사례를 분리, 조건·종료 코드·로그 칸마다 라벨.
+
+| 사례 | 조건 | 종료 코드 | `monitor.log` (완성된 줄 기준) |
+| --- | --- | --- | --- |
+| 정상 점검·기록 | Agent 실행 중, 설정·로그 정상 | 0 · 실측 S6-A(수동), cron 아래는 해석 | +1, PID 숫자 · 회귀 기록(작업 18, cron 매분 4회) |
+| Agent 비정상, 점검·기록 수행 | Agent 중지 | 1 · 실측 S6-B(수동), cron 아래는 해석 | +1, `PID:N/A` · 실측 S9 |
+| 자원 점검 전 조기 종료 | env 파일 없음·설정값 오류·필수 명령 없음 | 2 · 회귀 기록(`b4-1-monitor.md` §5 시험 9: 10/10) | +0 · 해석(소스 43행 규칙) |
+| 로그 기록 실패 | 로그 열기·쓰기 실패 | Agent 정상 2 / 중지 1(우선) · 회귀 기록(작업 11 시험 9) | +0 · 회귀 기록. cron에서는 오류 출력이 `/dev/null`로 버려져 새 줄 없음으로만 드러남(해석) |
+| cron 미실행 | cron이 호출하지 않음(서비스 중지·항목 없음) | 없음 — 실행되지 않음 · 개념 | +0 · 개념 |
+
+  화면 문장도 "점검하고 기록하는 것은 monitor.sh 자신 · 기록 단계 전에 멈추거나 쓰기에 실패하면 줄이 늘지 않는다"로 바꿈. **S1 원고 r1 장면 8 문장("한 줄을 쓰는 것은")은 아직 그대로** → 다음 작업 4.
+- **장면 2:** 방화벽(UFW) → LISTEN → TCP 연결 → SSH 인증을 네 칸으로 분리. SSH 인증은 어떤 경우에도 성공으로 그리지 않음(20022 = 배너까지 확인·로그인 미확인, 15034 = 해당 없음, 22·15035 = ③에서 실패). 5행 단위 테스트.
+- **장면 6:** 경고 조건 5 × Agent 2 = 10조합 규칙 계산·전부 테스트. 비교는 반올림 전 값(`>`), 같으면 OK(MEM 10.0 OK, CPU 표시 20.0/실제 20.04 WARNING). WARNING ≠ UNHEALTHY. 최종 판정 라벨: 자원 경고+HEALTHY = 해석, UFW 꺼짐+HEALTHY = 회귀 기록, 경고 없음 = 실측 S6-A·S6-B.
+- 사전 검토(Codex)에서 Claude 명세의 오류 2건 수정: 장면 6 마지막 행 일괄 WARNING 오류(→ 10조합 규칙), 장면 8 S9 근거 범위(PID:N/A만, 숫자 PID는 작업 18).
+
+### Claude 교육 UX 검토 (캡처 70장 → Codex 수정 → 지적 영역 재캡처)
+
+| # | 지적 | 결과 |
+| --- | --- | --- |
+| F1 | 결함: 모션 감소에서 장면 8 기록 애니메이션이 꺼지지 않음 (Playwright 실패) | 수정, 재실행 PASS |
+| F2 | 장면 2 SSH 인증 칸이 SSH와 무관한 포트·실패한 연결에도 "확인하지 않음"으로 나옴, 15034 외 포트에서 Agent 버튼이 선택처럼 보임 | 포트별 문구·비활성 스타일 |
+| F3 | 장면 4 [폴더·파일]이 무엇을 바꾸는지 보이지 않음 | "키 경로(AGENT_KEY_PATH)" 라벨 |
+| F4 | 실패·거부·WARNING 색이 장면마다 다름 | 실패 1종·WARNING 1종·선택=테두리, 기존 토큰 |
+| F5 | 출처 줄 라벨 중복, 라벨 어휘 밖 단어("소스 규칙"·"알려진 한계") | 중복 제거, `설정(monitor.sh)`, 한계는 본문 |
+| F6 | 장면 1 Ubuntu 구획 위아래 빈 띠 | 1차 미해결 → 원인(전역 `section` 여백 34px) 측정 후 2차 수정 |
+| F7 | 장면 9 삭제 표시가 격자에 붙음 | 간격 추가 |
+
+### QA 결과 (최종 HEAD 기준, 미실행은 PASS로 적지 않음)
+
+```txt
+tsc -b: PASS (Claude)                     Vitest src/b41Pilot·missionUI·b32Story 9파일 212개 PASS (Claude) · 파일럿 단위 29개(신규 22)
+vite build: PASS (Codex, 500 kB 청크 경고) dist 398파일 파일럿 경로·청크·문구·근거 SHA 0건 (Codex)
+Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전용)
+  - 4 뷰포트 × Dark/Light: 첫 화면 질문·설명·시각화 시작, 장면 이름 1회, 시각화 안 카드 중첩 0, 값 라벨, 가로 넘침 0, 44px, 키보드
+  - 대비 최저: Dark 본문 7.30 · 경계 8.68 / Light 본문 5.17 · 경계 5.84
+  - 위치·이동 줄 높이 44~45.2px (S2-P1 위치 상자 360px 216.6px)
+  - 모션 감소, 2·6 활성·7·10 비활성, 근거 고정 SHA, 공개 경로 미노출
+기존 Story 회귀 (5종 96건, Claude, Chrome): 54 passed · 42 FAILED — FAIL은 b31-story-map(1280~360 × 4테마 등)·mission-story-ui-v12(4뷰포트 × light/dark)
+  - 같은 두 spec을 main과 src가 같은 0f531f1(diff 8d71ca5..0f531f1 -- src playwright 설정 = 없음)에서 실행: 42 failed · 3 passed,
+    실패 목록 42건이 S2-P2와 완전히 일치 → S2-P2 변경 때문이 아닌 기존 실패. 원인 미조사(예: '기존 기업망 전체 구조도 더 보기' 요소 없음, 클릭 시간 초과)
+  - S2-P1 기록의 "54 passed"는 이 42건 실패를 적지 않았을 가능성이 있음 — 기록 정정 필요(아래 사실 충돌 표)
+  - 회귀 실행이 덮어쓴 reports/ 캡처는 모든 작업 폴더에서 되돌림
+보호 경로: 다른 미션·B4 원본·Canonical/Atlas/용어/개념지도·UI 기준 원문·공개 라우트·자료 카드 무변경
+```
+
+### Owner 확인 필요
+
+1. 8장면 실제 화면 — 특히 장면 2·6·8의 조작량과 문장 밀도, Dark/Light.
+2. 장면 8 사례 이름·라벨이 강의 화면으로 적절한지(사례 5개 유지 여부).
+3. UI 기준 v1.3 개정(신규 Story Dark 기본) 승인 — 이번 파일럿은 B4-1 비공개 범위의 적용.
+4. 장면 7·10 구현 시기, 공개 등록(Owner Gate). 이전 항목: 공통 `MissionStoryOverview` 비활성 장면 표시, 장면 9 순서·5강 구조도 "ERROR 기록" 문구(B4 저장소 판단).
+
 ## 재개 방법 (새 PC)
 
 ```sh
 git clone https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary.git
 cd codyssey-mission-tech-glossary
-git fetch origin && git switch content/b41-story-s1-design   # Owner push 후에만 원격에 존재
+git fetch origin && git switch docs/b41-pilot-design-guide   # S2-P2 커밋은 Owner push 후에만 원격에 존재
 git log --oneline -3
 # 근거 저장소(읽기 전용)
 git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1.git && git -C Codyssey_B4-1 checkout 76571114afaa03983cab33016fa9b5d047e1a6e2
 ```
 
-이번 단계는 문서만 다루므로 `npm ci`·빌드가 필요 없다. 원격에 브랜치가 없으면 이 PC의 로컬 커밋뿐이다 — Mac 초기화 전에 Owner push 필요.
+미리보기(비공개, 개발 서버 전용):
+
+```sh
+npm ci
+npm run dev:b41-p1          # → http://127.0.0.1:4180/#/__preview/b41-p1  (장면 바로 열기 ?scene=2 등)
+B41_PILOT=1 PLAYWRIGHT_CHANNEL=chrome npx playwright test playwright/b41-pilot.spec.ts
+```
+
+원격에 커밋이 없으면 이 PC의 로컬 커밋뿐이다 — Mac 초기화 전에 Owner push 필요. 회귀 Playwright 실행 후에는 `reports/` 캡처 변경을 되돌린다.
 
 ## 작업 기록 (표준 v1.1 §5-A)
 
@@ -161,6 +245,16 @@ SCOPE: touched = docs/mission-guides/mission-story-production-guide.md(신규), 
 REUSED_BASELINE: S1 설계 정독 결과, S2-P1 캡처·QA (196843b). B4 0~7강은 목차 전체·Mermaid 31개 전문·장면 2·6 관련 절만 이번에 다시 읽음
 QA_RUN: git diff --check, 상대 링크·앵커 검사, 보호 경로 무변경, 비밀값·로컬 경로 검사, 설계 사실 ↔ S1 설계·B4 근거 대조(작성자 자체)
 USAGE: 미측정
+
+# S2-P2 (파일럿 개선 구현)
+WORK_LEVEL: L3 · Herdr 협업
+LEAD_AGENT: Claude Code (명세·UX 검토·커밋) · IMPLEMENTER: Codex `codex-p2` (사전 검토 1·구현 1·수정 2)
+REVIEW_AGENT: Claude 교육 UX 검토 1회 + 지적 영역 재확인 · Owner 실제 화면 검수 대기
+SCOPE: touched = src/b41Pilot/*(Provenance.tsx 신규), playwright/b41-pilot.spec.ts, 이 파일
+       protected = 공통 컴포넌트·presentationTheme.css·App 라우트·다른 미션·데이터·원고·UI 기준 원문·B4 저장소
+REUSED_BASELINE: S2-P1 상태 머신·QA 196843b, S2-D 설계 39abf08
+QA_RUN: 위 §S2-P2 QA 결과
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: F6 1회 재수정(원인 측정 없이 지시한 탓)
 ```
 
 ## 작업 중 확인한 사실 충돌
@@ -169,3 +263,4 @@ USAGE: 미측정
 | --- | --- | --- | --- |
 | 임계값 비교 | B4 `docs/b4-1-official-alignment.md`(작업 16): 소수 첫째 자리 반올림 값 기준 | B4 `bin/monitor.sh` 309행 · 6강 §6-3 · 최종 내역서 §2.8 · S7-D: **반올림 전 값** | B (현행 소스·실측). A는 이후 대체된 과거 기록 |
 | sudo | 작업 16 문서: 세 계정 모두 sudo 없음 | 최종 내역서 §2.3·§2.7(작업 19): `agent-admin`만 `ufw status` 한 명령 | B (최종) |
+| 기존 Story 회귀 | S2-P1 QA 결과: 5종 "54 passed" | S2-P2(2026-12-01): 같은 5종 96건 중 54 passed·42 failed, main 동등 소스에서도 같은 42건 실패 | B — S2-P1 기록은 실패 건수를 빠뜨렸을 가능성. 기존 실패 원인 조사는 별도 작업 |
