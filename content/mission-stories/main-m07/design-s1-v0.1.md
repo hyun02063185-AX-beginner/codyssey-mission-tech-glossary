@@ -135,7 +135,7 @@ Owner 기본값("서버가 스스로 점검·관리하는 과정 중심", S0 §7
 ### 장면 6. 경고와 장애
 
 - **질문:** CPU·메모리·디스크가 기준을 넘거나 방화벽이 꺼지면, 서버가 고장 난 걸까?
-- **핵심 시각화:** 두 갈래 판정 — **장애 갈래**(프로세스·포트 → FAIL/PENDING → `exit 1`)와 **경고 갈래**(CPU>20·MEM>10·DISK_USED>80·방화벽 비활성 → WARNING → 종료 코드 그대로 `0`). 경고 갈래 안에 임계값 막대(기준선, "같으면 OK").
+- **핵심 시각화:** 두 갈래 판정 — **장애 갈래**(프로세스·포트 → FAIL/PENDING → `exit 1`)와 **경고 갈래**(CPU>20·MEM>10·DISK_USED>80·방화벽 비활성 → WARNING → 종료 코드에 영향 없음). 최종 코드는 `verdict()` 순서: FAIL·PENDING 있으면 `1` → ERROR 있으면 `2` → 그 외 `0`. 따라서 "경고가 있어도 `0`"은 FAIL·PENDING·ERROR가 없을 때만 성립한다. 경고 갈래 안에 임계값 막대(기준선, "같으면 OK").
 - **상호작용:** 막대에서 경계값 고르기 — MEM 10.0% OK / 11.0% WARNING `[시험 입력 S7-C]`, CPU 표시 20.0%인데 실제 20.04%라 WARNING `[시험 입력 S7-D]`. 실제 서버 값 CPU 0.2%·MEM 3.1%·DISK 0.2% `[실측 S7-B]`.
 - **You Are Here:** B막 · `monitor.sh`의 판정 상자.
 - **사실:**
@@ -153,7 +153,7 @@ Owner 기본값("서버가 스스로 점검·관리하는 과정 중심", S0 §7
 - **상호작용:** PID 칸을 고르면 규칙 — 확인된 Agent PID(LISTEN 소유 PID 우선), Agent가 없으면 `N/A`(지어내지 않음).
 - **You Are Here:** C막 · `monitor.sh` → `monitor.log` 방향의 **기록(굵은 실선)**.
 - **사실:**
-  - 형식 `[YYYY-MM-DD HH:MM:SS] PID:… CPU:..% MEM:..% DISK_USED:..%`, 실행당 정확히 1줄 `[B4: final-evidence §2.9]`.
+  - 형식 `[YYYY-MM-DD HH:MM:SS] PID:… CPU:..% MEM:..% DISK_USED:..%`, 기록 단계에 도달한 실행당 정확히 1줄 `[B4: final-evidence §2.9]`. 설정·필수 도구 오류로 자원 점검 전에 멈춘 실행과 로그 쓰기 실패 시에는 줄이 없다 `[B4: bin/monitor.sh 43행·108~141행]`.
   - 운영 로그 최근 5줄 모두 `PID:N/A`, `agent-admin:agent-core 660` `[실측 S8]` → Agent가 꺼진 시간에도 자원 기록은 계속된다.
   - 같은 파일에 작업 17 이전의 상세 형식 줄이 남아 있다 → 화면에는 넣지 않고 강사 노트에만(형식 검사는 최근 줄 기준).
 - **연결:** 6강 §8, 7강 §5-4. 용어 `term:logging`.
@@ -167,7 +167,7 @@ Owner 기본값("서버가 스스로 점검·관리하는 과정 중심", S0 §7
 - **사실:**
   - crontab `* * * * * MONITOR_TRIGGER=cron /opt/agent-app/bin/monitor.sh >/dev/null 2>&1`, 로그 2760줄, 약 1분 간격 `[실측 S9]`.
   - **로그를 쓰는 것은 cron이 아니라 `monitor.sh`**.
-  - cron은 `exit 1`을 오류로 다루지 않는다. 출력을 버리므로 로그를 쓰지 못하는 상황의 `[ERROR] LOG`는 어디에도 남지 않는다 — **숨기지 않는 알려진 한계**("최신 줄의 시각을 확인").
+  - `exit 1`은 그 명령의 비정상 종료 상태다. cron은 실행을 시도했고 이후 예약 실행도 계속하지만, 이를 Agent 장애로 해석하거나 자동 복구하지 않는다. 로그의 `PID:N/A`는 Agent 감지 실패의 신호이지 cron 성공의 직접 증거가 아니다(실행 여부는 새 줄의 증가로 본다) `[7강 §5-2 · S9]`. 출력을 버리므로 로그를 쓰지 못하는 상황의 `[ERROR] LOG`는 어디에도 남지 않는다 — **숨기지 않는 알려진 한계**("최신 줄의 시각을 확인").
   - `agent-admin`이 실행할 수 있는 이유: `monitor.sh`는 `agent-dev:agent-core 750`, admin은 `agent-core` 그룹 권한으로 실행 `[회귀 기록]` → 장면 3 표지.
 - **연결:** 7강 §1~§6. 용어 `term:cron`·`term:crontab`.
 

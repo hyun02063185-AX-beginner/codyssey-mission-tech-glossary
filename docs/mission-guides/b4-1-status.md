@@ -6,14 +6,15 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-01 (Claude Code) |
+| Updated | 2026-12-01 · r1 GPT 검토 반영 (Claude Code) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.1](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | branch `content/b41-story-s1-design` · base `8d71ca529660b012cd773cf82b3a7c7a0bae3ce3` · HEAD = 이 파일을 담은 커밋 |
-| 단계 | **S1 콘텐츠 설계 초안** |
-| 게이트 | `START_GATE = PASS` (S1 착수) · `STORY_GATE = PARTIAL` (Notion 판정 유지) · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | Owner push 대기 · 병합 없음 · 공개 없음 |
+| 단계 | **S1 콘텐츠 설계 초안 r1** (GPT 독립 검토 수정 ①~③ 반영) |
+| 게이트 | `START_GATE = PASS` (S1 착수) · `STORY_GATE = PARTIAL` (Owner 장면 방향 판단 대기) · `CONTENT_GATE = 미진행` · `RELEASE_GATE = 미진행` |
+| Push / 병합 / 공개 | 초안 `a5396ef` **원격 push 완료**(Notion S0 확인) · r1 커밋은 Owner push 대기 · PR 없음 · 병합·공개 없음 |
+| GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
 
@@ -35,10 +36,11 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/
 
 | 순서 | 담당 | 작업 |
 | --- | --- | --- |
-| 1 | Owner | push, 설계 §9의 결정 1·2(10장면·막 구성, 점검 중심 여부) 판단. 가능하면 본인 학습 체크포인트 제공 |
-| 2 | GPT | 원고·설계를 B4-1 소스·S1~S10·표준과 대조해 학습 흐름·기술 정확성만 독립 검토(원고 재작성 아님) |
-| 3 | Claude | 지적 반영 → 원고 승인 대상 커밋 → `CONTENT_GATE` 판정 요청 |
-| 4 | Codex (S2 B-0) | 승인 원고 기준 구현 사전 검토 1회: Story 형식(슬라이드형/구조도형), `main-m07` 자료 등록·라우트(Owner Gate 여부), You Are Here 구조도 컴포넌트, 개념지도 데이터·엔진 재사용, 분야 지도 오버레이 systemd 오해 위험 |
+| 1 | Owner | r1 커밋 push |
+| 2 | GPT | r1의 수정 부분(장면 6·7·8)만 재검토 |
+| 3 | Owner | 설계 §9의 결정 1·2(10장면·막 구성, 점검 중심 여부) 판단. 가능하면 본인 학습 체크포인트 제공 |
+| 4 | Claude | 남은 지적 반영 → 원고 승인 대상 커밋 → `CONTENT_GATE` 판정 요청 |
+| 5 | Codex (S2 B-0) | 승인 원고 기준 구현 사전 검토 1회: Story 형식(슬라이드형/구조도형), `main-m07` 자료 등록·라우트(Owner Gate 여부), You Are Here 구조도 컴포넌트, 개념지도 데이터·엔진 재사용, 분야 지도 오버레이 systemd 오해 위험 |
 
 ## 재개 방법 (새 PC)
 
@@ -68,6 +70,14 @@ QA_RUN: git diff --check, Markdown 상대 링크·앵커 검사, 보호 경로 �
 CONTEXT_HANDOFF: 이 파일 + 커밋 SHA (보고 참조)
 USAGE: 미측정
 TOKEN_WASTE_OBSERVED: none — B4 교재는 목차·장면 관련 절만 읽음
+
+# r1 (GPT 검토 반영)
+WORK_LEVEL: L2 범위의 제한 수정 (Notion S0 지시)
+LEAD_AGENT: Claude Code · REVIEW_AGENT: GPT — 수정 부분 재검토 대기 · Codex 호출 없음
+SCOPE: story-s1-v0.1.md 장면 6·7·8 문장, design-s1-v0.1.md 장면 6·7·8 사실 줄, 이 파일 상태 칸. 장면 구성·다른 장면·보호 경로 무변경
+REUSED_BASELINE: a5396ef 검사 결과 · 전체 재분석 없음 (B4 bin/monitor.sh 34~45·61~100·106~149행만 재확인)
+QA_RUN: git diff --check, 변경 파일 링크·앵커, 보호 경로, 비밀값 검사
+USAGE: 미측정
 ```
 
 ## 작업 중 확인한 사실 충돌
