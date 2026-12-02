@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S4 Story First 재정비** — STEP 0~11 기준 원고·과제 목표 대응표·장면 재구성 설계서·제작 표준 개정안, Owner 검토 대기. 직전: S3 구현(`9cf170d`)·회귀 기록(`3315f72`) |
+| Updated | 2026-12-02 · **S4-P2 원고 보완·13장면 확정** — STEP 원고 r1, 장면 1 변경·새 장면 2·4·6 시안, 설계서 r1, 개정안 r1. 직전: S4(`4514ab0`) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **S4 이야기 재구성 설계** — [STEP 원고](../../content/mission-stories/main-m07/story-steps-v0.1.md) 승인 후 장면 재구성 구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존 |
+| 단계 | **S4-P2 이야기·시각 통합 검토** — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존 |
 | 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL`(S4 기준 원고로 재판정 대기) · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, r2.1 10장면 원고 기준 — 재구성 승인 시 변경분 재검토) · `VISUAL_QA_GATE = 미진행`(S3 화면 품질은 Owner 긍정, 이야기 연결로 보류) · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S3 묶음 D `9cf170d`까지 **원격 push 완료**(2026-12-02 `git fetch` 확인) · `3315f72`·S4 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | S4 `4514ab0`까지 **원격 push 완료**(2026-12-02 `git fetch` 확인) · S4-P2 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,6 +509,17 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S4-P2 원고 보완·13장면 설계 확정 (2026-12-02, Owner 검토 대기)
+
+- **결정:** GPT 검토 **PASS WITH MINOR REVISION** · Owner **13장면 구성 채택**(STEP 0~11 = 12장면 + 전체 복습 1장면), 연결은 강사 노트가 아니라 화면에 둔다.
+- **원고 r1** ([story-steps-v0.1.md](../../content/mission-stories/main-m07/story-steps-v0.1.md)): STEP 0 Linux 서버 조건 중심(OrbStack은 사례) · STEP 1 포트 변경의 의미와 한계(2강 §5 문장 그대로, 효과를 덧붙이지 않음) · STEP 6→7→8 Agent의 자원 사용(실측 S5-A·6강 §3)으로 연결 · STEP 7 실제 실행 순서(`bin/monitor.sh`: 준비 → 프로세스 → 포트 → 방화벽 → 자원 → **기록 → 최종 판정**)와 설명 순서 구분 · STEP 8 점검 오류(ERROR)·확인 불가(PENDING)와 종료 코드 우선순위를 r2.1·`verdict()`와 일치 · STEP 9 영구 기록과 콘솔 구분, 로그 한 줄에 WARNING·판정·종료 코드가 남지 않음 · STEP 10 cron은 로그인 셸이 아님(7강 §4-6, 관찰한 환경 값) · STEP 11 유지. 원고 작성 중 근거 라벨 1건 정정(root 키 등록 거부 = 환경 문서 §10 검증 기록, "회귀 기록" 아님).
+- **시안** ([visual-design/s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md)): 장면 1 변경(준비된 것 ✓ · 열한 칸 점선 · 실습 환경 가라앉힘 · 4파트) + 새 장면 2(SSH)·4(계정·그룹)·6(환경변수), 모두 정적 그림·새 시뮬레이션 없음. 연결 세 겹 — 이어받기 줄 · 그림 안 세 상태(이어받음 ✓ / 이번 STEP / 아직 없음 점선) · 다음 STEP 줄. 측정: PC 4뷰포트 가로 넘침 0, 필수 라벨 최소 14.0px(1000×720)·15.6px(1280×720). 처음 그린 장면 1이 1280×720에서 11.3px라 `viewBox` 높이 600과 낮은 화면 규칙으로 고침. 기존 시안·장면의 기술 검증은 반복하지 않음.
+- **설계서 r1** ([s4-scene-restructure-v0.1.md](../../content/mission-stories/main-m07/s4-scene-restructure-v0.1.md)): 13장면 채택 기록, 장면 13 = 장면 1과 같은 배치의 완성 모습, 13장면 전체의 그림 안 이어받기 요소 표(§3-1), 공통 변경(다음 STEP 줄·세 상태 클래스·`viewBox` 600).
+- **개정안 r1** ([story-first-amendment-proposal-v0.1.md](story-first-amendment-proposal-v0.1.md) §5): 확인된 방향 6개와 교훈 3개(연결 문장 ≠ 연속성 검증 · 설명 순서와 실제 순서가 다르면 밝힘 · 보안 설정의 의미와 한계). 공통 표준 반영은 별도 승인·별도 문서 PR.
+- **연속성 검사:** 시안 README에 작성자 사전 점검만 있다. 개정안 §8-0 S3의 독립 검사(GPT 또는 Owner)는 대기.
+- **바꾸지 않은 것:** `src/`·`playwright/`·승인 시안 s2-p3·r2.1 원고·공통 가이드 본문·다른 미션. Codex 호출 없음.
+- 게이트: `STORY_GATE` 독립 연속성 검사 후 판정 · `VISUAL_DESIGN_GATE` 보완(새 장면 D5·D6) 대기 · `READY_FOR_B41_STORY_VISUAL_INTEGRATION_REVIEW`.
+
 ## 재개 방법 (새 PC)
 
 ```sh
@@ -628,6 +639,15 @@ REUSED_BASELINE: r2.1 원고 사실·근거 · S3 구현 9cf170d · 120화면 QA
 QA_RUN: 상대 링크 검사, git diff --check, 구현 문구 대조(copy.ts·Scene01.tsx)
 NOTION: S0 페이지에 "S4 Story First 재정비" 절 추가(제작 교훈·개선 원칙·산출물·Owner 결정)
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 원고 인용 문구를 구현 문구로 1회 정정
+
+# S4-P2 원고 보완·13장면 설계 확정
+WORK_LEVEL: L2 콘텐츠·시각 설계 · LEAD_AGENT: Claude Code (Opus 5.5) · REVIEW_AGENT: GPT(S4 PASS WITH MINOR REVISION, S4-P2 대기) · Codex 호출 없음
+SCOPE: touched = content/mission-stories/main-m07/{story-steps-v0.1.md(r1), s4-scene-restructure-v0.1.md(r1), visual-design/s4-p2/(신규: html 4·s4.css·README·png 12)}, docs/mission-guides/{story-first-amendment-proposal-v0.1.md(r1), b4-1-status.md}
+       protected = src/ · playwright/ · 승인 시안 s2-p3 · story-s1 r2.1 · 공통 가이드·시작 게이트 본문 · 다른 미션 · 공개 라우트 · B4 저장소(읽기 전용 사본)
+REUSED_BASELINE: s2-p3 공통 틀·B4-1 설계 규칙 · S3 120화면 QA(재실행 안 함) · B4 bin/monitor.sh·2강 §5·6강 §3·7강 §4-6 대조
+QA_RUN: 시안 4개 × PC 4뷰포트 + Light 측정(넘침 0, 라벨 최소 14.0px), 상대 링크 검사, git diff --check
+NOTION: S0 페이지에 "S4-P2 원고 보완·13장면 확정" 절 추가
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 장면 1 첫 시안의 viewBox 680이 1280×720에서 라벨 11.3px → 600으로 1회 재작업
 ```
 
 ## 작업 중 확인한 사실 충돌

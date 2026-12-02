@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4-P2 시안 · 장면 4 · STEP 3 사용자와 그룹 구성</title>
+<link rel="stylesheet" href="../s2-p3/mockup.css">
+<link rel="stylesheet" href="s4.css">
+<script src="../s2-p3/mockup.js"></script>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 환경 구축</span><span>B 실행</span><span>C 모니터링 개발</span><span>D 자동화</span></span>
+  <span class="scene-name"><span class="step">STEP 3</span> · 사용자와 그룹 구성 <span class="of">· 장면 4 / 13</span></span>
+  <span class="spacer"></span>
+  <button class="nav">← STEP 2</button>
+  <button class="nav">STEP 4 →</button>
+</nav>
+
+<section class="qa">
+  <h1>서버 안의 일은 누가 나눠 맡을까?</h1>
+  <p class="bridge"><span class="from">STEP 1·2에서</span>들어오는 문과 울타리, 곧 <b>바깥 경계</b>를 정리했다. 그런데 안에서 모두가 관리자(root)로 일하면 한 번의 실수가 서버 전체로 번진다.</p>
+  <p class="core">일반 계정 셋을 만들고, 권한을 사람마다가 아니라 <b>모임(그룹)</b>으로 묶는다. 아직은 <b>명단</b>일 뿐이다 — 어느 폴더를 열지는 STEP 4에서 정한다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="hint">정적 관계도 — 소속은 하나로 정해져 있어 조작 없음</span>
+  </div>
+
+  <svg viewBox="0 0 1800 600" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="일반 계정 셋이 두 그룹에 속한다. agent-common에는 셋 모두, agent-core에는 admin과 dev. 폴더 세 곳은 아직 어느 그룹에 열지 정하지 않았다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head"/>
+      </marker>
+    </defs>
+
+    <!-- 이어받은 것 -->
+    <text x="40" y="38" font-size="26" font-weight="700" class="faint">이어받은 것</text>
+    <g class="carry" font-size="26">
+      <rect x="196" y="10" width="300" height="42" rx="8"/><text x="212" y="40"><tspan class="tick">✓</tspan> STEP 0 · Linux 서버</text>
+      <rect x="508" y="10" width="440" height="42" rx="8"/><text x="524" y="40"><tspan class="tick">✓</tspan> STEP 1 · SSH 20022 · root 차단</text>
+      <rect x="960" y="10" width="440" height="42" rx="8"/><text x="976" y="40"><tspan class="tick">✓</tspan> STEP 2 · 방화벽 20022·15034만</text>
+    </g>
+
+    <!-- root: 범위 밖 -->
+    <g class="aside">
+      <rect x="40" y="82" width="600" height="74" rx="12" class="practice"/>
+      <text x="62" y="128" font-size="28" font-weight="700">root <tspan font-size="26" font-weight="400">— 모든 일을 root로 하지 않는다</tspan></text>
+    </g>
+
+    <!-- 계정 (이번 STEP) -->
+    <text x="40" y="200" font-size="26" font-weight="800" class="faint">일반 계정 3 <tspan font-weight="400">· sudo 없음(설계)</tspan></text>
+    <rect x="40" y="214" width="600" height="104" rx="12" class="node n-sel"/>
+    <text x="62" y="256" font-size="30" font-weight="800" class="mono">agent-admin</text>
+    <text x="62" y="296" font-size="26" class="muted">예외 1개: 방화벽 상태 조회 → STEP 8</text>
+    <rect x="40" y="332" width="600" height="80" rx="12" class="node n-sel"/>
+    <text x="62" y="382" font-size="30" font-weight="800" class="mono">agent-dev</text>
+    <rect x="40" y="426" width="600" height="80" rx="12" class="node n-sel"/>
+    <text x="62" y="476" font-size="30" font-weight="800" class="mono">agent-test</text>
+
+    <!-- 소속선 -->
+    <g class="edge e-sel" style="stroke-width:4">
+      <path d="M640,252 C720,252 740,296 820,296"/>
+      <path d="M640,272 C720,272 740,456 820,456"/>
+      <path d="M640,372 C720,372 740,306 820,306"/>
+      <path d="M640,382 C720,382 740,466 820,466"/>
+      <path d="M640,466 C720,466 740,316 820,316"/>
+    </g>
+
+    <!-- 그룹 (이번 STEP) -->
+    <text x="820" y="200" font-size="26" font-weight="800" class="faint">그룹(모임) 2 · 공식 · 실측 S3-A</text>
+    <rect x="820" y="250" width="420" height="104" rx="12" class="node n-sel"/>
+    <text x="842" y="292" font-size="30" font-weight="800" class="mono">agent-common</text>
+    <text x="842" y="332" font-size="26" class="muted">admin · dev · test</text>
+    <rect x="820" y="410" width="420" height="104" rx="12" class="node n-sel"/>
+    <text x="842" y="452" font-size="30" font-weight="800" class="mono">agent-core</text>
+    <text x="842" y="492" font-size="26" class="muted">admin · dev</text>
+
+    <!-- 폴더: 아직 정하지 않음 -->
+    <path d="M1240,302 H1300" class="edge dash thin"/>
+    <path d="M1240,462 H1300" class="edge dash thin"/>
+    <text x="1320" y="200" font-size="26" font-weight="800" class="faint">STEP 4에서 — 폴더의 문을 정한다</text>
+    <g class="later" font-size="28">
+      <rect x="1320" y="214" width="440" height="70" rx="12"/><text x="1342" y="259" class="mono">upload_files</text>
+      <rect x="1320" y="298" width="440" height="70" rx="12"/><text x="1342" y="343" class="mono">api_keys</text>
+      <rect x="1320" y="382" width="440" height="70" rx="12"/><text x="1342" y="427" class="mono">/var/log/agent-app</text>
+      <text x="1320" y="496" font-size="26" class="tag">어느 모임에 열지 아직 정하지 않았다</text>
+    </g>
+
+    <!-- 다음에 쓰이는 곳 -->
+    <g class="later">
+      <rect x="40" y="530" width="1200" height="60" rx="12"/>
+      <text x="62" y="570" font-size="26">Agent도 이 일반 계정으로 실행한다(공식) → STEP 6 · <tspan class="mono">agent-admin</tspan>이 cron으로 점검을 돌린다 → STEP 10</text>
+    </g>
+  </svg>
+</section>
+
+<div class="nextline">
+  <span class="to">다음 · STEP 4</span>
+  <p>그룹은 아직 <b>명단</b>이다. Agent가 쓸 업로드·키·로그 폴더를 <b>어느 모임에게 열지</b> 정해야 실제 차이가 생긴다.</p>
+  <span class="spacer"></span>
+  <button class="nav">STEP 4 폴더 권한 →</button>
+</div>
+
+<footer class="source">
+  <span>출처 · <b>3강 §2~§4·§14</b> · 계정·그룹 구성 = 공식(Notion 1차 대조) · 소속 = 실측 S3-A · sudo 없음·<code>ufw status</code> 예외 = 회귀 기록(최종 내역서 §2.3) · 기존 장면 3의 계정·그룹 두 열을 떼어 씀</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S4-P2 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+</body>
+</html>

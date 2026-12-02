@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4-P2 시안 · 장면 2 · STEP 1 SSH 원격 접속 설정</title>
+<link rel="stylesheet" href="../s2-p3/mockup.css">
+<link rel="stylesheet" href="s4.css">
+<script src="../s2-p3/mockup.js"></script>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 환경 구축</span><span>B 실행</span><span>C 모니터링 개발</span><span>D 자동화</span></span>
+  <span class="scene-name"><span class="step">STEP 1</span> · SSH 원격 접속 설정 <span class="of">· 장면 2 / 13</span></span>
+  <span class="spacer"></span>
+  <button class="nav">← STEP 0</button>
+  <button class="nav">STEP 2 →</button>
+</nav>
+
+<section class="qa">
+  <h1>원격에서 들어올 정식 문은 어떻게 안전하게 만들까?</h1>
+  <p class="bridge"><span class="from">STEP 0에서</span><b>빈 Linux 서버</b>가 생겼다. 서버는 보통 멀리 있으니 관리자는 네트워크로 들어와야 한다.</p>
+  <p class="core">SSH 서버가 <b>20022번</b>에서만 기다리게 하고, 가장 강한 계정인 <b>root는 원격으로 들어올 수 없게</b> 막는다. 다만 포트 번호를 바꾸는 것만으로 안전해지지는 않는다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="hint">정적 구조도 — 결과가 하나뿐이라 조작 없음</span>
+  </div>
+
+  <svg viewBox="0 0 1800 600" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="관리자 컴퓨터에서 20022번으로 접속하면 SSH 서버가 응답하고 root 원격 로그인은 거부된다. 22번에는 기다리는 프로그램이 없다. 포트 변경의 의미와 한계, 아직 막지 않은 다른 길">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head"/>
+      </marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/>
+      </marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/>
+      </marker>
+    </defs>
+
+    <!-- 이어받은 것 -->
+    <text x="40" y="38" font-size="26" font-weight="700" class="faint">이어받은 것</text>
+    <g class="carry" font-size="26">
+      <rect x="196" y="10" width="560" height="42" rx="8"/><text x="212" y="40"><tspan class="tick">✓</tspan> STEP 0 · Linux 서버 <tspan class="mono">b4-lab</tspan> (systemd · sudo)</text>
+    </g>
+    <text x="1760" y="40" font-size="26" text-anchor="end" class="faint">실습 관리 경로 <tspan class="mono">orb -m</tspan>은 미션 SSH와 별개 (실습 환경)</text>
+
+    <!-- 관리자 컴퓨터 -->
+    <rect x="40" y="130" width="300" height="120" rx="12" class="node"/>
+    <text x="62" y="176" font-size="30" font-weight="800">관리자 컴퓨터</text>
+    <text x="62" y="218" font-size="26" class="muted">이번 실습: 교육장 Mac</text>
+
+    <!-- Linux 서버 -->
+    <rect x="400" y="72" width="1360" height="524" rx="18" class="zone-2 frame"/>
+    <text x="426" y="110" font-size="28" font-weight="800">Linux 서버 <tspan class="mono" font-weight="600">b4-lab</tspan></text>
+
+    <!-- 20022 SSH 문 (이번 STEP) -->
+    <path d="M340,190 H434" class="edge e-sel" marker-end="url(#ars)"/>
+    <rect x="440" y="130" width="420" height="120" rx="12" class="node n-sel"/>
+    <text x="462" y="178" font-size="32" font-weight="800">20022 · SSH 서버</text>
+    <text x="462" y="222" font-size="26" class="muted"><tspan class="mono">sshd</tspan> LISTEN · 실측 S1</text>
+    <rect x="440" y="262" width="420" height="44" rx="8" class="res-ok"/>
+    <text x="458" y="293" font-size="26" class="res-ok-t">✓ 배너 응답 · 실측 S1·S2</text>
+    <text x="440" y="340" font-size="26" class="muted">= 문 뒤에 SSH 서버가 있다 (로그인 성공은 아님)</text>
+
+    <!-- 22: 기다리는 프로그램 없음 -->
+    <path d="M190,250 V430 H434" class="edge e-off" marker-end="url(#ar)"/>
+    <rect x="440" y="384" width="420" height="92" rx="12" class="node"/>
+    <text x="462" y="424" font-size="30" font-weight="800">22 <tspan font-size="26" font-weight="600" class="muted">· 기본 포트</tspan></text>
+    <text x="462" y="460" font-size="26" class="k-no">LISTEN 없음 · 실측 S1</text>
+
+    <!-- 다른 길: 아직 막지 않음 -->
+    <g class="later">
+      <rect x="440" y="500" width="420" height="80" rx="12"/>
+      <text x="462" y="534" font-size="26">다른 번호의 길 — 아직 막지 않음</text>
+      <text x="462" y="566" font-size="26" class="tag">→ STEP 2 방화벽</text>
+    </g>
+
+    <!-- 계정 갈림 -->
+    <path d="M860,170 H930 V170 H990" class="edge e-no" marker-end="url(#arn)"/>
+    <rect x="996" y="130" width="736" height="82" rx="12" class="res-no"/>
+    <text x="1018" y="168" font-size="30" font-weight="800"><tspan class="k-no">✕ root</tspan> 원격 로그인 거부</text>
+    <text x="1018" y="200" font-size="26" class="muted"><tspan class="mono">PermitRootLogin no</tspan> · 설정 S1 · 키를 등록해도 거부(환경 문서 §10)</text>
+    <path d="M860,222 H930 V264 H990" class="edge dash thin" marker-end="url(#ar)"/>
+    <g class="later">
+      <rect x="996" y="228" width="736" height="72" rx="12"/>
+      <text x="1018" y="274" font-size="26">일반 계정 — 로그인 방식은 이번 범위에서 정하지 않음 (확인 필요)</text>
+    </g>
+
+    <!-- 포트 변경의 의미와 한계 -->
+    <rect x="996" y="330" width="736" height="250" rx="14" class="zone-3"/>
+    <text x="1018" y="368" font-size="26" font-weight="800" class="faint">포트를 바꾼 의미와 한계 · 2강 §5</text>
+    <text x="1018" y="414" font-size="28"><tspan class="k-ok">의미</tspan>  SSH 문이 과제가 정한 20022 한 곳에만 있다</text>
+    <text x="1018" y="460" font-size="28"><tspan class="k-no">한계</tspan>  번호만 바꿔서는 안전해지지 않는다</text>
+    <text x="1018" y="506" font-size="26" class="muted">함께 필요한 것: 인증 · 관리자 권한 제한(root 차단 — 지금)</text>
+    <text x="1018" y="542" font-size="26" class="muted">· 방화벽(STEP 2) · 업데이트</text>
+  </svg>
+</section>
+
+<div class="nextline">
+  <span class="to">다음 · STEP 2</span>
+  <p>문 하나를 만들었다고 다른 길이 닫힌 것은 아니다. 서버의 어떤 프로그램이든 다른 번호에서 기다리면 들어올 수 있다 — <b>허락한 길만 남기는 울타리</b>가 필요하다.</p>
+  <span class="spacer"></span>
+  <button class="nav">STEP 2 방화벽 →</button>
+</div>
+
+<footer class="source">
+  <span>출처 · <b>2강 §4~§6·§10~§11</b> · 20022 LISTEN·22 없음 = 실측 S1 · 배너 응답 = 실측 S1·S2 · <code>PermitRootLogin no</code> = 설정 S1 · root 키 등록 거부 = 검증 기록(환경 문서 §10) · 기존 장면 2 관문 흐름의 20022 경로를 떼어 씀</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S4-P2 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+</body>
+</html>
