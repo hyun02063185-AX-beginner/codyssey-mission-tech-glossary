@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S7-R 배포 전 회귀 검증 재개(Windows)** — 미실행 192건을 영향 범위 순으로 검증, 신규 회귀 0(아래 S7-R). 직전: S7 정식 공개 통합·배포 준비 |
+| Updated | 2026-12-03 · **S8 정식 배포 확인·제작 종료** — Pages 배포(`f146015`) 성공, 실제 공개 사이트 56항목 확인 실패 0, `RELEASE_GATE = PASS`(아래 S8). 직전: S7-R 배포 전 회귀 검증 재개(Windows) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)(2026-12-02, Git 반영은 표준 브랜치 `7f40f2d`) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
-| 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **배포 전 최종 검토 대기**(구현·단위·빌드·화면 검증 완료, 기존 Story 회귀 재개 완료 — 신규 회귀 0, 미실행 31건은 근거와 함께 생략 명시) · 공개 경로 `#/missions/main-M07/story` 인트로 + 13장면(`?scene=1`~`13`) · 미션 소개 `#/missions/main-M07`의 미션 스토리 카드로 진입 · 개발용 미리보기 `/__preview/b41-p1`·`dev:b41-p1` 제거 |
-| 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · **`RELEASE_GATE = 보류`**(배포 전 검증 완료 — GPT·Owner 최종 검토 · PR #56 병합 · 배포 후 확인 전) — 근거 아래 S7-R·S7 |
-| Push / 병합 / 공개 | `c7e9a0a`(S7)까지 원격 push 완료 · **S7-R 기록 커밋은 Owner push 대기** · 표준 PR #57 main 병합 완료(`b637ce9`) · B4-1 PR #56 열림(병합·배포 없음) |
+| 이 저장소 | **공개 기준** `main` `f1460155f9dccbf305526b00d85832df01da4287`(PR #56 병합) · S8 기록 branch `docs/b41-s8-release-record`(base `f146015`) · **제작 당시** branch `docs/b41-pilot-design-guide`(병합 완료) · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
+| 단계 | **제작 종료 · 정식 공개 중**(2026-12-02 Pages 배포 확인). 이후 학습자 피드백은 표준 v1.3 §1-B 14의 **유지보수**로 관리 · 공개 경로 `#/missions/main-M07/story` 인트로 + 13장면(`?scene=1`~`13`) · 미션 소개 `#/missions/main-M07`의 미션 스토리 카드로 진입 · 개발용 미리보기 `/__preview/b41-p1`·`dev:b41-p1` 제거 |
+| 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · **`RELEASE_GATE = PASS`**(S8 배포 후 확인) — 근거 아래 S8·S7-R·S7 · **`B41_STORY_RELEASE_COMPLETE`** |
+| Push / 병합 / 공개 | B4-1 PR #56 **병합 완료**(2026-12-02 14:47 UTC, merge `f146015`, head `db1e9b6`) · Pages 배포 run `46906761710` 성공(배포 SHA `f146015`) · 표준 PR #57 병합(`b637ce9`) · **S8 기록 커밋은 Owner push 대기**(branch `docs/b41-s8-release-record`) |
 | GPT·Owner 검토 | 전체 기록은 아래 S6 "검토 기록 정리" |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,6 +509,51 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S8 정식 배포 확인·제작 종료 (2026-12-03 기록 · 배포·확인 2026-12-02 UTC)
+
+- **기준:** `main` `f1460155f9dccbf305526b00d85832df01da4287`(PR #56 병합, head `db1e9b6`) · Owner 콘텐츠 최종 승인(`addfc85`, S6) · GPT 배포 전 검토 승인 · Lead Claude Code 단독(Codex·Herdr 호출 없음 — 코드 변경 없음).
+- **바꾸지 않은 것:** `src/`·`content/`·`playwright/`·`data/`·`public/`·승인 콘텐츠·구현. 전체 회귀·시각 QA는 다시 실행하지 않음 — S7(빌드·B4-1 49·공개 빌드 10·픽셀 비교 42장)과 S7-R(263건 판정, 신규 회귀 0)을 재사용. `db1e9b6` 이후 병합으로 바뀐 코드 0이며, 배포 빌드는 워크플로의 `npm ci`·`npm run build`가 성공함.
+- **환경:** 집 PC Windows 11 Pro · Node 24.16 · Playwright 1.63(라이브러리만, 테스트 러너 아님) · Chrome 158 · 대상은 실제 공개 주소 `https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/`.
+- **증빙:** [`reports/b41-s8-release/`](../../reports/b41-s8-release/README.md) — `deploy.txt`(배포 기록·자산 검사) · `live-check.mjs`(확인 스크립트) · `live-check.txt`(결과).
+
+### 1. 배포 실행과 대상 커밋
+
+| 항목 | 결과 |
+| --- | --- |
+| 워크플로 | "Deploy GitHub Pages" run [`46906761710`](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/actions/runs/46906761710) · push to `main` · build(`npm ci`·`npm run build`·upload) + deploy(`deploy-pages`) 모두 success · 14:47:39 → 14:48:59 UTC |
+| 배포 대상 | GitHub Deployment `8229432618`(`github-pages`) sha = **`f146015`** = PR #56 merge commit = 확인 시점 `origin/main` · 상태 success |
+| 실제 사이트 | `index.html` 200, Last-Modified 14:48:53 UTC · 자산 `index-D8FUXKrp.js`·`index-DDY6UAJc.css` · 번들이 `B41Story-BGhPo93e.js`·`B41Story-CfurI9zg.css`를 참조 · 번들에 `__preview` 0건 · `b41-p1` 0건. 브라우저 확인에서도 이 네 파일만 200으로 로드 |
+
+### 2~4. 실제 공개 사이트 확인 (56항목 PASS · 실패 0, 연속 2회 같은 결과)
+
+| 구분 | 확인 | 결과 |
+| --- | --- | --- |
+| ② 진입·복귀 (1440 · Dark 기본) | 미션 목록 B4-1 카드(배지 "미션 스토리") → 미션 살펴보기 → 미션 소개(핵심 질문, 개념지도·학습가이드 "준비 중 · 미제공" 링크 없음, 미리보기·파일럿 문구 없음) → 미션 스토리 시작 → 인트로 제목 → 강의 시작하기 → 장면 1 → 다음 2 → 이전 1 → 장면 7에서 Light 선택 → 새로고침 후 장면 7·Light 유지 → 장면 13 → 강의 소개로 → ← 미션 → ← 미션 학습(목록) | 모두 PASS · 콘솔 오류 0 · 인트로 가로 넘침 0 |
+| ② 장면 직접 접근 (1920, 기록 없는 새 창) | `?scene=1`·`?scene=7`·`?scene=13` 각각 직접 열기 → 새로고침 | 같은 장면 유지 · 그림 표시 · 가로 넘침 0 · 콘솔 오류 0 |
+| ② 모바일 | 390×844·360×800 인트로 → 장면 1 | 가로 넘침 0/0 · 콘솔 오류 0 |
+| ③ 기존 공개 미션 | B1-1(`main-M01` 소개·스토리·장면 1·개념지도) · B2-1(`main-M03` 소개·스토리) · B3-1(`main-M05` 소개·story-map·개념지도) · B3-2(`main-M06` 소개·스토리 v0.7 `.b32-v07.v07-hub`) · B6-1(`main-M11` 소개·스토리·개념지도) | 14경로 모두 제목·본문 표시, "존재하지 않는 페이지"·로딩 문구 없음, 콘솔 오류 0 |
+| ④ 옛 미리보기 경로 | `#/__preview/b41-p1?scene=3` | "존재하지 않는 페이지입니다." 표시 · B4-1 화면(`.b41-pilot`) 0 · 번들에도 경로 문자열 0 |
+
+**확인 스크립트 자체 결함(사이트 결함 아님)과 처리:** 첫 실행에서 ① 기존 Story 제목을 `main h1`로 찾음 — Story 화면은 `<main>` 밖 단독 라우트라 시간 초과 → `h1:visible`로 수정 ② B1-1 스토리 첫 화면을 장면 선택자(`.b11-lesson`)로 찾음 → 소개 `.mission-story-overview`와 장면 주소를 나눠 확인 ③ 장면 이동 직후 속성을 기다리지 않고 읽어 1회 경쟁 실패(앞 두 번은 통과) → 해당 장면 요소를 기다리도록 수정 ④ 브라우저 context에 `serviceWorkers: 'block'`을 넣었을 때만 B1-1 장면의 샌드박스 iframe에서 `SecurityError`(serviceWorker 접근)가 1건 남음 → 설정을 빼면 0건, 실제 사용자 브라우저 기본값과 같은 조건으로 최종 판정. 수정 후 전체를 연속 2회 실행해 두 번 모두 56 PASS · 실패 0.
+
+### 5. RELEASE_GATE 판정
+
+**`RELEASE_GATE = PASS`** — S7 "배포 후 확인" ①~⑤를 모두 실제 공개 사이트에서 확인: ① Pages 주소 인트로·`?scene=7` 직접 접근·새로고침 ② 미션 목록 → B4-1 → 스토리 → 복귀 ③ 옛 주소 없는 페이지 안내 ④ B3-2(v0.7)·B6-1·B3-1·B2-1(+B1-1) Story 진입 ⑤ 모바일(390·360). 배포 대상 = 승인·검토된 PR #56 병합 커밋. S7-R 미실행 31건(`main` 기존 실패 매트릭스)은 PASS로 바꾸지 않으며, 근거와 함께 생략한 상태 그대로 둔다.
+
+**GATE: `B41_STORY_RELEASE_COMPLETE`** — B4-1 미션 스토리 제작 종료. 이후 학습자 피드백은 승인 콘텐츠 재설계 없이 표준 v1.3 §1-B 14 유지보수로 처리(영향 장면만 화면 원고 개정 → 구현 → 영향 범위 QA, 장면 목록·순서 변경만 `STORY_GATE`부터).
+
+### 7. 별도 유지보수 과제 (B4-1 범위 밖 · 이 제작에서 처리하지 않음)
+
+| ID | 대상 | 상태(`main` 기준) | 추정 원인 | 다음 |
+| --- | --- | --- | --- | --- |
+| MAINT-TEST-1 | Playwright B3-1 58건 — `b31-story-map` 34 · `b31-content-final-qa` 16 · `b31-dark-navigation` 8 | B4-1 이전 `main` `b637ce9`부터 실패, S7-R에서 같은 원인 확인 | 현재 화면에 없는 요소(`기존 기업망 전체 구조도 더 보기`·`그림 확대하기`·`기존 요청·응답 상세 그림 더 보기`)를 기다림 — 이후 승인된 B3-1 화면 변경과 테스트 기대값 불일치로 보임 | 화면이 맞는지(승인 기준) 확인 후 spec 갱신 |
+| MAINT-TEST-2 | Playwright `mission-story-ui-v12` 8건 | `main`부터 실패 | `.b31-slide-extra` 등 속성·요소 기대값 불일치 | 위와 함께 정비 |
+| MAINT-TEST-3 | Vitest `scripts/glossary_visual_contract.test.mjs` 5건 | `main`부터 실패 | 용어 데이터·B3-1 SVG 승인 변경(예: `5b15acf`) 뒤 계약 해시·파일 목록 미갱신 | 계약 기대값 재생성 여부 판단 |
+| MAINT-TEST-4 | S7-R 미실행 `b31-story-map:124` 뷰포트 매트릭스 31건 | 실행 안 함(MAINT-TEST-1과 같은 함수) | — | MAINT-TEST-1 정비 뒤 함께 실행 |
+
+- 처리 여부·시점은 GPT·Owner 판단. 착수 시 별도 브랜치·작업 지시로 하며 B4-1 콘텐츠·구현은 건드리지 않는다. 원자료: [`main-regression-failures.txt`](../../reports/b41-s7-release/main-regression-failures.txt) · [`regression-ledger-263.tsv`](../../reports/b41-s7-release/regression-ledger-263.tsv).
+- 남은 제약(차단 아님, 유지): 미션 소개 제목(`missions.json`)과 스토리 제목이 다름 · 공식 미션 원문 전문 미보관(대응표 `확인 필요`) · 제공 Agent 내부 소스 미확인 · 개념지도·학습가이드 미제공("준비 중").
+
 ## S7-R 배포 전 회귀 검증 재개 — Windows (2026-12-02)
 
 - **기준:** 브랜치 `c7e9a0a`(원격과 같음, PR #56 OPEN·MERGEABLE) · `main` `b637ce9`(재확인, 변경 없음) · Lead Claude Code 단독(구현 변경 없음 → Codex·Herdr 호출 없음).
@@ -641,8 +686,8 @@ S5·S5-P1·S5-P2 캡처와의 차이 8장은 그 캡처가 `addfc85` 마지막 C
 
 1. ~~공개 경로 없음~~ **해결(S7):** `/missions/main-M07/story` 등록, 미리보기 경로 제거.
 2. ~~기존 공개 Story 회귀 미완료~~ **해결(S7-R):** 미실행 192건 중 161건 Windows 실행, 신규 회귀 0, 미실행 31건(`main` 기존 실패 매트릭스)은 근거와 함께 생략 명시 — 위 S7-R. 아래는 S7 당시 기록: 이미 실행한 범위에서는 신규 실패 0, 공통 파일은 `main` 판과 같고 B4-1 밖 `src/` 차이는 라우트·레지스트리 5줄.
-3. **기존 실패(B4-1 무관):** Vitest 5건 · Playwright B3-1 58건·`mission-story-ui-v12` 8건이 `main`에서도 실패 — 배포를 막는 B4-1 문제는 아니지만 기존 테스트 정비 여부는 GPT·Owner 판단.
-4. **push·병합·배포:** S7 커밋 Owner push → GPT 독립 검토 → Owner PR #56 병합 → Pages 배포 → 배포 후 확인(위).
+3. **기존 실패(B4-1 무관):** Vitest 5건 · Playwright B3-1 58건·`mission-story-ui-v12` 8건이 `main`에서도 실패 — 배포를 막는 B4-1 문제는 아니지만 기존 테스트 정비 여부는 GPT·Owner 판단. → **S8에서 별도 유지보수 과제 MAINT-TEST-1~4로 분리 기록.**
+4. ~~push·병합·배포~~ **해결(S8):** PR #56 병합 `f146015` → Pages 배포 run `46906761710` 성공 → 배포 후 확인 ①~⑤ PASS → `RELEASE_GATE = PASS`.
 5. **남은 제약(차단 아님):** 미션 소개 제목(`missions.json`의 "컴퓨터가 알아서 자기 상태를 점검하게 만들기")과 스토리 제목("Linux 서버 운영 환경 구축과 자동 점검")이 다름 — 기존 미션 데이터라 변경하지 않음 · 공식 미션 원문 전문 미보관 · 제공 Agent 내부 소스 미확인(화면에 표시됨).
 
 ### Herdr·Codex 기록
@@ -672,7 +717,7 @@ S5·S5-P1·S5-P2 캡처와의 차이 8장은 그 캡처가 `addfc85` 마지막 C
 | `CONTENT_GATE` | **PASS** | 승인 대상 = 화면 원고 **r4**(`addfc85`). r2.1 10장면 PASS(S3) → 13장면 화면 원고 r2(GPT 보완 7건 반영, S5 착수 전 GPT 전체 화면 원고 검토) → r3(S5-P1)·r4(S5-P2) Owner 검토 질문 반영 → Owner 최종 승인 |
 | `VISUAL_DESIGN_GATE` | **PASS** | 10장면 `42fa1306`(D5 GPT·D6 Owner, S2-P4) + S4-P2 변경·신규 장면(1·2·4·6) 대표 시안 4장 GPT 검토 → Owner 구현 승인(S5 착수) · 장면 7 보조 개념도(S5-P2)는 승인 유형(정적 순서도) 안의 추가로 Owner 최종 승인에 포함 |
 | `VISUAL_QA_GATE` | **PASS** | Q1~Q6: S5 13장면+인트로 × 6뷰포트 × Dark/Light 162화면(구현 Codex, 검수 Claude = 구현 담당 이외), S5-P1·S5-P2 변경 장면 재측정(가로 넘침 0, 필수 라벨 최소 14.1px). S5-P1·S5-P2는 Claude가 직접 구현했으므로 독립 판정은 Owner 실제 화면 검토 · Q7·Q8: Owner가 강사 설명 없이 실제 화면을 넘기며 학습자 관점 질문(방화벽 기본 차단, API Key, 계정 분리, 제공 프로그램 범위)을 제기 → 반영 → 최종 승인 · 화면 문장 추출 읽기(§5 #15) S5·S5-P1·S5-P2 |
-| `RELEASE_GATE` | **보류** | 배포 검증 전까지 판정하지 않음 — 아래 RELEASE_BLOCKERS |
+| `RELEASE_GATE` | **PASS** (S8, 2026-12-02 배포 후 확인) | S6 당시 보류 → S7 공개 통합 · S7-R 회귀(신규 0) · PR #56 병합 `f146015` · Pages 배포 성공 · 실제 사이트 확인 56항목 실패 0 — 위 S8 |
 
 ### 검토 기록 정리 (GPT · Owner)
 
@@ -946,6 +991,14 @@ QA_RUN: tsc · Vitest 관련 262 · 전체 Vitest(5 = main) · b41-story 49 · n
 NOTION: B4-1 S0 페이지에 "S7 정식 공개 통합·배포 준비" 절
 RESUME: 브랜치 회귀 189건 — 상태 문서 S7 "회귀 검증 재개" · 증빙 reports/b41-s7-release/
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 전체 Playwright 647건 기준 실행을 시작했다가 시간 과다로 20 spec 목표 회귀로 교체 · Codex 지시서의 git mv·checkout(인덱스 변경) 지시 → 승인 요청 발생 후 정정 · Codex 샌드박스 포트 바인딩 불가로 브라우저 검증 이관
+# S8 정식 배포 확인·제작 종료
+WORK_LEVEL: L1 확인·기록 · LEAD_AGENT: Claude Code (Opus 5.5) · Codex·Herdr 호출 없음(지시대로, 코드 변경 없음) · REVIEW_AGENT: Owner
+SCOPE: touched = docs/mission-guides/b4-1-status.md, reports/b41-s8-release/{README.md, deploy.txt, live-check.mjs, live-check.txt}
+       protected = src/·content/·playwright/·data/·public/·승인 콘텐츠·구현 무변경 · main 직접 커밋 없음(기록 브랜치)
+REUSED_BASELINE: S7(c7e9a0a) 빌드·B4-1 49·공개 빌드 10·픽셀 42장 · S7-R 263건 판정 — db1e9b6 이후 코드 변경 0
+QA_RUN: gh run/deployments 조회 · curl 자산 검사 · live-check.mjs 실제 공개 사이트 56항목 × 2회 PASS(스크립트 결함 4건 수정 후) · git diff --check
+NOTION: B4-1 S0 페이지 "S8 정식 배포 확인·제작 종료" 절 · 미션 카드 현재 상태 줄
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 확인 스크립트 선택자·대기 결함으로 3회 재실행
 ```
 
 ## 작업 중 확인한 사실 충돌

@@ -1,0 +1,58 @@
+PASS A1 미션 목록 B4-1 카드 배지 = 미션 스토리
+PASS A2 미션 소개 핵심 질문 표시
+PASS A3 concepts = 준비 중 · 미제공(링크 없음)
+PASS A3 guide = 준비 중 · 미제공(링크 없음)
+PASS A4 미션 소개에 미리보기·파일럿 문구 없음
+PASS A5 스토리 카드 → 인트로 제목 표시
+PASS A6 인트로에 미리보기·파일럿 문구 없음
+PASS A7 인트로 가로 넘침 0 (1440)
+PASS A8 강의 시작 → 장면 1
+PASS A9 기본 테마 dark
+PASS A10 다음 장면 → 2
+PASS A11 이전 장면 → 1
+PASS A12 장면 7에서 Light 선택 → 새로고침 후 장면 7·Light 유지
+PASS A13 장면 13 → 강의 소개로 → 인트로
+PASS A14 ← 미션 → 미션 소개 복귀
+PASS A15 ← 미션 학습 → 미션 목록 복귀
+PASS A16 콘솔 오류 0건
+  loaded assets: index-DDY6UAJc.css 200, index-D8FUXKrp.js 200, B41Story-CfurI9zg.css 200, B41Story-BGhPo93e.js 200
+PASS B1 새 창 ?scene=1 직접 접근·새로고침 → 장면 1, 그림 표시, 가로 넘침 0 (1920)
+PASS B1 콘솔 오류 0건
+PASS B7 새 창 ?scene=7 직접 접근·새로고침 → 장면 7, 그림 표시, 가로 넘침 0 (1920)
+PASS B7 콘솔 오류 0건
+PASS B13 새 창 ?scene=13 직접 접근·새로고침 → 장면 13, 그림 표시, 가로 넘침 0 (1920)
+PASS B13 콘솔 오류 0건
+PASS C390 모바일 인트로·장면 1 가로 넘침 0/0
+PASS C390 콘솔 오류 0건
+PASS C360 모바일 인트로·장면 1 가로 넘침 0/0
+PASS C360 콘솔 오류 0건
+PASS D1 #/__preview/b41-p1 → 없는 페이지 안내, B4-1 화면 없음
+PASS E B1-1 story /missions/main-M01/story → h1 "B1-1 — 문서·표현·기능, 세 가지 축으로 이해하는 웹페이지" · .mission-story-overview 표시 · 본문 255자
+PASS E B1-1 story 콘솔 오류 0건
+PASS E B1-1 scene /missions/main-M01/story?scene=1&screen=1 → h1 "웹페이지는 먼저 내용이다." · .b11-lesson 표시 · 본문 427자
+PASS E B1-1 scene 콘솔 오류 0건
+PASS E B1-1 concepts /missions/main-M01/story/concepts → h1 "B1-1 문서·표현·기능 개념지도" · 본문 454자
+PASS E B1-1 concepts 콘솔 오류 0건
+PASS E B2-1 story /missions/main-M03/story → h1 "B2-1 — 명령 한 줄부터 개념지도까지" · .b21-service-page .mission-story-overview 표시 · 본문 429자
+PASS E B2-1 story 콘솔 오류 0건
+PASS E B3-1 story-map /missions/main-M05/story-map → h1 "B3-1 — AWS로 다시 이해하는 네트워크" · .mission-story-overview 표시 · 본문 332자
+PASS E B3-1 story-map 콘솔 오류 0건
+PASS E B3-1 concepts /missions/main-M05/story-map/concepts → h1 "B3-1 개념지도" · 본문 777자
+PASS E B3-1 concepts 콘솔 오류 0건
+PASS E B3-2 story v0.7 /missions/main-M06/story → h1 "Git 변경 내용을 AI 초안으로 바꾸는 프로그램" · .b32-v07.v07-hub 표시 · 본문 2532자
+PASS E B3-2 story v0.7 콘솔 오류 0건
+PASS E B6-1 story /missions/main-M11/story → h1 "B6-1 — 흩어진 데이터가 하나의 답이 되는 과정" · .b61-story-overview 표시 · 본문 242자
+PASS E B6-1 story 콘솔 오류 0건
+PASS E B6-1 concepts /missions/main-M11/story/concepts → h1 "데이터베이스, 개념을 잇다" · 본문 460자
+PASS E B6-1 concepts 콘솔 오류 0건
+PASS E B1-1 detail /missions/main-M01 → h1 "나를 소개하는 웹페이지 처음부터 만들기" · .mission-learning-page 표시 · 본문 728자
+PASS E B1-1 detail 콘솔 오류 0건
+PASS E B2-1 detail /missions/main-M03 → h1 "나만의 용돈 기입장 프로그램 만들기" · .mission-learning-page 표시 · 본문 707자
+PASS E B2-1 detail 콘솔 오류 0건
+PASS E B3-1 detail /missions/main-M05 → h1 "내가 만든 웹사이트를 인터넷에 올려 누구나 쓰게 하기" · .mission-learning-page 표시 · 본문 721자
+PASS E B3-1 detail 콘솔 오류 0건
+PASS E B3-2 detail /missions/main-M06 → h1 "내가 고친 코드 설명을 AI가 대신 써주는 도우미 만들기" · .mission-learning-page 표시 · 본문 677자
+PASS E B3-2 detail 콘솔 오류 0건
+PASS E B6-1 detail /missions/main-M11 → h1 "정보를 깔끔하게 정리하는 디지털 서랍장 만들기" · .mission-learning-page 표시 · 본문 729자
+PASS E B6-1 detail 콘솔 오류 0건
+SUMMARY fails=0 at 2026-12-02T14:59:40.890Z
