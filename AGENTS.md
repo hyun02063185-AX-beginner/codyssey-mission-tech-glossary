@@ -1,6 +1,10 @@
 # Execution Entry Point
 
-**미션 관련 작업(미션 스토리·개념지도·학습가이드·미션 데이터)을 새로 시작하거나 다른 PC·채팅에서 이어받기 전 필독 순서:** ① [Notion 미션 운영 표준 v1.0](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) → ② 해당 미션의 Notion 카드 → ③ Git의 시작·재개 기록(미션 `*-status.md` 또는 `reports/<작업>/RESUME.md`) → ④ 현재 코드·Git 상태와 최신 Owner 승인 기준 → ⑤ 작업. 실행 계약은 [미션 시작 게이트](docs/mission-guides/mission-start-gate.md)이며 `START_GATE`가 PASS가 아니면 구현·스토리 제작을 완료 단계로 진행하지 않는다. 아래 상설 규칙은 그대로 유지한다.
+**미션 관련 작업(미션 스토리·개념지도·학습가이드·미션 데이터)을 새로 시작하거나 다른 PC·채팅에서 이어받기 전 필독 순서:** ① [Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.3 → ② 해당 미션의 Notion 카드 → ③ Git의 시작·재개 기록(미션 `*-status.md` 또는 `reports/<작업>/RESUME.md`) → ④ 현재 코드·Git 상태와 최신 Owner 승인 기준 → ⑤ 작업. 실행 계약은 [미션 시작 게이트](docs/mission-guides/mission-start-gate.md)이며 `START_GATE`가 PASS가 아니면 구현·스토리 제작을 완료 단계로 진행하지 않는다. 아래 상설 규칙은 그대로 유지한다.
+
+- **Story First (v1.3):** 미션 스토리는 장면보다 이야기가 먼저다. 미션 수행 STEP의 이야기 원고·공식 목표 대응표·연속성 독립 검토(`STORY_GATE`)로 장면 목록을 정한 뒤 시각 설계를 시작하고, 이야기 원고·화면 원고·구현을 나누어 관리한다 — [공통 제작 가이드](docs/mission-guides/mission-story-production-guide.md) §0-5·§1-9~§1-11·§8-0, [시작 게이트 §5-B](docs/mission-guides/mission-start-gate.md#5-b-story-first와-교육용-설명-기준-v13).
+- **Visual First (v1.2):** 미션 스토리는 시각 설계 시안 승인(`VISUAL_DESIGN_GATE`) 후 구현하고, 구현 담당 이외의 실제 화면 검수(`VISUAL_QA_GATE`, 1920×1080~360×800 뷰포트) 전에는 시각 QA 완료를 선언하지 않는다 — [공통 제작 가이드](docs/mission-guides/mission-story-production-guide.md) §0·§5·§8.
+- **Herdr 협업 (v1.2):** OS로 추정하지 말고 실제 Shell·Herdr·에이전트 CLI·모델·권한·Git을 확인한 뒤, [시작 게이트 §7-A](docs/mission-guides/mission-start-gate.md#7-a-환경-독립-herdr-협업-실행-v12) 절차로 Worker를 실행한다. Full Access는 Owner의 세션 한정 승인 없이는 쓰지 않는다.
 
 - 먼저 작업 유형·영향 범위와 [거버넌스 계약](docs/knowledge-encyclopedia/06-agent-governance-model.md)을 확인한다. 상설 역할은 Orchestrator, Knowledge Architect, Quality Harness, Owner Gate 네 개를 유지한다.
 - canonical·관계·taxonomy·기존 knowledge map·공개 route 등 Owner Gate 영역은 승인 없이 바꾸지 않는다.
