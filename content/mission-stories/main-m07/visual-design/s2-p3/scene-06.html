@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 6 경고와 장애</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>svg .ink { fill: var(--ink); }</style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span class="now">B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>6</b> / 10 · 경고와 장애</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>CPU·메모리·디스크가 기준을 넘거나 방화벽이 꺼지면, 서버가 고장 난 걸까?</h1>
+  <p>경고는 “살펴볼 필요가 있다”는 신호이고, 장애는 “지금 제대로 동작하지 않는다”는 뜻이다. <b>경고는 종료 코드를 바꾸지 않는다.</b></p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">경고 조건</span>
+    <span class="seg" role="group" aria-label="경고 조건">
+      <button data-c="none">기준 이내</button><button data-c="mem10">MEM 10.0%</button><button data-c="mem11">MEM 11.0%</button><button data-c="cpu">CPU 20.04%</button><button data-c="ufw">UFW 꺼짐</button>
+    </span>
+    <span class="label">Agent</span>
+    <span class="seg" role="group" aria-label="Agent 상태" id="ag">
+      <button data-a="run">실행 중</button><button data-a="stop">종료 후</button>
+    </span>
+  </div>
+  <svg viewBox="0 0 1800 660" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="CPU·메모리·디스크 사용률을 기준과 비교해 넘을 때만 WARNING, 방화벽이 꺼지면 WARNING. 최종 종료 코드는 FAIL·PENDING이 있으면 1, ERROR가 있으면 2, 그 외 0이며 WARNING은 종료 코드를 바꾸지 않는다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <rect x="10" y="10" width="1060" height="640" rx="14" class="zone-2"/>
+    <text x="32" y="52" font-size="26" font-weight="700" class="faint">경고 갈래 — 기준을 <tspan class="ink">넘을 때만</tspan> WARNING</text>
+    <g id="row-cpu">
+      <text x="32" y="118" font-size="30" font-weight="800">CPU</text>
+      <rect x="210" y="98" width="620" height="30" rx="6" class="zone-3"/>
+      <rect id="fill-cpu" x="210" y="98" width="0" height="30" rx="6"/>
+      <path d="M334.0,86 V140" class="edge" style="stroke-width:4"/>
+      <text x="334.0" y="82" font-size="26" text-anchor="middle" class="faint">기준 20%</text>
+      <text id="val-cpu" x="210" y="166" font-size="26" class="mono"></text>
+      <rect id="tag-cpu" x="880" y="86" width="170" height="54" rx="10"/>
+      <text id="tagt-cpu" x="965" y="122" font-size="26" text-anchor="middle"></text></g>
+    <g id="row-mem">
+      <text x="32" y="238" font-size="30" font-weight="800">MEM</text>
+      <rect x="210" y="218" width="620" height="30" rx="6" class="zone-3"/>
+      <rect id="fill-mem" x="210" y="218" width="0" height="30" rx="6"/>
+      <path d="M272.0,206 V260" class="edge" style="stroke-width:4"/>
+      <text x="272.0" y="202" font-size="26" text-anchor="middle" class="faint">기준 10%</text>
+      <text id="val-mem" x="210" y="286" font-size="26" class="mono"></text>
+      <rect id="tag-mem" x="880" y="206" width="170" height="54" rx="10"/>
+      <text id="tagt-mem" x="965" y="242" font-size="26" text-anchor="middle"></text></g>
+    <g id="row-disk">
+      <text x="32" y="358" font-size="30" font-weight="800">DISK</text>
+      <rect x="210" y="338" width="620" height="30" rx="6" class="zone-3"/>
+      <rect id="fill-disk" x="210" y="338" width="0" height="30" rx="6"/>
+      <path d="M706.0,326 V380" class="edge" style="stroke-width:4"/>
+      <text x="706.0" y="322" font-size="26" text-anchor="middle" class="faint">기준 80%</text>
+      <text id="val-disk" x="210" y="406" font-size="26" class="mono"></text>
+      <rect id="tag-disk" x="880" y="326" width="170" height="54" rx="10"/>
+      <text id="tagt-disk" x="965" y="362" font-size="26" text-anchor="middle"></text></g>
+    <g id="row-ufw">
+      <text x="32" y="474" font-size="30" font-weight="800">방화벽</text>
+      <text id="val-ufw" x="210" y="474" font-size="28" class="mono"></text>
+      <rect id="tag-ufw" x="880" y="438" width="170" height="54" rx="10"/>
+      <text id="tagt-ufw" x="965" y="474" font-size="26" text-anchor="middle"></text></g>
+
+    <!-- 경계 확대 -->
+    <rect x="26" y="506" width="1028" height="140" rx="12" class="zone"/>
+    <text x="46" y="542" font-size="26" font-weight="700">경계 확대 <tspan font-weight="400" class="muted">— 반올림 전 값으로 비교, 같으면 OK</tspan></text>
+    <g id="zoom"></g>
+    <text id="zoom-empty" x="46" y="600" font-size="26" class="muted"></text>
+
+    <!-- 판정 -->
+    <text x="1110" y="52" font-size="26" font-weight="700" class="faint">최종 판정 — <tspan class="mono">verdict()</tspan> 순서</text>
+    <rect x="1100" y="74" width="690" height="128" rx="14" class="node"/>
+    <text x="1122" y="114" font-size="26" class="muted">장애 갈래 (장면 5)</text>
+    <g id="fp"><rect x="1122" y="130" width="250" height="56" rx="10"/><text x="1247" y="168" font-size="26" text-anchor="middle"></text></g>
+    <g id="fq"><rect x="1390" y="130" width="250" height="56" rx="10"/><text x="1515" y="168" font-size="26" text-anchor="middle"></text></g>
+
+    <rect x="1100" y="216" width="690" height="84" rx="14" class="node"/>
+    <text x="1122" y="268" font-size="26" class="muted">경고 갈래</text>
+    <g id="fw"><rect x="1300" y="230" width="340" height="56" rx="10"/><text x="1470" y="268" font-size="26" text-anchor="middle"></text></g>
+
+    <g id="v1"><rect x="1100" y="320" width="690" height="62" rx="10" class="zone"/>
+      <text x="1122" y="361" font-size="26">① FAIL·PENDING이 있나?</text><text x="1768" y="361" font-size="26" text-anchor="end" class="mono">→ exit 1</text></g>
+    <g id="v2"><rect x="1100" y="392" width="690" height="62" rx="10" class="zone"/>
+      <text x="1122" y="433" font-size="26">② 없고 ERROR가 있나?</text><text x="1768" y="433" font-size="26" text-anchor="end" class="mono">→ exit 2</text></g>
+    <g id="v3"><rect x="1100" y="464" width="690" height="62" rx="10" class="zone"/>
+      <text x="1122" y="505" font-size="26">③ 둘 다 없음</text><text x="1768" y="505" font-size="26" text-anchor="end" class="mono">→ exit 0</text></g>
+    <text x="1122" y="554" font-size="24" class="faint sub">WARNING은 종료 코드를 바꾸지 않는다 — 경고 내용은 콘솔에만</text>
+    <g id="final"><rect x="1100" y="570" width="690" height="80" rx="14"/>
+      <text id="final-1" x="1122" y="622" font-size="30" class="mono" font-weight="800"></text>
+      <text id="final-2" x="1768" y="622" font-size="26" text-anchor="end"></text></g>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>6강 구조도 1</b>(임계값 비교 → OK/WARNING) + <b>5강 구조도 2 아래쪽</b>(결과 집계 → 두 질문) · 비교 규칙 = 설정(<span class="mono">monitor.sh</span> 309행, 반올림 전 값 &gt; 기준) · 판정 순서 = <span class="mono">verdict()</span> 93~97행</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=<조건>-<agent>  조건 = none | mem10 | mem11 | cpu | ufw, agent = run | stop
+  // 기준 이내 값 = 실측 S6-A(실행 중: CPU 4.2 · MEM 4.0 · DISK 0.2) / S6-B(종료 후: CPU 0.0 · MEM 3.3 · DISK 0.2), UFW active
+  // 시험 입력 = S7-C(MEM 10.0 OK · 11.0 WARNING) · S7-D(CPU 20.04 → 표시 20.0, WARNING) · UFW 꺼짐 = 회귀 기록
+  const [cond, agent] = mockState('mem11-run').split('-');
+  const run = agent === 'run';
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button[data-c]', 'c', cond); mockPress('#ag button', 'a', agent);
+  const base = run ? { cpu: 4.2, mem: 4.0, disk: 0.2 } : { cpu: 0.0, mem: 3.3, disk: 0.2 };
+  const th = { cpu: 20, mem: 10, disk: 80 };
+  const test = { mem10: ['mem', 10.0, '10.0', '10.000000', '시험 입력 S7-C'], mem11: ['mem', 11.0, '11.0', '11.000000', '시험 입력 S7-C'], cpu: ['cpu', 20.04, '20.0', '20.040000', '시험 입력 S7-D'] }[cond];
+  let warns = 0;
+  for (const k of ['cpu', 'mem', 'disk']) {
+    const tested = test && test[0] === k;
+    const raw = tested ? test[1] : base[k];
+    const shown = tested ? test[2] : base[k].toFixed(1);
+    const w = raw > th[k];     // monitor.sh 309행: 반올림 전 값 > 기준
+    warns += w ? 1 : 0;
+    $('fill-' + k).setAttribute('width', Math.max(4, 620 * raw / 100));
+    $('fill-' + k).setAttribute('class', w ? 'res-pe' : tested ? 'res-sel' : 'res-ok');
+    $('val-' + k).textContent = shown + '%' + (tested ? '  (' + test[4] + ')' : '  (' + (run ? '실측 S6-A' : '실측 S6-B') + ')');
+    $('tag-' + k).setAttribute('class', w ? 'res-pe' : 'res-ok');
+    $('tagt-' + k).textContent = w ? 'WARNING' : '✓ OK'; $('tagt-' + k).setAttribute('class', w ? 'res-pe-t' : 'res-ok-t');
+    $('row-' + k).classList.toggle('quiet', !!test && !tested);
+  }
+  const ufwOff = cond === 'ufw';
+  warns += ufwOff ? 1 : 0;
+  $('val-ufw').textContent = ufwOff ? 'inactive  (회귀 기록)' : 'active  (' + (run ? '실측 S6-A' : '실측 S6-B') + ')';
+  $('tag-ufw').setAttribute('class', ufwOff ? 'res-pe' : 'res-ok');
+  $('tagt-ufw').textContent = ufwOff ? 'WARNING' : '✓ OK'; $('tagt-ufw').setAttribute('class', ufwOff ? 'res-pe-t' : 'res-ok-t');
+  $('row-ufw').classList.toggle('quiet', !!test);
+  // 경계 확대: 시험 입력일 때만 수직선
+  const z = $('zoom');
+  if (test) {
+    const [k, raw, shown, rawText] = test;
+    const [a, b] = k === 'cpu' ? [19.9, 20.2] : [9.0, 12.0];
+    const X = (v) => 60 + (v - a) / (b - a) * 960;
+    const t = th[k];
+    z.innerHTML = `
+      <rect x="${X(t)}" y="598" width="${X(b) - X(t)}" height="16" class="res-pe"/>
+      <path d="M60,606 H1020" class="edge thin"/>
+      <path d="M${X(t)},592 V620" class="edge" style="stroke-width:4"/>
+      <text x="${X(t)}" y="642" font-size="26" text-anchor="middle" class="faint">기준 ${t}</text>
+      <text x="${X(b) - 10}" y="642" font-size="26" text-anchor="end" class="k-pe">WARNING 구역</text>
+      <circle cx="${X(raw)}" cy="606" r="12" class="${raw > t ? 'res-pe-t' : 'res-ok-t'}" style="stroke:var(--bg);stroke-width:3"/>
+      <text x="46" y="578" font-size="26" class="mono">실제 ${rawText} · 표시 ${shown}% → <tspan class="${raw > t ? 'k-pe' : 'k-ok'}">${raw > t ? 'WARNING' : 'OK'}</tspan></text>`;
+    $('zoom-empty').textContent = '';
+  } else {
+    $('zoom-empty').textContent = cond === 'ufw' ? '방화벽은 숫자 비교가 아니다 — 꺼져 있으면 WARNING (회귀 기록)' : '세 값 모두 기준보다 한참 아래 — 경계 사례는 MEM·CPU 시험 입력에서 본다';
+  }
+  // 판정
+  const tagSet = (id, ok, text) => { $(id).querySelector('rect').setAttribute('class', ok ? 'res-ok' : 'res-no'); const t = $(id).querySelector('text'); t.textContent = text; t.setAttribute('class', ok ? 'res-ok-t' : 'res-no-t'); };
+  tagSet('fp', run, run ? '✓ 프로세스 OK' : '✕ 프로세스 FAIL');
+  tagSet('fq', run, run ? '✓ 포트 OK' : '✕ 포트 FAIL');
+  $('fw').querySelector('rect').setAttribute('class', warns ? 'res-pe' : 'res-ok');
+  $('fw').querySelector('text').textContent = warns ? 'WARNING ' + warns + '건' : '✓ WARNING 0건';
+  $('fw').querySelector('text').setAttribute('class', warns ? 'res-pe-t' : 'res-ok-t');
+  const fired = run ? 'v3' : 'v1';
+  for (const v of ['v1', 'v2', 'v3']) { $(v).querySelector('rect').setAttribute('class', v === fired ? 'res-sel n-sel' : 'zone'); $(v).classList.toggle('quiet', v !== fired); }
+  $('final').querySelector('rect').setAttribute('class', run ? 'res-ok' : 'res-no');
+  $('final-1').textContent = (run ? 'HEALTHY · exit 0' : 'UNHEALTHY · exit 1') + (warns ? ' + WARNING' : '');
+  $('final-1').setAttribute('class', 'mono ' + (run ? 'res-ok-t' : 'res-no-t'));
+  // 근거: 기준 이내 = 실측 S6-A/S6-B · UFW 꺼짐 + 실행 중 = 회귀 기록(b4-1-monitor 작업 19, task22 124~126행) · 나머지 조합 = 해석
+  const basis = cond === 'none' ? (run ? '실측 S6-A' : '실측 S6-B') : (cond === 'ufw' && run) ? '회귀 기록' : '해석 (조합)';
+  $('final-2').textContent = basis;
+  $('final-2').setAttribute('class', basis === '해석 (조합)' ? 'k-sel' : 'muted');
+
+</script>
+</body>
+</html>

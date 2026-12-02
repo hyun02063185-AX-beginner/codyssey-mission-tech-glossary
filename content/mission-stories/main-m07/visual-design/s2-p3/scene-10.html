@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 10 전체 복귀</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  .split { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.6rem; }
+  .recap { border-left: 1px solid var(--line); padding-left: 1.6rem; overflow: hidden; }
+  .recap h2 { margin: .2rem 0 .6rem; font-size: 1.25rem; }
+  .recap ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+  .recap li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: center; padding: .6rem .8rem; border-radius: 10px; background: var(--zone-2); }
+  .recap li b { grid-column: 1; font-size: 1.05rem; line-height: 1.35; }
+  .recap li > span { grid-column: 1; font-size: .95rem; color: var(--muted); line-height: 1.4; margin-top: .2rem; }
+  .recap li .nav { grid-column: 2; grid-row: 1 / span 2; }
+  .recap li.on { background: var(--sel-soft); outline: 2px solid var(--sel); }
+  .recap li::before { content: none; }
+  @media (max-width: 1279px), (max-height: 800px) { .recap li > span { display: none; } }
+  @media (max-width: 1279px) { .split { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; } .recap { padding-left: 1rem; } .recap li b { font-size: .95rem; } }
+</style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span>B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>10</b> / 10 · 전체 복귀</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">개념지도로 →</button>
+</nav>
+
+<section class="qa">
+  <h1>이제 처음 질문에 내 말로 답할 수 있을까?</h1>
+  <p>“관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?” — 장면 1의 그림에 모든 불이 켜졌다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">함께 볼 곳</span>
+    <span class="seg" role="group" aria-label="설명할 항목에 해당하는 구조 강조">
+      <button data-q="all">전체</button><button data-q="1">①</button><button data-q="2">②</button><button data-q="3">③</button><button data-q="4">④</button>
+    </span>
+    <span class="hint">정답 문장은 띄우지 않는다 — 확인 기준으로만 돌아본다</span>
+  </div>
+  <div class="split">
+  <svg viewBox="0 0 1100 690" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="장면 1의 전체 구조에 모든 구역이 켜진 그림. 접속, 설정, 실행, 관찰, 기록, 관리 여섯 관계선이 장치를 잇는다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <g id="n-mac" class="nd"><rect x="10" y="10" width="300" height="92" rx="12" class="node"/>
+      <text x="28" y="50" font-size="30" font-weight="800">교육장 Mac</text>
+      <text x="28" y="86" font-size="26" class="muted">밖에서 접속</text>
+      <text x="296" y="50" font-size="26" text-anchor="end" class="faint"></text></g>
+    <rect x="10" y="140" width="1080" height="545" rx="16" class="zone frame"/>
+    <text x="1070" y="180" font-size="28" font-weight="800" text-anchor="end">Ubuntu <tspan class="mono">b4-lab</tspan> <tspan font-weight="400" class="muted">— 모든 구역이 켜졌다</tspan></text>
+    <text x="30" y="226" font-size="26" font-weight="800" class="faint">A 안전한 바탕</text>
+    <text x="380" y="226" font-size="26" font-weight="800" class="faint">B 실행과 판정</text>
+    <text x="760" y="226" font-size="26" font-weight="800" class="faint">C 사람 없이 계속</text>
+    <g id="n-ssh" class="nd"><rect x="30" y="244" width="300" height="100" rx="12" class="node"/>
+      <text x="48" y="284" font-size="30" font-weight="800">SSH · UFW</text>
+      <text x="48" y="320" font-size="26" class="muted">20022 · 15034만</text>
+      <text x="316" y="284" font-size="26" text-anchor="end" class="faint">2</text></g>
+    <g id="n-acc" class="nd"><rect x="30" y="420" width="300" height="100" rx="12" class="node"/>
+      <text x="48" y="460" font-size="30" font-weight="800">계정 · 그룹</text>
+      <text x="48" y="496" font-size="26" class="muted">폴더별 소유 그룹</text>
+      <text x="316" y="460" font-size="26" text-anchor="end" class="faint">3</text></g>
+    <g id="n-env" class="nd"><rect x="380" y="244" width="300" height="100" rx="12" class="node"/>
+      <text x="398" y="284" font-size="30" font-weight="800">환경변수 5개</text>
+      <text x="398" y="320" font-size="26" class="muted">설정 파일 → Agent</text>
+      <text x="666" y="284" font-size="26" text-anchor="end" class="faint">4</text></g>
+    <g id="n-agent" class="nd"><rect x="380" y="420" width="300" height="100" rx="12" class="node"/>
+      <text x="398" y="460" font-size="30" font-weight="800">Agent</text>
+      <text x="398" y="496" font-size="26" class="muted">TCP 15034 LISTEN</text>
+      <text x="666" y="460" font-size="26" text-anchor="end" class="faint">4</text></g>
+    <g id="n-mon" class="nd"><rect x="380" y="570" width="300" height="100" rx="12" class="node"/>
+      <text x="398" y="610" font-size="30" font-weight="800" class="mono">monitor.sh</text>
+      <text x="398" y="646" font-size="26" class="muted">판정 · exit 0/1/2</text>
+      <text x="666" y="610" font-size="26" text-anchor="end" class="faint">5·6</text></g>
+    <g id="n-cron" class="nd"><rect x="760" y="244" width="300" height="100" rx="12" class="node"/>
+      <text x="778" y="284" font-size="30" font-weight="800" class="mono">cron</text>
+      <text x="778" y="320" font-size="26" class="muted">매분 · agent-admin</text>
+      <text x="1046" y="284" font-size="26" text-anchor="end" class="faint">8</text></g>
+    <g id="n-log" class="nd"><rect x="760" y="420" width="300" height="100" rx="12" class="node"/>
+      <text x="778" y="460" font-size="30" font-weight="800" class="mono">monitor.log</text>
+      <text x="778" y="496" font-size="26" class="muted">기록 성공 시 한 줄</text>
+      <text x="1046" y="460" font-size="26" text-anchor="end" class="faint">7</text></g>
+    <g id="n-rot" class="nd"><rect x="760" y="570" width="300" height="100" rx="12" class="node"/>
+      <text x="778" y="610" font-size="30" font-weight="800" class="mono">logrotate</text>
+      <text x="778" y="646" font-size="26" class="muted">하루 한 번 · 9 MiB</text>
+      <text x="1046" y="610" font-size="26" text-anchor="end" class="faint">9</text></g>
+    <g id="e-con" class="ed"><path d="M280,102 V238" class="edge" marker-end="url(#ar)"/>
+      <text x="294" y="200" font-size="26" class="t-sel" font-weight="700" text-anchor="start">접속</text></g>
+    <g id="e-set" class="ed"><path d="M530,344 V414" class="edge" marker-end="url(#ar)"/>
+      <text x="545" y="390" font-size="26" class="t-sel" font-weight="700" text-anchor="start">설정</text></g>
+    <g id="e-obs" class="ed"><path d="M530,570 V526" class="edge dash" marker-end="url(#ar)"/>
+      <text x="545" y="556" font-size="26" class="t-sel" font-weight="700" text-anchor="start">관찰</text></g>
+    <g id="e-run" class="ed"><path d="M760,300 H700 V600 H686" class="edge" marker-end="url(#ar)"/>
+      <text x="708" y="392" font-size="26" class="t-sel" font-weight="700" text-anchor="start">실행</text></g>
+    <g id="e-rec" class="ed"><path d="M680,640 H740 V470 H754" class="edge" marker-end="url(#ar)"/>
+      <text x="748" y="556" font-size="26" class="t-sel" font-weight="700" text-anchor="start">기록</text></g>
+    <g id="e-man" class="ed"><path d="M910,570 V526" class="edge dash" marker-end="url(#ar)"/>
+      <text x="925" y="556" font-size="26" class="t-sel" font-weight="700" text-anchor="start">관리</text></g>
+    <text x="30" y="600" font-size="26" class="faint sub">점선 = 읽기·관리</text>
+    <text x="30" y="636" font-size="26" class="faint sub">실선 = 접속·설정·실행·기록</text>
+  </svg>
+  <aside class="recap" aria-label="내 말로 설명해 보기">
+    <h2>내 말로 설명해 보기</h2>
+    <ol>
+      <li data-q="1"><b>누가 어디로 접속하고, 누가 어떤 폴더를 여는가</b><span>“방화벽 허용”과 “기다리는 프로그램”을 구분했는가 · 거부되는 칸을 말했는가</span><button class="nav">← 장면 2·3</button></li>
+      <li data-q="2"><b>Agent가 READY가 되려면</b><span>다섯 관문 중 앞 장면과 이어지는 것을 셋 이상 말했는가</span><button class="nav">← 장면 4</button></li>
+      <li data-q="3"><b><span class="mono">monitor.sh</span>는 무엇으로 장애와 경고를 가르나</b><span>포트 주인 확인 · 경고는 종료 코드를 바꾸지 않음 · 한 줄 기록을 말했는가</span><button class="nav">← 장면 5·6·7</button></li>
+      <li data-q="4"><b>cron과 logrotate는 무엇이 다른가</b><span>누가 실행하고(매분·매일), 누가 쓰고, 누가 정리하는지 말했는가</span><button class="nav">← 장면 8·9</button></li>
+    </ol>
+  </aside>
+  </div>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>장면 1과 같은 배치</b>(1강 시각자료 ①) + 관계선 여섯 종류(설계 S1 §4) · 학습 목표 네 칸 = 원고 장면 10 · 새 사실 없음 · 정답 문장 없이 확인 기준만</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=all|1|2|3|4 — 항목에 해당하는 장치·관계선만 강조(나머지는 가라앉힘, 글자는 읽힘)
+  const q = mockState('all');
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button', 'q', q);
+  const map = { '1': ['n-mac', 'n-ssh', 'n-acc', 'e-con'], '2': ['n-env', 'n-agent', 'n-acc', 'n-ssh', 'e-set'], '3': ['n-mon', 'n-agent', 'n-log', 'e-obs', 'e-rec'], '4': ['n-cron', 'n-rot', 'n-log', 'n-mon', 'e-run', 'e-rec', 'e-man'] };
+  if (q !== 'all') {
+    const on = new Set(map[q]);
+    document.querySelectorAll('.nd, .ed').forEach(g => {
+      const hit = on.has(g.id);
+      g.classList.toggle('quiet', !hit);
+      if (g.classList.contains('nd') && hit) g.querySelector('rect').setAttribute('class', 'node n-sel');
+      if (g.classList.contains('ed')) { const p = g.querySelector('path'); p.setAttribute('class', (hit ? 'edge e-sel' : 'edge thin') + (p.getAttribute('class').includes('dash') ? ' dash' : '')); p.setAttribute('marker-end', hit ? 'url(#ars)' : 'url(#ar)'); if (!hit) g.querySelector('text').setAttribute('class', 'faint'); }
+    });
+    document.querySelectorAll('.recap li').forEach(li => li.classList.toggle('on', li.dataset.q === q));
+  }
+
+</script>
+</body>
+</html>

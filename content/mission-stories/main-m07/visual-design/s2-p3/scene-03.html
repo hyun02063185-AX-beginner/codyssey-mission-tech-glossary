@@ -5,14 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S2-P3 시안 · 장면 3 열 수 있는 폴더</title>
 <link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
 <style>
-  svg .edge.e-sel { stroke: var(--sel); stroke-width: 6; }
-  svg .edge.e-ok { stroke: var(--ok); stroke-width: 6; }
-  svg .edge.e-off { stroke: #64748b; stroke-width: 3; stroke-dasharray: 10 8; opacity: .55; }
-  svg .n-sel { stroke: var(--sel); stroke-width: 4; }
   svg text.tag-in { fill: var(--sel); }
   svg text.tag-out { fill: var(--accent); }
-  .hidden { display: none; }
 </style>
 </head>
 <body>
@@ -49,12 +45,12 @@
   <svg viewBox="0 0 1800 680" preserveAspectRatio="xMidYMid meet" role="img"
        aria-label="세 계정의 그룹 소속, 세 폴더의 소유 그룹과 권한 2770, 계정별로 시험한 읽기·쓰기 결과를 잇는 관계도">
     <!-- 열 머리 -->
-    <g font-size="24" font-weight="800" class="faint">
+    <g font-size="26" font-weight="800" class="faint">
       <text x="40" y="32">계정</text>
       <text x="700" y="32">그룹</text>
-      <text x="1340" y="32">폴더</text>
+      <text x="1340" y="32">폴더 <tspan font-weight="600">— 세 폴더 모두 권한 <tspan class="mono">2770</tspan></tspan></text>
     </g>
-    <g font-size="23" class="faint" text-anchor="middle">
+    <g font-size="26" class="faint" text-anchor="middle">
       <text x="570" y="32">소속</text>
       <text x="1220" y="32">소유 그룹</text>
     </g>
@@ -74,39 +70,39 @@
     <!-- 계정 -->
     <g id="a-admin"><rect x="40" y="70" width="400" height="130" rx="14" class="node"/>
       <text x="66" y="124" font-size="36" font-weight="800" class="mono">agent-admin</text>
-      <text x="66" y="168" font-size="25" class="muted">운영 계정</text></g>
+      <text x="66" y="168" font-size="26" class="muted">운영 계정</text></g>
     <g id="a-dev"><rect x="40" y="280" width="400" height="130" rx="14" class="node"/>
       <text x="66" y="334" font-size="36" font-weight="800" class="mono">agent-dev</text>
-      <text x="66" y="378" font-size="25" class="muted">개발 계정</text></g>
+      <text x="66" y="378" font-size="26" class="muted">개발 계정</text></g>
     <g id="a-test"><rect x="40" y="490" width="400" height="130" rx="14" class="node"/>
       <text x="66" y="544" font-size="36" font-weight="800" class="mono">agent-test</text>
-      <text x="66" y="588" font-size="25" class="muted">제한 계정 (검증용)</text></g>
+      <text x="66" y="588" font-size="26" class="muted">제한 계정 (검증용)</text></g>
 
     <!-- 그룹 -->
     <g id="g-common"><rect x="700" y="120" width="400" height="160" rx="14" class="node"/>
       <text x="726" y="178" font-size="36" font-weight="800" class="mono">agent-common</text>
-      <text x="726" y="222" font-size="25" class="muted">구성원 admin · dev · test</text>
-      <text id="g-common-tag" x="726" y="262" font-size="24" font-weight="700"></text></g>
+      <text x="726" y="222" font-size="26" class="muted">구성원 admin · dev · test</text>
+      <text id="g-common-tag" x="726" y="262" font-size="26" font-weight="700"></text></g>
     <g id="g-core"><rect x="700" y="400" width="400" height="160" rx="14" class="node"/>
       <text x="726" y="458" font-size="36" font-weight="800" class="mono">agent-core</text>
-      <text x="726" y="502" font-size="25" class="muted">구성원 admin · dev</text>
-      <text id="g-core-tag" x="726" y="542" font-size="24" font-weight="700"></text></g>
-    <text id="deny-why" x="700" y="604" font-size="24" class="muted">agent-test는 구성원도 아니고 ACL 항목도 없어<tspan x="700" dy="32">‘그 외 사용자’ 권한 <tspan class="mono">---</tspan> 이 적용된다</tspan></text>
+      <text x="726" y="502" font-size="26" class="muted">구성원 admin · dev</text>
+      <text id="g-core-tag" x="726" y="542" font-size="26" font-weight="700"></text></g>
+    <text id="deny-why" x="700" y="606" font-size="26" class="muted">agent-test는 구성원도 아니고 ACL 항목도<tspan x="700" dy="34">없어 ‘그 외 사용자’ 권한 <tspan class="mono">---</tspan> 이 적용</tspan></text>
 
     <!-- 폴더: 소유 그룹 · 권한 + 결과 표시 -->
     <g id="f-upload"><rect x="1340" y="40" width="420" height="180" rx="14" class="node"/>
       <text x="1364" y="92" font-size="34" font-weight="800" class="mono">upload_files</text>
-      <text x="1364" y="132" font-size="24" class="muted">소유 그룹 <tspan class="mono">agent-common</tspan> · 2770</text>
+      <text x="1364" y="132" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-common</tspan></text>
       <rect id="r-upload" x="1364" y="150" width="372" height="54" rx="10"/>
       <text id="t-upload" x="1550" y="187" font-size="28" text-anchor="middle"></text></g>
     <g id="f-api"><rect x="1340" y="260" width="420" height="180" rx="14" class="node"/>
       <text x="1364" y="312" font-size="34" font-weight="800" class="mono">api_keys</text>
-      <text x="1364" y="352" font-size="24" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan> · 2770</text>
+      <text x="1364" y="352" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan></text>
       <rect id="r-api" x="1364" y="370" width="372" height="54" rx="10"/>
       <text id="t-api" x="1550" y="407" font-size="28" text-anchor="middle"></text></g>
     <g id="f-log"><rect x="1340" y="480" width="420" height="180" rx="14" class="node"/>
       <text x="1364" y="532" font-size="32" font-weight="800" class="mono">/var/log/agent-app</text>
-      <text x="1364" y="572" font-size="24" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan> · 2770</text>
+      <text x="1364" y="572" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan></text>
       <rect id="r-log" x="1364" y="590" width="372" height="54" rx="10"/>
       <text id="t-log" x="1550" y="627" font-size="28" text-anchor="middle"></text></g>
   </svg>
@@ -125,17 +121,18 @@
   const owner = { upload: 'common', api: 'core', log: 'core' };
   // 결과 값은 회귀 기록 RW matrix (B4 docs/evidence/task22-closeout-regression.txt 55~64행)
   const rw = { admin: { upload: 1, api: 1, log: 1 }, dev: { upload: 1, api: 1, log: 1 }, test: { upload: 1, api: 0, log: 0 } };
-  const a = new URLSearchParams(location.search).get('state') || 'test';
+  const a = mockState('test');
   const $ = (id) => document.getElementById(id);
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.a === a)));
+  mockPress('.seg button', 'a', a);
+  // r2: 선택하지 않은 계정·그룹은 흐리게(opacity) 하지 않고 면·글자색만 가라앉힌다(.quiet) — 읽을 수 있어야 비교가 된다
   for (const k of Object.keys(member)) {
-    $('a-' + k).classList.toggle('dim', k !== a);
+    $('a-' + k).classList.toggle('quiet', k !== a);
     if (k === a) $('a-' + k).querySelector('rect').classList.add('n-sel');
-    for (const g of member[k]) $('m-' + k + '-' + g).setAttribute('class', k === a ? 'edge e-sel' : 'edge dim');
+    for (const g of member[k]) $('m-' + k + '-' + g).setAttribute('class', k === a ? 'edge e-sel' : 'edge thin');
   }
   for (const g of ['common', 'core']) {
     const isMember = member[a].includes(g);
-    $('g-' + g).querySelectorAll('rect, text:not([id])').forEach(el => el.classList.toggle('dim', !isMember));
+    $('g-' + g).classList.toggle('quiet', !isMember);
     const tag = $('g-' + g + '-tag');
     tag.textContent = isMember ? '✓ 선택한 계정이 구성원' : '✕ 선택한 계정은 구성원 아님';
     tag.setAttribute('class', isMember ? 'tag-in' : 'tag-out');
@@ -151,7 +148,6 @@
     t.setAttribute('class', ok ? 'res-ok-t' : 'res-no-t');
   }
   $('deny-why').classList.toggle('hidden', !denied);
-  // 거부 상태에서는 그룹 이유 줄이 core 그룹 바로 아래에 오므로 정상 상태와 배치가 같다
 </script>
 </body>
 </html>
