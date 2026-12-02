@@ -1,0 +1,23 @@
+# B4-1 S8 — GitHub Pages 배포 확인 (gh CLI, 2026-12-02 UTC 기록)
+
+PR #56          state=MERGED  mergedAt=2026-12-02T14:47:34Z  head=db1e9b6af4782757e44068942a3f706a25e562eb
+merge commit    f1460155f9dccbf305526b00d85832df01da4287 (= origin/main HEAD at check time)
+
+Workflow        "Deploy GitHub Pages"  run 46906761710  event=push  branch=main
+  headSha       f1460155f9dccbf305526b00d85832df01da4287
+  created       2026-12-02T14:47:39Z   completed 2026-12-02T14:48:59Z   conclusion=success
+  job build     checkout · setup-node · npm ci · npm run build · upload-pages-artifact  = all success
+  job deploy    actions/deploy-pages@v4 = success
+  url           https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/actions/runs/46906761710
+
+Deployment      id 8229432618  environment=github-pages  sha=f1460155f9dccbf305526b00d85832df01da4287
+  status        success  2026-12-02T14:48:59Z
+  environment_url https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/
+Previous deployment  8225657006  sha=b637ce97 (PR #57) — replaced
+
+Live site (curl, after deploy)
+  GET /codyssey-mission-tech-glossary/   200  Last-Modified: Wed, 02 Dec 2026 14:48:53 GMT
+  index.html assets   index-D8FUXKrp.js · index-DDY6UAJc.css
+  index-D8FUXKrp.js   references B41Story-BGhPo93e.js · B41Story-CfurI9zg.css · "main-M07/story"
+                      "__preview" 0 occurrences · "b41-p1" 0 occurrences
+  Browser check (live-check.txt) loaded exactly these four files, all 200.
