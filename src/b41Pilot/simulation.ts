@@ -2,7 +2,7 @@ export type PlaybackState = { step: number; phase: 'idle' | 'playing' | 'paused'
 export const initialPlayback: PlaybackState = { step: 0, phase: 'idle' };
 
 export type PlaybackAction =
-  | { type: 'play' | 'pause' | 'tick' | 'step' | 'reset' }
+  | { type: 'play' | 'replay' | 'pause' | 'tick' | 'step' | 'reset' }
   | { type: 'jump'; step: number };
 
 export function advancePlayback(state: PlaybackState, action: PlaybackAction, lastStep: number): PlaybackState {
@@ -11,6 +11,8 @@ export function advancePlayback(state: PlaybackState, action: PlaybackAction, la
       return initialPlayback;
     case 'play':
       return state.step < lastStep ? { ...state, phase: 'playing' } : state;
+    case 'replay':
+      return { step: 0, phase: 'playing' };
     case 'pause':
       return state.phase === 'playing' ? { ...state, phase: 'paused' } : state;
     case 'tick':
@@ -182,4 +184,34 @@ export function rotationResult(bytes: number) {
   const rotated = bytes >= rotationBoundary;
   const archives = rotated ? Array.from({ length: 9 }, (_, index) => index + 1) : [];
   return { rotated, archives };
+}
+
+export type RotationMode = 'operation' | 'isolated';
+export type RotationSize = 'under' | 'boundary';
+export const rotationSlots = Array.from({ length: 10 }, (_, index) => index);
+
+export function rotationScene(mode: RotationMode, size: RotationSize) {
+  const isolated = mode === 'isolated';
+  const bytes = isolated ? rotationBoundary - (size === 'under' ? 1 : 0) : 173_897;
+  const { rotated } = rotationResult(bytes);
+  const comparison = isolated ? {
+    rows: rotationSlots.map(before => ({
+      before,
+      after: rotated ? before === 9 ? null : before + 1 : before,
+    })),
+    newActive: rotated,
+  } : null;
+  return { bytes, rotated, comparison };
+}
+
+const recapHighlights = {
+  '1': ['n-mac', 'n-ssh', 'n-acc', 'e-con'],
+  '2': ['n-env', 'n-agent', 'n-acc', 'n-ssh', 'e-set'],
+  '3': ['n-mon', 'n-agent', 'n-log', 'e-obs', 'e-rec'],
+  '4': ['n-cron', 'n-rot', 'n-log', 'n-mon', 'e-run', 'e-rec', 'e-man'],
+} as const;
+export type RecapChoice = 'all' | keyof typeof recapHighlights;
+
+export function recapSelection(choice: RecapChoice): readonly string[] | null {
+  return choice === 'all' ? null : recapHighlights[choice];
 }

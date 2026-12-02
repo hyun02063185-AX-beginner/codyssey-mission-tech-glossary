@@ -4,7 +4,6 @@ import MissionStoryOverview, { type MissionStorySceneLink } from '../missionUI/M
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import { intro, sceneCopy, scenes, ui, type PilotSceneId } from './copy';
 import SceneFrame from './SceneFrame';
-import { SceneVisual } from './SceneVisuals';
 import Scene01 from './scenes/Scene01';
 import Scene02 from './scenes/Scene02';
 import Scene03 from './scenes/Scene03';
@@ -13,19 +12,20 @@ import Scene05 from './scenes/Scene05';
 import Scene06 from './scenes/Scene06';
 import Scene07 from './scenes/Scene07';
 import Scene08 from './scenes/Scene08';
+import Scene09 from './scenes/Scene09';
+import Scene10 from './scenes/Scene10';
 import './pilot.css';
 
 const previewPath = '/__preview/b41-p1';
-const links: MissionStorySceneLink[] = scenes.map(({ id, title }) => ({
+const links = scenes.map(({ id, title }) => ({
   id,
   label: id,
   title,
-  ...(isPilotScene(id) ? { href: previewPath + '?scene=' + id } : { unavailable: ui.unavailable }),
-}));
-const activeLinks = links.flatMap(({ id, title, href }) => href ? [{ id, title, href }] : []);
-const migratedScenes = {
+  href: previewPath + '?scene=' + id,
+})) satisfies MissionStorySceneLink[];
+const sceneVisuals = {
   '1': Scene01, '2': Scene02, '3': Scene03, '4': Scene04, '5': Scene05, '6': Scene06,
-  '7': Scene07, '8': Scene08,
+  '7': Scene07, '8': Scene08, '9': Scene09, '10': () => <Scene10 previewPath={previewPath}/>,
 };
 
 function isPilotScene(id: string | null): id is PilotSceneId {
@@ -33,10 +33,11 @@ function isPilotScene(id: string | null): id is PilotSceneId {
 }
 
 function Lecture({ scene }: { scene: PilotSceneId }) {
-  const index = activeLinks.findIndex(link => link.id === scene);
-  const Visual = scene === '9' ? SceneVisual : migratedScenes[scene];
-  return <SceneFrame scene={scene} title={activeLinks[index].title}
-    previous={activeLinks[index - 1]} next={activeLinks[index + 1]} svg={scene !== '9'}>
+  const index = links.findIndex(link => link.id === scene);
+  const Visual = sceneVisuals[scene];
+  const closing = scene === '10';
+  return <SceneFrame scene={scene} title={links[index].title} previous={links[index - 1]}
+    next={closing ? { href: previewPath } : links[index + 1]} nextLabel={closing ? '강의 소개로 →' : undefined}>
     <Visual/>
   </SceneFrame>;
 }

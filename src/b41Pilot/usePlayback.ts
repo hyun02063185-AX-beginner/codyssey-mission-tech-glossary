@@ -3,10 +3,10 @@ import { advancePlayback, initialPlayback, type PlaybackAction } from './simulat
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
 
-export function usePlayback(lastStep: number) {
+export function usePlayback(lastStep: number, startComplete = false) {
   const [state, dispatch] = useReducer(
     (current: typeof initialPlayback, action: PlaybackAction) => advancePlayback(current, action, lastStep),
-    initialPlayback,
+    startComplete ? advancePlayback(initialPlayback, { type: 'jump', step: lastStep }, lastStep) : initialPlayback,
   );
   const [reduced, setReduced] = useState(() => window.matchMedia(motionQuery).matches);
 

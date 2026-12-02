@@ -1,5 +1,4 @@
-// Scenes 1–8 use the approved S2-P3 questions and S1 r2.1 evidence.
-// Later scenes retain their pilot copy until their respective S3 bundles.
+// The lecture uses the approved S2-P3 questions and S1 r2.1 evidence.
 import { cronResult, type AgentState, type CronCase, type Port } from './simulation';
 
 const evidence = 'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/';
@@ -167,8 +166,25 @@ export const sceneCopy = {
   '9': {
     act: 'C막',
     question: '1분마다 한 줄씩 쌓이는 기록은 왜 끝없이 커지지 않을까?',
-    message: '기록 정리는 logrotate가 맡는다. logrotate는 하루에 한 번 systemd 타이머가 깨운다.',
-    evidence: [['7강 §0-1·§9-2 · 검사와 순환 / 실측 S10-A·S10-B', scheduling], ['회귀 기록 · 격리 시험', regression]],
+    message: [
+      '기록 정리는 ', { tag: 'b', text: 'logrotate' }, '가 맡는다. 하루에 한 번 systemd 타이머가 깨우면 크기를 보고, ',
+      { tag: 'b', text: '9 MiB 이상일 때만' }, ' 이름을 한 칸씩 밀어 최대 10개만 남긴다.',
+    ],
+    source: '7강 구조도 1·3 · 운영 실측 S8·S10-A·S10-B · 격리 회귀 기록 작업 21',
+    evidence: [
+      ['7강 구조도 1·3 · 검사와 순환', scheduling],
+      ['실측 S8 · 운영 로그 크기 173,897 B', screenshot('S8-monitor-log-2026-11-18')],
+      ['실측 S10-A · logrotate 설정과 타이머', screenshot('S10-A-logrotate-config-2026-11-18')],
+      ['실측 S10-B · 운영 타이머 실행과 logrotate -d 출력', screenshot('S10-B-logrotate-verification-2026-11-18')],
+      ['회귀 기록 · 격리 시험 log-rotation 작업 21', evidence + 'docs/b4-1-log-rotation.md#L186-L203'],
+    ],
+  },
+  '10': {
+    act: '',
+    question: '이제 처음 질문에 내 말로 답할 수 있을까?',
+    message: '“관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?” — 장면 1의 그림에 모든 불이 켜졌다.',
+    source: '장면 1의 구조 · 1강 시각자료 ① · 접속·설정·실행·관찰·기록·관리',
+    evidence: [['1강 시각자료 ① · Mac과 Ubuntu 구조', server]],
   },
 } as const;
 
@@ -189,7 +205,6 @@ export const intro = {
 
 export const ui = {
   local: '비공개 로컬 미리보기',
-  unavailable: '원고만 — 파일럿 범위 밖',
   evidence: '근거',
   simulation: '시뮬레이션',
   concept: '개념',
@@ -330,29 +345,31 @@ export function cronMinuteCopy(scenario: CronCase) {
 }
 
 export const rotationCopy = {
-  before: '순환 전',
-  after: '순환 후',
-  full: '9 MiB 이상',
-  fresh: '새 monitor.log',
-  empty: '비어 있음',
-  oldest: '이전 monitor.log.9',
-  deleted: '삭제',
-  prompt: '운영 환경 / 격리 시험',
   operation: '운영 환경 b4-lab',
   isolated: '격리 시험 Machine',
-  size: '크기 확인',
   under: '9 MiB 미만',
-  boundary: '9 MiB',
-  over: '9 MiB 초과',
-  check: '00:00 타이머',
-  noop: '아무것도 하지 않는다',
-  observed: '9437184 bytes (9 rotations) → does not need rotating',
-  evidence: '실측 S10-A·S10-B',
-  completed: '활성 1개 + 보관본 9개 · 가장 오래된 것은 지운다.',
-  regression: '연속 순환 후 파일 10개 유지, 순환 중 기록 손실 없음',
-  belowBoundary: '격리 시험에서 9 MiB 미만일 때는 순환하지 않았다.',
-  limit: '크기는 타이머가 돌 때만 확인하므로 실시간 최대 크기 보장 아님.',
-};
+  boundary: '9 MiB 이상',
+  direct: '격리 시험은 타이머가 아닌 직접 실행',
+  noop: '아무것도 하지 않는다 — 순환 없음이 정상',
+  limit: '타이머가 돌 때만 확인 · 실시간 최대 크기 보장 아님',
+  output: [
+    'rotating pattern: …/monitor.log  9437184 bytes (9 rotations)',
+    'considering log /var/log/agent-app/monitor.log',
+    'log does not need rotating',
+    "(log size is below the 'size' threshold)",
+  ],
+} as const;
+
+export const recapTopics = [
+  { id: '1', mark: '①', title: '누가 어디로 접속하고, 누가 어떤 폴더를 여는가',
+    check: '“방화벽 허용”과 “기다리는 프로그램”을 구분했는가 · 거부되는 칸을 말했는가', scenes: [2, 3] },
+  { id: '2', mark: '②', title: 'Agent가 READY가 되려면',
+    check: '다섯 관문 중 앞 장면과 이어지는 것을 셋 이상 말했는가', scenes: [4] },
+  { id: '3', mark: '③', title: 'monitor.sh는 무엇으로 장애와 경고를 가르나',
+    check: '포트 주인 확인 · 경고는 종료 코드를 바꾸지 않음 · 한 줄 기록을 말했는가', scenes: [5, 6, 7] },
+  { id: '4', mark: '④', title: 'cron과 logrotate는 무엇이 다른가',
+    check: '누가 실행하고(매분·매일), 누가 쓰고, 누가 정리하는지 말했는가', scenes: [8, 9] },
+] as const;
 
 const connectionCopy = {
   '20022': {

@@ -3,7 +3,8 @@ import { connectionCaseCopy, cronCopy, cronMinuteCopy, recordExamples } from './
 import {
   advancePlayback, bootLastStep, bootStatus, commandView, connectionResult, cronLastStep, cronLineCount, cronResult,
   cronTimeline, folderAccess, healthChecks,
-  initialPlayback, monitorExit, monitorVerdict, rotationBoundary, rotationResult, warningConditions, warningResult,
+  initialPlayback, monitorExit, monitorVerdict, recapSelection, rotationBoundary, rotationResult, rotationScene,
+  warningConditions, warningResult,
   type AgentState, type CronCase, type Port, type WarningCondition,
 } from './simulation';
 
@@ -27,6 +28,16 @@ describe('B4-1 pilot simulation', () => {
     expect(first).toEqual({ step: 1, phase: 'paused' });
     expect(advancePlayback(first, { type: 'jump', step: 9 }, 4)).toEqual({ step: 4, phase: 'finished' });
     expect(advancePlayback(first, { type: 'jump', step: -1 }, 4)).toEqual({ step: 0, phase: 'paused' });
+  });
+
+  it.each([5, cronLastStep])('opens a completed timeline at step %i and replays from zero', lastStep => {
+    const complete = advancePlayback(initialPlayback, { type: 'jump', step: lastStep }, lastStep);
+    expect(complete).toEqual({ step: lastStep, phase: 'finished' });
+    expect(advancePlayback(complete, { type: 'step' }, lastStep)).toBe(complete);
+    const replay = advancePlayback(complete, { type: 'replay' }, lastStep);
+    expect(replay).toEqual({ step: 0, phase: 'playing' });
+    expect(advancePlayback(replay, { type: 'tick' }, lastStep)).toEqual({ step: 1, phase: 'playing' });
+    expect(advancePlayback(complete, { type: 'reset' }, lastStep)).toEqual(initialPlayback);
   });
 
   it('allows agent-test to read/write only upload_files', () => {
@@ -81,6 +92,38 @@ describe('B4-1 pilot simulation', () => {
     const rotated = { rotated: true, archives: [1, 2, 3, 4, 5, 6, 7, 8, 9] };
     expect(rotationResult(rotationBoundary)).toEqual(rotated);
     expect(rotationResult(rotationBoundary + 1)).toEqual(rotated);
+  });
+});
+
+describe('scene 9 — measured operation and isolated rotation', () => {
+  it('keeps the observed operation independent of the isolation input', () => {
+    const measured = { bytes: 173_897, rotated: false, comparison: null };
+    expect(rotationScene('operation', 'under')).toEqual(measured);
+    expect(rotationScene('operation', 'boundary')).toEqual(measured);
+  });
+
+  it.each([
+    ['under', 9_437_183, false, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]],
+    ['boundary', 9_437_184, true, [1, 2, 3, 4, 5, 6, 7, 8, 9, null]],
+  ] as const)('maps all ten files at the %s threshold', (size, bytes, rotated, after) => {
+    const result = rotationScene('isolated', size);
+    expect(result.bytes).toBe(bytes);
+    expect(result.rotated).toBe(rotated);
+    expect(result.comparison?.newActive).toBe(rotated);
+    expect(result.comparison?.rows.map(row => row.before)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(result.comparison?.rows.map(row => row.after)).toEqual(after);
+  });
+});
+
+describe('scene 10 — recap selection', () => {
+  it.each([
+    ['all', null],
+    ['1', ['n-mac', 'n-ssh', 'n-acc', 'e-con']],
+    ['2', ['n-env', 'n-agent', 'n-acc', 'n-ssh', 'e-set']],
+    ['3', ['n-mon', 'n-agent', 'n-log', 'e-obs', 'e-rec']],
+    ['4', ['n-cron', 'n-rot', 'n-log', 'n-mon', 'e-run', 'e-rec', 'e-man']],
+  ] as const)('highlights the approved nodes and relationships for %s', (choice, expected) => {
+    expect(recapSelection(choice)).toEqual(expected);
   });
 });
 

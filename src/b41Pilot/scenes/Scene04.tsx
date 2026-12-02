@@ -104,10 +104,10 @@ function DesktopDiagram({ path, statuses, outcome, lines }: DiagramProps) {
         Agent 실행 화면 — {path === 'file' ? '회귀 기록(시도 1)' : '실측 S5-A'}
       </text>
       {lines.length === 0 && <text x="32" y="430" fontSize="26" className="muted">대기</text>}
-      {lines.slice(-6).map(({ output, result, context }, index) => <g key={output}>
-        <text x="32" y={430 + index * 38} fontSize="26"
+      {lines.map(({ output, result, context }, index) => <g key={output}>
+        <text x="32" y={424 + index * 32} fontSize="26"
           className={context ? 'muted' : stopped && !result ? 'k-no mono' : 'mono'}>{output}</text>
-        {result && <text x="990" y={430 + index * 38} fontSize="26" textAnchor="end"
+        {result && <text x="990" y={424 + index * 32} fontSize="26" textAnchor="end"
           className={result === 'FAIL' ? 'mono k-no' : 'mono k-ok'}>[{result}]</text>}
       </g>)}
     </g>
@@ -179,7 +179,7 @@ function MobileDiagram({ path, statuses, outcome, lines }: DiagramProps) {
 
 export default function Scene04() {
   const [path, setPath] = useState<KeyPath>('directory');
-  const { state, dispatch, reduced, lastStep } = usePlayback(bootLastStep(path));
+  const { state, dispatch, reduced, lastStep } = usePlayback(bootLastStep(path), true);
   const atEnd = state.step === lastStep;
   const playing = state.phase === 'playing';
   const outcome = !atEnd ? 'waiting' : path === 'file' ? 'stopped' : 'ready';
@@ -203,8 +203,8 @@ export default function Scene04() {
         </div>
       </div>
       <div className="b41-actions" role="group" aria-label={ui.playback}>
-        <button type="button" className="b41-action" disabled={reduced || atEnd}
-          onClick={() => dispatch({ type: playing ? 'pause' : 'play' })}>
+        <button type="button" className="b41-action" disabled={reduced}
+          onClick={() => dispatch({ type: playing ? 'pause' : atEnd ? 'replay' : 'play' })}>
           {playing ? 'Ⅱ 일시정지' : state.phase === 'paused' ? '▶ 재개' : '▶ 재생'}
         </button>
         <button type="button" className="b41-action b41-action-secondary" disabled={atEnd}

@@ -164,8 +164,8 @@ function MobileDiagram({ scenario, result, timeline }: DiagramProps) {
 }
 
 export default function Scene08() {
-  const [scenario, setScenario] = useState<CronCase>('normal');
-  const { state, dispatch, reduced, lastStep } = usePlayback(cronLastStep);
+  const [scenario, setScenario] = useState<CronCase>('agent-down');
+  const { state, dispatch, reduced, lastStep } = usePlayback(cronLastStep, true);
   const timeline = cronTimeline(state.step);
   const result = cronMinuteCopy(scenario);
   const playing = state.phase === 'playing';
@@ -187,8 +187,8 @@ export default function Scene08() {
         </div>
       </div>
       <div className="b41-actions" role="group" aria-label={ui.playback}>
-        <button type="button" className="b41-action" disabled={reduced || atEnd}
-          onClick={() => dispatch({ type: playing ? 'pause' : 'play' })}>
+        <button type="button" className="b41-action" disabled={reduced}
+          onClick={() => dispatch({ type: playing ? 'pause' : atEnd ? 'replay' : 'play' })}>
           {playing ? 'Ⅱ 일시정지' : state.phase === 'paused' ? '▶ 재개' : playLabel}
         </button>
         <button type="button" className="b41-action b41-action-secondary" disabled={atEnd}

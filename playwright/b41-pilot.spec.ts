@@ -12,36 +12,13 @@ const diagram = (page: Page) => visual(page).locator('.b41-diagram:visible');
 const commandPlay = (page: Page) => page.getByRole('button', { name: '▶ 명령 전달 보기' });
 const materials = (page: Page) => page.getByRole('navigation', { name: '미션 학습 메뉴' }).locator('summary');
 const themeSelector = (page: Page) => page.getByRole('combobox', { name: '강의 화면 테마' });
-const value = (page: Page, name: string) => visual(page).locator('[data-b41-value="' + name + '"]');
 const autoplay = (page: Page) => page.getByRole('button', { name: '▶ 재생', exact: true });
 const nextStep = (page: Page) => page.getByRole('button', { name: '한 단계', exact: true });
 
 const titles = new Map([
   [1, '서버의 위치'], [2, '들어오는 길'], [3, '열 수 있는 폴더'], [4, 'Agent의 출발 점검'],
-  [5, '살아 있다는 판정'], [6, '경고와 장애'], [7, '기록 한 줄'], [8, '매분 실행'], [9, '기록 정리'],
+  [5, '살아 있다는 판정'], [6, '경고와 장애'], [7, '기록 한 줄'], [8, '매분 실행'], [9, '기록 정리'], [10, '전체 복귀'],
 ]);
-const initialValues: Record<number, string[]> = {
-  9: ['rotation-check', 'rotation-size', 'rotation-result', 'rotation-evidence'],
-};
-
-async function verifySources(panel: Locator, expected: string[]) {
-  const values = await panel.evaluate(root => [...root.querySelectorAll<HTMLElement>('[data-b41-value]')].map(node => {
-    const source = document.getElementById(node.getAttribute('aria-describedby') ?? '');
-    return {
-      name: node.dataset.b41Value!,
-      checked: !!node.textContent?.trim() && !!source?.hasAttribute('data-b41-source') &&
-        !!source.textContent?.trim() && root.contains(source) && source.getClientRects().length !== 0,
-    };
-  }));
-  expect(values.map(entry => entry.name).sort()).toEqual([...expected].sort());
-  expect(values.filter(entry => !entry.checked)).toEqual([]);
-  const labels = (await panel.locator('.b41-source-line [data-b41-source]').allTextContents()).map(label => label.trim());
-  expect(labels).toEqual([...new Set(labels)]);
-  for (const label of labels) {
-    expect(label).toMatch(/^(시뮬레이션|실측|시험 입력|회귀 기록|개념|설정|해석)( S\d+(?:-[A-Z])?(?:·S\d+(?:-[A-Z])?)*)?$|^설정\(monitor\.sh\)$/);
-  }
-}
-
 async function verifyNoNestedBorders(panel: Locator) {
   const nested = await panel.evaluate(root => {
     const elements = [root, ...root.querySelectorAll('*')].filter(element => {
@@ -100,7 +77,7 @@ async function measureContrast(page: Page) {
       }
       throw new Error('Background is unresolved');
     }
-    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-source-line, .b41-note, .b41-field small, [data-b41-value]')]
+    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-recap-topics p')]
       .filter(visible).map(node => ratio(getComputedStyle(node).color, background(node)));
     const controls = [...root.querySelectorAll('button, select, .b41-nav, .b41-evidence summary, .learning-focus-nav :is(summary, a)')]
       .filter(node => visible(node) && !node.matches(':disabled')).flatMap(node => {
@@ -138,15 +115,15 @@ async function verifySvgLabels(page: Page) {
   return Math.min(...labels.map(label => label.size));
 }
 
-test.describe('B4-1 S3 private pilot, bundles A–C', () => {
+test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   test.skip(!pilotMode || production, 'Use B41_PILOT=1 for the loopback preview.');
 
   test('keeps ten slots and preserves keyboard and URL navigation', async ({ page }) => {
     await page.goto(preview);
     const cards = page.getByRole('navigation', { name: 'Scene 목차' });
     await expect(cards.getByRole('listitem')).toHaveCount(10);
-    await expect(cards.getByRole('link')).toHaveCount(9);
-    await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(1);
+    await expect(cards.getByRole('link')).toHaveCount(10);
+    await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: '강의 시작하기 →' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
     await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
@@ -168,7 +145,10 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
       await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
       await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
     }
-    await openScene(page, 10);
+    await openScene(page, 9);
+    await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
+    await expect(position(page)).toHaveText('장면 10 / 10 · 전체 복귀');
+    await navigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
     await expect(cards).toBeVisible();
     await expect(lecture(page)).toHaveCount(0);
   });
@@ -196,10 +176,10 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
       test.use({ viewport: { width, height }, hasTouch: width < 600 });
 
       for (const theme of ['dark', 'light']) {
-        test(theme + ' fits scenes 1–8, preserves readable labels and captures both states', async ({ page }, testInfo) => {
+        test(theme + ' fits scenes 1–10, preserves readable labels and captures both states', async ({ page }, testInfo) => {
           test.setTimeout(120_000);
           await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
-          for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
+          for (const id of titles.keys()) {
             await openScene(page, id);
             await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
             await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', theme);
@@ -217,7 +197,7 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
             for (const act of ['A 안전한 바탕', 'B 실행과 판정', 'C 사람 없이 계속']) {
               await expect(navigation(page).getByText(act, { exact: true })).toBeVisible();
             }
-            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
+            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : id === 10 ? '^0 0 1100 ' : '^0 0 1800 '));
             const question = (await lecture(page).getByRole('heading', { level: 1 }).boundingBox())!;
             const message = (await lecture(page).locator('.b41-message').boundingBox())!;
             const drawing = (await diagram(page).boundingBox())!;
@@ -229,7 +209,7 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
             const contrast = await measureContrast(page);
             expect(contrast.body).toBeGreaterThanOrEqual(4.5);
             expect(contrast.boundary).toBeGreaterThanOrEqual(3);
-            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 6 ? '6강 구조도 1' : /실측/);
+            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 6 ? '6강 구조도 1' : id === 10 ? '1강 시각자료' : /실측/);
             await expect(lecture(page).locator('.b41-evidence')).not.toHaveAttribute('open', '');
             await expect(visual(page).getByRole('img')).toHaveAccessibleName(/.+/);
             const capture = async (state: string) => {
@@ -255,8 +235,6 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
               if (width < 600) await testAccount.tap();
               else await testAccount.click();
             } else if (id === 4) {
-              for (let step = 0; step < 5; step++) await nextStep(page).click();
-              await capture('directory-ready');
               await page.getByRole('button', { name: /파일 — 과제 설명/ }).click();
               await nextStep(page).click();
               await nextStep(page).click();
@@ -268,9 +246,13 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
             } else if (id === 7) {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
               await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
-            } else {
-              await page.getByRole('button', { name: 'Agent 꺼짐', exact: true }).click();
+            } else if (id === 8) {
+              await page.getByRole('button', { name: '정상', exact: true }).click();
               for (let step = 0; step < 7; step++) await nextStep(page).click();
+            } else if (id === 9) {
+              await page.getByRole('button', { name: '격리 시험 Machine' }).click();
+            } else {
+              await page.getByRole('button', { name: '③', exact: true }).click();
             }
             await capture('changed');
           }
@@ -362,14 +344,6 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     }
   });
 
-  test('keeps the existing pilot renderers available', async ({ page }) => {
-    for (const id of [9]) {
-      await openScene(page, id);
-      await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
-      await verifySources(visual(page), initialValues[id]);
-    }
-  });
-
   test('aggregates real checks and follows the two questions', async ({ page }) => {
     await openScene(page, 5);
     const verdict = visual(page).locator('[data-verdict]');
@@ -393,8 +367,12 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     const svg = diagram(page);
     const consoleOutput = visual(page).locator('[data-boot-console]:visible');
     const result = visual(page).getByRole('status');
-    await expect(svg.locator('[data-boot-stage][data-status="waiting"]')).toHaveCount(5);
+    await expect(svg.locator('[data-boot-stage][data-status="pass"]')).toHaveCount(5);
+    await expect(result).toContainText('Agent READY · 0.0.0.0:15034 LISTEN');
+    await expect(consoleOutput).toContainText('Checking User Account');
+    await expect(consoleOutput).toContainText('All Boot Checks Passed!');
     await autoplay(page).click();
+    await expect(visual(page).locator('[data-boot-step]')).toHaveAttribute('data-boot-step', '0');
     await page.clock.runFor(900);
     await page.getByRole('button', { name: /일시정지/ }).click();
     await page.clock.runFor(2400);
@@ -491,8 +469,17 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     await openScene(page, 8);
     const step = visual(page).locator('[data-cron-step]');
     const play = page.getByRole('button', { name: '▶ 1분씩 재생' });
-    await expect(step).toHaveAttribute('data-cron-step', '0');
+    await expect(step).toHaveAttribute('data-cron-step', '7');
+    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(6);
+    await expect(diagram(page).locator('[data-cron-result]')).toContainText('exit 1');
+    for (const time of ['18:29:02', '18:30:02', '18:31:03']) {
+      await expect(visual(page).getByText(new RegExp('2026-11-18 ' + time)).filter({ visible: true })).toHaveCount(1);
+    }
+    const sample = visual(page).locator('[data-cron-sample]:visible');
+    await expect(sample).toContainText('18:32');
+    await expect(sample).toContainText('PID:N/A');
     await play.click();
+    await expect(step).toHaveAttribute('data-cron-step', '0');
     await page.clock.runFor(900);
     await expect(step).toHaveAttribute('data-cron-step', '1');
     await page.getByRole('button', { name: /일시정지/ }).click();
@@ -501,7 +488,7 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     await page.getByRole('button', { name: /재개/ }).click();
     await page.clock.runFor(900);
     await expect(step).toHaveAttribute('data-cron-step', '2');
-    await page.getByRole('button', { name: 'Agent 꺼짐', exact: true }).click();
+    await page.getByRole('button', { name: '정상', exact: true }).click();
     await page.clock.runFor(2000);
     await expect(step).toHaveAttribute('data-cron-step', '0');
     await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(0);
@@ -511,10 +498,14 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openScene(page, 4);
     await expect(autoplay(page)).toBeDisabled();
+    await expect(diagram(page).locator('[data-boot-outcome]')).toHaveAttribute('data-boot-outcome', 'ready');
+    await page.getByRole('button', { name: '초기화' }).click();
     await nextStep(page).press('Enter');
     await expect(diagram(page).locator('[data-status="pass"]')).toHaveCount(1);
     await openScene(page, 8);
     await expect(page.getByRole('button', { name: '▶ 1분씩 재생' })).toBeDisabled();
+    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(6);
+    await expect(diagram(page).locator('[data-cron-result]')).toContainText('exit 1');
 
     for (const [scenario, log, exit, exitBasis, pid] of [
       ['정상', '+1줄', 'exit 0', '해석', 'PID:<Agent PID>'],
@@ -557,31 +548,59 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
     }
   });
 
-  test('compares rotation before and after immediately, keeping the inclusive boundary', async ({ page }) => {
+  test('shows operating evidence and compares only the isolated inclusive rotation boundary', async ({ page }) => {
     await openScene(page, 9);
-    await expect(visual(page)).toContainText('does not need rotating');
-    await expect(value(page, 'rotation-result')).toHaveText('아무것도 하지 않는다');
-    await expect(nextStep(page)).toHaveCount(0);
+    const area = visual(page);
+    const operation = area.locator('[data-rotation-operation]:visible');
+    const comparison = area.locator('[data-rotation-comparison]:visible');
+    const under = page.getByRole('button', { name: '9 MiB 미만', exact: true });
+    const boundary = page.getByRole('button', { name: '9 MiB 이상', exact: true });
+    await expect(diagram(page)).toContainText('173,897 B');
+    await expect(operation).toContainText('logrotate -d');
+    await expect(operation).toContainText('log does not need rotating');
+    await expect(comparison).toHaveCount(0);
+    await expect(under).toBeDisabled();
+    await expect(boundary).toBeDisabled();
+
     await page.getByRole('button', { name: '격리 시험 Machine' }).click();
-    const size = page.getByRole('combobox', { name: '크기 확인' });
-    await size.selectOption('under');
-    await expect(value(page, 'rotation-result')).toHaveText('아무것도 하지 않는다');
-    await size.selectOption('boundary');
-    for (const label of ['순환 전', '순환 후']) {
-      await expect(visual(page).getByRole('list', { name: label }).getByRole('listitem')).toHaveCount(10);
+    await expect(operation).toHaveCount(0);
+    await expect(diagram(page)).toContainText('타이머가 아닌 직접 실행');
+    for (const [button, bytes, rotates] of [[under, '9,437,183 B', false], [boundary, '9,437,184 B', true]] as const) {
+      await button.click();
+      await expect(area.getByRole('status')).toContainText(bytes);
+      await expect(comparison.locator('[data-rotation-before]')).toHaveCount(10);
+      await expect(comparison.locator('[data-rotation-after]')).toHaveCount(10);
+      await expect(comparison.locator('[data-rotation-deleted]')).toHaveCount(rotates ? 1 : 0);
+      await expect(comparison.locator('[data-rotation-after="0"]')).toContainText(rotates ? '0 B' : 'monitor.log');
     }
-    await expect(value(page, 'after-active')).toContainText('새 monitor.log · 비어 있음');
-    await expect(value(page, 'archive-deleted')).toHaveText('이전 monitor.log.9 · 삭제');
-    const after = (await visual(page).getByRole('list', { name: '순환 후' }).boundingBox())!;
-    const deleted = (await value(page, 'archive-deleted').boundingBox())!;
-    expect(deleted.y - after.y - after.height).toBeGreaterThanOrEqual(8);
-    await size.selectOption('over');
-    await expect(value(page, 'rotation-result')).toContainText('활성 1개 + 보관본 9개');
-    const expected = [...initialValues[9], 'before-active', 'after-active', 'archive-deleted'];
-    for (let index = 1; index <= 9; index++) expected.push('before-archive-' + index, 'after-archive-' + index);
-    await verifySources(visual(page), expected);
-    await verifyLayout(page);
-    await verifyNoNestedBorders(visual(page));
+    await page.getByRole('button', { name: '운영 환경 b4-lab' }).click();
+    await expect(comparison).toHaveCount(0);
+    await expect(operation).toBeVisible();
+  });
+
+  test('highlights the four recap choices and links each prompt to its scenes', async ({ page }) => {
+    await openScene(page, 10);
+    const graph = diagram(page);
+    await expect(graph.locator('[data-recap-node]')).toHaveCount(9);
+    await expect(graph.locator('[data-recap-edge]')).toHaveCount(6);
+    await expect(graph.locator('[data-highlighted]')).toHaveCount(0);
+    const topics = [
+      ['①', 4, [2, 3]], ['②', 5, [4]], ['③', 5, [5, 6, 7]], ['④', 7, [8, 9]],
+    ] as const;
+    for (const [index, [mark, highlighted, sceneIds]] of topics.entries()) {
+      await page.getByRole('button', { name: mark, exact: true }).click();
+      await expect(graph.locator('[data-highlighted]')).toHaveCount(highlighted);
+      const topic = visual(page).locator('[data-recap-topic="' + (index + 1) + '"]');
+      await expect(topic.locator('p')).toBeVisible();
+      await expect(topic.getByRole('link')).toHaveCount(sceneIds.length);
+      for (const id of sceneIds) {
+        await expect(topic.getByRole('link', { name: '← 장면 ' + id, exact: true })).toHaveAttribute('href', preview.slice(1) + '?scene=' + id);
+      }
+    }
+    await page.getByRole('button', { name: '전체', exact: true }).click();
+    await expect(graph.locator('[data-highlighted]')).toHaveCount(0);
+    await visual(page).getByRole('link', { name: '← 장면 7', exact: true }).click();
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
   });
 
   test('keeps evidence URLs pinned and B3-2 available', async ({ page }) => {
@@ -592,6 +611,9 @@ test.describe('B4-1 S3 private pilot, bundles A–C', () => {
       const links = await evidence.getByRole('link').evaluateAll(elements => elements.map(link => link.getAttribute('href')));
       expect(links.length).toBeGreaterThan(0);
       expect(links.every(link => link?.includes('github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/'))).toBe(true);
+      if (id === 9) {
+        expect(links.some(link => link?.includes('docs/b4-1-log-rotation.md#L186-L203'))).toBe(true);
+      }
       if (id === 8) {
         expect(links.some(link => link?.includes('docs/b4-1-monitor.md'))).toBe(true);
         expect(links.some(link => link?.includes('docs/b4-1-cron.md'))).toBe(true);

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { acts, sceneCopy, type PilotSceneId } from './copy';
 import { Evidence } from './Provenance';
 
-type SceneLink = { title: string; href: string };
+type SceneLink = { href: string };
 type CopyPart = string | { tag: 'b' | 'code'; text: string };
 
 function renderCopy(copy: string | readonly CopyPart[]) {
@@ -14,12 +14,12 @@ function renderCopy(copy: string | readonly CopyPart[]) {
   });
 }
 
-export default function SceneFrame({ scene, title, previous, next, svg, children }: {
+export default function SceneFrame({ scene, title, previous, next, nextLabel = '다음 장면 →', children }: {
   scene: PilotSceneId;
   title: string;
   previous?: SceneLink;
   next?: SceneLink;
-  svg: boolean;
+  nextLabel?: string;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -40,7 +40,7 @@ export default function SceneFrame({ scene, title, previous, next, svg, children
     focusOnArrival.current = event.detail === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
   }
 
-  return <main className={svg ? 'b41-scene b41-svg-scene' : 'b41-scene'} data-b41-scene={scene}>
+  return <main className="b41-scene" data-b41-scene={scene}>
     <nav className="b41-locbar" aria-label="장면 위치와 이동">
       <div className="b41-act-list" aria-label="미션 스토리 막">
         {acts.map(({ id, title }) => <span key={id} aria-current={copy.act === id ? 'step' : undefined}>{title}</span>)}
@@ -50,18 +50,16 @@ export default function SceneFrame({ scene, title, previous, next, svg, children
         {previous
           ? <Link className="b41-nav" to={previous.href} onClick={rememberKeyboardNavigation}>← 이전 장면</Link>
           : <button type="button" className="b41-nav" disabled>← 이전 장면</button>}
-        {next
-          ? <Link className="b41-nav" to={next.href} onClick={rememberKeyboardNavigation}>다음 장면 →</Link>
-          : <button type="button" className="b41-nav" disabled>다음 장면 →</button>}
+        {next && <Link className="b41-nav" to={next.href} onClick={rememberKeyboardNavigation}>{nextLabel}</Link>}
       </div>
     </nav>
     <div className="b41-qa">
       <h1 tabIndex={-1} ref={heading}>{renderCopy(copy.question)}</h1>
       <p className="b41-message">{renderCopy(copy.message)}</p>
     </div>
-    <section className={svg ? 'b41-stage' : 'b41-visual'} data-b41-visual={scene} aria-label="장면 시각화">
+    <section className="b41-stage" data-b41-visual={scene} aria-label="장면 시각화">
       {children}
     </section>
-    <Evidence key={scene} source={'source' in copy ? copy.source : copy.evidence[0][0]} links={copy.evidence}/>
+    <Evidence key={scene} source={copy.source} links={copy.evidence}/>
   </main>;
 }
