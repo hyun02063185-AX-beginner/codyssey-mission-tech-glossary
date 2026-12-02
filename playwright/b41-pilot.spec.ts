@@ -8,7 +8,7 @@ const visual = (page: Page) => page.locator('[data-b41-visual]');
 const lecture = (page: Page) => page.locator('[data-b41-scene]');
 const navigation = (page: Page) => page.getByRole('navigation', { name: '장면 위치와 이동' });
 const position = (page: Page) => navigation(page).locator('[data-b41-position]');
-const diagram = (page: Page) => visual(page).locator('.b41-diagram:visible');
+const diagram = (page: Page) => visual(page).locator('.b41-diagram:not(.b41-aux):visible');
 const commandPlay = (page: Page) => page.getByRole('button', { name: '▶ 명령 전달 보기' });
 const materials = (page: Page) => page.getByRole('navigation', { name: '미션 학습 메뉴' }).locator('summary');
 const themeSelector = (page: Page) => page.getByRole('combobox', { name: '강의 화면 테마' });
@@ -138,7 +138,7 @@ test.describe('B4-1 S5 private pilot', () => {
     const columns = cards.getByRole('heading', { level: 3 });
     await expect(columns).toHaveCount(5);
     await expect(columns.last()).toHaveText('전체 정리');
-    await expect(page.locator('.b41-orientation > p')).toHaveCount(2);
+    await expect(page.locator('.b41-orientation > p')).toHaveCount(3);
     expect(await columns.evaluateAll(nodes => [...new Set(nodes.map(node => node.getBoundingClientRect().top))])).toHaveLength(1);
     for (const [index, link] of (await cards.getByRole('link').all()).entries()) {
       await expect(link).toHaveAttribute('href', preview.slice(1) + '?scene=' + (index + 1));
@@ -213,7 +213,7 @@ test.describe('B4-1 S5 private pilot', () => {
             const active = navigation(page).locator('[aria-current="step"]');
             if (id === 13) await expect(active).toHaveCount(0);
             else await expect(active).toHaveText(parts[id <= 5 ? 0 : id <= 7 ? 1 : id <= 10 ? 2 : 3]);
-            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([3, 5, 6, 7, 8, 10, 11, 12].includes(id) ? 1 : 0);
+            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([3, 4, 5, 6, 7, 8, 10, 11, 12].includes(id) ? 1 : 0);
             await expect(lecture(page).locator('.b41-next')).toHaveCount(id === 13 ? 0 : 1);
             await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
             if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);
@@ -230,7 +230,9 @@ test.describe('B4-1 S5 private pilot', () => {
             expect(contrast.boundary).toBeGreaterThanOrEqual(3);
             await expect(lecture(page).locator('.b41-source p')).toContainText(id === 9 ? '6강 구조도 1' : id === 6 ? '4강 §1~§7' : id === 13 ? '1강 시각자료' : /실측/);
             await expect(lecture(page).locator('.b41-evidence')).not.toHaveAttribute('open', '');
-            await expect(visual(page).getByRole('img')).toHaveAccessibleName(/.+/);
+            const images = visual(page).getByRole('img');
+            await expect(images).toHaveCount(id === 7 ? 2 : 1);
+            for (const image of await images.all()) await expect(image).toHaveAccessibleName(/.+/);
             const capture = async (state: string) => {
               await verifyLayout(page);
               await verifyNoNestedBorders(visual(page));

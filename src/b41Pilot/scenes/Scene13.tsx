@@ -23,6 +23,7 @@ export default function Scene13({ previewPath }: { previewPath: string }) {
             onClick={() => setChoice(id)}>{mark}</button>)}
         </div>
       </div>
+      <p className="b41-control-label">칸 오른쪽 표시 — 직접 설정 · 제공 Agent · 직접 개발 · 기존 도구(인트로의 작업 유형)</p>
     </div>
     <div className="b41-recap">
       <div className="b41-static-drawing">

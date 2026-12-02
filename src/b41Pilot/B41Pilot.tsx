@@ -38,12 +38,18 @@ function Orientation() {
     <ol>{intro.requirements.map((item, index) => <li key={index}><ScreenText copy={item}/></li>)}</ol>
     <h2>학습 목표</h2>
     <ol>{intro.goals.map((goal, index) => <li key={index}><ScreenText copy={goal}/></li>)}</ol>
+    <h2>작업의 네 가지 유형</h2>
+    <p>{intro.workTypesLead}</p>
+    <ul className="b41-worktypes">{intro.workTypes.map(type => <li key={type.label}>
+      <b className="b41-worktype">{type.label}</b> {type.title} ({type.steps}) — {type.detail}
+    </li>)}</ul>
     <h2>단계 구성</h2>
     <nav className="b41-intro-toc" aria-label="Scene 목차">
       {acts.map(({ id }, index) => <section key={id}>
         <h3>{intro.partTitles[index]}</h3>
         <ol>{links.filter(link => link.part === id).map(({ id: scene, step, title, href }) =>
-          <li key={scene}><Link to={href}>STEP {step} · {title}</Link></li>)}</ol>
+          <li key={scene}><Link to={href}>STEP {step} · {title}</Link>
+            {step !== null && <span className="b41-worktype">{intro.stepTypes[step]}</span>}</li>)}</ol>
       </section>)}
       <section>
         <h3>{intro.partTitles[4]}</h3>

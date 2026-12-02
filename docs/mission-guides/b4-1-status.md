@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S5-P1 방화벽·API Key 학습 설명 보완** — 화면 원고 r3(장면 3·5·6·7·11·12), 구현 반영, 기술 검증 PASS, Owner 최종 검토 대기. 직전: S5(`a9d4d1b`) |
+| Updated | 2026-12-02 · **S5-P2 제공 프로그램과 직접 구현 범위 명확화** — 화면 원고 r4(인트로·장면 4·6·7·8·10·13), 구현 반영, 기술 검증 PASS, Owner 최종 검토 대기. 직전: S5-P1(`5ab1f57`) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
 | 단계 | **S5 최종 검토** — 비공개 미리보기 `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1` 13장면. (이전: S4-P3 화면 문장 비교 검토 — [화면 원고](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · [문체 비교안 s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md). 비교 검토 전 구현 착수 금지. (이전: S4-P2 이야기·시각 통합 검토 — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존) |
 | 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL`(S4 기준 원고로 재판정 대기) · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, r2.1 10장면 원고 기준 — 재구성 승인 시 변경분 재검토) · `VISUAL_QA_GATE = 미진행`(S3 화면 품질은 Owner 긍정, 이야기 연결로 보류) · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S5 `a9d4d1b`까지 **원격 push 완료**(2026-12-02 `git status` 확인) · S5-P1 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | S5-P1 `5ab1f57`까지 **원격 push 완료**(2026-12-02 `git status` 확인) · S5-P2 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,7 +509,24 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
-## S5-P1 방화벽·API Key 학습 설명 보완 (2026-12-02, Owner 최종 검토 대기)
+## S5-P2 제공 프로그램과 직접 구현 범위 명확화 (2026-12-02, Owner 최종 검토 대기)
+
+- **배경:** Owner 학습 검토 질문 — ① 같은 그룹인 `agent-admin`·`agent-dev`를 왜 나누는가 ② 환경변수·시작 조건 검사는 교육생 기능인가 제공 프로그램 기능인가 ③ 제공 Agent와 `monitor.sh`의 범위. 기준 `5ab1f57`. 13장면·이야기 순서·시뮬레이션 유지, 새 장면·시뮬레이션 없음. Claude 직접 수행(Codex 호출 없음).
+- **근거(B4 `76571114`):** 3강 §2-1(세 계정 역할, 이름 ≠ 권한) · 3강 `monitor.sh` 750 구조 · 4강 머리말(소스 없음, 관찰 범위만)·실행 출력 S5-A(`Agent listening at port 15034`, `Agent Worker Started`) · `b4-1-agent-runtime.md` 작업 17(`Cycle: 0 -> 256MB/Lv10 -> 0`, `agent_app.log` `agent-admin:agent-core 660`) · 최종 내역서 §2.3~§2.9·§5(`agent_app.log` 순환 대상 아님) · `config/etc-logrotate.d-agent-app`(monitor.log만).
+- **화면 원고 r4** ([s4-screen-copy-v0.1.md](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) §6) = 구현:
+  - 인트로: "작업의 네 가지 유형"(직접 설정 STEP 0~5 · 제공 Agent STEP 6 · 직접 개발 STEP 7~9 · 기존 도구 STEP 10~11), 제공 Agent = 개발 대상이 아니라 운영·모니터링 대상. 목차의 STEP마다 유형 표시.
+  - 장면 4: 보충 신설(세 계정 역할, 같은 그룹이라도 소유권·개별 권한으로 실제 권한이 다름, 이름 ≠ 권한, 완전한 직무 분리 아님) · 그림 계정 상자에 역할.
+  - 장면 6: 준비는 교육생, 검사는 제공 Agent · `secret.key` 640 문장 정정(root 읽기·쓰기 / `agent-core` 읽기 / 그 밖의 일반 계정 접근 불가).
+  - 장면 7: 시작 점검은 제공 Agent 기능 · 그림 단계마다 "검사 · …"와 "준비 ← STEP n" · READY 이후(LISTEN, Worker, 순환 부하, `agent_app.log`) · **그림 아래 정적 보조 개념도**(시간별 실측값 아님 표시, Worker 내부 구현 미확인 표시) · 다음 단계: 시작 점검은 한 번뿐 → `monitor.sh`.
+  - 장면 8: 대상(Agent)과 주체(`monitor.sh`) · LISTEN 소켓 소유 PID · 서버 전체 자원 · 시작 점검을 대신하지 않음 · 750 ↔ 장면 4 역할 · `ufw status` 조회 권한. "점점 늘어나는" → "올렸다 내리는" 정정.
+  - 장면 10: `agent_app.log`(Agent 자체) / `monitor.log`(`monitor.sh`) 구분 · cron 대상 `monitor.sh`, logrotate 대상 `monitor.log` · 그림에 "`monitor.sh`가 기록 · Agent 로그와 별개"(PC).
+  - 장면 13: 설명에 제공·직접 설정·직접 작성·기존 도구 표현 · 완성 칸의 `STEP n` 자리에 작업 유형(구조도 재설계 없음, 좌표 동일).
+- **구현:** `screenCopy.ts` · `B41Pilot.tsx`(인트로 유형) · `Scene04`·`SetupDiagrams`(역할) · `Scene07` + 신규 `AfterReady.tsx`(보조 개념도) · `Scene10` · `Scene13`·`ServerDiagram`(유형 표시) · `copy.ts` 근거 · `pilot.css`(장면 7 PC 주 그림 최소 높이 유지, 모바일 실행 화면 제목 색 — 기존 Dark 모바일에서 거의 안 보이던 문제 함께 수정). Playwright: 그림 선택자에서 보조 그림 제외, 인트로 문단 수 3, 보충 장면에 4 추가, 장면 7 그림 2개 모두 접근 가능한 이름 확인.
+- **검증:** `tsc -b` PASS · Vitest 246 통과 · 전체 Vitest 5 실패 = 기준과 같음 · Playwright 파일럿 28 통과·1 생략 · 공개 8 통과 · `vite build` PASS, `dist` 흔적 0 · 인트로·장면 4·6·7·8·10·13 × 1920·1280·1000·390·360 × Dark/Light 캡처: 가로 넘침 0, SVG 밖 글자 0, 필수 라벨 최소 14.1px(1000)·14.7px(360), 장면 7 보조 그림 14.7~21.8px. 검수 중 수정 3건: 장면 7 주 그림이 보조 그림 때문에 1920에서 14.8px로 줄어 최소 높이 규칙 추가(→ 20.1px), 장면 4 `→ STEP 8`이 상자 밖으로 나가 문구 축약, 목차 유형 표시 줄바꿈 정리 · 화면 문장 추출본 읽기.
+- **개정안 r5** ([story-first-amendment-proposal-v0.1.md](story-first-amendment-proposal-v0.1.md) §9): 구성 요소의 출처 구분(직접 개발 · 환경 설정 · 제공 프로그램 · 기존 도구)과 동작 주체·관찰 대상 구분.
+- 게이트: `READY_FOR_B41_FINAL_OWNER_REVIEW`.
+
+## S5-P1 방화벽·API Key 학습 설명 보완 (2026-12-02, S5-P2로 보완)
 
 - **배경:** Owner가 학습 내용을 검토하며 UFW 기본 차단(default deny)의 뜻과 Agent API Key의 역할을 질문. 기준 `a9d4d1b`. 13장면 구성·시각화·시뮬레이션 유지, 새 장면·시뮬레이션 없음. 소규모 보완이라 Claude가 직접 수행(Codex 호출 없음).
 - **근거 확인(B4 `76571114`):** 2강 §8(`Default: deny (incoming), allow (outgoing)`, S2 실측에는 `deny (routed)`도) · 2강 §8-2·§13-1(허용 ≠ LISTEN, timeout/refused) · 4강 §7-1~§7-5(`AGENT_KEY_PATH`=디렉터리, `secret.key` `root:agent-core 0640`, 실습 문자열, 내용 출력 금지, 경로 전달 방식) · `b4-1-agent-runtime.md` 작업 17(시도 1~3, `[3/5] … Verified 'secret.key' with correct key string`) · `b4-1-final-evidence.md` §2.4(키 파일, 내용 일치만 확인). **서버가 먼저 시작한 연결의 응답 허용은 학습가이드에 명시 문장이 없어** 화면에 "UFW의 일반적인 동작, 이번 실습에서 시험하지 않음"으로 표시.
@@ -704,6 +721,14 @@ REUSED_BASELINE: S5 qa.mjs·text.mjs · 기준 전체 Vitest 실패 목록(base-
 QA_RUN: tsc · Vitest 246 · 전체 Vitest(5 = 기준) · Playwright 파일럿 28/1 skip · 공개 8 · vite build·dist 0 · 변경 6장면 캡처 38화면 · 화면 문장 ↔ r3 대조
 NOTION: S0 페이지에 "S5-P1 방화벽·API Key 설명 보완" 절 추가
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 편집 스크립트 1회 인코딩 오류(stdin heredoc) → 파일로 재실행 · 모바일 장면 3 정책 줄 위치 1회 수정
+# S5-P2 제공 프로그램과 직접 구현 범위 명확화
+WORK_LEVEL: L2 콘텐츠 보완(구현·정적 보조 그림 포함) · LEAD_AGENT: Claude Code (Opus 5.5) · Codex 호출 없음(지시대로) · REVIEW_AGENT: Owner 최종 검토 대기
+SCOPE: touched = src/b41Pilot/{screenCopy.ts, copy.ts, B41Pilot.tsx, pilot.css, scenes/Scene04·07·10·13.tsx, scenes/SetupDiagrams.tsx, scenes/ServerDiagram.tsx, scenes/AfterReady.tsx(신규)}, playwright/b41-pilot.spec.ts, content/mission-stories/main-m07/s4-screen-copy-v0.1.md(r4), docs/mission-guides/{story-first-amendment-proposal-v0.1.md(r5 §9), b4-1-status.md}
+       protected = 13장면·이야기 순서 · 시뮬레이션 상태 머신 · 장면 13 구조도 좌표 · 이야기 원고 r1.1·최초 STEP 설명 · 시안 원본 · 공개 라우트 · 다른 미션 · main · 배포
+REUSED_BASELINE: S5 qa.mjs·text.mjs · 기준 전체 Vitest 실패 목록 · B4 읽기 전용 사본 76571114 · 화면 원고는 screenCopy.ts에서 추출해 r4 문단 생성(불일치 방지)
+QA_RUN: tsc · Vitest 246 · 전체 Vitest(5 = 기준) · Playwright 파일럿 28/1 skip · 공개 8 · vite build·dist 0 · 변경 6장면+인트로 × 5뷰포트 × Dark/Light 캡처 · 보조 그림 별도 측정 · 화면 문장 읽기
+NOTION: S0 페이지에 "S5-P2 제공 프로그램과 직접 구현 범위 명확화" 절 추가
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 편집 스크립트 앵커 2회 재시도(문자열 중간 문장·640 문장) · 장면 7 보조 그림 1차 배치가 주 그림을 줄여 재작업
 ```
 
 ## 작업 중 확인한 사실 충돌

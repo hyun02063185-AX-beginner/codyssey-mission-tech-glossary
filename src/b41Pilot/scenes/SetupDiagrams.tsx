@@ -69,6 +69,8 @@ export function SshDiagram({ description }: MobileProps) {
   </MobileDiagram>;
 }
 
+const accountRoles = ['운영 · 실행', '개발 · 수정', '권한 검증'] as const;
+
 export function AccountsDiagram({ description }: MobileProps) {
   return <MobileDiagram description={description} height={790}>
     <text x="10" y="20" className="faint">이전 단계</text>
@@ -82,7 +84,7 @@ export function AccountsDiagram({ description }: MobileProps) {
       {memberships.flatMap((groups, user) => groups.map(group =>
         <path key={user + group} d={`M143,${274 + user * 63} C158,${274 + user * 63} 163,${group === 'common' ? 279 : 409} 179,${group === 'common' ? 279 : 409}`}/>))}
     </g>
-    {accessCopy.accounts.map((account, i) => <Card key={account} y={251 + i * 63} width={133} height={47} tone="n-sel" lines={[account]} mono/>)}
+    {accessCopy.accounts.map((account, i) => <Card key={account} y={251 + i * 63} width={133} height={52} tone="n-sel" lines={[account, accountRoles[i]]} mono/>)}
     <Card x={179} y={251} width={139} height={63} tone="n-sel" lines={['agent-common', 'admin · dev · test']} mono/>
     <Card x={179} y={383} width={139} height={63} tone="n-sel" lines={['agent-core', 'admin · dev']} mono/>
     <Card y={454} height={82} tone="node" lines={['agent-admin 예외', '방화벽 상태 조회(ufw status)만 허용', '→ STEP 8']}/>

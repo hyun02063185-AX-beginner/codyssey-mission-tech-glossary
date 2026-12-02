@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { acts } from '../copy';
 import { ArrowMarkers } from './SceneDiagramParts';
+import { intro } from '../screenCopy';
 
 const items = [
   { label: 'SSH 원격 접속' },
@@ -106,7 +107,7 @@ export default function ServerDiagram({ completed = false, selected = null, comm
             <text x={prefix} y={baseline} fontSize={narrow ? 16 : 28}>
               {completed && <tspan className="tick">✓ </tspan>}<tspan className={mono ? 'mono' : undefined}>{name}</tspan>
             </text>
-            <text x={x + width - (narrow ? 18 : 38)} y={baseline} textAnchor="end" className="tag">STEP {step}</text>
+            <text x={x + width - (narrow ? 18 : 38)} y={baseline} textAnchor="end" className="tag">{completed ? intro.stepTypes[step] : `STEP ${step}`}</text>
           </g>;
         })}
       </g>;

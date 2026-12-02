@@ -58,9 +58,10 @@ export const sceneEvidence = {
     ],
   },
   4: {
-    source: '3강 §2~§4·§14 · 공식 계정·그룹 구성 · 소속 실측 S3-A · sudo 및 ufw status 예외 회귀 기록',
+    source: '3강 §2~§4·§14 · 공식 계정·그룹 구성 · 소속 실측 S3-A · sudo 및 ufw status 예외 회귀 기록 · 계정 역할·이름≠권한 = 3강 §2-1 · monitor.sh 750 = 3강·최종 내역서 §2.6',
     evidence: [
       ['3강 §2~§4·§14 · 계정과 그룹', permissions],
+      ['3강 §2-1 · 세 계정의 역할, 이름과 권한은 다름', permissions + '#2-1-b4-1에서-만든-세-사용자'],
       ['실측 S3-A 및 최종 내역서 §2.3 · 소속과 조회 권한', finalEvidence],
       ['공식 필수 요구사항 대조', evidence + 'docs/b4-1-official-alignment.md'],
     ],
@@ -87,23 +88,24 @@ export const sceneEvidence = {
     ],
   },
   7: {
-    source: '4강 구조도 2·§7-3 · 폴더 실측 S5-A·S5-B · 파일 경로·키 파일 없음 회귀 기록(시도 1·2) · 환경변수 설정 S4 · 3단계 출력 = Agent 실행 기록',
+    source: '4강 구조도 2·§7-3 · 폴더 실측 S5-A·S5-B · 파일 경로·키 파일 없음 회귀 기록(시도 1·2) · 환경변수 설정 S4 · 3단계 출력 = Agent 실행 기록 · READY 이후 동작 = Agent 실행 기록 작업 17·4강 실행 출력(순환 그래프는 개념도)',
     evidence: [
       ['4강 구조도 1·2 · 환경변수 전달과 Boot Sequence', boot],
       ['실측 S5-A·S5-B · 수동 실행과 포트 대기', finalEvidence],
       ['회귀 기록 · 최종 내역서 §3 파일 경로 시도 1', finalEvidence],
       ['설정 S4 · 환경변수 5개', finalEvidence],
-      ['B4 Agent 실행 기록 · 시도 1~3과 3단계 출력', evidence + 'docs/b4-1-agent-runtime.md'],
+      ['B4 Agent 실행 기록 · 시도 1~3, 3단계 출력, READY 이후 Worker·순환 부하·agent_app.log', evidence + 'docs/b4-1-agent-runtime.md'],
     ],
   },
   8: {
-    source: '5강 §3-1 구조도 2 · 값 실측 S6-A·S6-B · 판정 순서 설정 verdict() · 공식 정합성 수정 · 회귀 기록',
+    source: '5강 §3-1 구조도 2 · 값 실측 S6-A·S6-B · 판정 순서 설정 verdict() · 공식 정합성 수정 · 회귀 기록 · 점검 범위·소유권·ufw status 권한 = 최종 내역서 §2.6~§2.8',
     evidence: [
       ['5강 §3-1 · Health Check 결정도', health],
       ['실측 S6-A·S6-B · 프로세스·포트·기타 점검 및 집계', finalEvidence],
       ['설정 · monitor.sh verdict() 종료 코드 판정', monitor + '#L93-L100'],
       ['설정 · 설정 확인 실패는 점검 전 exit 2', monitor + '#L107-L141'],
       ['공식 정합성 수정 · monitor.sh 소유자와 권한', evidence + 'docs/b4-1-official-alignment.md'],
+      ['최종 내역서 §2.6~§2.8 · 점검 범위, 소유권, ufw status 조회 권한', finalEvidence],
     ],
   },
   9: {
@@ -117,7 +119,7 @@ export const sceneEvidence = {
     ],
   },
   10: {
-    source: '5강 구조도 3 · 실측 S6-A·S6-B(임시 로그) · 운영 형식·권한 실측 S8 · 줄 없음 예외 설정 · bin/monitor.sh · 회귀 기록',
+    source: '5강 구조도 3 · 실측 S6-A·S6-B(임시 로그) · 운영 형식·권한 실측 S8 · 줄 없음 예외 설정 · bin/monitor.sh · 회귀 기록 · agent_app.log = Agent 실행 기록 · logrotate 대상 = 설정 파일·최종 내역서 §5',
     evidence: [
       ['5강 구조도 3 · 점검 결과 3종', health],
       ['실측 S6-A · 실행 중 콘솔과 종료 코드', screenshot('S6-A-monitor-healthy-2026-11-18')],
@@ -126,6 +128,7 @@ export const sceneEvidence = {
       ['설정 · 기록 시도와 종료', monitor + '#L336-L337'],
       ['설정 · 자원 점검 전 종료 조건', monitor + '#L107-L141'],
       ['회귀 기록 · 로그 쓰기 실패와 기록 전 중단', regression],
+      ['최종 내역서 §5 · agent_app.log는 순환 대상 아님', finalEvidence],
     ],
   },
   11: {
@@ -157,7 +160,7 @@ export const sceneEvidence = {
     ],
   },
   13: {
-    source: 'STEP 0~11 전체 정리 · 1강 시각자료 ① · 미션 필수 요구사항',
+    source: 'STEP 0~11 전체 정리 · 1강 시각자료 ① · 미션 필수 요구사항 · 칸 오른쪽 작업 유형 = 인트로 분류',
     evidence: [['1강 시각자료 ① · Mac과 Ubuntu 구조', server], ['공식 필수 요구사항 대조', evidence + 'docs/b4-1-official-alignment.md']],
   },
 } as const;

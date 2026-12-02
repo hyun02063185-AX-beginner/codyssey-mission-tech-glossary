@@ -106,6 +106,8 @@ function DesktopDiagram({ example }: { example: RecordExample }) {
     <text x="342" y="322" fontSize="26" className="muted">파일에 남는 기록</text>
     <text x="342" y="360" fontSize="26" className="faint">로그 디렉터리 권한</text>
     <text x="342" y="392" fontSize="26" className="faint">← STEP 4</text>
+    <text x="342" y="432" fontSize="26" className="muted"><tspan className="mono">monitor.sh</tspan>가 기록</text>
+    <text x="342" y="466" fontSize="26" className="faint">Agent 로그와 별개</text>
     <rect x="630" y="230" width="1160" height="250" rx="14" className="node n-sel"/>
     <text x="652" y="270" fontSize="26" className="faint">
       {example.basis} — 임시 로그 파일에 쓴 줄 · 운영 파일과 같은 형식

@@ -345,7 +345,7 @@
   .b41-narrow .n-sel { stroke-width: 2; }
   .b41-connection-result { padding: 10px 14px; border-radius: 9px; background: var(--b41-zone); }
   .b41-boot-details { margin: 8px 6px 0; padding: 12px; border-radius: 9px; background: var(--b41-zone); }
-  .b41-boot-details h2 { font-size: 16px; margin-bottom: 6px; }
+  .b41-boot-details h2 { font-size: 16px; margin-bottom: 6px; color: var(--presentation-ink); }
   .b41-boot-details ul { padding: 0; list-style: none; }
   .b41-boot-details li + li { margin-top: 4px; }
   .b41-boot-details dd { color: var(--presentation-muted); }
@@ -475,3 +475,17 @@
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .b41-stage-comparison { --b41-comparison-controls: 164px; }
 }
+
+/* S5-P2: work types, boot owner note, READY-after concept figure */
+.b41-worktype { display: inline-block; margin-left: .4em; padding: 0 .5em; border: 1px solid var(--b41-frame); border-radius: 999px;
+  font-size: .82em; font-weight: 700; color: var(--presentation-muted); white-space: nowrap; }
+.b41-worktypes .b41-worktype { margin-left: 0; margin-right: .3em; color: var(--presentation-ink); }
+.b41-orientation > ul { margin-block: .5em; }
+.b41-boot-owner { margin: 0 6px 8px; font-size: 14px; color: var(--presentation-muted); }
+.b41-boot-owner b { color: var(--presentation-python); }
+.b41-after-ready { margin-top: 14px; }
+.b41-after-ready > .b41-wide { max-width: 1400px; margin-inline: auto; }
+@media (min-width: 761px) {
+  .b41-stage[data-b41-visual="7"] .b41-drawing { min-height: clamp(369px, 27vw, 503px); }
+}
+.b41-intro-toc .b41-worktype { display: table; margin: .2em 0 0; }

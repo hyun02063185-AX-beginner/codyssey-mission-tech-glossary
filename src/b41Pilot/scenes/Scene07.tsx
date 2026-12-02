@@ -3,14 +3,15 @@ import { bootCopy, ui } from '../copy';
 import { bootLastStep, bootStatus, type BootStatus, type KeyPath } from '../simulation';
 import { usePlayback } from '../usePlayback';
 import { Arrow, ArrowMarkers } from './SceneDiagramParts';
+import AfterReady from './AfterReady';
 
 const description = 'Agent는 5단계 시작 점검을 통과하면 READY를 출력하고 15034번에서 연결을 대기합니다. 파일 경로를 사용하면 2단계에서 실패합니다.';
 const gates = [
-  { title: '계정 확인', prompt: '실행 계정', note: '← STEP 3', output: '[1/5] Checking User Account' },
-  { title: '환경변수 5개', prompt: '설정값 확인', note: '← STEP 5', output: '[2/5] Verifying Environment Variables' },
-  { title: '키 파일', prompt: '파일·문자열 일치', note: '← STEP 4', output: '[3/5] Checking Required Files' },
-  { title: '포트 15034', prompt: '포트 사용 여부', note: '← STEP 2', output: '[4/5] Checking Port Availability' },
-  { title: '로그 디렉터리', prompt: '쓰기 권한 확인', note: '← STEP 4', output: '[5/5] Verifying Log Permission' },
+  { title: '계정 확인', prompt: '검사 · 실행 계정', note: '준비 ← STEP 3', output: '[1/5] Checking User Account' },
+  { title: '환경변수 5개', prompt: '검사 · 변수 값', note: '준비 ← STEP 5', output: '[2/5] Verifying Environment Variables' },
+  { title: '키 파일', prompt: '검사 · 파일·문자열', note: '준비 ← STEP 4·5', output: '[3/5] Checking Required Files' },
+  { title: '포트 15034', prompt: '검사 · 사용 가능', note: '준비 ← STEP 2·5', output: '[4/5] Checking Port Availability' },
+  { title: '로그 디렉터리', prompt: '검사 · 쓰기 권한', note: '준비 ← STEP 4', output: '[5/5] Verifying Log Permission' },
 ] as const;
 
 const looks = {
@@ -64,6 +65,7 @@ function DesktopDiagram({ path, statuses, outcome, lines }: DiagramProps) {
   return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
     role="img" aria-label={description}>
     <ArrowMarkers id={id} size={20}/>
+    <text x="10" y="34" fontSize="26" className="muted"><tspan className="t-sel" fontWeight="800">제공 Agent에 구현된 시작 점검(Boot Sequence)</tspan> · 교육생은 검사 대상을 앞 단계에서 준비</text>
     {gates.map(({ title, prompt, note }, index) => {
       const x = 10 + index * 288;
       const status = statuses[index];
@@ -131,6 +133,7 @@ function MobileDiagram({ path, statuses, outcome, lines }: DiagramProps) {
   const stopped = outcome === 'stopped';
   const resultStyle = ready ? looks.pass : stopped ? looks.fail : looks.waiting;
   return <div className="b41-narrow">
+    <p className="b41-boot-owner"><b>제공 Agent에 구현된 시작 점검</b> · 교육생은 검사 대상을 앞 단계에서 준비</p>
     <svg className="b41-diagram b41-mobile-diagram" viewBox="0 0 328 541" role="img" aria-label={description} fontSize="14">
       <ArrowMarkers id={id} size={8}/>
       {gates.map(({ title, prompt, note }, index) => {
@@ -223,5 +226,6 @@ export default function Scene07() {
             : state.step ? gates[state.step - 1].title + ' · OK' : '대기'}
       </p>
     </div>
+    <AfterReady ready={outcome === 'ready'}/>
   </>;
 }

@@ -1,4 +1,4 @@
-// Screen prose transcribed from s4-screen-copy-v0.1.md r3 (S5-P1).
+// Screen prose transcribed from s4-screen-copy-v0.1.md r4 (S5-P2).
 export type CopyPart = string | { tag: "code" | "b"; text: string };
 export type RichCopy = string | readonly CopyPart[];
 
@@ -24,6 +24,14 @@ export const intro = {
     [{ tag: "code", text: "agent-admin" }, "의 crontab으로 매분 실행 — STEP 10"],
     "로그 최대 10MB·최대 10개 — STEP 11",
   ],
+  workTypesLead: "이 미션의 작업은 성격에 따라 네 가지로 나뉩니다. 제공 Agent는 이 미션에서 개발하는 프로그램이 아닙니다. 과제가 실행 파일로 제공하며, 교육생은 코드를 수정하지 않고 실행합니다. 교육생은 Agent가 실행될 Linux 환경을 직접 설정하고, Agent를 실행해 검증한 뒤, 직접 작성한 Bash 스크립트로 Agent와 서버의 상태를 점검하고, 기존 Linux 도구로 이 점검을 자동화합니다. 즉 제공 Agent는 개발 대상이 아니라 운영하고 모니터링하는 대상입니다.",
+  workTypes: [
+    { label: "직접 설정", title: "Linux 운영 환경 직접 설정", steps: "STEP 0~5", detail: "서버 준비, SSH, 방화벽, 계정과 그룹, 디렉터리 권한, 환경변수와 키 파일" },
+    { label: "제공 Agent", title: "제공 Agent 프로그램 실행 및 검증", steps: "STEP 6", detail: "과제가 준 실행 파일을 수정하지 않고 실행하고, Agent에 들어 있는 시작 점검의 결과를 확인" },
+    { label: "직접 개발", title: "Bash 모니터링 프로그램 직접 개발", steps: "STEP 7~9", detail: "monitor.sh를 작성해 점검, 장애·경고 판정, 결과 기록" },
+    { label: "기존 도구", title: "기존 Linux 도구를 이용한 운영 자동화", steps: "STEP 10~11", detail: "cron으로 매분 실행, logrotate로 로그 관리 — 도구를 만들지 않고 설정만 함" },
+  ],
+  stepTypes: ["직접 설정", "직접 설정", "직접 설정", "직접 설정", "직접 설정", "직접 설정", "제공 Agent", "직접 개발", "직접 개발", "직접 개발", "기존 도구", "기존 도구"],
   goals: [
     "외부 접속(SSH·방화벽)과 서버 내부 권한(사용자·그룹·디렉터리)이 어떻게 나뉘는지 설명할 수 있습니다.",
     "제공 Agent가 정상 실행되려면 무엇이 준비되어야 하는지 설명할 수 있습니다.",
@@ -61,6 +69,7 @@ export const screenCopy = {
     title: "사용자와 그룹 구성",
     heading: "사용자와 그룹 구성",
     description: ["서버 안의 모든 작업을 관리자 계정(root)으로 수행하면 작은 실수가 서버 전체에 영향을 줄 수 있습니다. 또한 과제는 Agent를 일반 사용자 계정으로 실행하도록 요구합니다. 따라서 역할에 따라 일반 사용자 계정 ", { tag: "code", text: "agent-admin" }, ", ", { tag: "code", text: "agent-dev" }, ", ", { tag: "code", text: "agent-test" }, "를 만들고, 권한을 계정마다 따로 주는 대신 그룹 단위로 관리하기 위해 ", { tag: "code", text: "agent-common" }, "과 ", { tag: "code", text: "agent-core" }, " 그룹을 구성합니다. 세 계정에는 관리자 권한(sudo)을 주지 않으며, ", { tag: "code", text: "agent-admin" }, "에만 방화벽 상태 조회 명령 하나를 허용합니다."],
+    supplement: ["세 계정은 이 미션에서 맡는 역할이 다릅니다. ", { tag: "code", text: "agent-admin" }, "은 Agent와 ", { tag: "code", text: "monitor.sh" }, "를 실행하는 운영 계정, ", { tag: "code", text: "agent-dev" }, "는 ", { tag: "code", text: "monitor.sh" }, "를 작성하고 수정하는 개발 계정, ", { tag: "code", text: "agent-test" }, "는 제한된 권한으로 작업하면서 접근 권한이 의도대로 막히는지 확인하는 계정입니다. ", { tag: "code", text: "agent-admin" }, "과 ", { tag: "code", text: "agent-dev" }, "는 같은 그룹에 속하므로 그룹에 준 권한은 함께 갖지만, 실제 권한은 파일의 소유자와 개별 권한 설정에 따라 달라집니다. 예를 들어 STEP 7의 ", { tag: "code", text: "monitor.sh" }, "는 소유자가 ", { tag: "code", text: "agent-dev" }, "이고 권한이 750이므로, ", { tag: "code", text: "agent-dev" }, "는 수정과 실행을 할 수 있고 ", { tag: "code", text: "agent-admin" }, "은 읽기와 실행만 할 수 있습니다. 또한 계정 이름에 admin이 들어 있다고 해서 관리자 권한이 생기지는 않습니다. 권한은 이름이 아니라 소속 그룹, 파일 권한, sudo 설정으로 정해집니다. 이번 구성은 역할에 따라 계정을 나누어 권한 차이를 실습하는 것이며, 실제 조직 수준의 완전한 직무 분리를 구현한 것은 아닙니다."],
     next: "그룹을 구성했지만 각 그룹이 어떤 디렉터리에 접근할 수 있는지는 아직 정하지 않았습니다. 디렉터리 권한을 설정합니다.",
   },
   5: {
@@ -73,22 +82,22 @@ export const screenCopy = {
   6: {
     title: "환경변수를 이용한 프로그램 실행 환경 설정",
     heading: "환경변수를 이용한 프로그램 실행 환경 설정",
-    description: ["Agent 프로그램은 실행될 때 자신이 사용할 포트와 폴더 등의 정보를 알아야 합니다. 이러한 정보를 프로그램 코드에 직접 고정하지 않고 외부에서 전달할 수 있는 방법 중 하나가 환경변수입니다. 앞 단계에서 구성한 포트와 디렉터리를 가리키는 환경변수 5개를 정하고, 그 값을 설정 파일 ", { tag: "code", text: "/etc/default/agent-app" }, "에 저장합니다. 설정 파일에 적힌 값은 그 자체로는 환경변수가 아니므로, 프로그램을 실행할 때 이 파일을 읽어 환경변수로 만드는 과정이 필요합니다."],
-    supplement: ["이 설정 파일을 읽는 방법은 두 가지입니다. Agent는 ", { tag: "code", text: "agent-admin" }, " 계정의 실행용 셸이 파일을 읽어 환경변수로 만든 뒤 실행하므로, Agent 프로세스는 그 환경변수를 물려받습니다. 반면 STEP 7에서 작성할 ", { tag: "code", text: "monitor.sh" }, "는 스크립트 안에서 이 파일을 직접 읽습니다. 키 설정은 다음과 같습니다. ", { tag: "code", text: "AGENT_KEY_PATH=/opt/agent-app/api_keys" }, "처럼 환경변수에는 키 값이 아니라 키 파일이 들어 있는 디렉터리 경로를 넣고, 키 파일 ", { tag: "code", text: "/opt/agent-app/api_keys/secret.key" }, "에는 과제가 정한 실습용 문자열 ", { tag: "code", text: "agent_api_key_test" }, " 한 줄을 저장합니다. 이 문자열은 실제 외부 서비스의 API Key가 아닙니다. 키 파일은 소유자 ", { tag: "code", text: "root" }, ", 소유 그룹 ", { tag: "code", text: "agent-core" }, ", 권한 640이므로 ", { tag: "code", text: "agent-core" }, " 그룹 구성원만 읽을 수 있습니다. 반면 설정 파일은 다른 계정도 읽을 수 있으므로(권한 644) 비밀 값을 직접 넣지 않고 경로만 둡니다. 실제 비밀키는 화면, 터미널 기록, 로그에 출력하지 않아야 하며, 한 번이라도 노출되면 유출된 것으로 보고 새로 발급해야 합니다. 이번 실습에서도 키 파일의 내용은 출력하지 않고 일치 여부만 확인했습니다."],
+    description: ["Agent 프로그램은 실행될 때 자신이 사용할 포트와 폴더 등의 정보를 알아야 합니다. 이러한 정보를 프로그램 코드에 직접 고정하지 않고 외부에서 전달할 수 있는 방법 중 하나가 환경변수입니다. 앞 단계에서 구성한 포트와 디렉터리를 가리키는 환경변수 5개를 정하고, 그 값을 설정 파일 ", { tag: "code", text: "/etc/default/agent-app" }, "에 저장합니다. 설정 파일에 적힌 값은 그 자체로는 환경변수가 아니므로, 프로그램을 실행할 때 이 파일을 읽어 환경변수로 만드는 과정이 필요합니다. 환경변수 5개와 키 파일을 준비하는 것은 교육생의 작업이고, 이 값과 파일이 맞는지 시작할 때 검사하는 기능은 제공 Agent 안에 구현되어 있습니다(STEP 6)."],
+    supplement: ["이 설정 파일을 읽는 방법은 두 가지입니다. Agent는 ", { tag: "code", text: "agent-admin" }, " 계정의 실행용 셸이 파일을 읽어 환경변수로 만든 뒤 실행하므로, Agent 프로세스는 그 환경변수를 물려받습니다. 반면 STEP 7에서 작성할 ", { tag: "code", text: "monitor.sh" }, "는 스크립트 안에서 이 파일을 직접 읽습니다. 키 설정은 다음과 같습니다. ", { tag: "code", text: "AGENT_KEY_PATH=/opt/agent-app/api_keys" }, "처럼 환경변수에는 키 값이 아니라 키 파일이 들어 있는 디렉터리 경로를 넣고, 키 파일 ", { tag: "code", text: "/opt/agent-app/api_keys/secret.key" }, "에는 과제가 정한 실습용 문자열 ", { tag: "code", text: "agent_api_key_test" }, " 한 줄을 저장합니다. 이 문자열은 실제 외부 서비스의 API Key가 아닙니다. 키 파일은 소유자 ", { tag: "code", text: "root" }, ", 소유 그룹 ", { tag: "code", text: "agent-core" }, ", 권한 640입니다. 소유자 ", { tag: "code", text: "root" }, "는 읽고 쓸 수 있고, 소유 그룹 ", { tag: "code", text: "agent-core" }, "의 구성원(", { tag: "code", text: "agent-admin" }, ", ", { tag: "code", text: "agent-dev" }, ")은 읽기만 할 수 있으며, 그 밖의 일반 계정(", { tag: "code", text: "agent-test" }, " 등)은 접근할 수 없습니다. 반면 설정 파일은 다른 계정도 읽을 수 있으므로(권한 644) 비밀 값을 직접 넣지 않고 경로만 둡니다. 실제 비밀키는 화면, 터미널 기록, 로그에 출력하지 않아야 하며, 한 번이라도 노출되면 유출된 것으로 보고 새로 발급해야 합니다. 이번 실습에서도 키 파일의 내용은 출력하지 않고 일치 여부만 확인했습니다."],
     next: "Agent를 실제로 실행하여 환경변수와 앞 단계의 설정이 올바른지 확인합니다.",
   },
   7: {
     title: "제공 Agent 실행과 시작 점검",
     heading: "제공 Agent 실행과 시작 점검",
-    description: ["앞 단계까지의 설정이 올바른지는 Agent를 실제로 실행해야 확인할 수 있습니다. ", { tag: "code", text: "agent-admin" }, " 계정의 셸에서 설정 파일을 읽어 환경변수를 만든 뒤 Agent를 실행하면, Agent는 그 환경변수를 물려받습니다. Agent는 시작할 때 실행 계정, 환경변수, 키 파일, 포트, 로그 디렉터리를 차례로 점검하는 5단계 Boot Sequence를 수행하고, 모두 통과하면 ", { tag: "code", text: "Agent READY" }, "를 출력한 뒤 15034번 포트에서 연결을 대기합니다. 키 경로를 과제 설명처럼 파일 경로로 지정했을 때는 2단계에서 실패했으므로, 실제 Agent가 요구하는 디렉터리 경로를 사용했습니다."],
-    supplement: ["3단계(Checking Required Files)는 키 디렉터리 안에 ", { tag: "code", text: "secret.key" }, " 파일이 있는지, 그 내용이 과제가 정한 실습용 문자열과 일치하는지를 확인합니다. 외부 API 서비스에 접속해 키가 유효한지 인증하는 단계는 아닙니다. 격리 시험 환경에서 키 파일 없이 실행했을 때는 3단계에서 ", { tag: "code", text: "Missing File: secret.key" }, "로 멈추는 것도 확인했습니다. 다만 제공 Agent의 내부 소스는 확인하지 않았으므로, 이 프로그램에 다른 네트워크 기능이 없다고 단정할 수는 없습니다."],
-    next: "Agent는 실행 중 CPU와 메모리를 사용하며 언제든 중지될 수 있습니다. Agent와 서버 상태를 점검하는 프로그램을 작성합니다.",
+    description: ["앞 단계까지의 설정이 올바른지는 Agent를 실제로 실행해야 확인할 수 있습니다. ", { tag: "code", text: "agent-admin" }, " 계정의 셸에서 설정 파일을 읽어 환경변수를 만든 뒤 Agent를 실행하면, Agent는 그 환경변수를 물려받습니다. Agent는 시작할 때 실행 계정, 환경변수, 키 파일, 포트, 로그 디렉터리를 차례로 점검하는 5단계 시작 점검(Boot Sequence)을 수행합니다. 이 점검은 교육생이 작성한 기능이 아니라 제공 Agent에 들어 있는 기능이며, 교육생은 점검 대상인 계정, 설정값, 파일, 디렉터리를 앞 단계에서 준비했습니다. 다섯 단계를 모두 통과하면 Agent는 ", { tag: "code", text: "Agent READY" }, "를 출력한 뒤 15034번 포트에서 연결을 대기합니다. 키 경로를 과제 설명처럼 파일 경로로 지정했을 때는 2단계에서 실패했으므로, 실제 Agent가 요구하는 디렉터리 경로를 사용했습니다."],
+    supplement: ["3단계(Checking Required Files)는 키 디렉터리 안에 ", { tag: "code", text: "secret.key" }, " 파일이 있는지, 그 내용이 과제가 정한 실습용 문자열과 일치하는지를 확인합니다. 외부 API 서비스에 접속해 키가 유효한지 인증하는 단계는 아닙니다. 격리 시험 환경에서 키 파일 없이 실행했을 때는 3단계에서 ", { tag: "code", text: "Missing File: secret.key" }, "로 멈추는 것도 확인했습니다. 다만 제공 Agent의 내부 소스는 확인하지 않았으므로, 이 프로그램에 다른 네트워크 기능이 없다고 단정할 수는 없습니다. READY 이후 Agent는 15034번 포트에서 연결을 대기하고 Worker 동작을 시작합니다(실행 출력 ", { tag: "code", text: "Agent listening at port 15034" }, ", ", { tag: "code", text: "Agent Worker Started" }, "). 이어서 메모리와 CPU 사용량을 단계적으로 올렸다가 다시 내리는 동작을 반복하며, Agent의 실행 출력에는 이 순환이 ", { tag: "code", text: "Cycle: 0 -> 256MB/Lv10 -> 0" }, "으로 표시됩니다. Agent는 자신의 동작을 ", { tag: "code", text: "/var/log/agent-app/agent_app.log" }, "에도 스스로 기록합니다. Worker가 내부에서 어떤 방식으로 부하를 만드는지는 소스 코드를 볼 수 없어 확인하지 않았으며, 그림 아래의 순환 그래프는 이 동작을 나타낸 개념도로 시간별 실측값이 아닙니다."],
+    next: "Agent의 CPU와 메모리 사용량은 실행 중 계속 오르내리고, Agent는 언제든 중지될 수 있습니다. 시작 점검은 시작할 때 한 번만 수행되므로, 실행 중인 Agent와 서버 상태를 점검하는 프로그램을 직접 작성합니다.",
   },
   8: {
     title: "Bash 점검 스크립트 monitor.sh 작성",
     heading: ["Bash 점검 스크립트 ", { tag: "code", text: "monitor.sh" }, " 작성"],
-    description: ["앞 단계에서 실행한 Agent는 CPU와 메모리 사용량이 점점 늘어나는 동작이 관찰되었고, 중지되더라도 서버가 이를 알려 주지 않습니다. 사람이 매번 직접 확인하면 점검 항목을 빠뜨리거나 기준이 달라질 수 있으므로, 점검 절차를 Bash 스크립트 ", { tag: "code", text: "monitor.sh" }, "로 작성합니다. ", { tag: "code", text: "monitor.sh" }, "는 제공 프로그램이 아니라 ", { tag: "b", text: "교육생이 직접 작성하는 스크립트" }, "입니다. ", { tag: "code", text: "monitor.sh" }, "는 설정 파일을 직접 읽은 뒤, Agent 프로세스가 실행 중인지와 15034번 포트에서 연결을 대기하는 프로세스가 그 Agent인지를 확인합니다. 이 두 가지가 Health Check이며, 하나라도 확인되지 않으면 종료 코드 1로 끝납니다. 같은 실행에서 방화벽 상태와 CPU·메모리·디스크 사용률도 수집합니다."],
-    supplement: ["과제는 ", { tag: "code", text: "$AGENT_HOME/bin/monitor.sh" }, "의 소유자를 ", { tag: "code", text: "agent-dev" }, ", 그룹을 ", { tag: "code", text: "agent-core" }, ", 권한을 750으로 지정하도록 요구합니다. 그 결과 소유자 ", { tag: "code", text: "agent-dev" }, "는 수정과 실행을, ", { tag: "code", text: "agent-core" }, " 그룹에 속한 ", { tag: "code", text: "agent-admin" }, "은 실행만 할 수 있고, ", { tag: "code", text: "agent-test" }, "는 실행할 수 없습니다. STEP 10에서 ", { tag: "code", text: "agent-admin" }, "의 cron이 이 스크립트를 실행할 수 있는 것도 그룹 권한 덕분입니다."],
+    description: ["앞 단계에서 실행한 Agent는 CPU와 메모리 사용량을 올렸다 내리는 동작을 반복하고, 중지되더라도 서버가 이를 알려 주지 않습니다. 사람이 매번 직접 확인하면 점검 항목을 빠뜨리거나 기준이 달라질 수 있으므로, 점검 절차를 Bash 스크립트 ", { tag: "code", text: "monitor.sh" }, "로 작성합니다. ", { tag: "code", text: "monitor.sh" }, "는 제공 프로그램이 아니라 ", { tag: "b", text: "교육생이 직접 작성하는 스크립트" }, "입니다. 제공 Agent는 모니터링의 대상이고, ", { tag: "code", text: "monitor.sh" }, "는 모니터링을 수행하는 주체입니다. ", { tag: "code", text: "monitor.sh" }, "는 설정 파일을 직접 읽은 뒤, Agent 프로세스가 실행 중인지와 15034번 포트에서 연결을 대기(LISTEN)하는 소켓의 소유 프로세스(PID)가 그 Agent인지를 확인합니다. 이 두 가지가 Health Check이며, 하나라도 확인되지 않으면 종료 코드 1로 끝납니다. 같은 실행에서 방화벽 상태와 서버 전체의 CPU·메모리·디스크 사용률도 수집합니다."],
+    supplement: [{ tag: "code", text: "monitor.sh" }, "는 Agent의 시작 점검(Boot Sequence)을 대신하는 프로그램이 아닙니다. 시작 점검은 Agent가 시작할 때 스스로 한 번 수행하고, ", { tag: "code", text: "monitor.sh" }, "는 실행될 때마다 Agent 바깥에서 프로세스, 포트, 방화벽, 서버 자원을 확인합니다. 과제는 ", { tag: "code", text: "$AGENT_HOME/bin/monitor.sh" }, "의 소유자를 ", { tag: "code", text: "agent-dev" }, ", 그룹을 ", { tag: "code", text: "agent-core" }, ", 권한을 750으로 지정하도록 요구합니다. 그 결과 소유자 ", { tag: "code", text: "agent-dev" }, "는 수정과 실행을, ", { tag: "code", text: "agent-core" }, " 그룹에 속한 ", { tag: "code", text: "agent-admin" }, "은 읽기와 실행만 할 수 있고, ", { tag: "code", text: "agent-test" }, "는 실행할 수 없습니다. STEP 10에서 ", { tag: "code", text: "agent-admin" }, "의 cron이 이 스크립트를 실행할 수 있는 것도 그룹 권한 덕분입니다. STEP 3에서 개발 계정과 운영 계정을 나눈 결과가 여기에서 드러납니다. 방화벽 상태는 STEP 3에서 ", { tag: "code", text: "agent-admin" }, "에만 허용한 방화벽 상태 조회 명령(", { tag: "code", text: "ufw status" }, ")으로 확인합니다."],
     next: "수집한 값 중에는 Agent가 정상이어도 기준을 넘는 값이 있을 수 있습니다. 장애와 경고를 구분합니다.",
   },
   9: {
@@ -100,8 +109,8 @@ export const screenCopy = {
   10: {
     title: "점검 결과 기록",
     heading: "점검 결과 기록",
-    description: ["화면(콘솔)에 출력된 판정 내용은 따로 저장하지 않으면 터미널을 닫을 때 사라집니다. 서버 상태를 시간에 따라 추적하려면 결과를 파일에 남겨야 하므로, ", { tag: "code", text: "monitor.sh" }, "는 실행할 때마다 ", { tag: "code", text: "/var/log/agent-app/monitor.log" }, "에 시각, Agent PID, CPU, 메모리, 디스크 사용률을 한 줄로 추가합니다. Agent를 찾지 못하면 PID 자리에 ", { tag: "code", text: "N/A" }, "를 씁니다. 이 한 줄은 최종 판정보다 먼저 기록되므로, 경고 문장과 판정 결과(HEALTHY·UNHEALTHY), 종료 코드는 로그에 저장되지 않습니다."],
-    supplement: "다음 두 경우에는 기록이 남지 않습니다. 설정 파일이나 명령 도구에 문제가 있어 점검을 시작하기 전에 중단된 실행, 그리고 점검은 마쳤지만 로그 파일에 쓰지 못한 실행입니다. 따라서 로그에 줄이 없다는 것은 점검이 실행되지 않았다는 뜻일 수도, 기록 단계에 이르지 못했다는 뜻일 수도 있습니다.",
+    description: ["화면(콘솔)에 출력된 판정 내용은 따로 저장하지 않으면 터미널을 닫을 때 사라집니다. 서버 상태를 시간에 따라 추적하려면 결과를 파일에 남겨야 하므로, ", { tag: "code", text: "monitor.sh" }, "는 실행할 때마다 ", { tag: "code", text: "/var/log/agent-app/monitor.log" }, "에 시각, Agent PID, CPU, 메모리, 디스크 사용률을 한 줄로 추가합니다. Agent를 찾지 못하면 PID 자리에 ", { tag: "code", text: "N/A" }, "를 씁니다. 이 한 줄은 최종 판정보다 먼저 기록되므로, 경고 문장과 판정 결과(HEALTHY·UNHEALTHY), 종료 코드는 로그에 저장되지 않습니다. 같은 로그 디렉터리에는 성격이 다른 로그 파일이 두 개 있습니다. ", { tag: "code", text: "agent_app.log" }, "는 제공 Agent가 스스로 남기는 동작 로그이고, ", { tag: "code", text: "monitor.log" }, "는 직접 작성한 ", { tag: "code", text: "monitor.sh" }, "가 남기는 점검 로그입니다. 이 단계에서 다루는 것은 ", { tag: "code", text: "monitor.log" }, "입니다."],
+    supplement: ["다음 두 경우에는 기록이 남지 않습니다. 설정 파일이나 명령 도구에 문제가 있어 점검을 시작하기 전에 중단된 실행, 그리고 점검은 마쳤지만 로그 파일에 쓰지 못한 실행입니다. 따라서 로그에 줄이 없다는 것은 점검이 실행되지 않았다는 뜻일 수도, 기록 단계에 이르지 못했다는 뜻일 수도 있습니다. STEP 10의 cron이 실행하는 대상은 ", { tag: "code", text: "monitor.sh" }, " 스크립트이고, STEP 11의 logrotate가 크기와 개수를 관리하는 대상은 ", { tag: "code", text: "monitor.log" }, "입니다. ", { tag: "code", text: "agent_app.log" }, "는 이번 logrotate 설정의 대상이 아닙니다."],
     next: ["기록은 ", { tag: "code", text: "monitor.sh" }, "가 실행될 때만 생깁니다. 사람이 없어도 ", { tag: "code", text: "monitor.sh" }, "가 실행되도록 자동화합니다."],
   },
   11: {
@@ -121,7 +130,7 @@ export const screenCopy = {
   13: {
     title: "완성된 서버 운영 환경",
     heading: "완성된 서버 운영 환경",
-    description: ["STEP 0의 빈 Linux 서버가 열한 단계를 거쳐 완성되었습니다. 외부 접속은 SSH와 방화벽으로 제한되고, 서버 안에서는 그룹에 따라 접근할 수 있는 디렉터리가 다릅니다(A). Agent는 환경변수로 실행 정보를 받아 동작하고(B), ", { tag: "code", text: "monitor.sh" }, "가 Agent와 서버 상태를 점검해 기록하며(C), cron과 logrotate가 이 과정을 사람 없이 유지합니다(D). 아래 네 항목을 각 단계에서 배운 내용으로 설명해 봅니다."],
+    description: ["STEP 0의 빈 Linux 서버가 열한 단계를 거쳐 완성되었습니다. 외부 접속은 SSH와 방화벽으로 제한되고, 서버 안에서는 그룹에 따라 접근할 수 있는 디렉터리가 다릅니다(A). 제공 Agent는 직접 설정한 환경변수로 실행 정보를 받아 동작하고(B), 직접 작성한 ", { tag: "code", text: "monitor.sh" }, "가 Agent와 서버 상태를 점검해 기록하며(C), 기존 Linux 도구인 cron과 logrotate가 이 과정을 사람 없이 유지합니다(D). 그림의 각 칸 오른쪽에는 그 구성이 직접 설정한 환경인지, 제공 Agent인지, 직접 개발한 프로그램인지, 기존 도구를 활용한 것인지를 표시했습니다. 아래 네 항목을 각 단계에서 배운 내용으로 설명해 봅니다."],
   },
 } as const satisfies Record<number, SceneText>;
 
