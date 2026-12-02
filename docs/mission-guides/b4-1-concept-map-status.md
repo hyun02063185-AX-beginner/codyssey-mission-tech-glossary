@@ -99,7 +99,7 @@ Owner가 C2 원고(`concept-map-c2-draft.json`·화면 원고 v0.1)와 시각 �
 | P4 | D-8 `linux`·`ubuntu` 용어 안내 링크 미배치 | 도움말은 링크를 넣을 수 없음. 용어사전 보강과 함께 후속 |
 | P5 | B4-1에서는 사용자가 직접 확대·이동한 뒤 관계를 고르면 카메라를 옮기지 않는다(기존 지도는 전체 맞춤) | 수동 조작 존중. GPT·Owner 확인 대상 |
 | P6 | 화면 원고 Markdown 재생성 안 함 | 문장 변경 10곳은 이 문서 표와 `promote-data.mjs`에 기록 |
-| P7 | 위 Playwright 실행이 기존 증빙 이미지·지표(`reports/b11-web`·`b3-1-map-first`·`b61-concept-map`·`mission-learning-entry-ux`, 137개)를 작업 트리에서 다시 썼다 | **C3 커밋에 넣지 않았다.** Owner가 `git checkout -- reports/b11-web reports/b3-1-map-first reports/b61-concept-map reports/mission-learning-entry-ux`로 되돌리면 된다(자동 되돌리기는 권한 확인에서 막힘) |
+| P7 | 위 Playwright 실행이 기존 증빙 이미지·지표(`reports/b11-web`·`b3-1-map-first`·`b61-concept-map`·`mission-learning-entry-ux` 137개 내용 변경 + `b3-1-stable-layout` 8개 줄 끝만 변경)를 작업 트리에서 다시 썼다 | **C3 커밋에 넣지 않았다.** Owner가 `git checkout -- reports/b11-web reports/b3-1-map-first reports/b3-1-stable-layout reports/b61-concept-map reports/mission-learning-entry-ux`로 되돌리면 된다(자동 되돌리기는 권한 확인에서 막힘) |
 
 ### START_GATE 판정 (C1, 2026-12-03)
 
