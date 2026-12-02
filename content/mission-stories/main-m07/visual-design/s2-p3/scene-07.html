@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 7 기록 한 줄</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style></style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span>B 실행과 판정</span><span class="now">C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>7</b> / 10 · 기록 한 줄</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>한 번의 점검 결과는 어디에, 어떤 모양으로 남을까?</h1>
+  <p>결과는 세 곳으로 나간다. 사람이 읽는 <b>화면</b>, 파일 끝에 붙는 <b>monitor.log 한 줄</b>, 다른 프로그램이 읽는 <b>종료 코드</b>.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">Agent</span>
+    <span class="seg" role="group" aria-label="Agent 상태">
+      <button data-a="run">실행 중</button><button data-a="stop">종료 후</button>
+    </span>
+    <span class="hint">같은 monitor.sh 한 번 실행의 세 출구</span>
+  </div>
+  <svg viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="monitor.sh 한 번 실행의 결과가 콘솔 여러 줄, monitor.log 한 줄, 종료 코드 세 곳으로 나간다. 로그 한 줄은 시각, PID, CPU, MEM, DISK_USED 칸으로 이루어진다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <rect x="10" y="240" width="240" height="170" rx="14" class="node n-sel"/>
+    <text x="130" y="306" font-size="32" font-weight="800" text-anchor="middle" class="mono">monitor.sh</text>
+    <text x="130" y="348" font-size="26" text-anchor="middle" class="muted">한 번 실행</text>
+    <path d="M250,300 C285,300 280,110 314,110" class="edge" marker-end="url(#ar)"/>
+    <path d="M250,325 H314" class="edge" marker-end="url(#ar)"/>
+    <path d="M250,350 C285,350 280,570 314,570" class="edge" marker-end="url(#ar)"/>
+
+    <!-- ① 콘솔 -->
+    <rect x="320" y="20" width="280" height="180" rx="14" class="node"/>
+    <text x="342" y="70" font-size="30" font-weight="800">① 화면(콘솔)</text>
+    <text x="342" y="112" font-size="26" class="muted">사람이 바로 읽는다</text>
+    <text x="342" y="150" font-size="26" class="faint">따로 저장하지 않으면</text>
+    <text x="342" y="182" font-size="26" class="faint">실행 후 남지 않는다</text>
+    <rect x="630" y="20" width="1160" height="180" rx="14" class="zone-2 frame"/>
+    <g id="con" font-size="26" class="mono"></g>
+
+    <!-- ② monitor.log 한 줄 -->
+    <rect x="320" y="230" width="280" height="250" rx="14" class="node"/>
+    <text x="342" y="280" font-size="30" font-weight="800">② <tspan class="mono" font-size="27">monitor.log</tspan></text>
+    <text x="342" y="322" font-size="26" class="muted">정해진 모양 한 줄</text>
+    <text x="342" y="360" font-size="26" class="faint">파일 끝에</text>
+    <text x="342" y="392" font-size="26" class="faint">덧붙인다</text>
+    <rect x="630" y="230" width="1160" height="250" rx="14" class="node n-sel"/>
+    <text id="log-h" x="652" y="270" font-size="26" class="faint"></text>
+    <text id="logline" x="652" y="324" font-size="26" class="mono" font-weight="700"><tspan id="f-ts"></tspan><tspan id="f-pid" dx="34"></tspan><tspan id="f-res" dx="34"></tspan></text>
+    <g id="brackets"></g>
+    <text id="n1" x="652" y="436" font-size="26" class="muted"></text>
+    <text x="652" y="468" font-size="26" class="faint">자원 점검 전에 멈추거나 쓰기에 실패한 실행은 줄을 남기지 않는다 → 장면 8</text>
+
+    <!-- ③ 종료 코드 -->
+    <rect x="320" y="510" width="280" height="130" rx="14" class="node"/>
+    <text x="342" y="558" font-size="30" font-weight="800">③ 종료 코드</text>
+    <text x="342" y="600" font-size="26" class="muted">프로그램이 읽는다</text>
+    <rect x="630" y="510" width="1160" height="130" rx="14" class="zone-2"/>
+    <g id="ex"><rect x="652" y="535" width="330" height="80" rx="12"/>
+      <text id="ex-t" x="817" y="587" font-size="32" text-anchor="middle" class="mono"></text></g>
+    <text x="1010" y="568" font-size="26" class="muted">cron이나 다른 스크립트가 읽는 숫자 — 뜻은 장면 5</text>
+    <text id="ex-l" x="1010" y="604" font-size="26" class="faint"></text>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>5강 구조도 3</b>(점검 결과 → 콘솔 · monitor.log 한 줄 · 종료 코드) · 6강 구조도 3은 같은 질문이라 통합 · 값 = 실측 S6-A·S6-B(임시 로그) · 운영 로그 형식·권한 = 실측 S8(<span class="mono">agent-admin:agent-core 660</span>) · 줄 없음 예외 = 설정(<span class="mono">monitor.sh</span> 336행)</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=run|stop — 값은 실측 S6-A·S6-B 화면(2026-11-18) 그대로
+  const s = mockState('run'); const run = s === 'run';
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button', 'a', s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const con = run
+    ? [['[OK]', ' PROCESS … pid=[180046 180047]'], ['[OK]', ' PORT tcp/15034 LISTEN on 0.0.0.0 … owner pid=[180047]'], ['[OK]', ' CPU usage=4.2% (threshold 20%)'], ['[INFO]', ' SUMMARY result=HEALTHY exit=0 fail=0 pending=0 warning=0']]
+    : [['[FAIL]', ' PROCESS no process matches pattern …'], ['[FAIL]', ' PORT tcp/15034 not LISTEN'], ['[OK]', ' CPU usage=0.0% (threshold 20%)'], ['[INFO]', ' SUMMARY result=UNHEALTHY exit=1 fail=2 pending=0 warning=0']];
+  con.forEach(([k, rest], i) => {
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', 652); t.setAttribute('y', 62 + i * 38); t.setAttribute('class', 'mono'); t.setAttribute('font-size', 26);
+    const a = document.createElementNS(NS, 'tspan'); a.textContent = k; a.setAttribute('class', k === '[OK]' ? 'k-ok' : k === '[FAIL]' ? 'k-no' : 'faint');
+    const b = document.createElementNS(NS, 'tspan'); b.textContent = rest; b.setAttribute('class', 'muted');
+    t.append(a, b); $('con').appendChild(t);
+  });
+  const c2 = document.createElementNS(NS, 'text'); c2.setAttribute('x', 1768); c2.setAttribute('y', 52); c2.setAttribute('text-anchor', 'end'); c2.setAttribute('font-size', 24); c2.setAttribute('class', 'faint sub'); c2.textContent = (run ? '실측 S6-A' : '실측 S6-B') + ' 화면 발췌'; $('con').appendChild(c2);
+  $('f-ts').textContent = run ? '[2026-11-18 16:20:45]' : '[2026-11-18 16:25:33]';
+  $('f-pid').textContent = run ? 'PID:180047' : 'PID:N/A';
+  $('f-res').textContent = run ? 'CPU:4.2% MEM:4.0% DISK_USED:0.2%' : 'CPU:0.0% MEM:3.3% DISK_USED:0.2%';
+  $('f-pid').setAttribute('class', run ? 'k-sel' : 'k-no');
+  $('log-h').textContent = (run ? '실측 S6-A' : '실측 S6-B') + ' — 시험이라 임시 로그 파일에 쓴 줄 · 운영 파일과 같은 형식';
+  // 칸 묶음 괄호: 글자 폭을 재서 그린다
+  const bx = (id, label, extra) => {
+    const r = $(id).getBBox();
+    const g = $('brackets');
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M${r.x + 2},338 V350 H${r.x + r.width - 2} V338`); p.setAttribute('class', 'edge thin');
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', r.x + 4); t.setAttribute('y', 388); t.setAttribute('font-size', 26);
+    t.textContent = label; t.setAttribute('class', extra || 'muted');
+    g.append(p, t);
+  };
+  bx('f-ts', '시각');
+  bx('f-pid', run ? '← 장면 5' : 'Agent 없음', run ? 'k-sel' : 'k-no');
+  bx('f-res', '← 장면 6의 측정값');
+  $('n1').textContent = run ? 'PID 칸에는 확인된 Agent의 번호가 들어간다' : 'Agent가 없으면 번호를 지어내지 않고 N/A — 그래도 CPU·MEM·DISK는 기록된다';
+  $('ex').querySelector('rect').setAttribute('class', run ? 'res-ok' : 'res-no');
+  $('ex-t').textContent = run ? 'MONITOR_EXIT=0' : 'MONITOR_EXIT=1';
+  $('ex-t').setAttribute('class', 'mono ' + (run ? 'res-ok-t' : 'res-no-t'));
+  $('ex-l').textContent = run ? '실측 S6-A — HEALTHY' : '실측 S6-B — UNHEALTHY';
+
+</script>
+</body>
+</html>

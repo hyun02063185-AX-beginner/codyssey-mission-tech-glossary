@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4-P2 시안 · 장면 6 · STEP 5 환경변수와 실행 환경 설정</title>
+<link rel="stylesheet" href="../s2-p3/mockup.css">
+<link rel="stylesheet" href="s4.css">
+<script src="../s2-p3/mockup.js"></script>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 환경 구축</span><span class="now">B 실행</span><span>C 모니터링 개발</span><span>D 자동화</span></span>
+  <span class="scene-name"><span class="step">STEP 5</span> · 환경변수와 실행 환경 설정 <span class="of">· 장면 6 / 13</span></span>
+  <span class="spacer"></span>
+  <button class="nav">← STEP 4</button>
+  <button class="nav">STEP 6 →</button>
+</nav>
+
+<section class="qa">
+  <h1>프로그램을 고치지 않고, 이 서버의 사정을 어떻게 알려 줄까?</h1>
+  <p class="bridge"><span class="from">STEP 2~4에서</span><b>15034번 길</b>, <b>계정과 모임</b>, <b>폴더 세 곳</b>이 준비되었다. 그런데 Agent 실행 파일 안에는 이 서버의 폴더와 포트가 적혀 있지 않다.</p>
+  <p class="core">설정 파일 하나에 <b>환경변수 5개</b>를 적어 앞에서 만든 곳을 가리킨다. Agent와 <code>monitor.sh</code>는 실행할 때 이 파일을 <b>직접 읽어 들인다</b>.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="hint">정적 관계도 — 값이 틀렸을 때의 결과는 다음 장면(STEP 6)의 출발 점검에서 본다</span>
+  </div>
+
+  <svg viewBox="0 0 1800 600" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="설정 파일 /etc/default/agent-app의 환경변수 5개가 앞 STEP에서 만든 폴더와 포트를 가리키고, Agent와 monitor.sh가 실행할 때 이 파일을 읽는다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head"/>
+      </marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/>
+      </marker>
+    </defs>
+
+    <!-- 이어받은 것 -->
+    <text x="40" y="38" font-size="26" font-weight="700" class="faint">이어받은 것</text>
+    <g class="carry" font-size="26">
+      <rect x="196" y="10" width="360" height="42" rx="8"/><text x="212" y="40"><tspan class="tick">✓</tspan> STEP 2 · 15034 길 열림</text>
+      <rect x="568" y="10" width="330" height="42" rx="8"/><text x="584" y="40"><tspan class="tick">✓</tspan> STEP 3 · 계정 · 모임</text>
+      <rect x="910" y="10" width="420" height="42" rx="8"/><text x="926" y="40"><tspan class="tick">✓</tspan> STEP 4 · 폴더 3곳과 권한</text>
+    </g>
+
+    <!-- 읽어 가는 쪽 -->
+    <text x="40" y="104" font-size="26" font-weight="800" class="faint">읽어 가는 쪽</text>
+    <rect x="40" y="118" width="400" height="150" rx="12" class="node"/>
+    <text x="62" y="160" font-size="30" font-weight="800">제공 Agent</text>
+    <text x="62" y="200" font-size="26"><tspan class="k-sel">공식</tspan> 고치지 않고 실행</text>
+    <text x="62" y="240" font-size="26" class="muted">서버의 폴더·포트를 모른다</text>
+    <g class="later">
+      <rect x="40" y="300" width="400" height="104" rx="12"/>
+      <text x="62" y="342" font-size="30" font-weight="800" class="mono">monitor.sh</text>
+      <text x="62" y="382" font-size="26" class="tag">STEP 7 · cron 실행 STEP 10</text>
+    </g>
+    <path d="M520,192 H446" class="edge e-sel" marker-end="url(#ars)"/>
+    <path d="M520,352 H446" class="edge dash" marker-end="url(#ar)"/>
+
+    <!-- 설정 파일 (이번 STEP) -->
+    <rect x="520" y="76" width="600" height="414" rx="14" class="zone-3 n-sel"/>
+    <text x="544" y="116" font-size="28" font-weight="800" class="mono">/etc/default/agent-app</text>
+    <text x="544" y="150" font-size="26" class="muted">설정 파일 1개 · 설계 · 설정 S4</text>
+    <g font-size="28" class="mono">
+      <rect x="544" y="166" width="552" height="54" rx="8" class="node"/><text class="mono" x="564" y="203">AGENT_HOME</text>
+      <rect x="544" y="230" width="552" height="54" rx="8" class="node"/><text class="mono" x="564" y="267">AGENT_PORT</text>
+      <rect x="544" y="294" width="552" height="54" rx="8" class="node"/><text class="mono" x="564" y="331">AGENT_UPLOAD_DIR</text>
+      <rect x="544" y="358" width="552" height="54" rx="8" class="node"/><text class="mono" x="564" y="395">AGENT_KEY_PATH</text>
+      <rect x="544" y="422" width="552" height="54" rx="8" class="node"/><text class="mono" x="564" y="459">AGENT_LOG_DIR</text>
+    </g>
+    <text x="1096" y="116" font-size="26" text-anchor="end" class="k-sel">공식 5개</text>
+
+    <!-- 가리키는 곳: 앞 STEP에서 만든 것 -->
+    <g class="edge">
+      <path d="M1096,193 H1206"/><path d="M1096,257 H1206"/><path d="M1096,321 H1206"/>
+      <path d="M1096,385 H1206"/><path d="M1096,449 H1206"/>
+    </g>
+    <g class="arrow-head">
+      <path d="M1200,186 L1212,193 L1200,200 z"/><path d="M1200,250 L1212,257 L1200,264 z"/><path d="M1200,314 L1212,321 L1200,328 z"/>
+      <path d="M1200,378 L1212,385 L1200,392 z"/><path d="M1200,442 L1212,449 L1200,456 z"/>
+    </g>
+    <text x="1220" y="104" font-size="26" font-weight="800" class="faint">가리키는 곳 — 이미 만들어 둔 것</text>
+    <g class="carry" font-size="27">
+      <rect x="1220" y="166" width="540" height="54" rx="8"/><text x="1238" y="203"><tspan class="tick">✓</tspan> <tspan class="mono">/opt/agent-app</tspan> 집 · STEP 4</text>
+      <rect x="1220" y="230" width="540" height="54" rx="8"/><text x="1238" y="267"><tspan class="tick">✓</tspan> <tspan class="mono">15034</tspan> 길 · STEP 2</text>
+      <rect x="1220" y="294" width="540" height="54" rx="8"/><text x="1238" y="331"><tspan class="tick">✓</tspan> <tspan class="mono">upload_files</tspan> · STEP 4</text>
+      <rect x="1220" y="358" width="540" height="54" rx="8"/><text x="1238" y="395"><tspan class="tick">✓</tspan> <tspan class="mono">api_keys</tspan> 폴더 · STEP 4</text>
+      <rect x="1220" y="422" width="540" height="54" rx="8"/><text x="1238" y="459"><tspan class="tick">✓</tspan> <tspan class="mono">/var/log/agent-app</tspan> · STEP 4</text>
+    </g>
+
+    <!-- 키 경로 차이 -->
+    <rect x="520" y="502" width="1240" height="44" rx="8" class="res-pe"/>
+    <text x="540" y="533" font-size="26"><tspan class="res-pe-t">KEY_PATH</tspan> 과제 설명은 파일 경로 · 실제 Agent는 폴더 경로를 요구 → STEP 6에서 확인 · 회귀 기록</text>
+
+    <!-- 직접 읽는 이유 -->
+    <text x="40" y="586" font-size="26" class="muted">이 값은 로그인할 때 저절로 생기지 않는다 — 실행할 때 파일을 직접 읽는다(설계) → STEP 10에서 이 선택이 다시 쓰인다</text>
+  </svg>
+</section>
+
+<div class="nextline">
+  <span class="to">다음 · STEP 6</span>
+  <p>지도는 만들었지만 맞는지는 아직 모른다. <b>Agent를 실제로 실행해</b> 이 값들을 스스로 확인하게 한다.</p>
+  <span class="spacer"></span>
+  <button class="nav">STEP 6 Agent 실행 →</button>
+</div>
+
+<footer class="source">
+  <span>출처 · <b>4강 §1~§7</b>(구조도 1 환경변수 전달) · 변수 5개 = 공식 · 값 = 설정 S4 · <code>/opt/agent-app</code>(공식 예시는 <code>/home/agent-admin/agent-app</code>) = 설계 · 키 경로 차이 = 회귀 기록(최종 내역서 §3) · 기존 장면 4의 환경변수 영역을 관계도로</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S4-P2 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+</body>
+</html>

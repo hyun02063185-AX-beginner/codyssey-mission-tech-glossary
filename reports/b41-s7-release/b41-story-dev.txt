@@ -1,0 +1,4 @@
+# playwright/b41-story.spec.ts + mission-learning-entry.spec.ts (개발 서버, PLAYWRIGHT_CHANNEL=chrome)
+1차: 49 passed · 1 failed (1.7m) — 실패는 mission-learning-entry 추천 수 기대 6 / 실제 7 (Codex가 5→6으로만 고침; main 실제 6 + B4-1 = 7)
+기대값 7로 수정 후 해당 테스트 단독 재실행: 1 passed (2.9s)
+→ b41-story.spec.ts 49건(13장면 동작·6뷰포트×Dark/Light·공개 경로 3) 모두 통과

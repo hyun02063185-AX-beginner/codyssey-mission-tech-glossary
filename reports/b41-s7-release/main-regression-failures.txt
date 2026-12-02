@@ -1,0 +1,67 @@
+playwright/b31-content-final-qa.spec.ts:9:3 › 1000px forest: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1000px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1000px paper: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1000px signal: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1280px forest: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1280px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1280px paper: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 1280px signal: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 390px forest: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 390px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 390px paper: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-content-final-qa.spec.ts:9:3 › 390px signal: reviewed B3-1 text, descriptions and original SVG proportions
+playwright/b31-dark-navigation.spec.ts:7:109 › 1000 dark: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 1000 light: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 1280 dark: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 1280 light: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal
+playwright/b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal
+playwright/b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice
+playwright/b31-story-map.spec.ts:124:3 › 1000px forest dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px forest light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px indigo dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px indigo light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px paper dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px paper light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px signal dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1000px signal light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px forest dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px indigo dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px indigo light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px paper dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px paper light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px signal dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 1280px signal light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px forest dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px forest light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px indigo dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px indigo light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px paper dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px paper light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px signal dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 360px signal light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px forest dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px forest light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px indigo dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px indigo light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px paper dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px paper light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px signal dark: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:124:3 › 390px signal light: readable responsive scenes and lecture enlargement
+playwright/b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers
+playwright/mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs
+playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns
+playwright/mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns

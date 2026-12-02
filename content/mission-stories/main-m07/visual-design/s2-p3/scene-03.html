@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 3 열 수 있는 폴더</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  svg text.tag-in { fill: var(--sel); }
+  svg text.tag-out { fill: var(--accent); }
+</style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 안전한 바탕</span><span>B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>3</b> / 10 · 열 수 있는 폴더</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>같은 서버에 들어온 세 계정은 왜 열 수 있는 폴더가 다를까?</h1>
+  <p>세 폴더는 권한 숫자가 똑같이 <b>2770</b>이다. 그런데도 결과가 갈리는 것은 계정이 그 폴더의 <b>소유 그룹</b>에 속하느냐가 다르기 때문이다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">계정 선택</span>
+    <span class="seg" role="group" aria-label="계정 선택">
+      <button aria-pressed="false" data-a="admin" class="mono">agent-admin</button>
+      <button aria-pressed="false" data-a="dev" class="mono">agent-dev</button>
+      <button aria-pressed="false" data-a="test" class="mono">agent-test</button>
+    </span>
+  </div>
+
+  <svg viewBox="0 0 1800 680" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="세 계정의 그룹 소속, 세 폴더의 소유 그룹과 권한 2770, 계정별로 시험한 읽기·쓰기 결과를 잇는 관계도">
+    <!-- 열 머리 -->
+    <g font-size="26" font-weight="800" class="faint">
+      <text x="40" y="32">계정</text>
+      <text x="700" y="32">그룹</text>
+      <text x="1340" y="32">폴더 <tspan font-weight="600">— 세 폴더 모두 권한 <tspan class="mono">2770</tspan></tspan></text>
+    </g>
+    <g font-size="26" class="faint" text-anchor="middle">
+      <text x="570" y="32">소속</text>
+      <text x="1220" y="32">소유 그룹</text>
+    </g>
+
+    <!-- 소속 선: 계정 → 그룹 (실측 S3-A) -->
+    <path id="m-admin-common" d="M440,135 C570,135 570,190 700,190" class="edge"/>
+    <path id="m-admin-core"   d="M440,135 C580,135 560,480 700,480" class="edge"/>
+    <path id="m-dev-common"   d="M440,345 C580,345 560,200 700,200" class="edge"/>
+    <path id="m-dev-core"     d="M440,345 C570,345 570,470 700,470" class="edge"/>
+    <path id="m-test-common"  d="M440,555 C590,555 550,210 700,210" class="edge"/>
+
+    <!-- 소유 그룹 선: 그룹 → 폴더 (실측 S3-B1) -->
+    <path id="o-common-upload" d="M1100,200 C1220,200 1220,130 1340,130" class="edge"/>
+    <path id="o-core-api"      d="M1100,470 C1220,470 1220,350 1340,350" class="edge"/>
+    <path id="o-core-log"      d="M1100,490 C1220,490 1220,570 1340,570" class="edge"/>
+
+    <!-- 계정 -->
+    <g id="a-admin"><rect x="40" y="70" width="400" height="130" rx="14" class="node"/>
+      <text x="66" y="124" font-size="36" font-weight="800" class="mono">agent-admin</text>
+      <text x="66" y="168" font-size="26" class="muted">운영 계정</text></g>
+    <g id="a-dev"><rect x="40" y="280" width="400" height="130" rx="14" class="node"/>
+      <text x="66" y="334" font-size="36" font-weight="800" class="mono">agent-dev</text>
+      <text x="66" y="378" font-size="26" class="muted">개발 계정</text></g>
+    <g id="a-test"><rect x="40" y="490" width="400" height="130" rx="14" class="node"/>
+      <text x="66" y="544" font-size="36" font-weight="800" class="mono">agent-test</text>
+      <text x="66" y="588" font-size="26" class="muted">제한 계정 (검증용)</text></g>
+
+    <!-- 그룹 -->
+    <g id="g-common"><rect x="700" y="120" width="400" height="160" rx="14" class="node"/>
+      <text x="726" y="178" font-size="36" font-weight="800" class="mono">agent-common</text>
+      <text x="726" y="222" font-size="26" class="muted">구성원 admin · dev · test</text>
+      <text id="g-common-tag" x="726" y="262" font-size="26" font-weight="700"></text></g>
+    <g id="g-core"><rect x="700" y="400" width="400" height="160" rx="14" class="node"/>
+      <text x="726" y="458" font-size="36" font-weight="800" class="mono">agent-core</text>
+      <text x="726" y="502" font-size="26" class="muted">구성원 admin · dev</text>
+      <text id="g-core-tag" x="726" y="542" font-size="26" font-weight="700"></text></g>
+    <text id="deny-why" x="700" y="606" font-size="26" class="muted">agent-test는 구성원도 아니고 ACL 항목도<tspan x="700" dy="34">없어 ‘그 외 사용자’ 권한 <tspan class="mono">---</tspan> 이 적용</tspan></text>
+
+    <!-- 폴더: 소유 그룹 · 권한 + 결과 표시 -->
+    <g id="f-upload"><rect x="1340" y="40" width="420" height="180" rx="14" class="node"/>
+      <text x="1364" y="92" font-size="34" font-weight="800" class="mono">upload_files</text>
+      <text x="1364" y="132" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-common</tspan></text>
+      <rect id="r-upload" x="1364" y="150" width="372" height="54" rx="10"/>
+      <text id="t-upload" x="1550" y="187" font-size="28" text-anchor="middle"></text></g>
+    <g id="f-api"><rect x="1340" y="260" width="420" height="180" rx="14" class="node"/>
+      <text x="1364" y="312" font-size="34" font-weight="800" class="mono">api_keys</text>
+      <text x="1364" y="352" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan></text>
+      <rect id="r-api" x="1364" y="370" width="372" height="54" rx="10"/>
+      <text id="t-api" x="1550" y="407" font-size="28" text-anchor="middle"></text></g>
+    <g id="f-log"><rect x="1340" y="480" width="420" height="180" rx="14" class="node"/>
+      <text x="1364" y="532" font-size="32" font-weight="800" class="mono">/var/log/agent-app</text>
+      <text x="1364" y="572" font-size="26" class="muted">소유 그룹 <tspan class="mono">agent-core</tspan></text>
+      <rect id="r-log" x="1364" y="590" width="372" height="54" rx="10"/>
+      <text id="t-log" x="1550" y="627" font-size="28" text-anchor="middle"></text></g>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>3강 §3-2 그림</b>(Ubuntu → 그룹 → 계정) + §10 폴더 표 · 그룹 소속 = 실측 S3-A · 소유 그룹·권한 = 실측 S3-B1 · 읽기·쓰기 결과 = 회귀 기록(2026-11-14 RW matrix)</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=admin|dev|test
+  const member = { admin: ['common', 'core'], dev: ['common', 'core'], test: ['common'] };
+  const owner = { upload: 'common', api: 'core', log: 'core' };
+  // 결과 값은 회귀 기록 RW matrix (B4 docs/evidence/task22-closeout-regression.txt 55~64행)
+  const rw = { admin: { upload: 1, api: 1, log: 1 }, dev: { upload: 1, api: 1, log: 1 }, test: { upload: 1, api: 0, log: 0 } };
+  const a = mockState('test');
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button', 'a', a);
+  // r2: 선택하지 않은 계정·그룹은 흐리게(opacity) 하지 않고 면·글자색만 가라앉힌다(.quiet) — 읽을 수 있어야 비교가 된다
+  for (const k of Object.keys(member)) {
+    $('a-' + k).classList.toggle('quiet', k !== a);
+    if (k === a) $('a-' + k).querySelector('rect').classList.add('n-sel');
+    for (const g of member[k]) $('m-' + k + '-' + g).setAttribute('class', k === a ? 'edge e-sel' : 'edge thin');
+  }
+  for (const g of ['common', 'core']) {
+    const isMember = member[a].includes(g);
+    $('g-' + g).classList.toggle('quiet', !isMember);
+    const tag = $('g-' + g + '-tag');
+    tag.textContent = isMember ? '✓ 선택한 계정이 구성원' : '✕ 선택한 계정은 구성원 아님';
+    tag.setAttribute('class', isMember ? 'tag-in' : 'tag-out');
+  }
+  let denied = false;
+  for (const f of Object.keys(owner)) {
+    const ok = rw[a][f] === 1;
+    denied ||= !ok;
+    $('o-' + owner[f] + '-' + f).setAttribute('class', ok ? 'edge e-ok' : 'edge e-off');
+    $('r-' + f).setAttribute('class', ok ? 'res-ok' : 'res-no');
+    const t = $('t-' + f);
+    t.textContent = ok ? '✓ 읽기 · 쓰기' : '✕ 거부';
+    t.setAttribute('class', ok ? 'res-ok-t' : 'res-no-t');
+  }
+  $('deny-why').classList.toggle('hidden', !denied);
+</script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 2 들어오는 길</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style></style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 안전한 바탕</span><span>B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>2</b> / 10 · 들어오는 길</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>밖에서 이 서버로 들어오는 길은 어디까지 열려 있을까?</h1>
+  <p>방화벽이 허용했다고 해서 누군가 기다리고 있는 것은 아니다. <b>Agent를 끄면 15034번은 방화벽을 통과해도 받아 줄 프로그램이 없다.</b></p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">포트</span>
+    <span class="seg" role="group" aria-label="연결할 포트">
+      <button class="mono" data-p="20022">20022</button><button class="mono" data-p="15034">15034</button><button class="mono" data-p="15035">15035</button><button class="mono" data-p="22">22</button>
+    </span>
+    <span class="label">Agent</span>
+    <span class="seg" role="group" aria-label="Agent 상태" id="agent-seg">
+      <button data-a="run">실행 중</button><button data-a="stop">중지</button>
+    </span>
+    <span class="hint" id="agent-hint">15034에서만 결과가 바뀐다</span>
+  </div>
+  <svg viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="Mac에서 서버 포트로 연결할 때 방화벽 UFW 허용, LISTEN 프로그램, TCP 연결, SSH 배너 단계를 차례로 지나는 관문 흐름">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <!-- Mac -->
+    <rect x="10" y="40" width="230" height="380" rx="14" class="node"/>
+    <text x="32" y="88" font-size="30" font-weight="800">교육장 Mac</text>
+    <text x="32" y="128" font-size="26" class="muted"><tspan class="mono">nc -z</tspan> 연결 시험</text>
+    <text x="32" y="250" font-size="26" class="faint">접속 대상 포트</text>
+    <text id="mac-port" x="32" y="304" font-size="46" font-weight="800" class="mono t-sel"></text>
+    <path id="e0" d="M240,96 H284" class="edge" marker-end="url(#ar)"/>
+
+    <!-- 관문 ① -->
+    <rect id="g1" x="290" y="40" width="380" height="380" rx="14" class="node"/>
+    <text x="312" y="88" font-size="30" font-weight="800">관문 ① 방화벽 UFW</text>
+    <text x="312" y="128" font-size="26" class="muted">이 포트로 들어와도 되나?</text>
+    <g id="u0"><rect x="306" y="168" width="348" height="64" rx="10" class="zone"/>
+      <text x="324" y="210" font-size="28" class="mono">20022/tcp</text>
+      <text x="636" y="210" font-size="26" text-anchor="end" class="k-ok">ALLOW</text></g>
+    <g id="u1"><rect x="306" y="246" width="348" height="64" rx="10" class="zone"/>
+      <text x="324" y="288" font-size="28" class="mono">15034/tcp</text>
+      <text x="636" y="288" font-size="26" text-anchor="end" class="k-ok">ALLOW</text></g>
+    <g id="u2"><rect x="306" y="324" width="348" height="64" rx="10" class="zone"/>
+      <text x="324" y="366" font-size="28" class="">그 외 포트</text>
+      <text x="636" y="366" font-size="26" text-anchor="end" class="k-no">기본 차단</text></g>
+    <text x="312" y="412" font-size="24" class="faint sub">실측 S2 · <tspan class="mono">ufw status</tspan></text>
+    <path id="e1" d="M670,96 H704" class="edge" marker-end="url(#ar)"/>
+
+    <!-- 관문 ② -->
+    <rect id="g2" x="710" y="40" width="380" height="380" rx="14" class="node"/>
+    <text x="732" y="88" font-size="30" font-weight="800">관문 ② LISTEN</text>
+    <text x="732" y="128" font-size="26" class="muted">그 포트에서 누가 기다리나?</text>
+    <g id="l0"><rect x="726" y="168" width="348" height="64" rx="10" class="zone"/>
+      <text x="744" y="210" font-size="28" class="mono">20022</text>
+      <text x="1056" y="210" font-size="26" text-anchor="end" class="mono">sshd</text></g>
+    <g id="l1"><rect x="726" y="246" width="348" height="64" rx="10" class="zone"/>
+      <text x="744" y="288" font-size="28" class="mono">15034</text>
+      <text x="1056" y="288" font-size="26" text-anchor="end" class="mono">Agent</text></g>
+    <g id="l2"><rect x="726" y="324" width="348" height="64" rx="10" class="zone"/>
+      <text x="744" y="366" font-size="28" class="">그 외 포트</text>
+      <text x="1056" y="366" font-size="26" text-anchor="end" class="faint">보지 않음</text></g>
+    <text x="732" y="412" font-size="24" class="faint sub">실측 S1·S5-B · <tspan class="mono">ss -tlnp</tspan></text>
+    <path id="e2" d="M1090,96 H1124" class="edge" marker-end="url(#ar)"/>
+
+    <!-- TCP 연결 결과 -->
+    <rect x="1130" y="40" width="270" height="380" rx="14" class="node"/>
+    <text x="1152" y="88" font-size="30" font-weight="800">TCP 연결</text>
+    <text x="1152" y="128" font-size="26" class="muted">Mac에서 본 결과</text>
+    <g id="tcp"><rect x="1146" y="168" width="238" height="120" rx="12"/>
+      <text id="tcp-t" x="1265" y="220" font-size="30" text-anchor="middle"></text>
+      <text id="tcp-l" x="1265" y="262" font-size="26" text-anchor="middle" class="muted"></text></g>
+    <text id="tcp-n1" x="1152" y="330" font-size="24" class="faint sub"></text>
+    <text id="tcp-n2" x="1152" y="362" font-size="24" class="faint sub"></text>
+    <path id="e3" d="M1400,96 H1434" class="edge" marker-end="url(#ar)"/>
+
+    <!-- SSH 다음 단계 -->
+    <g id="ssh">
+    <rect x="1440" y="40" width="350" height="380" rx="14" class="node"/>
+    <text x="1462" y="88" font-size="30" font-weight="800">SSH 다음 단계</text>
+    <text id="ssh-sub" x="1462" y="128" font-size="26" class="muted"></text>
+    <g id="s0"><rect x="1456" y="168" width="318" height="76" rx="10" class="zone"/>
+      <text x="1474" y="200" font-size="26">배너 응답</text>
+      <text id="s0-v" x="1756" y="200" font-size="26" text-anchor="end"></text>
+      <text id="s0-b" x="1474" y="232" font-size="26" class="mono muted"></text></g>
+    <g class="aside"><rect x="1456" y="256" width="318" height="64" rx="10" class="zone" stroke-dasharray="8 6" style="stroke:var(--frame);stroke-width:2"/>
+      <text x="1474" y="297" font-size="26">사용자 인증</text>
+      <text x="1756" y="297" font-size="26" text-anchor="end">시험 안 함</text></g>
+    <g class="aside"><rect x="1456" y="332" width="318" height="64" rx="10" class="zone" stroke-dasharray="8 6" style="stroke:var(--frame);stroke-width:2"/>
+      <text x="1474" y="373" font-size="26">로그인 세션</text>
+      <text x="1756" y="373" font-size="26" text-anchor="end">시험 안 함</text></g>
+    </g>
+
+    <!-- 결과 문장 -->
+    <rect x="10" y="460" width="1780" height="180" rx="14" class="zone"/>
+    <text x="40" y="512" font-size="26" font-weight="700" class="faint">이 포트의 결과</text>
+    <text id="res-1" x="40" y="566" font-size="32" font-weight="800"></text>
+    <text id="res-2" x="40" y="612" font-size="26" class="muted"></text>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>2강 §3-1 판단 흐름</b>(UFW 허용? → LISTEN?) + <b>2강 "세 가지 성공"</b>(TCP → 배너 → 인증, 인증은 점선) · 4강 구조도 3은 같은 질문이라 통합 · 규칙 = 실측 S2 · LISTEN = 실측 S1·S5-B</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=20022 | 15034-run | 15034-stop | 15035 | 22
+  // 값: 20022 = 실측 S1·S2(연결·배너) / 15034 = 회귀 기록(실행 중 열림, 중지 시 refused) / 15035·22 = 실측 S2(연결 실패, 원인 미표시)
+  const st = mockState('15034-stop');
+  const [port, agentState] = st.split('-');
+  const agent = agentState || 'run';
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button[data-p]', 'p', port);
+  mockPress('#agent-seg button', 'a', port === '15034' ? agent : '');
+  $('agent-seg').style.opacity = port === '15034' ? '1' : '.55';
+  $('mac-port').textContent = '→ ' + port;
+  const allowed = port === '20022' || port === '15034';
+  const listener = port === '20022' ? 'sshd' : (port === '15034' && agent === 'run') ? 'Agent' : null;
+  const tcp = listener ? 'ok' : (port === '15034' ? 'refused' : 'failed');
+  const pick = (prefix, idx, cls) => {
+    for (let i = 0; i < 3; i++) {
+      const g = $(prefix + i); const r = g.querySelector('rect');
+      r.setAttribute('class', i === idx ? 'zone ' + cls : 'zone');
+      g.classList.toggle('quiet', i !== idx);
+    }
+  };
+  const row = port === '20022' ? 0 : port === '15034' ? 1 : 2;
+  pick('u', row, 'n-sel');
+  // 관문 ②는 관문 ①을 지난 경우에만 본다
+  if (allowed) {
+    pick('l', row, 'n-sel');
+    if (port === '15034') { const t = $('l1').querySelectorAll('text')[1]; t.textContent = agent === 'run' ? 'Agent' : '없음 (Agent 꺼짐)'; t.setAttribute('class', agent === 'run' ? 'mono' : 'k-no'); }
+  } else { for (let i = 0; i < 3; i++) $('l' + i).classList.add('quiet'); $('g2').setAttribute('class', 'node quiet'); }
+  // 경로 선: 지나간 구간은 선택색, 멈춘 뒤는 점선
+  const reach = !allowed ? 1 : !listener ? 2 : port === '20022' ? 4 : 3;
+  ['e0', 'e1', 'e2', 'e3'].forEach((id, i) => {
+    const on = i < reach;
+    $(id).setAttribute('class', on ? 'edge e-sel' : 'edge e-off');
+    $(id).setAttribute('marker-end', on ? 'url(#ars)' : 'url(#ar)');
+  });
+  if (!allowed) $('g1').setAttribute('class', 'node');
+  const tcpText = { ok: '✓ 연결됨', refused: '✕ 연결 거부', failed: '✕ 연결 실패' }[tcp];
+  $('tcp').querySelector('rect').setAttribute('class', tcp === 'ok' ? 'res-ok' : 'res-no');
+  $('tcp-t').textContent = tcpText; $('tcp-t').setAttribute('class', tcp === 'ok' ? 'res-ok-t' : 'res-no-t');
+  $('tcp-l').textContent = port === '20022' ? '실측 S1·S2' : port === '15034' ? '회귀 기록' : '실측 S2';
+  if (port === '15035' || port === '22') { $('tcp-n1').textContent = '실패 원인(시간 초과·거부)은'; $('tcp-n2').textContent = '제출 화면에 없다'; }
+  if (port === '15034' && agent === 'stop') { $('tcp-n1').textContent = '방화벽은 통과했지만'; $('tcp-n2').textContent = '받을 프로그램이 없다'; }
+  // SSH 단계: 20022에서만
+  if (port === '20022') {
+    $('ssh-sub').textContent = '20022 = SSH 서버';
+    $('s0').querySelector('rect').setAttribute('class', 'res-ok');
+    $('s0-v').textContent = '✓ 받음'; $('s0-v').setAttribute('class', 'res-ok-t');
+    $('s0-b').textContent = 'OpenSSH_9.6p1';
+  } else {
+    $('ssh').classList.add('quiet');
+    $('ssh-sub').textContent = port === '15034' ? '15034는 SSH가 아니다' : '연결 전에 멈춤';
+    $('s0-v').textContent = '—';
+  }
+  const res = {
+    '20022': ['두 관문을 지나 SSH 서버가 배너로 대답했다 — 로그인 성공은 아니다', '연결·배너 = 실측 S1·S2 · 사용자 인증과 로그인은 이번 미션에서 시험하지 않음 · Root 원격 로그인 차단은 설정 S1'],
+    '15034-run': ['두 관문을 지나 Agent에 연결됐다', '회귀 기록(2026-11-14) · 제출 화면(S2)의 연결 시험 대상은 아니었다'],
+    '15034-stop': ['방화벽은 통과했지만, 기다리는 프로그램이 없어 연결이 거부됐다', '회귀 기록(2026-11-14) · 방화벽 허용 ≠ 프로그램이 기다리는 중'],
+    '15035': ['허용 목록에 없는 포트 — 연결 실패', '연결 실패·허용 목록 = 실측 S2 · 방화벽에서 막혔다는 판단은 해석(회귀 기록은 시간 초과)'],
+    '22': ['허용 목록에 없는 포트 — 연결 실패. SSH는 22가 아니라 20022에서 기다린다', '연결 실패·허용 목록 = 실측 S2 · sshd 20022 = 실측 S1 · 방화벽 차단 판단은 해석'],
+  }[port === '15034' ? '15034-' + agent : port];
+  $('res-1').textContent = res[0]; $('res-2').textContent = res[1];
+  $('res-1').setAttribute('class', tcp === 'ok' ? 'res-ok-t' : 'res-no-t');
+
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 1 서버의 위치</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style>
+  /* 상태: ?state=A|B|C → 해당 구역만 밝게 (You Are Here 바탕) */
+  body[data-zone="A"] .z-B, body[data-zone="A"] .z-C,
+  body[data-zone="B"] .z-A, body[data-zone="B"] .z-C,
+  body[data-zone="C"] .z-A, body[data-zone="C"] .z-B,
+  body[data-zone="A"] .z-BC { opacity: .3; }
+  body[data-zone="A"] .zf-A, body[data-zone="B"] .zf-B, body[data-zone="C"] .zf-C { stroke: var(--sel); stroke-width: 4; }
+  .runs { fill: var(--sel); font-weight: 700; }
+</style>
+</head>
+<body data-zone="all">
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 안전한 바탕</span><span>B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>1</b> / 10 · 서버의 위치</span>
+  <span class="spacer"></span>
+  <button class="nav">← 인트로</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>이번 미션의 서버는 어디에 있고, 무엇으로 이루어져 있을까?</h1>
+  <p>키보드를 치는 곳은 <b>교육장 Mac</b>이지만, 서버는 OrbStack이 켜 준 <b>Ubuntu 컴퓨터 b4-lab</b>이다. <code>orb -m b4-lab</code> 뒤에 쓴 명령은 Ubuntu 안에서 실행된다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">보기</span>
+    <span class="seg" role="group" aria-label="구역 보기">
+      <button aria-pressed="true" data-z="all">전체</button>
+      <button aria-pressed="false" data-z="A">A 안전한 바탕</button>
+      <button aria-pressed="false" data-z="B">B 실행과 판정</button>
+      <button aria-pressed="false" data-z="C">C 사람 없이 계속</button>
+    </span>
+    <button class="action">▶ 명령 전달 보기</button>
+  </div>
+
+  <svg viewBox="0 0 1800 680" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="교육장 Mac의 터미널과 OrbStack이 Ubuntu b4-lab에 명령을 전달하고, Ubuntu 안에 세 구역의 장치가 있는 구조도">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head"/>
+      </marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/>
+      </marker>
+    </defs>
+
+    <!-- 교육장 Mac -->
+    <rect x="40" y="6" width="1090" height="136" rx="16" class="zone frame"/>
+    <text x="66" y="38" font-size="26" font-weight="700" class="faint">교육장 Mac · macOS</text>
+    <rect x="80" y="52" width="350" height="80" rx="12" class="node"/>
+    <text x="104" y="88" font-size="32" font-weight="800">터미널 · Zsh</text>
+    <text x="104" y="121" font-size="24" class="muted sub">명령을 입력하는 곳</text>
+    <path d="M430,92 H540" class="edge" marker-end="url(#ar)"/>
+    <rect x="545" y="52" width="560" height="80" rx="12" class="node"/>
+    <text x="569" y="88" font-size="32" font-weight="800">OrbStack</text>
+    <text x="569" y="121" font-size="24" class="muted sub">Linux Machine을 켜고 명령을 전달</text>
+
+    <!-- 범례 -->
+    <g font-size="26">
+      <path d="M1170,34 H1250" class="edge" marker-end="url(#ar)"/>
+      <text x="1266" y="42" class="muted">실행 · 기록 · 전달</text>
+      <path d="M1170,76 H1250" class="edge dash" marker-end="url(#ar)"/>
+      <text x="1266" y="84" class="muted">점검 대상 · 관리</text>
+      <text x="1170" y="126" class="faint sub" font-size="22">선은 동작·관리 관계 — 네트워크 패킷 흐름이 아니다</text>
+    </g>
+
+    <!-- Ubuntu b4-lab -->
+    <rect x="40" y="198" width="1720" height="476" rx="18" class="zone-2 frame"/>
+    <text x="68" y="238" font-size="28" font-weight="800">Ubuntu 24.04.5 Linux Machine · <tspan class="mono">b4-lab</tspan></text>
+    <text x="1732" y="238" font-size="26" text-anchor="end" class="runs">● 명령이 실행되는 곳 (sudo 포함)</text>
+    <rect x="68" y="254" width="1664" height="40" rx="8" class="band"/>
+    <text x="900" y="283" font-size="26" text-anchor="middle" class="muted">Linux 운영체제 — 아래 장치는 모두 이 운영체제 위에서 동작한다</text>
+
+    <!-- 명령 전달 -->
+    <path d="M825,142 V250" class="edge e-sel" style="stroke-width:4" marker-end="url(#ars)"/>
+    <text x="846" y="178" font-size="26"><tspan class="mono t-sel">orb -m b4-lab …</tspan><tspan class="muted"> 으로 명령 전달</tspan></text>
+
+    <!-- A 안전한 바탕 -->
+    <g class="z-A">
+      <rect x="68" y="306" width="540" height="356" rx="14" class="zone-3 zf-A"/>
+      <text x="90" y="340" font-size="26" font-weight="800" class="faint">A 안전한 바탕</text>
+      <rect x="88" y="356" width="500" height="114" rx="12" class="node"/>
+      <text x="112" y="404" font-size="34" font-weight="800">SSH 20022 · UFW</text>
+      <text x="112" y="446" font-size="25" class="muted sub">들어오는 길 — 장면 2</text>
+      <rect x="88" y="518" width="500" height="114" rx="12" class="node"/>
+      <text x="112" y="566" font-size="34" font-weight="800">계정 · 그룹 · ACL</text>
+      <text x="112" y="608" font-size="25" class="muted sub">열 수 있는 폴더 — 장면 3</text>
+    </g>
+
+    <!-- B 실행과 판정 -->
+    <g class="z-B">
+      <rect x="630" y="306" width="540" height="356" rx="14" class="zone-3 zf-B"/>
+      <text x="652" y="340" font-size="26" font-weight="800" class="faint">B 실행과 판정</text>
+      <rect x="650" y="356" width="500" height="114" rx="12" class="node"/>
+      <text x="674" y="404" font-size="34" font-weight="800">제공 Agent <tspan class="mono muted" font-size="28">TCP 15034</tspan></text>
+      <text x="674" y="446" font-size="25" class="muted sub">출발 점검 — 장면 4</text>
+      <path d="M900,470 V512" class="edge dash" marker-end="url(#ar)"/>
+      <text x="916" y="500" font-size="26" class="muted">점검 대상</text>
+      <rect x="650" y="518" width="500" height="114" rx="12" class="node"/>
+      <text x="674" y="566" font-size="34" font-weight="800" class="mono">monitor.sh</text>
+      <text x="674" y="608" font-size="25" class="muted sub">살아 있다는 판정 — 장면 5·6</text>
+    </g>
+
+    <!-- C 사람 없이 계속 -->
+    <g class="z-C">
+      <rect x="1192" y="306" width="540" height="356" rx="14" class="zone-3 zf-C"/>
+      <text x="1214" y="340" font-size="26" font-weight="800" class="faint">C 사람 없이 계속</text>
+      <rect x="1212" y="356" width="244" height="114" rx="12" class="node"/>
+      <text x="1234" y="404" font-size="34" font-weight="800" class="mono">cron</text>
+      <text x="1234" y="446" font-size="25" class="muted sub">매분 실행 — 장면 8</text>
+      <rect x="1468" y="356" width="244" height="114" rx="12" class="node"/>
+      <text x="1490" y="404" font-size="31" font-weight="800" class="mono">logrotate</text>
+      <text x="1490" y="446" font-size="25" class="muted sub">기록 정리 — 장면 9</text>
+      <rect x="1212" y="518" width="500" height="114" rx="12" class="node"/>
+      <text x="1234" y="566" font-size="34" font-weight="800" class="mono">monitor.log</text>
+      <text x="1234" y="608" font-size="25" class="muted sub">기록 한 줄 — 장면 7</text>
+      <path d="M1590,470 V512" class="edge dash" marker-end="url(#ar)"/>
+      <text x="1606" y="500" font-size="26" class="muted">관리</text>
+    </g>
+
+    <!-- 구역을 건너는 선: cron → monitor.sh (실행), monitor.sh → monitor.log (기록) -->
+    <g class="z-BC">
+      <path d="M1212,398 H1180 V552 H1156" class="edge" marker-end="url(#ar)"/>
+      <text x="1162" y="386" font-size="26" class="muted" text-anchor="middle">실행</text>
+      <path d="M1150,598 H1206" class="edge" marker-end="url(#ar)"/>
+      <text x="1178" y="652" font-size="26" class="muted" text-anchor="middle">기록</text>
+    </g>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>출처 · <b>B4-1 1강 시각자료 ①</b>(노드·화살표 방향 유지, “Linux → 장치” 화살표는 운영체제 띠로 표현) · Ubuntu 24.04.5 = 실측 S1 · 선은 동작·관리 관계(패킷 흐름 아님) · A/B/C 구역 = 스토리 구성</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=A|B|C
+  const z = mockState('all');
+  document.body.dataset.zone = z;
+  mockPress('.seg button', 'z', z);
+</script>
+</body>
+</html>

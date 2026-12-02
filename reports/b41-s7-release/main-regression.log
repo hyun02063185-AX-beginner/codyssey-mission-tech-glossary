@@ -1,0 +1,1790 @@
+
+Running 263 tests using 3 workers
+
+[1/263] playwright/accent-theme.spec.ts:5:1 › Accent Theme changes, persists, falls back safely, and does not change routes
+[2/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 forest OS-dark: 12 slides, both lecture themes and map workspace
+[3/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 forest OS-light: 12 slides, both lecture themes and map workspace
+[4/263] playwright/accent-theme.spec.ts:35:1 › all preset choices remain available from the compact, keyboard-native selector
+[5/263] playwright/accent-theme.spec.ts:45:1 › Visual Themes change Map chrome while preserving its data color contract
+[6/263] playwright/accent-theme.spec.ts:72:1 › all visual themes apply their intended Korean-capable typography roles
+[7/263] playwright/accent-theme.spec.ts:104:1 › Map node interaction stays quieter than the theme chrome in every visual theme
+[8/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 indigo OS-light: 12 slides, both lecture themes and map workspace
+[9/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 indigo OS-dark: 12 slides, both lecture themes and map workspace
+[10/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 paper OS-light: 12 slides, both lecture themes and map workspace
+[11/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 paper OS-dark: 12 slides, both lecture themes and map workspace
+[12/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 signal OS-light: 12 slides, both lecture themes and map workspace
+[13/263] playwright/b11-three-pillars.spec.ts:10:3 › 1280 signal OS-dark: 12 slides, both lecture themes and map workspace
+[14/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 forest OS-light: 12 slides, both lecture themes and map workspace
+[15/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 forest OS-dark: 12 slides, both lecture themes and map workspace
+[16/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 indigo OS-light: 12 slides, both lecture themes and map workspace
+[17/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 indigo OS-dark: 12 slides, both lecture themes and map workspace
+[18/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 paper OS-light: 12 slides, both lecture themes and map workspace
+[19/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 paper OS-dark: 12 slides, both lecture themes and map workspace
+[20/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 signal OS-light: 12 slides, both lecture themes and map workspace
+[21/263] playwright/b11-three-pillars.spec.ts:10:3 › 1000 signal OS-dark: 12 slides, both lecture themes and map workspace
+[22/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 forest OS-light: 12 slides, both lecture themes and map workspace
+[23/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 forest OS-dark: 12 slides, both lecture themes and map workspace
+[24/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 indigo OS-light: 12 slides, both lecture themes and map workspace
+[25/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 indigo OS-dark: 12 slides, both lecture themes and map workspace
+[26/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 paper OS-light: 12 slides, both lecture themes and map workspace
+[27/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 paper OS-dark: 12 slides, both lecture themes and map workspace
+[28/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 signal OS-light: 12 slides, both lecture themes and map workspace
+[29/263] playwright/b11-three-pillars.spec.ts:10:3 › 390 signal OS-dark: 12 slides, both lecture themes and map workspace
+[30/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 forest OS-light: 12 slides, both lecture themes and map workspace
+[31/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 forest OS-dark: 12 slides, both lecture themes and map workspace
+[32/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 indigo OS-light: 12 slides, both lecture themes and map workspace
+[33/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 indigo OS-dark: 12 slides, both lecture themes and map workspace
+[34/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 paper OS-light: 12 slides, both lecture themes and map workspace
+[35/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 paper OS-dark: 12 slides, both lecture themes and map workspace
+[36/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 signal OS-light: 12 slides, both lecture themes and map workspace
+[37/263] playwright/b11-three-pillars.spec.ts:10:3 › 360 signal OS-dark: 12 slides, both lecture themes and map workspace
+[38/263] playwright/b11-three-pillars.spec.ts:52:1 › history, precise map/term returns, cards, extensions, safe recovery and guide chapters
+[39/263] playwright/b11-three-pillars.spec.ts:68:1 › original samples: HTML links, inactive CSS-only menu, JS click/keyboard, responsive width
+[40/263] playwright/b11-three-pillars.spec.ts:76:1 › touch pan and keyboard selection keep the map and Story usable
+[41/263] playwright/b2-1-guide.spec.ts:10:3 › 320: all chapters, SVG readability, navigation and screenshots
+[42/263] playwright/b2-1-learning-story.spec.ts:23:1 › B2-1 mission card opens the private story and returns to the mission
+[43/263] playwright/b2-1-learning-story.spec.ts:54:1 › B2-1 story supports direct access and links all eight scenes to existing terms
+[44/263] playwright/b2-1-guide.spec.ts:10:3 › 360: all chapters, SVG readability, navigation and screenshots
+[45/263] playwright/b2-1-learning-story.spec.ts:70:1 › iterator and generator steps explain next, yield, resume and termination
+[46/263] playwright/b2-1-learning-story.spec.ts:89:1 › decorator steps distinguish normal and LedgerError return paths
+[47/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1280px forest: reviewed B3-1 text, descriptions and original SVG proportions
+[48/263] playwright/b2-1-learning-story.spec.ts:101:1 › type hint steps separate static information from runtime validation
+[49/263] playwright/b2-1-learning-story.spec.ts:114:1 › B2-1 story remains readable without viewport overflow in every theme
+[50/263] playwright/b2-1-guide.spec.ts:10:3 › 390: all chapters, SVG readability, navigation and screenshots
+[51/263] playwright/b31-dark-navigation.spec.ts:7:109 › 1280 dark: all lecture text, site palettes and top traversal
+[52/263] playwright/b2-1-guide.spec.ts:10:3 › 768: all chapters, SVG readability, navigation and screenshots
+[53/263] playwright/b2-1-guide.spec.ts:10:3 › 1024: all chapters, SVG readability, navigation and screenshots
+[54/263] playwright/b2-1-guide.spec.ts:10:3 › 1280: all chapters, SVG readability, navigation and screenshots
+[55/263] playwright/b2-1-guide.spec.ts:41:1 › SVG text unchanged, within boxes, no overlapping text
+[56/263] playwright/b2-1-guide.spec.ts:70:1 › entry, mobile navigation, related terms, documents and four persistent themes
+[57/263] playwright/b31-dark-navigation.spec.ts:7:109 › 1280 light: all lecture text, site palettes and top traversal
+  1) playwright/b31-content-final-qa.spec.ts:9:3 › 1280px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1280p-61fd1-nd-original-SVG-proportions/error-context.md
+
+
+[58/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1280px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+  2) playwright/b31-content-final-qa.spec.ts:9:3 › 1280px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1280p-fbedf-nd-original-SVG-proportions/error-context.md
+
+
+[59/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1280px paper: reviewed B3-1 text, descriptions and original SVG proportions
+  3) playwright/b31-content-final-qa.spec.ts:9:3 › 1280px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1280p-15d38-nd-original-SVG-proportions/error-context.md
+
+
+[60/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1280px signal: reviewed B3-1 text, descriptions and original SVG proportions
+  4) playwright/b31-content-final-qa.spec.ts:9:3 › 1280px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1280p-80d6f-nd-original-SVG-proportions/error-context.md
+
+
+[61/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1000px forest: reviewed B3-1 text, descriptions and original SVG proportions
+  5) playwright/b31-dark-navigation.spec.ts:7:109 › 1280 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-1280-d-8de22--palettes-and-top-traversal/error-context.md
+
+
+[62/263] playwright/b31-dark-navigation.spec.ts:7:109 › 1000 dark: all lecture text, site palettes and top traversal
+  6) playwright/b31-content-final-qa.spec.ts:9:3 › 1000px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1000p-45e17-nd-original-SVG-proportions/error-context.md
+
+
+[63/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1000px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+  7) playwright/b31-dark-navigation.spec.ts:7:109 › 1280 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-1280-l-1e545--palettes-and-top-traversal/error-context.md
+
+
+[64/263] playwright/b31-dark-navigation.spec.ts:7:109 › 1000 light: all lecture text, site palettes and top traversal
+  8) playwright/b31-content-final-qa.spec.ts:9:3 › 1000px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1000p-ede4f-nd-original-SVG-proportions/error-context.md
+
+
+[65/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1000px paper: reviewed B3-1 text, descriptions and original SVG proportions
+  9) playwright/b31-content-final-qa.spec.ts:9:3 › 1000px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1000p-d7b2d-nd-original-SVG-proportions/error-context.md
+
+
+[66/263] playwright/b31-content-final-qa.spec.ts:9:3 › 1000px signal: reviewed B3-1 text, descriptions and original SVG proportions
+  10) playwright/b31-content-final-qa.spec.ts:9:3 › 1000px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-1000p-27f4b-nd-original-SVG-proportions/error-context.md
+
+
+[67/263] playwright/b31-content-final-qa.spec.ts:9:3 › 390px forest: reviewed B3-1 text, descriptions and original SVG proportions
+  11) playwright/b31-content-final-qa.spec.ts:9:3 › 390px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-390px-df961-nd-original-SVG-proportions/error-context.md
+
+
+[68/263] playwright/b31-content-final-qa.spec.ts:9:3 › 390px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+  12) playwright/b31-dark-navigation.spec.ts:7:109 › 1000 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-1000-d-85e10--palettes-and-top-traversal/error-context.md
+
+
+[69/263] playwright/b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal
+  13) playwright/b31-content-final-qa.spec.ts:9:3 › 390px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-390px-8f69e-nd-original-SVG-proportions/error-context.md
+
+
+[70/263] playwright/b31-content-final-qa.spec.ts:9:3 › 390px paper: reviewed B3-1 text, descriptions and original SVG proportions
+  14) playwright/b31-dark-navigation.spec.ts:7:109 › 1000 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-1000-l-b7d86--palettes-and-top-traversal/error-context.md
+
+
+[71/263] playwright/b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal
+  15) playwright/b31-content-final-qa.spec.ts:9:3 › 390px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-390px-f2218-nd-original-SVG-proportions/error-context.md
+
+
+[72/263] playwright/b31-content-final-qa.spec.ts:9:3 › 390px signal: reviewed B3-1 text, descriptions and original SVG proportions
+  16) playwright/b31-content-final-qa.spec.ts:9:3 › 390px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-390px-86bc1-nd-original-SVG-proportions/error-context.md
+
+
+[73/263] playwright/b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions
+  17) playwright/b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-360px-3f7ed-nd-original-SVG-proportions/error-context.md
+
+
+[74/263] playwright/b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+  18) playwright/b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-360px-aa4ba-nd-original-SVG-proportions/error-context.md
+
+
+[75/263] playwright/b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions
+  19) playwright/b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-390-da-123ce--palettes-and-top-traversal/error-context.md
+
+
+[76/263] playwright/b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal
+  20) playwright/b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-360px-64127-nd-original-SVG-proportions/error-context.md
+
+
+[77/263] playwright/b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions
+  21) playwright/b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-390-li-a2f34--palettes-and-top-traversal/error-context.md
+
+
+[78/263] playwright/b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal
+  22) playwright/b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~/.cache/b41-s7/main-base/playwright/b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results/b31-content-final-qa-360px-cf52f-nd-original-SVG-proportions/error-context.md
+
+
+[79/263] playwright/b31-packet-journey-story.spec.ts:8:67 › 1280 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+[80/263] playwright/b31-packet-journey-story.spec.ts:8:67 › 1280 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+[81/263] playwright/b31-packet-journey-story.spec.ts:8:67 › 390 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+[82/263] playwright/b31-packet-journey-story.spec.ts:8:67 › 390 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+[83/263] playwright/b31-packet-journey-story.spec.ts:38:31 › 1280: lecture autoplay pauses and Scene changes clear flights and timers
+[84/263] playwright/b31-packet-journey-story.spec.ts:38:31 › 390: lecture autoplay pauses and Scene changes clear flights and timers
+[85/263] playwright/b31-slide-flow.spec.ts:7:67 › 1280 light: lecture slides follow the learning order
+[86/263] playwright/b31-slide-flow.spec.ts:7:67 › 1280 dark: lecture slides follow the learning order
+[87/263] playwright/b31-slide-flow.spec.ts:7:67 › 390 light: lecture slides follow the learning order
+[88/263] playwright/b31-slide-flow.spec.ts:7:67 › 390 dark: lecture slides follow the learning order
+[89/263] playwright/b31-slide-flow.spec.ts:21:1 › new slide map link returns to the same slide and legacy URLs remain valid
+[90/263] playwright/b31-slide-ux.spec.ts:3:99 › 1280x720 light: teaching visuals and controls remain usable
+[91/263] playwright/b31-slide-ux.spec.ts:3:99 › 1280x720 dark: teaching visuals and controls remain usable
+[92/263] playwright/b31-slide-ux.spec.ts:3:99 › 1024x768 light: teaching visuals and controls remain usable
+[93/263] playwright/b31-slide-ux.spec.ts:3:99 › 1024x768 dark: teaching visuals and controls remain usable
+[94/263] playwright/b31-slide-ux.spec.ts:3:99 › 390x844 light: teaching visuals and controls remain usable
+[95/263] playwright/b31-slide-ux.spec.ts:3:99 › 390x844 dark: teaching visuals and controls remain usable
+[96/263] playwright/b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice
+  23) playwright/b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      22 |     await expect(page.locator('#b31-scene-title')).toBeVisible();
+      23 |     if (legacyArt.includes(scene)) {
+    > 24 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      25 |       await expect(page.locator('.b31-story-art svg')).toHaveCount(1);
+      26 |       await page.getByRole('button', { name: '그림 확대하기', exact: true }).click();
+      27 |       await expect(page.getByRole('dialog')).toBeVisible();
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:24:55
+
+    Error Context: test-results/b31-story-map-mission-entr-59bfc-proved-figures-and-practice/error-context.md
+
+
+[97/263] playwright/b31-story-map.spec.ts:46:1 › each scene opens the relevant map selection and returns to the original scene
+[98/263] playwright/b31-story-map.spec.ts:63:1 › node, relation and flow survive panel scene and glossary round trips including reload
+[99/263] playwright/b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers
+  24) playwright/b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-360-da-db687--palettes-and-top-traversal/error-context.md
+
+
+[100/263] playwright/b32-learning-cycle.spec.ts:27:1 › nine directly accessible core lessons, collapsed A/B/C and source-backed result index
+[101/263] playwright/b32-learning-cycle.spec.ts:72:1 › K1–K11 each link to the correct observation, figure focus and follow-up question
+[102/263] playwright/b32-learning-cycle.spec.ts:98:1 › origin and return context survive reload and history, and invalid parameters recover
+[103/263] playwright/b32-learning-cycle.spec.ts:127:1 › copies exact guarded and heredoc commands with clipboard feedback
+[104/263] playwright/b32-learning-cycle.spec.ts:144:1 › all six diagrams and their teaching states distinguish output, evidence and API costs
+[105/263] playwright/b32-learning-cycle.spec.ts:173:1 › review P panel, old presenter notes and glossary return remain reachable
+[106/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 1280px in dark
+[107/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 1280px in light
+[108/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 1000px in dark
+[109/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 1000px in light
+[110/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 640px in dark
+[111/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 640px in light
+[112/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 390px in dark
+[113/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 390px in light
+[114/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 360px in dark
+[115/263] playwright/b32-learning-cycle.spec.ts:203:5 › visual QA at 360px in light
+[116/263] playwright/b32-story-web.spec.ts:8:170 › 1280 forest light
+[117/263] playwright/b32-story-web.spec.ts:8:170 › 1280 forest dark
+[118/263] playwright/b32-story-web.spec.ts:8:170 › 1280 indigo light
+[119/263] playwright/b32-story-web.spec.ts:8:170 › 1280 indigo dark
+[120/263] playwright/b32-story-web.spec.ts:8:170 › 1280 paper light
+[121/263] playwright/b32-story-web.spec.ts:8:170 › 1280 paper dark
+[122/263] playwright/b32-story-web.spec.ts:8:170 › 1280 signal light
+[123/263] playwright/b32-story-web.spec.ts:8:170 › 1280 signal dark
+[124/263] playwright/b32-story-web.spec.ts:8:170 › 1000 forest light
+[125/263] playwright/b32-story-web.spec.ts:8:170 › 1000 forest dark
+[126/263] playwright/b32-story-web.spec.ts:8:170 › 1000 indigo light
+[127/263] playwright/b32-story-web.spec.ts:8:170 › 1000 indigo dark
+[128/263] playwright/b32-story-web.spec.ts:8:170 › 1000 paper light
+[129/263] playwright/b32-story-web.spec.ts:8:170 › 1000 paper dark
+[130/263] playwright/b32-story-web.spec.ts:8:170 › 1000 signal light
+[131/263] playwright/b32-story-web.spec.ts:8:170 › 1000 signal dark
+[132/263] playwright/b32-story-web.spec.ts:8:170 › 360 forest light
+[133/263] playwright/b32-story-web.spec.ts:8:170 › 360 forest dark
+[134/263] playwright/b32-story-web.spec.ts:8:170 › 360 indigo light
+[135/263] playwright/b32-story-web.spec.ts:8:170 › 360 indigo dark
+[136/263] playwright/b32-story-web.spec.ts:8:170 › 360 paper light
+[137/263] playwright/b32-story-web.spec.ts:8:170 › 360 paper dark
+[138/263] playwright/b32-story-web.spec.ts:8:170 › 360 signal light
+[139/263] playwright/b32-story-web.spec.ts:8:170 › 360 signal dark
+[140/263] playwright/b32-story-web.spec.ts:8:170 › 390 forest light
+[141/263] playwright/b32-story-web.spec.ts:8:170 › 390 forest dark
+[142/263] playwright/b32-story-web.spec.ts:8:170 › 390 indigo light
+[143/263] playwright/b32-story-web.spec.ts:8:170 › 390 indigo dark
+[144/263] playwright/b32-story-web.spec.ts:8:170 › 390 paper light
+[145/263] playwright/b32-story-web.spec.ts:8:170 › 390 paper dark
+[146/263] playwright/b32-story-web.spec.ts:8:170 › 390 signal light
+[147/263] playwright/b32-story-web.spec.ts:8:170 › 390 signal dark
+[148/263] playwright/b61-concept-map.spec.ts:8:124 › 1280 light: themes, geometry, selection and panel lifecycle
+  25) playwright/b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 요청·응답 상세 그림 더 보기', { exact: true })
+
+
+      86 |   await page.setViewportSize({ width: 1280, height: 900 });
+      87 |   await page.goto(`${story}?scene=scene-02`);
+    > 88 |   await page.getByText(extra['scene-02'],{exact:true}).click();
+         |                                                        ^
+      89 |   await expect(page.locator('.b31-art-frame')).toHaveAttribute('data-layout', 'desktop');
+      90 |   // Keep the same viewport while narrowing only the actual diagram container.
+      91 |   await page.locator('.b31-art-frame').evaluate(element => { (element as HTMLElement).style.width = '600px'; });
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:88:56
+
+    Error Context: test-results/b31-story-map-uses-actual--78553-equest-response-identifiers/error-context.md
+
+
+[149/263] playwright/b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement
+[150/263] playwright/b61-concept-map.spec.ts:8:124 › 1280 dark: themes, geometry, selection and panel lifecycle
+[151/263] playwright/b61-concept-map.spec.ts:8:124 › 1000 light: themes, geometry, selection and panel lifecycle
+[152/263] playwright/b61-concept-map.spec.ts:8:124 › 1000 dark: themes, geometry, selection and panel lifecycle
+[153/263] playwright/b61-concept-map.spec.ts:8:124 › 360 light: themes, geometry, selection and panel lifecycle
+  26) playwright/b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~/.cache/b41-s7/main-base/playwright/b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results/b31-dark-navigation-360-li-cdb73--palettes-and-top-traversal/error-context.md
+
+
+[154/263] playwright/b61-concept-map.spec.ts:8:124 › 360 dark: themes, geometry, selection and panel lifecycle
+[155/263] playwright/b61-concept-map.spec.ts:8:124 › 390 light: themes, geometry, selection and panel lifecycle
+[156/263] playwright/b61-concept-map.spec.ts:8:124 › 390 dark: themes, geometry, selection and panel lifecycle
+[157/263] playwright/b61-concept-map.spec.ts:52:1 › Story → map → dictionary / guide → map and original Story; safe addresses
+  27) playwright/b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-fores-0aaa7-nes-and-lecture-enlargement/error-context.md
+
+
+[158/263] playwright/b31-story-map.spec.ts:124:3 › 1280px forest dark: readable responsive scenes and lecture enlargement
+[159/263] playwright/b61-concept-map.spec.ts:70:30 › 360: touch pan and pinch keep the document stationary
+[160/263] playwright/b61-concept-map.spec.ts:70:30 › 390: touch pan and pinch keep the document stationary
+[161/263] playwright/b61-concept-map.spec.ts:82:51 › 360: mobile entry, history and camera modes survive rotation and resize
+[162/263] playwright/b61-concept-map.spec.ts:82:51 › 390: mobile entry, history and camera modes survive rotation and resize
+[163/263] playwright/b61-concept-map.spec.ts:102:73 › 1280: B2-1 retained graph, area focus, selection, camera and learning navigation
+[164/263] playwright/b61-concept-map.spec.ts:102:73 › 1000: B2-1 retained graph, area focus, selection, camera and learning navigation
+[165/263] playwright/b61-concept-map.spec.ts:102:73 › 360: B2-1 retained graph, area focus, selection, camera and learning navigation
+[166/263] playwright/b61-concept-map.spec.ts:102:73 › 390: B2-1 retained graph, area focus, selection, camera and learning navigation
+[167/263] playwright/b61-story-web.spec.ts:7:108 › 1280 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[168/263] playwright/b61-story-web.spec.ts:7:108 › 1280 light: B6-1 approved screens, diagrams, URLs and learning returns
+[169/263] playwright/b61-story-web.spec.ts:7:108 › 1000 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[170/263] playwright/b61-story-web.spec.ts:7:108 › 1000 light: B6-1 approved screens, diagrams, URLs and learning returns
+[171/263] playwright/b61-story-web.spec.ts:7:108 › 360 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[172/263] playwright/b61-story-web.spec.ts:7:108 › 360 light: B6-1 approved screens, diagrams, URLs and learning returns
+  28) playwright/b31-story-map.spec.ts:124:3 › 1280px forest dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-fores-d496f-nes-and-lecture-enlargement/error-context.md
+
+
+[173/263] playwright/b61-story-web.spec.ts:7:108 › 390 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[174/263] playwright/b31-story-map.spec.ts:124:3 › 1280px indigo light: readable responsive scenes and lecture enlargement
+[175/263] playwright/b61-story-web.spec.ts:7:108 › 390 light: B6-1 approved screens, diagrams, URLs and learning returns
+[176/263] playwright/b61-story-web.spec.ts:67:1 › B6-1 inherits an existing Light presentation preference and persists subsequent changes
+[177/263] playwright/b61-story-web.spec.ts:74:1 › responsive SVG switches by available space and restores desktop after resizing
+[178/263] playwright/learning-story-m03.spec.ts:3:1 › evidence-backed M03 story is available only in preliminary M03 and leads to its asset
+[179/263] playwright/mission-guide.spec.ts:9:1 › all nine original documents, images, code and navigation survive rendering
+[180/263] playwright/learning-story-m03.spec.ts:20:1 › MAC asset is offline, interactive, and resettable
+[181/263] playwright/learning-story-m03.spec.ts:35:1 › MAC term detail has the small story connection
+[182/263] playwright/mission-learning-entry.spec.ts:9:1 › all 16 missions keep titles, real counts, collapsed categories and canonical links
+[183/263] playwright/mission-learning-entry.spec.ts:31:1 › real learning paths differ by mission and B3-1 guide/supplement appear once
+[184/263] playwright/mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs
+[185/263] playwright/mission-guide.spec.ts:31:5 › 360px light: text, code and SVG fit
+[186/263] playwright/mission-guide.spec.ts:31:5 › 360px dark: text, code and SVG fit
+[187/263] playwright/mission-guide.spec.ts:31:5 › 390px light: text, code and SVG fit
+  29) playwright/mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.mission-recommendations a')
+    Expected: 5
+    Received: 6
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.mission-recommendations a') with timeout 5000ms
+      - waiting for locator('.mission-recommendations a')
+        14 × locator resolved to 6 elements
+           - unexpected value "6"
+
+
+      66 |   await expect(page.getByRole('heading', { name: '미션 학습', exact: true })).toBeVisible();
+      67 |   await expect(page.locator('.mission-course .mission-card')).toHaveCount(16);
+    > 68 |   await expect(page.locator('.mission-recommendations a')).toHaveCount(5);
+         |                                                            ^
+      69 |   await expect(page.locator('[data-mission="main-m02"] .mission-material-badges span')).toHaveCount(0);
+      70 |   await expect(page.locator('[data-mission="main-m05"] .mission-material-badges')).toContainText('개념지도');
+      71 |   for (const [name, href] of [['미션 학습','#/missions'],['학습 지도','#/encyclopedia'],['용어 찾기','#/terms'],['기술 지도','#/maps'],['개념 연결','#/connections'],['웹툰','#/webtoons']]) await expect(page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+        at ~/.cache/b41-s7/main-base/playwright/mission-learning-entry.spec.ts:68:60
+
+    Error Context: test-results/mission-learning-entry-mis-67896-and-existing-top-level-URLs/error-context.md
+
+
+[188/263] playwright/mission-learning-entry.spec.ts:76:3 › 1280px forest: learning before knowledge, readable menu and no horizontal overflow
+[189/263] playwright/mission-guide.spec.ts:31:5 › 390px dark: text, code and SVG fit
+[190/263] playwright/mission-guide.spec.ts:31:5 › 768px light: text, code and SVG fit
+[191/263] playwright/mission-learning-entry.spec.ts:76:3 › 1280px indigo: learning before knowledge, readable menu and no horizontal overflow
+[192/263] playwright/mission-guide.spec.ts:31:5 › 768px dark: text, code and SVG fit
+[193/263] playwright/mission-learning-entry.spec.ts:76:3 › 1280px paper: learning before knowledge, readable menu and no horizontal overflow
+[194/263] playwright/mission-learning-entry.spec.ts:76:3 › 1280px signal: learning before knowledge, readable menu and no horizontal overflow
+[195/263] playwright/mission-guide.spec.ts:31:5 › 1024px light: text, code and SVG fit
+[196/263] playwright/mission-learning-entry.spec.ts:76:3 › 1000px forest: learning before knowledge, readable menu and no horizontal overflow
+[197/263] playwright/mission-guide.spec.ts:31:5 › 1024px dark: text, code and SVG fit
+[198/263] playwright/mission-learning-entry.spec.ts:76:3 › 1000px indigo: learning before knowledge, readable menu and no horizontal overflow
+[199/263] playwright/mission-guide.spec.ts:31:5 › 1280px light: text, code and SVG fit
+[200/263] playwright/mission-learning-entry.spec.ts:76:3 › 1000px paper: learning before knowledge, readable menu and no horizontal overflow
+  30) playwright/b31-story-map.spec.ts:124:3 › 1280px indigo light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-indig-f4503-nes-and-lecture-enlargement/error-context.md
+
+
+[201/263] playwright/b31-story-map.spec.ts:124:3 › 1280px indigo dark: readable responsive scenes and lecture enlargement
+[202/263] playwright/mission-learning-entry.spec.ts:76:3 › 1000px signal: learning before knowledge, readable menu and no horizontal overflow
+[203/263] playwright/mission-guide.spec.ts:31:5 › 1280px dark: text, code and SVG fit
+[204/263] playwright/mission-learning-entry.spec.ts:76:3 › 390px forest: learning before knowledge, readable menu and no horizontal overflow
+[205/263] playwright/mission-guide.spec.ts:53:1 › mission entry, anchors, terms, previous/next and existing routes
+[206/263] playwright/mission-learning-entry.spec.ts:76:3 › 390px indigo: learning before knowledge, readable menu and no horizontal overflow
+[207/263] playwright/mission-learning-entry.spec.ts:76:3 › 390px paper: learning before knowledge, readable menu and no horizontal overflow
+[208/263] playwright/mission-learning-entry.spec.ts:76:3 › 390px signal: learning before knowledge, readable menu and no horizontal overflow
+[209/263] playwright/mission-guide.spec.ts:77:5 › 390px light: guide uses shared themes and preserves selection
+[210/263] playwright/mission-learning-entry.spec.ts:76:3 › 360px forest: learning before knowledge, readable menu and no horizontal overflow
+[211/263] playwright/mission-learning-entry.spec.ts:76:3 › 360px indigo: learning before knowledge, readable menu and no horizontal overflow
+[212/263] playwright/mission-learning-entry.spec.ts:76:3 › 360px paper: learning before knowledge, readable menu and no horizontal overflow
+[213/263] playwright/mission-learning-entry.spec.ts:76:3 › 360px signal: learning before knowledge, readable menu and no horizontal overflow
+[214/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns
+[215/263] playwright/mission-guide.spec.ts:77:5 › 390px dark: guide uses shared themes and preserves selection
+[216/263] playwright/mission-guide.spec.ts:77:5 › 1280px light: guide uses shared themes and preserves selection
+  31) playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-1280--9bd48-re-state-themes-and-returns/error-context.md
+
+
+[217/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns
+  32) playwright/b31-story-map.spec.ts:124:3 › 1280px indigo dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-indig-37b70-nes-and-lecture-enlargement/error-context.md
+
+
+[218/263] playwright/b31-story-map.spec.ts:124:3 › 1280px paper light: readable responsive scenes and lecture enlargement
+[219/263] playwright/mission-guide.spec.ts:77:5 › 1280px dark: guide uses shared themes and preserves selection
+  33) playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-1280--f2f59-re-state-themes-and-returns/error-context.md
+
+
+[220/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns
+[221/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns
+  34) playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-1000--b76fe-re-state-themes-and-returns/error-context.md
+
+
+  35) playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-1000--d0431-re-state-themes-and-returns/error-context.md
+
+
+[222/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns
+[223/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns
+  36) playwright/b31-story-map.spec.ts:124:3 › 1280px paper light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-paper-dfa10-nes-and-lecture-enlargement/error-context.md
+
+
+[224/263] playwright/b31-story-map.spec.ts:124:3 › 1280px paper dark: readable responsive scenes and lecture enlargement
+  37) playwright/mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-360-d-5315b-re-state-themes-and-returns/error-context.md
+
+
+  38) playwright/mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-360-l-0e58d-re-state-themes-and-returns/error-context.md
+
+
+[225/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns
+[226/263] playwright/mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns
+  39) playwright/mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-390-l-2cbe6-re-state-themes-and-returns/error-context.md
+
+
+[227/263] playwright/mission-story-ui-v12.spec.ts:66:1 › presentation choice reaches presenter and later lectures; blocked storage has a usable fallback
+  40) playwright/mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~/.cache/b41-s7/main-base/playwright/mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results/mission-story-ui-v12-390-d-86f98-re-state-themes-and-returns/error-context.md
+
+
+[228/263] playwright/mission-ui-v11.spec.ts:10:2 › 1280 light: shared chrome, protected content and split-panel lifecycle
+[229/263] playwright/mission-ui-v11.spec.ts:10:2 › 1280 dark: shared chrome, protected content and split-panel lifecycle
+  41) playwright/b31-story-map.spec.ts:124:3 › 1280px paper dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-paper-7013d-nes-and-lecture-enlargement/error-context.md
+
+
+[230/263] playwright/b31-story-map.spec.ts:124:3 › 1280px signal light: readable responsive scenes and lecture enlargement
+[231/263] playwright/mission-ui-v11.spec.ts:10:2 › 1000 light: shared chrome, protected content and split-panel lifecycle
+[232/263] playwright/mission-ui-v11.spec.ts:10:2 › 1000 dark: shared chrome, protected content and split-panel lifecycle
+  42) playwright/b31-story-map.spec.ts:124:3 › 1280px signal light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-signa-7bc04-nes-and-lecture-enlargement/error-context.md
+
+
+[233/263] playwright/b31-story-map.spec.ts:124:3 › 1280px signal dark: readable responsive scenes and lecture enlargement
+[234/263] playwright/mission-ui-v11.spec.ts:10:2 › 360 light: shared chrome, protected content and split-panel lifecycle
+[235/263] playwright/mission-ui-v11.spec.ts:10:2 › 360 dark: shared chrome, protected content and split-panel lifecycle
+  43) playwright/b31-story-map.spec.ts:124:3 › 1280px signal dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1280px-signa-5eb5a-nes-and-lecture-enlargement/error-context.md
+
+
+[236/263] playwright/b31-story-map.spec.ts:124:3 › 1000px forest light: readable responsive scenes and lecture enlargement
+[237/263] playwright/mission-ui-v11.spec.ts:10:2 › 390 light: shared chrome, protected content and split-panel lifecycle
+[238/263] playwright/mission-ui-v11.spec.ts:10:2 › 390 dark: shared chrome, protected content and split-panel lifecycle
+  44) playwright/b31-story-map.spec.ts:124:3 › 1000px forest light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-fores-ec622-nes-and-lecture-enlargement/error-context.md
+
+
+[239/263] playwright/b31-story-map.spec.ts:124:3 › 1000px forest dark: readable responsive scenes and lecture enlargement
+[240/263] playwright/presentation-colors-v12.spec.ts:14:31 › 1280: Dark/Light contrast and unchanged geometry across 128 steps
+[241/263] playwright/presentation-colors-v12.spec.ts:14:31 › 360: Dark/Light contrast and unchanged geometry across 128 steps
+  45) playwright/b31-story-map.spec.ts:124:3 › 1000px forest dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-fores-37562-nes-and-lecture-enlargement/error-context.md
+
+
+[242/263] playwright/b31-story-map.spec.ts:124:3 › 1000px indigo light: readable responsive scenes and lecture enlargement
+  46) playwright/b31-story-map.spec.ts:124:3 › 1000px indigo light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-indig-79c26-nes-and-lecture-enlargement/error-context.md
+
+
+[243/263] playwright/b31-story-map.spec.ts:124:3 › 1000px indigo dark: readable responsive scenes and lecture enlargement
+  47) playwright/b31-story-map.spec.ts:124:3 › 1000px indigo dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-indig-57980-nes-and-lecture-enlargement/error-context.md
+
+
+[244/263] playwright/b31-story-map.spec.ts:124:3 › 1000px paper light: readable responsive scenes and lecture enlargement
+  48) playwright/b31-story-map.spec.ts:124:3 › 1000px paper light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-paper-db5f9-nes-and-lecture-enlargement/error-context.md
+
+
+[245/263] playwright/b31-story-map.spec.ts:124:3 › 1000px paper dark: readable responsive scenes and lecture enlargement
+  49) playwright/b31-story-map.spec.ts:124:3 › 1000px paper dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-paper-8cad1-nes-and-lecture-enlargement/error-context.md
+
+
+[246/263] playwright/b31-story-map.spec.ts:124:3 › 1000px signal light: readable responsive scenes and lecture enlargement
+  50) playwright/b31-story-map.spec.ts:124:3 › 1000px signal light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-signa-142cd-nes-and-lecture-enlargement/error-context.md
+
+
+[247/263] playwright/b31-story-map.spec.ts:124:3 › 1000px signal dark: readable responsive scenes and lecture enlargement
+  51) playwright/b31-story-map.spec.ts:124:3 › 1000px signal dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-1000px-signa-28a9a-nes-and-lecture-enlargement/error-context.md
+
+
+[248/263] playwright/b31-story-map.spec.ts:124:3 › 390px forest light: readable responsive scenes and lecture enlargement
+  52) playwright/b31-story-map.spec.ts:124:3 › 390px forest light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-forest-32b0a-nes-and-lecture-enlargement/error-context.md
+
+
+[249/263] playwright/b31-story-map.spec.ts:124:3 › 390px forest dark: readable responsive scenes and lecture enlargement
+  53) playwright/b31-story-map.spec.ts:124:3 › 390px forest dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-forest-08872-nes-and-lecture-enlargement/error-context.md
+
+
+[250/263] playwright/b31-story-map.spec.ts:124:3 › 390px indigo light: readable responsive scenes and lecture enlargement
+  54) playwright/b31-story-map.spec.ts:124:3 › 390px indigo light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-indigo-16650-nes-and-lecture-enlargement/error-context.md
+
+
+[251/263] playwright/b31-story-map.spec.ts:124:3 › 390px indigo dark: readable responsive scenes and lecture enlargement
+  55) playwright/b31-story-map.spec.ts:124:3 › 390px indigo dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-indigo-376af-nes-and-lecture-enlargement/error-context.md
+
+
+[252/263] playwright/b31-story-map.spec.ts:124:3 › 390px paper light: readable responsive scenes and lecture enlargement
+  56) playwright/b31-story-map.spec.ts:124:3 › 390px paper light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-paper--e4524-nes-and-lecture-enlargement/error-context.md
+
+
+[253/263] playwright/b31-story-map.spec.ts:124:3 › 390px paper dark: readable responsive scenes and lecture enlargement
+  57) playwright/b31-story-map.spec.ts:124:3 › 390px paper dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-paper--94cf8-nes-and-lecture-enlargement/error-context.md
+
+
+[254/263] playwright/b31-story-map.spec.ts:124:3 › 390px signal light: readable responsive scenes and lecture enlargement
+  58) playwright/b31-story-map.spec.ts:124:3 › 390px signal light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-signal-c3dbd-nes-and-lecture-enlargement/error-context.md
+
+
+[255/263] playwright/b31-story-map.spec.ts:124:3 › 390px signal dark: readable responsive scenes and lecture enlargement
+  59) playwright/b31-story-map.spec.ts:124:3 › 390px signal dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-390px-signal-7056c-nes-and-lecture-enlargement/error-context.md
+
+
+[256/263] playwright/b31-story-map.spec.ts:124:3 › 360px forest light: readable responsive scenes and lecture enlargement
+  60) playwright/b31-story-map.spec.ts:124:3 › 360px forest light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-forest-f7cd4-nes-and-lecture-enlargement/error-context.md
+
+
+[257/263] playwright/b31-story-map.spec.ts:124:3 › 360px forest dark: readable responsive scenes and lecture enlargement
+  61) playwright/b31-story-map.spec.ts:124:3 › 360px forest dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-forest-00505-nes-and-lecture-enlargement/error-context.md
+
+
+[258/263] playwright/b31-story-map.spec.ts:124:3 › 360px indigo light: readable responsive scenes and lecture enlargement
+  62) playwright/b31-story-map.spec.ts:124:3 › 360px indigo light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-indigo-7fe62-nes-and-lecture-enlargement/error-context.md
+
+
+[259/263] playwright/b31-story-map.spec.ts:124:3 › 360px indigo dark: readable responsive scenes and lecture enlargement
+  63) playwright/b31-story-map.spec.ts:124:3 › 360px indigo dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-indigo-1a5d0-nes-and-lecture-enlargement/error-context.md
+
+
+[260/263] playwright/b31-story-map.spec.ts:124:3 › 360px paper light: readable responsive scenes and lecture enlargement
+  64) playwright/b31-story-map.spec.ts:124:3 › 360px paper light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-paper--4f9af-nes-and-lecture-enlargement/error-context.md
+
+
+[261/263] playwright/b31-story-map.spec.ts:124:3 › 360px paper dark: readable responsive scenes and lecture enlargement
+  65) playwright/b31-story-map.spec.ts:124:3 › 360px paper dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-paper--97c11-nes-and-lecture-enlargement/error-context.md
+
+
+[262/263] playwright/b31-story-map.spec.ts:124:3 › 360px signal light: readable responsive scenes and lecture enlargement
+  66) playwright/b31-story-map.spec.ts:124:3 › 360px signal light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-signal-6dbf9-nes-and-lecture-enlargement/error-context.md
+
+
+[263/263] playwright/b31-story-map.spec.ts:124:3 › 360px signal dark: readable responsive scenes and lecture enlargement
+  67) playwright/b31-story-map.spec.ts:124:3 › 360px signal dark: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~/.cache/b41-s7/main-base/playwright/b31-story-map.spec.ts:131:55
+
+    Error Context: test-results/b31-story-map-360px-signal-3e2cd-nes-and-lecture-enlargement/error-context.md
+
+
+  67 failed
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1280px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1280px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1280px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1280px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1000px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1000px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1000px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 1000px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 390px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 390px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 390px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 390px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 1280 dark: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 1280 light: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 1000 dark: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 1000 light: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal 
+    playwright/b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal 
+    playwright/b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice 
+    playwright/b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px forest dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px indigo light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px indigo dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px paper light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px paper dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px signal light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1280px signal dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px forest light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px forest dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px indigo light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px indigo dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px paper light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px paper dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px signal light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 1000px signal dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px forest light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px forest dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px indigo light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px indigo dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px paper light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px paper dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px signal light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 390px signal dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px forest light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px forest dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px indigo light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px indigo dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px paper light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px paper dark: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px signal light: readable responsive scenes and lecture enlargement 
+    playwright/b31-story-map.spec.ts:124:3 › 360px signal dark: readable responsive scenes and lecture enlargement 
+    playwright/mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns 
+    playwright/mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns 
+  48 skipped
+  148 passed (28.0m)

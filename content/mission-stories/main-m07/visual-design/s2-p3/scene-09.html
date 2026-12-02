@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 9 기록 정리</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style></style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span>B 실행과 판정</span><span class="now">C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>9</b> / 10 · 기록 정리</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>1분마다 한 줄씩 쌓이는 기록은 왜 끝없이 커지지 않을까?</h1>
+  <p>기록 정리는 <b>logrotate</b>가 맡는다. 하루에 한 번 systemd 타이머가 깨우면 크기를 보고, <b>9 MiB 이상일 때만</b> 이름을 한 칸씩 밀어 최대 10개만 남긴다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">어디서</span>
+    <span class="seg" role="group" aria-label="환경">
+      <button data-e="op">운영 환경 b4-lab</button><button data-e="iso">격리 시험 Machine</button>
+    </span>
+    <span class="label">크기</span>
+    <span class="seg" role="group" aria-label="파일 크기" id="sz">
+      <button data-s="under">9 MiB 미만</button><button data-s="over">9 MiB 이상</button>
+    </span>
+  </div>
+  <svg viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="하루 한 번 타이머가 logrotate를 깨우면 monitor.log 크기를 9 MiB와 비교한다. 미만이면 아무것도 하지 않고, 이상이면 순환 전과 후의 파일 목록이 한 칸씩 밀리고 가장 오래된 것은 지워진다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <!-- 하루 단위 시간축 (운영 증빙) -->
+    <g id="tl">
+    <text x="20" y="52" font-size="30" font-weight="800">하루 한 번</text>
+    <text x="20" y="90" font-size="26" class="muted"><tspan class="mono">logrotate.timer</tspan></text>
+    <path d="M330,70 H1280" class="edge"/>
+    <g font-size="26">
+      <circle cx="420" cy="70" r="10" class="res-ok-t"/><text x="420" y="40" text-anchor="middle" class="mono">11-17 00:00</text><text x="420" y="114" text-anchor="middle" class="muted">✓ 실행</text>
+      <circle cx="800" cy="70" r="10" class="res-ok-t"/><text x="800" y="40" text-anchor="middle" class="mono">11-18 00:00</text><text x="800" y="114" text-anchor="middle" class="muted">✓ 실행</text>
+      <circle cx="1180" cy="70" r="10" class="faint" style="fill:var(--faint)"/><text x="1180" y="40" text-anchor="middle" class="mono">11-19 00:00</text><text x="1180" y="114" text-anchor="middle" class="faint">다음 예정</text>
+    </g>
+    <text x="1310" y="62" font-size="26">깨우면 → <tspan class="mono">logrotate</tspan> → 크기 확인</text>
+    <text x="1310" y="100" font-size="24" class="faint sub">운영 b4-lab · 실측 S10-A·S10-B · cron이 아니다</text>
+    </g>
+    <text id="iso-tl" x="1310" y="134" font-size="26" class="k-sel"></text>
+    <path d="M10,150 H1790" class="edge thin" style="stroke:var(--line)"/>
+
+    <!-- 크기 막대 -->
+    <text x="20" y="200" font-size="26" font-weight="700" class="faint"><tspan class="mono">monitor.log</tspan> 크기</text>
+    <rect x="40" y="230" width="90" height="390" rx="8" class="zone-3"/>
+    <rect id="fill" x="40" y="620" width="90" height="0" rx="8"/>
+    <path d="M30,269 H150" class="edge" style="stroke-width:4"/>
+    <text x="160" y="262" font-size="26" font-weight="800">기준 9 MiB</text>
+    <text x="160" y="296" font-size="26" class="mono muted">9,437,184 B</text>
+    <text id="cur-1" x="160" y="560" font-size="26" class="mono"></text>
+    <text id="cur-2" x="160" y="596" font-size="26" class="faint"></text>
+    <text id="cmp" x="160" y="420" font-size="28" font-weight="800"></text>
+    <text id="cmp-2" x="160" y="456" font-size="26" class="muted"></text>
+
+    <!-- 운영: logrotate -d 결과 -->
+    <g id="op">
+      <rect x="620" y="180" width="1170" height="300" rx="14" class="zone-2 frame"/>
+      <text x="644" y="222" font-size="26" class="faint">사전 점검 <tspan class="mono">logrotate -d</tspan> — 실측 S10-B (2026-11-18 18:37)</text>
+      <text x="644" y="272" font-size="26" class="mono">rotating pattern: …/monitor.log  9437184 bytes (9 rotations)</text>
+      <text x="644" y="312" font-size="26" class="mono muted">considering log /var/log/agent-app/monitor.log</text>
+      <text x="644" y="352" font-size="26" class="mono k-ok">log does not need rotating</text>
+      <text x="644" y="388" font-size="26" class="mono muted">(log size is below the 'size' threshold)</text>
+      <rect x="620" y="500" width="1170" height="130" rx="14" class="res-ok"/>
+      <text x="644" y="552" font-size="32" font-weight="800" class="res-ok-t">아무것도 하지 않는다 — 순환 없음이 정상</text>
+      <text x="644" y="598" font-size="26" class="muted">S10 확인 시점까지 운영 로그는 순환하지 않았다 · 강제 순환은 하지 않았다</text>
+    </g>
+
+    <!-- 격리 시험: 전·후 -->
+    <g id="iso">
+      <text x="640" y="214" font-size="28" font-weight="800">순환 전</text>
+      <text x="1330" y="214" font-size="28" font-weight="800">순환 후</text>
+    <g id="b0"><rect x="640" y="236" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="263" font-size="26" class="mono">monitor.log</text>
+      <text id="b0-n" x="1066" y="263" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b1"><rect x="640" y="276" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="303" font-size="26" class="mono">monitor.log.1</text>
+      <text id="b1-n" x="1066" y="303" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b2"><rect x="640" y="316" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="343" font-size="26" class="mono">monitor.log.2</text>
+      <text id="b2-n" x="1066" y="343" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b3"><rect x="640" y="356" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="383" font-size="26" class="mono">monitor.log.3</text>
+      <text id="b3-n" x="1066" y="383" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b4"><rect x="640" y="396" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="423" font-size="26" class="mono">monitor.log.4</text>
+      <text id="b4-n" x="1066" y="423" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b5"><rect x="640" y="436" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="463" font-size="26" class="mono">monitor.log.5</text>
+      <text id="b5-n" x="1066" y="463" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b6"><rect x="640" y="476" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="503" font-size="26" class="mono">monitor.log.6</text>
+      <text id="b6-n" x="1066" y="503" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b7"><rect x="640" y="516" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="543" font-size="26" class="mono">monitor.log.7</text>
+      <text id="b7-n" x="1066" y="543" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b8"><rect x="640" y="556" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="583" font-size="26" class="mono">monitor.log.8</text>
+      <text id="b8-n" x="1066" y="583" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="b9"><rect x="640" y="596" width="440" height="36" rx="8" class="zone"/>
+      <text x="654" y="623" font-size="26" class="mono">monitor.log.9</text>
+      <text id="b9-n" x="1066" y="623" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a0"><rect x="1330" y="236" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="263" font-size="26" class="mono">monitor.log</text>
+      <text id="a0-n" x="1756" y="263" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a1"><rect x="1330" y="276" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="303" font-size="26" class="mono">monitor.log.1</text>
+      <text id="a1-n" x="1756" y="303" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a2"><rect x="1330" y="316" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="343" font-size="26" class="mono">monitor.log.2</text>
+      <text id="a2-n" x="1756" y="343" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a3"><rect x="1330" y="356" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="383" font-size="26" class="mono">monitor.log.3</text>
+      <text id="a3-n" x="1756" y="383" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a4"><rect x="1330" y="396" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="423" font-size="26" class="mono">monitor.log.4</text>
+      <text id="a4-n" x="1756" y="423" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a5"><rect x="1330" y="436" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="463" font-size="26" class="mono">monitor.log.5</text>
+      <text id="a5-n" x="1756" y="463" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a6"><rect x="1330" y="476" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="503" font-size="26" class="mono">monitor.log.6</text>
+      <text id="a6-n" x="1756" y="503" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a7"><rect x="1330" y="516" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="543" font-size="26" class="mono">monitor.log.7</text>
+      <text id="a7-n" x="1756" y="543" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a8"><rect x="1330" y="556" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="583" font-size="26" class="mono">monitor.log.8</text>
+      <text id="a8-n" x="1756" y="583" font-size="26" text-anchor="end" class="muted"></text></g>
+    <g id="a9"><rect x="1330" y="596" width="440" height="36" rx="8" class="zone"/>
+      <text x="1344" y="623" font-size="26" class="mono">monitor.log.9</text>
+      <text id="a9-n" x="1756" y="623" font-size="26" text-anchor="end" class="muted"></text></g>
+    <path d="M1080,254 L1326,294" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,294 L1326,334" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,334 L1326,374" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,374 L1326,414" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,414 L1326,454" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,454 L1326,494" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,494 L1326,534" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,534 L1326,574" class="edge thin shift" marker-end="url(#ar)"/>
+    <path d="M1080,574 L1326,614" class="edge thin shift" marker-end="url(#ar)"/>
+      <g id="del"><text x="1205" y="618" font-size="26" text-anchor="middle" class="k-no">이전 .9 → 삭제</text></g>
+      <text id="iso-note" x="1330" y="214" font-size="26" class="muted"></text>
+    </g>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>7강 구조도 1</b>(타이머 → logrotate → 크기 확인) + <b>7강 구조도 3</b>의 전·후 상태만(순서는 단정하지 않음) · 설정 = <span class="mono">size 9M · rotate 9 · create 0660 agent-admin agent-core</span>(실측 S10-A) · 격리 시험 = 회귀 기록(log-rotation 작업 21) · 실시간 최대 크기 보장 아님</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=op | iso-over | iso-under
+  // 운영 = 실측 S8(173,897 B)·S10-A·S10-B / 격리 = 회귀 기록(log-rotation 작업 21: 9,437,183 B 순환 안 함, 9,437,184 B부터 순환, 연속 14회 후 10개 유지)
+  const st = mockState('iso-over'); const [env, size] = st.split('-');
+  const iso = env === 'iso'; const over = iso && size === 'over';
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button[data-e]', 'e', env); mockPress('#sz button', 's', iso ? size : '');
+  $('sz').style.opacity = iso ? '1' : '.55';
+  $('op').classList.toggle('hidden', iso); $('iso').classList.toggle('hidden', !iso);
+  const H = 390, Y0 = 620; const y = (b) => Y0 - H * Math.min(b, 10 * 1048576) / (10 * 1048576);
+  const bytes = !iso ? 173897 : over ? 9437184 : 9437183;
+  $('fill').setAttribute('y', y(bytes)); $('fill').setAttribute('height', Y0 - y(bytes));
+  $('fill').setAttribute('class', over ? 'res-pe' : 'res-ok');
+  $('cur-1').textContent = bytes.toLocaleString('en-US') + ' B';
+  $('cur-2').textContent = !iso ? '실측 S8 · 기준의 약 1.8%' : '회귀 기록 · 작업 21 경계 시험';
+  $('cmp').textContent = over ? '9 MiB 이상 → 순환' : '9 MiB 미만 → 그대로';
+  $('cmp').setAttribute('class', over ? 'k-pe' : 'k-ok');
+  $('cmp-2').textContent = iso ? 'logrotate를 직접 실행해 확인' : '타이머가 돌 때만 확인한다';
+  $('tl').classList.toggle('quiet', iso);
+  $('iso-tl').textContent = iso ? '격리 시험은 타이머가 아닌 직접 실행' : '';
+  if (iso) {
+    $('iso-note').textContent = over ? '' : '';
+    for (let i = 0; i < 10; i++) {
+      $('b' + i + '-n').textContent = i === 0 ? (over ? '9 MiB 이상' : '9,437,183 B') : '';
+      if (over) {
+        $('a' + i + '-n').textContent = i === 0 ? '새 파일 0 B · 0660' : i === 1 ? '← 이전 monitor.log' : '← 이전 .' + (i - 1);
+        $('a' + i).querySelector('rect').setAttribute('class', i === 0 ? 'res-ok' : i === 1 ? 'res-sel' : 'zone');
+      } else {
+        $('a' + i + '-n').textContent = i === 0 ? '그대로' : '';
+        $('a' + i).classList.add('quiet');
+      }
+    }
+    $('b0').querySelector('rect').setAttribute('class', over ? 'res-pe' : 'res-ok');
+    $('b9').querySelector('rect').setAttribute('class', over ? 'res-no' : 'zone');
+    $('b9-n').textContent = over ? '삭제 대상' : '';
+    $('b9-n').setAttribute('class', over ? 'res-no-t' : 'muted');
+    document.querySelectorAll('.shift').forEach(p => p.classList.toggle('hidden', !over));
+    $('del').classList.toggle('hidden', !over);
+  }
+
+</script>
+</body>
+</html>

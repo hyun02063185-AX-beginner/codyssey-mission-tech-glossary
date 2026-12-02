@@ -1,0 +1,17 @@
+# 공개 빌드(vite preview --base /codyssey-mission-tech-glossary/) 실제 Chrome 진입·복귀 결과 (2026-12-02)
+list dark 1440 overX false #/missions
+detail dark 1440 overX false #/missions/main-M07
+intro dark 1440 overX false #/missions/main-M07/story
+scene1 dark 1440 overX false #/missions/main-M07/story?scene=1
+return-ok #/missions errors 0 []
+intro light 1440 overX false #/missions/main-M07/story
+scene1 light 1440 overX false #/missions/main-M07/story?scene=1
+return-ok #/missions errors 0 []
+list dark 390 overX false #/missions
+detail dark 390 overX false #/missions/main-M07
+intro dark 390 overX false #/missions/main-M07/story
+scene1 dark 390 overX false #/missions/main-M07/story?scene=1
+return-ok #/missions errors 0 []
+intro light 390 overX false #/missions/main-M07/story
+scene1 light 390 overX false #/missions/main-M07/story?scene=1
+return-ok #/missions errors 0 []

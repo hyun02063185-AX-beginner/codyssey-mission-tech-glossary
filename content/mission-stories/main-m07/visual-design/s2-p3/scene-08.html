@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 8 매분 실행</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style></style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span>B 실행과 판정</span><span class="now">C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>8</b> / 10 · 매분 실행</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>아무도 터미널 앞에 없을 때, 누가 <span class="mono">monitor.sh</span>를 실행할까?</h1>
+  <p>cron이 하는 일은 <b>“실행해라”까지</b>다. 점검하고 monitor.log에 기록하는 것은 <b>monitor.sh 자신</b>이다. 기록 단계 전에 멈추거나 쓰기에 실패하면 줄이 늘지 않는다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">이번 분(18:32)</span>
+    <span class="seg" role="group" aria-label="이번 분의 경우">
+      <button data-c="normal">정상</button><button data-c="down">Agent 꺼짐</button><button data-c="early">기록 전 멈춤</button><button data-c="logfail">기록 실패</button><button data-c="miss">cron 미실행</button>
+    </span>
+    <button class="action">▶ 1분씩 재생</button>
+    <button class="action secondary">한 단계</button>
+    <button class="action secondary">초기화</button>
+  </div>
+  <svg viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="분 단위 시간축에서 cron이 매분 monitor.sh를 실행하고 monitor.sh가 직접 monitor.log에 한 줄을 덧붙이는 반복. 선택한 분에는 경우에 따라 줄이 늘거나 늘지 않는다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <!-- 줄 이름 -->
+    <text x="20" y="96" font-size="30" font-weight="800" class="mono">cron</text>
+    <text x="20" y="130" font-size="26" class="muted">매분 목록 확인</text>
+    <text x="20" y="206" font-size="30" font-weight="800" class="mono">monitor.sh</text>
+    <text x="20" y="242" font-size="26" class="muted">agent-admin 권한</text>
+    <text x="20" y="274" font-size="26" class="muted">출력 → <tspan class="mono">/dev/null</tspan></text>
+    <text x="20" y="346" font-size="30" font-weight="800" class="mono">monitor.log</text>
+    <text x="20" y="382" font-size="26" class="muted">monitor.sh가 직접</text>
+    <g id="c0">
+      <text x="388" y="44" font-size="26" text-anchor="middle" class="mono">18:26</text>
+      <rect x="310" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="388" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="310" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="388" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="388" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="310" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="388" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="388" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <path d="M466,105 H480" class="edge thin"/>
+    <g id="c1">
+      <text x="560" y="44" font-size="26" text-anchor="middle" class="mono">18:27</text>
+      <rect x="482" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="560" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="482" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="560" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="560" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="482" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="560" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="560" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <path d="M638,105 H652" class="edge thin"/>
+    <g id="c2">
+      <text x="732" y="44" font-size="26" text-anchor="middle" class="mono">18:28</text>
+      <rect x="654" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="732" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="654" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="732" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="732" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="654" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="732" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="732" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <path d="M810,105 H824" class="edge thin"/>
+    <g id="c3">
+      <text x="904" y="44" font-size="26" text-anchor="middle" class="mono">18:29</text>
+      <rect x="826" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="904" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="826" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="904" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="904" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="826" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="904" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="904" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <path d="M982,105 H996" class="edge thin"/>
+    <g id="c4">
+      <text x="1076" y="44" font-size="26" text-anchor="middle" class="mono">18:30</text>
+      <rect x="998" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="1076" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="998" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="1076" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="1076" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="998" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="1076" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="1076" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <path d="M1154,105 H1168" class="edge thin"/>
+    <g id="c5">
+      <text x="1248" y="44" font-size="26" text-anchor="middle" class="mono">18:31</text>
+      <rect x="1170" y="66" width="156" height="78" rx="10" class="zone"/>
+      <text x="1248" y="114" font-size="26" text-anchor="middle" class="muted">실행</text>
+      <rect x="1170" y="166" width="156" height="118" rx="10" class="zone"/>
+      <text x="1248" y="216" font-size="26" text-anchor="middle" class="muted">점검</text>
+      <text x="1248" y="256" font-size="24" text-anchor="middle" class="faint sub">exit 기록 없음</text>
+      <rect x="1170" y="306" width="156" height="92" rx="10" class="res-ok"/>
+      <text x="1248" y="344" font-size="28" text-anchor="middle" class="res-ok-t">+1줄</text>
+      <text x="1248" y="382" font-size="26" text-anchor="middle" class="mono">PID:N/A</text></g>
+    <text x="310" y="428" font-size="26" class="faint">실측 S9 — 약 1분 간격 로그 6줄, 모두 PID:N/A(확인된 Agent 없음) · 각 분의 실행 흐름은 해석</text>
+
+    <!-- 이번 분 (확대) -->
+    <path d="M1326,105 H1356" class="edge" marker-end="url(#ar)"/>
+    <rect x="1362" y="14" width="428" height="400" rx="14" class="node n-sel"/>
+    <text x="1384" y="50" font-size="26" font-weight="800"><tspan class="mono">18:32</tspan> 이번 분 <tspan font-weight="400" class="faint">— 시뮬레이션</tspan></text>
+    <g id="k1"><rect x="1378" y="66" width="396" height="78" rx="10"/>
+      <text x="1396" y="114" font-size="26"></text></g>
+    <g id="k2"><rect x="1378" y="166" width="396" height="118" rx="10"/>
+      <text x="1396" y="206" font-size="26"></text><text x="1396" y="242" font-size="26"></text><text x="1396" y="274" font-size="26" class="faint"></text></g>
+    <g id="k3"><rect x="1378" y="306" width="396" height="92" rx="10"/>
+      <text x="1396" y="344" font-size="28"></text><text x="1396" y="382" font-size="26" class="mono"></text></g>
+
+    <!-- monitor.log 끝부분 -->
+    <rect x="10" y="444" width="1780" height="200" rx="14" class="zone-2 frame"/>
+    <text x="32" y="482" font-size="26" class="faint">crontab ·</text>
+    <text x="170" y="482" font-size="26" class="mono">* * * * * MONITOR_TRIGGER=cron /opt/agent-app/bin/monitor.sh &gt;/dev/null 2&gt;&amp;1</text>
+    <g id="tail" font-size="26"></g>
+    <text x="1768" y="528" font-size="26" text-anchor="end" class="muted">2760줄 · 18:31 기준</text>
+    <text x="1768" y="562" font-size="26" text-anchor="end" class="faint">실측 S9</text>
+    <text id="why" x="1768" y="596" font-size="26" text-anchor="end"></text>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>7강 구조도 2</b>(cron → crontab → monitor.sh → monitor.log, 종료 코드는 기록하지 않음)를 분 단위 시간축으로 · 18:26~18:31 = 실측 S9 · 18:32 = 시뮬레이션(근거: <span class="mono">monitor.sh</span> 36~46·93~100·107~141·336행, monitor 검증 §5·작업 11·18, cron 알려진 공백)</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=<경우>[@<보인 분 수 0~7>]  경우 = normal | down | early | logfail | miss
+  // 18:26~18:31 = 실측 S9(로그 6줄, 모두 PID:N/A). 18:32 = 시뮬레이션 — 다섯 경우는 S2-P2 장면 8 근거표와 같다.
+  const [c, seen] = mockState('down').split('@'); const shown = seen === undefined ? 7 : +seen;
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button', 'c', c);
+  for (let i = 0; i < 6; i++) $('c' + i).classList.toggle('hidden', i >= shown);
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = {
+    normal:  { k1: ['① ✓ 실행', 'ok'], k2: ['② 점검 → HEALTHY', '④ exit 0 → cron은 기록 안 함', '종료 코드 뜻 = 설정(monitor.sh)'], k3: ['③ +1줄', 'PID:<Agent PID>', 'ok'], line: true, pid: 'PID:<Agent PID>', why: '+1줄·exit 미기록 = 회귀 기록 · exit 0 = 해석' },
+    down:    { k1: ['① ✓ 실행', 'ok'], k2: ['② 점검 → UNHEALTHY', '④ exit 1 → cron은 기록 안 함', '장애로 보거나 복구하지 않는다'], k3: ['③ +1줄', 'PID:N/A', 'ok'], line: true, pid: 'PID:N/A', why: 'PID:N/A 줄 = S9 모양 · exit 1 = 해석' },
+    early:   { k1: ['① ✓ 실행', 'ok'], k2: ['② 설정·도구 문제로', '자원 점검 전에 멈춤 → exit 2', '④ cron은 기록 안 함'], k3: ['③ +0줄', '기록 단계까지 가지 않음', 'no'], line: false, why: '회귀 기록 · monitor 검증 §5 시험 9' },
+    logfail: { k1: ['① ✓ 실행', 'ok'], k2: ['② 점검은 끝남', '쓰기 실패 → exit 2 (Agent 없으면 1)', '④ cron은 기록 안 함'], k3: ['③ +0줄', '파일에 쓰지 못함', 'no'], line: false, why: '회귀 기록 · 작업 11 시험 9·10 · 작업 18' },
+    miss:    { k1: ['① ✕ 실행하지 않음', 'no'], k2: ['② —', 'monitor.sh가 돌지 않았다', ''], k3: ['③ +0줄', '종료 코드도 없음', 'no'], line: false, why: '해석 · 최근 줄의 시각으로 알아챈다' },
+  }[c];
+  const set = (g, texts, cls) => { const ts = $(g).querySelectorAll('text'); texts.forEach((t, i) => { if (ts[i]) ts[i].textContent = t; }); $(g).querySelector('rect').setAttribute('class', cls); };
+  const live = shown >= 7;
+  set('k1', [C.k1[0]], C.k1[1] === 'ok' ? 'res-ok' : 'res-no');
+  $('k1').querySelector('text').setAttribute('class', C.k1[1] === 'ok' ? 'res-ok-t' : 'res-no-t');
+  set('k2', C.k2, c === 'miss' ? 'zone' : (c === 'normal' ? 'res-ok' : c === 'down' ? 'res-no' : 'res-pe'));
+  const k2t = $('k2').querySelectorAll('text'); k2t[0].setAttribute('font-weight', 800); k2t[1].setAttribute('class', 'muted');
+  set('k3', [C.k3[0], C.k3[1]], C.k3[2] === 'ok' ? 'res-ok' : 'res-no');
+  $('k3').querySelector('text').setAttribute('class', C.k3[2] === 'ok' ? 'res-ok-t' : 'res-no-t');
+  $('k3').querySelectorAll('text')[1].setAttribute('class', C.k3[1].startsWith('PID') ? 'mono' : '');
+  for (const g of ['k1', 'k2', 'k3']) $(g).classList.toggle('hidden', !live);
+  // 로그 끝부분: 실측 3줄 + 이번 분
+  const tail = [['[2026-11-18 18:29:02] PID:N/A CPU:0.0% MEM:3.1% DISK_USED:0.2%', 'muted'], ['[2026-11-18 18:30:02] PID:N/A CPU:0.0% MEM:3.0% DISK_USED:0.2%', 'muted'], ['[2026-11-18 18:31:03] PID:N/A CPU:0.0% MEM:3.1% DISK_USED:0.2%', 'muted']];
+  if (live) tail.push(C.line ? ['[2026-11-18 18:32:··] ' + C.pid + ' CPU:…% MEM:…% DISK_USED:…%   ← 시뮬레이션', 'k-ok'] : ['(18:32 줄 없음 — 마지막 줄 시각이 18:31에 멈춰 있다)', 'k-no']);
+  tail.forEach(([t, cls], i) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', 32); e.setAttribute('y', 526 + i * 34); e.setAttribute('class', (t.startsWith('(') ? '' : 'mono ') + cls); e.setAttribute('font-size', 26); e.textContent = t; $('tail').appendChild(e); });
+  $('why').textContent = live ? C.why : '';
+  $('why').setAttribute('class', 'k-sel');
+
+</script>
+</body>
+</html>

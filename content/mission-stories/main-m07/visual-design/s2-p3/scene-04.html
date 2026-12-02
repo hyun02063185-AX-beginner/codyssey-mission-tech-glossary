@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2-P3 시안 · 장면 4 Agent의 출발 점검</title>
+<link rel="stylesheet" href="mockup.css">
+<script src="mockup.js"></script>
+<style></style>
+</head>
+<body>
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span>A 안전한 바탕</span><span class="now">B 실행과 판정</span><span>C 사람 없이 계속</span></span>
+  <span class="scene-name">장면 <b>4</b> / 10 · Agent의 출발 점검</span>
+  <span class="spacer"></span>
+  <button class="nav">← 이전 장면</button>
+  <button class="nav">다음 장면 →</button>
+</nav>
+
+<section class="qa">
+  <h1>제공 Agent는 무엇을 확인한 뒤에야 “준비 완료(READY)”가 될까?</h1>
+  <p>Agent는 <b>다섯 관문</b>을 스스로 검사하고, 모두 통과해야 <b>Agent READY</b>가 되어 15034번에서 기다리기 시작한다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">키 경로 <span class="mono">AGENT_KEY_PATH</span></span>
+    <span class="seg" role="group" aria-label="키 경로 조건">
+      <button data-k="dir">폴더 — Agent가 요구</button><button data-k="file">파일 — 과제 설명</button>
+    </span>
+    <button class="action">▶ 재생</button>
+    <button class="action secondary">한 단계</button>
+    <button class="action secondary">초기화</button>
+    <span class="hint">검증할 때 수동 실행</span>
+  </div>
+  <svg viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet" role="img"
+       aria-label="Agent가 다섯 관문을 차례로 검사하고 모두 통과하면 READY가 되어 15034에서 기다리는 단계 진행. 키 경로를 파일로 주면 2단계에서 멈춘다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker>
+      <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head sel"/></marker>
+      <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head ok"/></marker>
+      <marker id="arn" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="22" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head no"/></marker>
+    </defs>
+
+    <g id="st0"><rect x="10" y="50" width="262" height="270" rx="14" class="node"/>
+      <text x="30" y="92" font-size="26" class="mono faint">[1/5]</text>
+      <text x="30" y="138" font-size="30" font-weight="800">계정 확인</text>
+      <text x="30" y="178" font-size="26" class="muted">누가 실행했나</text>
+      <text x="30" y="216" font-size="26" class="faint">↩ 장면 3 계정</text>
+      <rect id="st0-r" x="26" y="240" width="230" height="62" rx="10" class="zone"/>
+      <text id="st0-t" x="141" y="281" font-size="28" text-anchor="middle" class="faint">대기</text></g>
+    <path id="a0" d="M272,185 H294" class="edge" marker-end="url(#ar)"/>
+    <g id="st1"><rect x="298" y="50" width="262" height="270" rx="14" class="node"/>
+      <text x="318" y="92" font-size="26" class="mono faint">[2/5]</text>
+      <text x="318" y="138" font-size="30" font-weight="800">환경변수 5개</text>
+      <text x="318" y="178" font-size="26" class="muted">값이 맞나</text>
+      <text x="318" y="216" font-size="26" class="faint">아래 표</text>
+      <rect id="st1-r" x="314" y="240" width="230" height="62" rx="10" class="zone"/>
+      <text id="st1-t" x="429" y="281" font-size="28" text-anchor="middle" class="faint">대기</text></g>
+    <path id="a1" d="M560,185 H582" class="edge" marker-end="url(#ar)"/>
+    <g id="st2"><rect x="586" y="50" width="262" height="270" rx="14" class="node"/>
+      <text x="606" y="92" font-size="26" class="mono faint">[3/5]</text>
+      <text x="606" y="138" font-size="30" font-weight="800">키 파일</text>
+      <text x="606" y="178" font-size="26" class="muted">키 파일이 맞나</text>
+      <text x="606" y="216" font-size="26" class="faint">↩ 장면 3 폴더</text>
+      <rect id="st2-r" x="602" y="240" width="230" height="62" rx="10" class="zone"/>
+      <text id="st2-t" x="717" y="281" font-size="28" text-anchor="middle" class="faint">대기</text></g>
+    <path id="a2" d="M848,185 H870" class="edge" marker-end="url(#ar)"/>
+    <g id="st3"><rect x="874" y="50" width="262" height="270" rx="14" class="node"/>
+      <text x="894" y="92" font-size="26" class="mono faint">[4/5]</text>
+      <text x="894" y="138" font-size="30" font-weight="800">포트 15034</text>
+      <text x="894" y="178" font-size="26" class="muted">비어 있나</text>
+      <text x="894" y="216" font-size="26" class="faint">↩ 장면 2 포트</text>
+      <rect id="st3-r" x="890" y="240" width="230" height="62" rx="10" class="zone"/>
+      <text id="st3-t" x="1005" y="281" font-size="28" text-anchor="middle" class="faint">대기</text></g>
+    <path id="a3" d="M1136,185 H1158" class="edge" marker-end="url(#ar)"/>
+    <g id="st4"><rect x="1162" y="50" width="262" height="270" rx="14" class="node"/>
+      <text x="1182" y="92" font-size="26" class="mono faint">[5/5]</text>
+      <text x="1182" y="138" font-size="30" font-weight="800">로그 폴더</text>
+      <text x="1182" y="178" font-size="26" class="muted">쓸 수 있나</text>
+      <text x="1182" y="216" font-size="26" class="faint">↩ 장면 3 폴더</text>
+      <rect id="st4-r" x="1178" y="240" width="230" height="62" rx="10" class="zone"/>
+      <text id="st4-t" x="1293" y="281" font-size="28" text-anchor="middle" class="faint">대기</text></g>
+    <path id="a4" d="M1414,185 H1456" class="edge" marker-end="url(#ar)"/>
+    <g id="ready"><rect id="ready-r" x="1462" y="50" width="328" height="270" rx="14" class="node"/>
+      <text id="ready-1" x="1626" y="120" font-size="32" font-weight="800" text-anchor="middle" class="mono">Agent READY</text>
+      <text id="ready-2" x="1626" y="164" font-size="26" text-anchor="middle" class="muted">다섯 관문 통과 후</text>
+      <rect id="listen-r" x="1478" y="200" width="296" height="102" rx="10" class="zone"/>
+      <text id="listen-1" x="1626" y="244" font-size="26" text-anchor="middle" class="mono">0.0.0.0:15034</text>
+      <text id="listen-2" x="1626" y="282" font-size="26" text-anchor="middle" class="mono">LISTEN</text></g>
+
+    <!-- Agent 실행 화면 (원문 줄) -->
+    <rect x="10" y="350" width="1000" height="290" rx="14" class="zone-2 frame"/>
+    <text x="32" y="388" font-size="26" font-weight="700" class="faint" id="con-h"></text>
+    <g id="console" font-size="26" class="mono"></g>
+
+    <!-- 환경변수 표 -->
+    <rect x="1040" y="350" width="750" height="290" rx="14" class="node"/>
+    <text x="1062" y="388" font-size="26" font-weight="700" class="faint">환경변수 5개 <tspan font-weight="400">— 설정 S4</tspan></text>
+      <text x="1062" y="420" font-size="26" class="mono" font-weight="400">AGENT_HOME</text>
+      <text x="1768" y="420" font-size="26" class="mono muted" text-anchor="end">/opt/agent-app</text>
+      <text x="1062" y="460" font-size="26" class="mono" font-weight="400">AGENT_PORT</text>
+      <text x="1768" y="460" font-size="26" class="mono muted" text-anchor="end">15034</text>
+      <text x="1062" y="500" font-size="26" class="mono" font-weight="400">AGENT_UPLOAD_DIR</text>
+      <text x="1768" y="500" font-size="26" class="mono muted" text-anchor="end">…/upload_files</text>
+      <text x="1062" y="540" font-size="26" class="mono t-sel" font-weight="800">AGENT_KEY_PATH</text>
+      <text x="1062" y="580" font-size="26" class="mono" font-weight="400">AGENT_LOG_DIR</text>
+      <text x="1768" y="580" font-size="26" class="mono muted" text-anchor="end">/var/log/agent-app</text>
+    <text id="key-v" x="1768" y="540" font-size="26" class="mono" text-anchor="end"></text>
+    <text id="key-n" x="1062" y="626" font-size="26"></text>
+  </svg>
+</section>
+
+<footer class="source">
+  <span>구조 · <b>4강 구조도 2 Boot Sequence</b>(다섯 관문 → READY, 어느 단계든 FAIL이면 중단) · 환경변수 전달은 4강 구조도 1(근거) · 폴더 = 실측 S5-A·S5-B · 파일 = 회귀 기록(최종 내역서 §3 시도 1) · 환경변수 = 설정 S4</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S2-P3 확대 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  // 시안 상태 전환(정적 캡처용): ?state=dir-5 | dir-2 | file-2  (키 경로 - 진행한 단계 수)
+  // 폴더 = 실측 S5-A·S5-B (Boot 5/5, READY, 0.0.0.0:15034 LISTEN) / 파일 = 회귀 기록(최종 내역서 §3 시도 1)
+  const [key, n] = mockState('dir-5').split('-'); const step = +n;
+  const $ = (id) => document.getElementById(id);
+  mockPress('.seg button', 'k', key);
+  const file = key === 'file';
+  const status = (i) => {   // i: 0~4
+    if (file && step >= 2) { if (i === 1) return 'fail'; if (i > 1) return 'skip'; }
+    if (i < step) return 'ok';
+    if (i === step && !file) return 'now';
+    return 'wait';
+  };
+  const look = { ok: ['res-ok', '✓ OK', 'res-ok-t'], fail: ['res-no', '✕ FAIL', 'res-no-t'], skip: ['zone', '건너뜀', 'faint'], now: ['res-sel', '검사 중', 'res-sel-t'], wait: ['zone', '대기', 'faint'] };
+  for (let i = 0; i < 5; i++) {
+    const s = status(i); const [r, t, c] = look[s];
+    $('st' + i + '-r').setAttribute('class', r);
+    $('st' + i + '-t').textContent = t; $('st' + i + '-t').setAttribute('class', c);
+    $('st' + i).classList.toggle('quiet', s === 'wait' || s === 'skip');
+    if (s === 'now' || s === 'fail') $('st' + i).querySelector('rect').setAttribute('class', 'node n-sel');
+    if (i < 4) { const on = s === 'ok'; $('a' + i).setAttribute('class', on ? 'edge e-sel' : 'edge'); $('a' + i).setAttribute('marker-end', on ? 'url(#ars)' : 'url(#ar)'); }
+  }
+  const ready = !file && step === 5;
+  $('a4').setAttribute('class', ready ? 'edge e-sel' : file ? 'edge e-off' : 'edge');
+  if (ready) {
+    $('ready-r').setAttribute('class', 'node n-sel');
+    $('listen-r').setAttribute('class', 'res-ok');
+    ['listen-1', 'listen-2'].forEach(id => $(id).setAttribute('class', 'mono res-ok-t'));
+    $('ready-2').textContent = '실측 S5-A·S5-B';
+  } else if (file) {
+    $('ready-1').textContent = '실행 중단'; $('ready-1').setAttribute('class', 'res-no-t');
+    $('ready-2').textContent = 'READY에 도달하지 못함';
+    $('listen-1').textContent = 'LISTEN에 도달 못 함'; $('listen-2').textContent = '회귀 기록(시도 1)';
+    $('listen-2').setAttribute('class', 'muted'); $('listen-1').setAttribute('class', 'mono res-no-t'); $('listen-r').setAttribute('class', 'res-no');
+  } else { $('ready').classList.add('quiet'); }
+  // 실행 화면: 원문 줄 (S5-A 화면 / 최종 내역서 §3)
+  const ok = [['[1/5] Checking User Account', '[OK]'], ['[2/5] Verifying Environment Variables', '[OK]'], ['[3/5] Checking Required Files', '[OK]'], ['[4/5] Checking Port Availability', '[OK]'], ['[5/5] Verifying Log Permission', '[OK]']];
+  let lines = [];
+  if (file) lines = [[ok[0][0], '[OK]', 'k-ok'], ['[2/5] Verifying Environment Variables', '[FAIL]', 'k-no'], ['>>> Key Path Mismatch. Expected: /opt/agent-app/api_keys', '', 'k-no'], ['(3~5단계 Skipped)', '', 'muted-ko'], ['System Boot Failed. Process Terminated.', '', 'k-no']];
+  else { lines = ok.slice(0, step).map(l => [l[0], l[1], 'k-ok']); if (step === 5) lines.push(['All Boot Checks Passed!', '', ''], ['Agent READY', '', 'k-ok']); else lines.push(['…', '', 'muted-ko']); }
+  lines = lines.slice(-6);
+  $('con-h').textContent = file ? 'Agent 실행 화면 — 회귀 기록(시도 1)' : 'Agent 실행 화면 — 실측 S5-A';
+  const g = $('console');
+  lines.forEach(([a, b, c], i) => {
+    const y = 430 + i * 38;
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', 32); t.setAttribute('y', y);
+    if (c === 'muted-ko') { t.setAttribute('class', 'muted'); t.style.fontFamily = 'var(--font)'; t.textContent = a; }
+    else { t.setAttribute('class', c === 'k-no' && !b ? 'k-no mono' : 'mono'); t.textContent = a; }
+    g.appendChild(t);
+    if (b) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'text'); r.setAttribute('x', 990); r.setAttribute('y', y); r.setAttribute('text-anchor', 'end'); r.setAttribute('class', c + ' mono'); r.textContent = b; g.appendChild(r); }
+  });
+  $('key-v').textContent = file ? '…/api_keys/t_secret.key' : '/opt/agent-app/api_keys';
+  $('key-v').setAttribute('class', file ? 'mono res-no-t' : 'mono res-ok-t');
+  $('key-n').textContent = file ? '✕ 파일 경로 — 2단계에서 멈춤 (회귀 기록)' : '✓ 폴더 경로 — 실제 Agent가 요구한 값';
+  $('key-n').setAttribute('class', file ? 'res-no-t' : 'res-ok-t');
+
+</script>
+</body>
+</html>

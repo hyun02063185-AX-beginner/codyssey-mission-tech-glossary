@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4-P2 시안 · 장면 1 · STEP 0 Linux 서버 준비</title>
+<link rel="stylesheet" href="../s2-p3/mockup.css">
+<link rel="stylesheet" href="s4.css">
+<script src="../s2-p3/mockup.js"></script>
+<style>
+  /* ?state=A|B|C|D → 해당 파트만 선택 테두리 (투명도로 흐리지 않는다) */
+  body[data-zone="A"] .zf-A, body[data-zone="B"] .zf-B,
+  body[data-zone="C"] .zf-C, body[data-zone="D"] .zf-D { stroke: var(--sel); stroke-width: 4; }
+  .runs { fill: var(--sel); font-weight: 700; }
+</style>
+</head>
+<body data-zone="all">
+<header class="gnb">
+  <button class="nav">← 미션 소개</button>
+  <span class="title">B4-1 · 미션 스토리</span>
+  <span class="spacer"></span>
+  <button class="nav">학습자료 ▾</button>
+</header>
+
+<nav class="locbar" aria-label="장면 위치와 이동">
+  <span class="acts"><span class="now">A 환경 구축</span><span>B 실행</span><span>C 모니터링 개발</span><span>D 자동화</span></span>
+  <span class="scene-name"><span class="step">STEP 0</span> · Linux 서버 준비 <span class="of">· 장면 1 / 13</span></span>
+  <span class="spacer"></span>
+  <button class="nav">← 인트로</button>
+  <button class="nav">STEP 1 →</button>
+</nav>
+
+<section class="qa">
+  <h1>이 미션의 서버는 어디에 있고, 무엇을 담게 될까?</h1>
+  <p class="bridge"><span class="from">시작</span>과제가 건넨 것은 <b>Linux용 Agent 실행 파일</b>과 <b>요구사항 목록</b>이다. 둘 다 실행하고 설정할 곳이 필요하다.</p>
+  <p class="core">그곳이 <b>Linux 서버</b>다. 지금은 비어 있고, 아래 열한 칸이 STEP 1~11에서 하나씩 채워진다. Mac과 OrbStack은 이번 실습에서 서버를 만든 <b>방법의 한 예</b>다.</p>
+</section>
+
+<section class="stage">
+  <div class="controls">
+    <span class="label">보기</span>
+    <span class="seg" role="group" aria-label="파트 보기">
+      <button aria-pressed="true" data-z="all">전체</button>
+      <button aria-pressed="false" data-z="A">A 환경 구축</button>
+      <button aria-pressed="false" data-z="B">B 실행</button>
+      <button aria-pressed="false" data-z="C">C 모니터링 개발</button>
+      <button aria-pressed="false" data-z="D">D 자동화</button>
+    </span>
+    <button class="action">▶ 명령 전달 보기</button>
+  </div>
+
+  <svg viewBox="0 0 1800 600" preserveAspectRatio="xMidYMid meet" role="img"
+       aria-label="실습 환경 사례인 교육장 Mac과 OrbStack이 Linux 서버로 명령을 전달한다. 서버에는 STEP 0에서 준비된 것이 있고, 네 파트의 열한 칸은 아직 비어 있다">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="arrow-head"/>
+      </marker>
+    </defs>
+
+    <!-- 실습 환경 사례 (가라앉힘) -->
+    <rect x="40" y="4" width="1090" height="96" rx="14" class="practice"/>
+    <text x="62" y="34" font-size="26" font-weight="700" class="faint">실습 환경 사례 · 이번 수행에서 서버를 만든 방법</text>
+    <g class="aside" font-size="26">
+      <rect x="62" y="46" width="300" height="44" rx="9"/>
+      <text x="80" y="77" font-weight="700">교육장 Mac · 터미널</text>
+      <path d="M362,68 H430" class="edge thin" marker-end="url(#ar)"/>
+      <rect x="436" y="46" width="674" height="44" rx="9"/>
+      <text x="454" y="77"><tspan font-weight="700">OrbStack</tspan> — Linux Machine을 켜고 명령 전달</text>
+    </g>
+    <text x="1170" y="34" font-size="26" class="muted">과제가 요구하는 것은 서버 쪽이다</text>
+    <text x="1170" y="70" font-size="26"><tspan class="k-sel">공식</tspan> Ubuntu 22.04 LTS 또는 동등 Linux</text>
+    <text x="1170" y="98" font-size="22" class="faint sub">Mac에서는 sudo 불가 · 서버 안에서는 가능</text>
+
+    <!-- 명령 전달 -->
+    <path d="M790,100 V138" class="edge" marker-end="url(#ar)"/>
+    <text x="810" y="128" font-size="26" class="muted"><tspan class="mono">orb -m b4-lab …</tspan> 명령 전달 <tspan class="faint">(실습 환경)</tspan></text>
+
+    <!-- Linux 서버 -->
+    <rect x="40" y="142" width="1720" height="454" rx="18" class="zone-2 frame"/>
+    <text x="66" y="180" font-size="30" font-weight="800">Linux 서버 <tspan class="muted" font-size="26" font-weight="600">· 이번 실습 Ubuntu 24.04.5 <tspan class="mono">b4-lab</tspan></tspan></text>
+    <text x="1734" y="180" font-size="26" text-anchor="end" class="runs">● 모든 설정과 실행이 쌓이는 곳</text>
+
+    <!-- STEP 0에서 준비된 것 (이번 STEP) -->
+    <rect x="66" y="194" width="1668" height="62" rx="10" class="zone-3 n-sel"/>
+    <text x="86" y="235" font-size="26" font-weight="800" class="k-sel">STEP 0 · 지금</text>
+    <g class="carry" font-size="26">
+      <rect x="290" y="204" width="330" height="42" rx="8"/><text x="306" y="234"><tspan class="tick">✓</tspan> Ubuntu 24.04 LTS</text>
+      <rect x="632" y="204" width="356" height="42" rx="8"/><text x="648" y="234"><tspan class="tick">✓</tspan> systemd — 서비스 관리</text>
+      <rect x="1000" y="204" width="316" height="42" rx="8"/><text x="1016" y="234"><tspan class="tick">✓</tspan> 서버 안 sudo 가능</text>
+      <rect x="1328" y="204" width="392" height="42" rx="8"/><text x="1344" y="234"><tspan class="tick">✓</tspan> x86-64 — Agent와 같음</text>
+    </g>
+
+    <!-- 네 파트: 아직 비어 있음 -->
+    <g font-size="28">
+      <rect x="66" y="270" width="406" height="316" rx="14" class="zone-3 zf-A"/>
+      <text x="86" y="302" font-size="26" font-weight="800" class="faint">A 환경 구축 · STEP 1~4</text>
+      <g class="later">
+        <rect x="86" y="316" width="366" height="58" rx="10"/><text x="104" y="355">SSH 출입문</text><text x="434" y="355" font-size="26" text-anchor="end" class="tag">STEP 1</text>
+        <rect x="86" y="382" width="366" height="58" rx="10"/><text x="104" y="421">방화벽</text><text x="434" y="421" font-size="26" text-anchor="end" class="tag">STEP 2</text>
+        <rect x="86" y="448" width="366" height="58" rx="10"/><text x="104" y="487">계정 · 그룹</text><text x="434" y="487" font-size="26" text-anchor="end" class="tag">STEP 3</text>
+        <rect x="86" y="514" width="366" height="58" rx="10"/><text x="104" y="553">폴더 권한</text><text x="434" y="553" font-size="26" text-anchor="end" class="tag">STEP 4</text>
+      </g>
+
+      <rect x="488" y="270" width="406" height="316" rx="14" class="zone-3 zf-B"/>
+      <text x="508" y="302" font-size="26" font-weight="800" class="faint">B 실행 · STEP 5~6</text>
+      <g class="later">
+        <rect x="508" y="316" width="366" height="58" rx="10"/><text x="526" y="355">환경변수</text><text x="856" y="355" font-size="26" text-anchor="end" class="tag">STEP 5</text>
+        <rect x="508" y="382" width="366" height="58" rx="10"/><text x="526" y="421">제공 Agent</text><text x="856" y="421" font-size="26" text-anchor="end" class="tag">STEP 6</text>
+      </g>
+
+      <rect x="910" y="270" width="406" height="316" rx="14" class="zone-3 zf-C"/>
+      <text x="930" y="302" font-size="26" font-weight="800" class="faint">C 모니터링 개발 · STEP 7~9</text>
+      <g class="later">
+        <rect x="930" y="316" width="366" height="58" rx="10"/><text x="948" y="355" class="mono">monitor.sh</text><text x="1278" y="355" font-size="26" text-anchor="end" class="tag">STEP 7</text>
+        <rect x="930" y="382" width="366" height="58" rx="10"/><text x="948" y="421">장애 · 경고 판정</text><text x="1278" y="421" font-size="26" text-anchor="end" class="tag">STEP 8</text>
+        <rect x="930" y="448" width="366" height="58" rx="10"/><text x="948" y="487">점검 기록</text><text x="1278" y="487" font-size="26" text-anchor="end" class="tag">STEP 9</text>
+      </g>
+
+      <rect x="1332" y="270" width="402" height="316" rx="14" class="zone-3 zf-D"/>
+      <text x="1352" y="302" font-size="26" font-weight="800" class="faint">D 자동화 · STEP 10~11</text>
+      <g class="later">
+        <rect x="1352" y="316" width="362" height="58" rx="10"/><text x="1370" y="355" class="mono">cron</text><text x="1696" y="355" font-size="26" text-anchor="end" class="tag">STEP 10</text>
+        <rect x="1352" y="382" width="362" height="58" rx="10"/><text x="1370" y="421" class="mono">logrotate</text><text x="1696" y="421" font-size="26" text-anchor="end" class="tag">STEP 11</text>
+      </g>
+      <text x="1352" y="530" font-size="26" class="muted">점선 칸 = 아직 없음</text>
+      <text x="1352" y="566" font-size="26" class="muted">→ 장면 13에서 모두 채움</text>
+    </g>
+  </svg>
+</section>
+
+<div class="nextline">
+  <span class="to">다음 · STEP 1</span>
+  <p>서버는 보통 모니터도 키보드도 없이 멀리 있다. 관리자가 네트워크로 들어올 <b>정식 출입문</b>이 필요하다.</p>
+  <span class="spacer"></span>
+  <button class="nav">STEP 1 SSH →</button>
+</div>
+
+<footer class="source">
+  <span>출처 · <b>1강 시각자료 ①</b>을 미션 순서로 재배치 · Ubuntu 24.04.5 = 실측 S1 · systemd·sudo·x86-64 = 환경 문서 §9 사전검증 · 공식 요구 = Notion 미션 문서 1차 대조 · 실습 환경 = 교육장 Mac·OrbStack</span>
+  <span class="spacer"></span>
+  <span class="mock-tag">S4-P2 시안 · 구현 아님</span>
+  <button class="nav quiet">근거 열기 ▸</button>
+</footer>
+
+<script>
+  const z = mockState('all');
+  document.body.dataset.zone = z;
+  mockPress('.seg button', 'z', z);
+</script>
+</body>
+</html>

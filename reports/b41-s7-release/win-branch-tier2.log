@@ -1,0 +1,99 @@
+
+Running 94 tests using 6 workers
+
+[1/94] playwright\b32-learning-cycle.spec.ts:27:1 › nine directly accessible core lessons, collapsed A/B/C and source-backed result index
+[2/94] playwright\b32-learning-cycle.spec.ts:72:1 › K1–K11 each link to the correct observation, figure focus and follow-up question
+[3/94] playwright\b32-learning-cycle.spec.ts:98:1 › origin and return context survive reload and history, and invalid parameters recover
+[4/94] playwright\b32-learning-cycle.spec.ts:127:1 › copies exact guarded and heredoc commands with clipboard feedback
+[5/94] playwright\b32-learning-cycle.spec.ts:144:1 › all six diagrams and their teaching states distinguish output, evidence and API costs
+[6/94] playwright\b32-learning-cycle.spec.ts:173:1 › review P panel, old presenter notes and glossary return remain reachable
+[7/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 1280px in dark
+[8/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 1280px in light
+[9/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 1000px in dark
+[10/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 1000px in light
+[11/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 640px in dark
+[12/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 640px in light
+[13/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 390px in dark
+[14/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 390px in light
+[15/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 360px in dark
+[16/94] playwright\b32-learning-cycle.spec.ts:203:5 › visual QA at 360px in light
+[17/94] playwright\b32-story-web.spec.ts:8:170 › 1280 forest light
+[18/94] playwright\b32-story-web.spec.ts:8:170 › 1280 forest dark
+[19/94] playwright\b32-story-web.spec.ts:8:170 › 1280 indigo light
+[20/94] playwright\b32-story-web.spec.ts:8:170 › 1280 indigo dark
+[21/94] playwright\b32-story-web.spec.ts:8:170 › 1280 paper light
+[22/94] playwright\b32-story-web.spec.ts:8:170 › 1280 paper dark
+[23/94] playwright\b32-story-web.spec.ts:8:170 › 1280 signal light
+[24/94] playwright\b32-story-web.spec.ts:8:170 › 1280 signal dark
+[25/94] playwright\b32-story-web.spec.ts:8:170 › 1000 forest light
+[26/94] playwright\b32-story-web.spec.ts:8:170 › 1000 forest dark
+[27/94] playwright\b32-story-web.spec.ts:8:170 › 1000 indigo light
+[28/94] playwright\b32-story-web.spec.ts:8:170 › 1000 indigo dark
+[29/94] playwright\b32-story-web.spec.ts:8:170 › 1000 paper light
+[30/94] playwright\b32-story-web.spec.ts:8:170 › 1000 paper dark
+[31/94] playwright\b32-story-web.spec.ts:8:170 › 1000 signal light
+[32/94] playwright\b32-story-web.spec.ts:8:170 › 1000 signal dark
+[33/94] playwright\b32-story-web.spec.ts:8:170 › 360 forest light
+[34/94] playwright\b32-story-web.spec.ts:8:170 › 360 forest dark
+[35/94] playwright\b32-story-web.spec.ts:8:170 › 360 indigo light
+[36/94] playwright\b32-story-web.spec.ts:8:170 › 360 indigo dark
+[37/94] playwright\b32-story-web.spec.ts:8:170 › 360 paper light
+[38/94] playwright\b32-story-web.spec.ts:8:170 › 360 paper dark
+[39/94] playwright\b32-story-web.spec.ts:8:170 › 360 signal light
+[40/94] playwright\b32-story-web.spec.ts:8:170 › 360 signal dark
+[41/94] playwright\b32-story-web.spec.ts:8:170 › 390 forest light
+[42/94] playwright\b32-story-web.spec.ts:8:170 › 390 forest dark
+[43/94] playwright\b32-story-web.spec.ts:8:170 › 390 indigo light
+[44/94] playwright\b32-story-web.spec.ts:8:170 › 390 indigo dark
+[45/94] playwright\b32-story-web.spec.ts:8:170 › 390 paper light
+[46/94] playwright\b32-story-web.spec.ts:8:170 › 390 paper dark
+[47/94] playwright\b32-story-web.spec.ts:8:170 › 390 signal light
+[48/94] playwright\b32-story-web.spec.ts:8:170 › 390 signal dark
+[49/94] playwright\b31-packet-journey-story.spec.ts:8:67 › 1280 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+[50/94] playwright\b31-slide-ux.spec.ts:3:99 › 1280x720 light: teaching visuals and controls remain usable
+[51/94] playwright\b31-slide-flow.spec.ts:7:67 › 1280 light: lecture slides follow the learning order
+[52/94] playwright\b61-concept-map.spec.ts:8:124 › 1280 light: themes, geometry, selection and panel lifecycle
+[53/94] playwright\b61-concept-map.spec.ts:8:124 › 1000 light: themes, geometry, selection and panel lifecycle
+[54/94] playwright\b61-concept-map.spec.ts:8:124 › 1280 dark: themes, geometry, selection and panel lifecycle
+[55/94] playwright\b31-slide-flow.spec.ts:7:67 › 1280 dark: lecture slides follow the learning order
+[56/94] playwright\b31-packet-journey-story.spec.ts:8:67 › 1280 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+[57/94] playwright\b31-slide-ux.spec.ts:3:99 › 1280x720 dark: teaching visuals and controls remain usable
+[58/94] playwright\b31-slide-flow.spec.ts:7:67 › 390 light: lecture slides follow the learning order
+[59/94] playwright\b31-slide-flow.spec.ts:7:67 › 390 dark: lecture slides follow the learning order
+[60/94] playwright\b31-packet-journey-story.spec.ts:8:67 › 390 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+[61/94] playwright\b31-slide-ux.spec.ts:3:99 › 1024x768 light: teaching visuals and controls remain usable
+[62/94] playwright\b61-concept-map.spec.ts:8:124 › 1000 dark: themes, geometry, selection and panel lifecycle
+[63/94] playwright\b61-concept-map.spec.ts:8:124 › 360 light: themes, geometry, selection and panel lifecycle
+[64/94] playwright\b61-concept-map.spec.ts:8:124 › 360 dark: themes, geometry, selection and panel lifecycle
+[65/94] playwright\b31-slide-flow.spec.ts:21:1 › new slide map link returns to the same slide and legacy URLs remain valid
+[66/94] playwright\b61-concept-map.spec.ts:8:124 › 390 light: themes, geometry, selection and panel lifecycle
+[67/94] playwright\b31-packet-journey-story.spec.ts:8:67 › 390 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+[68/94] playwright\b31-slide-ux.spec.ts:3:99 › 1024x768 dark: teaching visuals and controls remain usable
+[69/94] playwright\b31-packet-journey-story.spec.ts:38:31 › 1280: lecture autoplay pauses and Scene changes clear flights and timers
+[70/94] playwright\b31-slide-ux.spec.ts:3:99 › 390x844 light: teaching visuals and controls remain usable
+[71/94] playwright\b61-concept-map.spec.ts:8:124 › 390 dark: themes, geometry, selection and panel lifecycle
+[72/94] playwright\b61-concept-map.spec.ts:52:1 › Story → map → dictionary / guide → map and original Story; safe addresses
+[73/94] playwright\b61-concept-map.spec.ts:70:30 › 360: touch pan and pinch keep the document stationary
+[74/94] playwright\b61-concept-map.spec.ts:70:30 › 390: touch pan and pinch keep the document stationary
+[75/94] playwright\b31-packet-journey-story.spec.ts:38:31 › 390: lecture autoplay pauses and Scene changes clear flights and timers
+[76/94] playwright\b61-concept-map.spec.ts:82:51 › 360: mobile entry, history and camera modes survive rotation and resize
+[77/94] playwright\b31-slide-ux.spec.ts:3:99 › 390x844 dark: teaching visuals and controls remain usable
+[78/94] playwright\b61-concept-map.spec.ts:82:51 › 390: mobile entry, history and camera modes survive rotation and resize
+[79/94] playwright\b61-concept-map.spec.ts:102:73 › 1280: B2-1 retained graph, area focus, selection, camera and learning navigation
+[80/94] playwright\b61-concept-map.spec.ts:102:73 › 1000: B2-1 retained graph, area focus, selection, camera and learning navigation
+[81/94] playwright\b61-concept-map.spec.ts:102:73 › 360: B2-1 retained graph, area focus, selection, camera and learning navigation
+[82/94] playwright\b61-concept-map.spec.ts:102:73 › 390: B2-1 retained graph, area focus, selection, camera and learning navigation
+[83/94] playwright\b61-story-web.spec.ts:7:108 › 1280 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[84/94] playwright\b61-story-web.spec.ts:7:108 › 1280 light: B6-1 approved screens, diagrams, URLs and learning returns
+[85/94] playwright\b61-story-web.spec.ts:7:108 › 1000 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[86/94] playwright\b61-story-web.spec.ts:7:108 › 1000 light: B6-1 approved screens, diagrams, URLs and learning returns
+[87/94] playwright\b61-story-web.spec.ts:7:108 › 360 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[88/94] playwright\b61-story-web.spec.ts:7:108 › 360 light: B6-1 approved screens, diagrams, URLs and learning returns
+[89/94] playwright\b61-story-web.spec.ts:7:108 › 390 dark: B6-1 approved screens, diagrams, URLs and learning returns
+[90/94] playwright\b61-story-web.spec.ts:7:108 › 390 light: B6-1 approved screens, diagrams, URLs and learning returns
+[91/94] playwright\b61-story-web.spec.ts:67:1 › B6-1 inherits an existing Light presentation preference and persists subsequent changes
+[92/94] playwright\b61-story-web.spec.ts:74:1 › responsive SVG switches by available space and restores desktop after resizing
+[93/94] playwright\presentation-colors-v12.spec.ts:14:31 › 1280: Dark/Light contrast and unchanged geometry across 128 steps
+[94/94] playwright\presentation-colors-v12.spec.ts:14:31 › 360: Dark/Light contrast and unchanged geometry across 128 steps
+  48 skipped
+  46 passed (1.0m)

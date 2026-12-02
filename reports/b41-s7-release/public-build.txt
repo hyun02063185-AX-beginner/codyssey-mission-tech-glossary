@@ -1,0 +1,3 @@
+# npm run build 후 B32_PUBLIC_RELEASE=1 (vite preview --base /codyssey-mission-tech-glossary/), b41-story.spec.ts + b32-public-release.spec.ts
+10 passed (15.4s) · 28 skipped (무거운 매트릭스는 개발 서버에서 실행)
+dist: grep "__preview|b41-p1" → 0건 · 청크 B41Story-*.js / B41Story-*.css · 화면 텍스트에 pilot/파일럿 없음(테스트), 내부 CSS 클래스 b41-pilot만 존재

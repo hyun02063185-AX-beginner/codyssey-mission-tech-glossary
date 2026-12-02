@@ -1,0 +1,284 @@
+
+Running 55 tests using 6 workers
+
+[1/55] playwright\learning-story-m03.spec.ts:3:1 › evidence-backed M03 story is available only in preliminary M03 and leads to its asset
+[2/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns
+[3/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns
+[4/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns
+[5/55] playwright\mission-guide.spec.ts:9:1 › all nine original documents, images, code and navigation survive rendering
+[6/55] playwright\mission-learning-entry.spec.ts:9:1 › all 16 missions keep titles, real counts, collapsed categories and canonical links
+  1) playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns 
+
+    TimeoutError: page.goto: Timeout 10000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:4183/#/missions/main-M03/story", waiting until "load"
+
+
+      13 |  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));let design:string|undefined;
+      14 |  for(const [name,path,count]of [['b2',b2,8],['b3',b3,8]]as const){
+    > 15 |   await page.goto('/#'+path);await expect(page.locator('.mission-story-overview')).toBeVisible();
+         |              ^
+      16 |   await expect(page.locator('.mission-story-scenes li')).toHaveCount(count);
+      17 |   if(name==='b3')expect(await page.locator('.mission-story-scenes a').evaluateAll(els=>els.map(el=>new URLSearchParams(el.getAttribute('href')!.split('?')[1]).get('scene')))).toEqual(b31Scenes);
+      18 |   const columns=await page.locator('.mission-story-scenes ol').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);expect(columns).toBe(width>700?(width>=1200?5:4):2);await expect(page.locator('.b21t,.b31-current-scene')).toHaveCount(0);
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:15:14
+
+    Error Context: test-results\mission-story-ui-v12-1280--9bd48-re-state-themes-and-returns\error-context.md
+
+
+  2) playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns 
+
+    TimeoutError: page.goto: Timeout 10000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:4183/#/missions/main-M03/story", waiting until "load"
+
+
+      13 |  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));let design:string|undefined;
+      14 |  for(const [name,path,count]of [['b2',b2,8],['b3',b3,8]]as const){
+    > 15 |   await page.goto('/#'+path);await expect(page.locator('.mission-story-overview')).toBeVisible();
+         |              ^
+      16 |   await expect(page.locator('.mission-story-scenes li')).toHaveCount(count);
+      17 |   if(name==='b3')expect(await page.locator('.mission-story-scenes a').evaluateAll(els=>els.map(el=>new URLSearchParams(el.getAttribute('href')!.split('?')[1]).get('scene')))).toEqual(b31Scenes);
+      18 |   const columns=await page.locator('.mission-story-scenes ol').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);expect(columns).toBe(width>700?(width>=1200?5:4):2);await expect(page.locator('.b21t,.b31-current-scene')).toHaveCount(0);
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:15:14
+
+    Error Context: test-results\mission-story-ui-v12-1280--f2f59-re-state-themes-and-returns\error-context.md
+
+
+  3) playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns 
+
+    TimeoutError: page.goto: Timeout 10000ms exceeded.
+    Call log:
+      - navigating to "http://127.0.0.1:4183/#/missions/main-M03/story", waiting until "load"
+
+
+      13 |  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));let design:string|undefined;
+      14 |  for(const [name,path,count]of [['b2',b2,8],['b3',b3,8]]as const){
+    > 15 |   await page.goto('/#'+path);await expect(page.locator('.mission-story-overview')).toBeVisible();
+         |              ^
+      16 |   await expect(page.locator('.mission-story-scenes li')).toHaveCount(count);
+      17 |   if(name==='b3')expect(await page.locator('.mission-story-scenes a').evaluateAll(els=>els.map(el=>new URLSearchParams(el.getAttribute('href')!.split('?')[1]).get('scene')))).toEqual(b31Scenes);
+      18 |   const columns=await page.locator('.mission-story-scenes ol').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);expect(columns).toBe(width>700?(width>=1200?5:4):2);await expect(page.locator('.b21t,.b31-current-scene')).toHaveCount(0);
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:15:14
+
+    Error Context: test-results\mission-story-ui-v12-1000--b76fe-re-state-themes-and-returns\error-context.md
+
+
+[7/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns
+[8/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns
+[9/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns
+[10/55] playwright\learning-story-m03.spec.ts:20:1 › MAC asset is offline, interactive, and resettable
+[11/55] playwright\learning-story-m03.spec.ts:35:1 › MAC term detail has the small story connection
+[12/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns
+[13/55] playwright\mission-learning-entry.spec.ts:31:1 › real learning paths differ by mission and B3-1 guide/supplement appear once
+[14/55] playwright\mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs
+[15/55] playwright\mission-guide.spec.ts:31:5 › 360px light: text, code and SVG fit
+[16/55] playwright\mission-guide.spec.ts:31:5 › 360px dark: text, code and SVG fit
+  4) playwright\mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.mission-recommendations a')
+    Expected: 5
+    Received: 6
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.mission-recommendations a') with timeout 5000ms
+      - waiting for locator('.mission-recommendations a')
+        14 × locator resolved to 6 elements
+           - unexpected value "6"
+
+
+      66 |   await expect(page.getByRole('heading', { name: '미션 학습', exact: true })).toBeVisible();
+      67 |   await expect(page.locator('.mission-course .mission-card')).toHaveCount(16);
+    > 68 |   await expect(page.locator('.mission-recommendations a')).toHaveCount(5);
+         |                                                            ^
+      69 |   await expect(page.locator('[data-mission="main-m02"] .mission-material-badges span')).toHaveCount(0);
+      70 |   await expect(page.locator('[data-mission="main-m05"] .mission-material-badges')).toContainText('개념지도');
+      71 |   for (const [name, href] of [['미션 학습','#/missions'],['학습 지도','#/encyclopedia'],['용어 찾기','#/terms'],['기술 지도','#/maps'],['개념 연결','#/connections'],['웹툰','#/webtoons']]) await expect(page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-learning-entry.spec.ts:68:60
+
+    Error Context: test-results\mission-learning-entry-mis-67896-and-existing-top-level-URLs\error-context.md
+
+
+[17/55] playwright\mission-learning-entry.spec.ts:76:3 › 1280px forest: learning before knowledge, readable menu and no horizontal overflow
+[18/55] playwright\mission-guide.spec.ts:31:5 › 390px light: text, code and SVG fit
+  5) playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results\mission-story-ui-v12-1000--d0431-re-state-themes-and-returns\error-context.md
+
+
+  6) playwright\mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results\mission-story-ui-v12-360-l-0e58d-re-state-themes-and-returns\error-context.md
+
+
+  7) playwright\mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results\mission-story-ui-v12-360-d-5315b-re-state-themes-and-returns\error-context.md
+
+
+[19/55] playwright\mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns
+[20/55] playwright\mission-learning-entry.spec.ts:76:3 › 1280px indigo: learning before knowledge, readable menu and no horizontal overflow
+[21/55] playwright\mission-story-ui-v12.spec.ts:66:1 › presentation choice reaches presenter and later lectures; blocked storage has a usable fallback
+[22/55] playwright\mission-ui-v11.spec.ts:10:2 › 1280 light: shared chrome, protected content and split-panel lifecycle
+[23/55] playwright\mission-guide.spec.ts:31:5 › 390px dark: text, code and SVG fit
+  8) playwright\mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results\mission-story-ui-v12-390-l-2cbe6-re-state-themes-and-returns\error-context.md
+
+
+[24/55] playwright\mission-learning-entry.spec.ts:76:3 › 1280px paper: learning before knowledge, readable menu and no horizontal overflow
+[25/55] playwright\mission-ui-v11.spec.ts:10:2 › 1280 dark: shared chrome, protected content and split-panel lifecycle
+[26/55] playwright\mission-learning-entry.spec.ts:76:3 › 1280px signal: learning before knowledge, readable menu and no horizontal overflow
+[27/55] playwright\mission-guide.spec.ts:31:5 › 768px light: text, code and SVG fit
+[28/55] playwright\mission-learning-entry.spec.ts:76:3 › 1000px forest: learning before knowledge, readable menu and no horizontal overflow
+[29/55] playwright\mission-ui-v11.spec.ts:10:2 › 1000 light: shared chrome, protected content and split-panel lifecycle
+[30/55] playwright\mission-guide.spec.ts:31:5 › 768px dark: text, code and SVG fit
+[31/55] playwright\mission-learning-entry.spec.ts:76:3 › 1000px indigo: learning before knowledge, readable menu and no horizontal overflow
+[32/55] playwright\mission-guide.spec.ts:31:5 › 1024px light: text, code and SVG fit
+[33/55] playwright\mission-learning-entry.spec.ts:76:3 › 1000px paper: learning before knowledge, readable menu and no horizontal overflow
+[34/55] playwright\mission-guide.spec.ts:31:5 › 1024px dark: text, code and SVG fit
+[35/55] playwright\mission-learning-entry.spec.ts:76:3 › 1000px signal: learning before knowledge, readable menu and no horizontal overflow
+[36/55] playwright\mission-learning-entry.spec.ts:76:3 › 390px forest: learning before knowledge, readable menu and no horizontal overflow
+  9) playwright\mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns 
+
+    Error: expect(locator).not.toHaveAttribute() failed
+
+    Locator: locator('.b31-slide-extra:not(.b31-slide-links)')
+    Expected: not have attribute
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "not toHaveAttribute" locator('.b31-slide-extra:not(.b31-slide-links)') with timeout 5000ms
+      - waiting for locator('.b31-slide-extra:not(.b31-slide-links)')
+
+
+      49 |    await presentation(page,'light');await page.reload();await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme','light');
+      50 |    await expect(page.locator('.b31-packet-lesson')).toBeVisible();
+    > 51 |    await expect(page.locator('.b31-slide-extra:not(.b31-slide-links)')).not.toHaveAttribute('open');
+         |                                                                             ^
+      52 |    await page.getByText('기존 요청·응답 상세 그림 더 보기',{exact:true}).click();
+      53 |    await page.getByRole('button',{name:'요청 강조',exact:true}).click();await expect(page.locator('.b31-story-art [data-flow="R1"]')).toHaveCSS('opacity','0.12');
+      54 |    if(os==='light')await page.screenshot({path:`${out}/${width}-b3-lecture.png`,fullPage:true});
+        at ~\codyssey-b41-main-b637ce9\playwright\mission-story-ui-v12.spec.ts:51:77
+
+    Error Context: test-results\mission-story-ui-v12-390-d-86f98-re-state-themes-and-returns\error-context.md
+
+
+[37/55] playwright\mission-guide.spec.ts:31:5 › 1280px light: text, code and SVG fit
+[38/55] playwright\mission-ui-v11.spec.ts:10:2 › 1000 dark: shared chrome, protected content and split-panel lifecycle
+[39/55] playwright\mission-learning-entry.spec.ts:76:3 › 390px indigo: learning before knowledge, readable menu and no horizontal overflow
+[40/55] playwright\mission-guide.spec.ts:31:5 › 1280px dark: text, code and SVG fit
+[41/55] playwright\mission-learning-entry.spec.ts:76:3 › 390px paper: learning before knowledge, readable menu and no horizontal overflow
+[42/55] playwright\mission-learning-entry.spec.ts:76:3 › 390px signal: learning before knowledge, readable menu and no horizontal overflow
+[43/55] playwright\mission-guide.spec.ts:53:1 › mission entry, anchors, terms, previous/next and existing routes
+[44/55] playwright\mission-learning-entry.spec.ts:76:3 › 360px forest: learning before knowledge, readable menu and no horizontal overflow
+[45/55] playwright\mission-learning-entry.spec.ts:76:3 › 360px indigo: learning before knowledge, readable menu and no horizontal overflow
+[46/55] playwright\mission-guide.spec.ts:77:5 › 390px light: guide uses shared themes and preserves selection
+[47/55] playwright\mission-learning-entry.spec.ts:76:3 › 360px paper: learning before knowledge, readable menu and no horizontal overflow
+[48/55] playwright\mission-learning-entry.spec.ts:76:3 › 360px signal: learning before knowledge, readable menu and no horizontal overflow
+[49/55] playwright\mission-ui-v11.spec.ts:10:2 › 360 light: shared chrome, protected content and split-panel lifecycle
+[50/55] playwright\mission-guide.spec.ts:77:5 › 390px dark: guide uses shared themes and preserves selection
+[51/55] playwright\mission-ui-v11.spec.ts:10:2 › 360 dark: shared chrome, protected content and split-panel lifecycle
+[52/55] playwright\mission-ui-v11.spec.ts:10:2 › 390 light: shared chrome, protected content and split-panel lifecycle
+[53/55] playwright\mission-ui-v11.spec.ts:10:2 › 390 dark: shared chrome, protected content and split-panel lifecycle
+[54/55] playwright\mission-guide.spec.ts:77:5 › 1280px light: guide uses shared themes and preserves selection
+[55/55] playwright\mission-guide.spec.ts:77:5 › 1280px dark: guide uses shared themes and preserves selection
+  9 failed
+    playwright\mission-learning-entry.spec.ts:63:1 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 light: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 1280 dark: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 light: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 1000 dark: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 360 light: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 360 dark: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 390 light: shared overview, lecture state, themes and returns 
+    playwright\mission-story-ui-v12.spec.ts:11:75 › 390 dark: shared overview, lecture state, themes and returns 
+  46 passed (1.7m)
