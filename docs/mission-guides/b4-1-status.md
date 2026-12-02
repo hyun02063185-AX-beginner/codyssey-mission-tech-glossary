@@ -6,12 +6,12 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S4-P2 원고 보완·13장면 확정** — STEP 원고 r1, 장면 1 변경·새 장면 2·4·6 시안, 설계서 r1, 개정안 r1. 직전: S4(`4514ab0`) |
+| Updated | 2026-12-02 · **S4-P3 교육용 설명 문체 정비** — 13장면 화면 원고 v0.1, 문체 비교안 4장면, 이야기 원고 r1.1(STEP 5 정정), 개정안 r2. 직전: S4-P2(`36802a1`) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **S4-P2 이야기·시각 통합 검토** — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존 |
+| 단계 | **S4-P3 화면 문장 비교 검토** — [화면 원고](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · [문체 비교안 s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md). 비교 검토 전 구현 착수 금지. (이전: S4-P2 이야기·시각 통합 검토 — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존) |
 | 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL`(S4 기준 원고로 재판정 대기) · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, r2.1 10장면 원고 기준 — 재구성 승인 시 변경분 재검토) · `VISUAL_QA_GATE = 미진행`(S3 화면 품질은 Owner 긍정, 이야기 연결로 보류) · `RELEASE_GATE = 미진행` |
 | Push / 병합 / 공개 | S4 `4514ab0`까지 **원격 push 완료**(2026-12-02 `git fetch` 확인) · S4-P2 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
@@ -509,6 +509,16 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S4-P3 교육용 설명 문체 정비 (2026-12-02, Owner 비교 검토 대기)
+
+- **Owner 검토:** S4-P2 시안 4개 확인, 시각화 구성·13장면 방향 유지. 설명 문체가 어색하고 지나치게 비유적 → 고등학생 정보 교과서 수준의 존댓말 기술 설명체.
+- **화면 원고 v0.1** ([s4-screen-copy-v0.1.md](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md)): 인트로 + 13장면의 제목(작업명) · 설명(이전 결과 → 이유 → 수행 → 결과) · 다음 단계 · 그림 라벨. 비유 → 기술 용어 정정표, 인과 점검표(작성자 점검), 이야기 원고 ↔ 화면 원고 ↔ 현재 구현 질문 대응표. 이야기 원고는 그대로 두고 **따로 관리**한다.
+- **기술 정정:** S4-P2 장면 6의 "Agent와 `monitor.sh`가 설정 파일을 직접 읽는다"는 오류. Agent는 `agent-admin`의 실행용 셸이 파일을 읽어 만든 환경변수를 물려받고(B4 `docs/b4-1-agent-runtime.md` 실행 방법), `monitor.sh`는 스크립트 안에서 직접 읽는다. 이야기 원고 STEP 5도 r1.1로 정정.
+- **문체 비교안** ([visual-design/s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md)): S4-P2 시안 4개의 문장만 교체(배치·좌표 그대로). 질문형 제목 → 작업명, 이어받기 줄 → 설명 단락 안으로. PC 4뷰포트 넘침 0, 필수 라벨 최소 14.0px(1000×720)·14.8px(1280×720).
+- **개정안 r2** ([story-first-amendment-proposal-v0.1.md](story-first-amendment-proposal-v0.1.md) §6): 교훈 5개(쉬운 설명 ≠ 유치한 표현 · 용어를 숨기지 말고 이유와 의미 설명 · 시각화는 설명을 보완 · 연속성은 연결 문장 존재로 판정하지 않음 · 이야기 원고와 화면 원고 분리 관리)와 원인(비유가 정확한 동작을 가려 장면 6 오류 발생).
+- **바꾸지 않은 것:** `src/`·`playwright/`·s2-p3·s4-p2 시안 원본·r2.1 원고·공통 가이드 본문·다른 미션. Codex 호출 없음.
+- 게이트: `READY_FOR_B41_NARRATIVE_COPY_REVIEW`.
+
 ## S4-P2 원고 보완·13장면 설계 확정 (2026-12-02, Owner 검토 대기)
 
 - **결정:** GPT 검토 **PASS WITH MINOR REVISION** · Owner **13장면 구성 채택**(STEP 0~11 = 12장면 + 전체 복습 1장면), 연결은 강사 노트가 아니라 화면에 둔다.
@@ -648,6 +658,14 @@ REUSED_BASELINE: s2-p3 공통 틀·B4-1 설계 규칙 · S3 120화면 QA(재실�
 QA_RUN: 시안 4개 × PC 4뷰포트 + Light 측정(넘침 0, 라벨 최소 14.0px), 상대 링크 검사, git diff --check
 NOTION: S0 페이지에 "S4-P2 원고 보완·13장면 확정" 절 추가
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 장면 1 첫 시안의 viewBox 680이 1280×720에서 라벨 11.3px → 600으로 1회 재작업
+# S4-P3 교육용 설명 문체 정비
+WORK_LEVEL: L2 콘텐츠 문장 · LEAD_AGENT: Claude Code (Opus 5.5) · REVIEW_AGENT: Owner 비교 검토 대기 · Codex 호출 없음
+SCOPE: touched = content/mission-stories/main-m07/{s4-screen-copy-v0.1.md(신규), story-steps-v0.1.md(r1.1 STEP 5), visual-design/s4-p3/(신규: html 4·README·png 12)}, docs/mission-guides/{story-first-amendment-proposal-v0.1.md(r2), b4-1-status.md}
+       protected = src/ · playwright/ · s2-p3·s4-p2 시안 · story-s1 r2.1 · 공통 가이드 본문 · 다른 미션 · 공개 라우트
+REUSED_BASELINE: s4-p2 배치·s4.css·측정 스크립트 · B4 docs/b4-1-agent-runtime.md·4강 §6 대조(읽는 주체 정정)
+QA_RUN: 비교안 4개 × PC 4뷰포트 + Light 측정(넘침 0, 라벨 최소 14.0px), 상대 링크 검사, git diff --check
+NOTION: S0 페이지에 "S4-P3 교육용 설명 문체 정비" 절 추가
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 없음
 ```
 
 ## 작업 중 확인한 사실 충돌

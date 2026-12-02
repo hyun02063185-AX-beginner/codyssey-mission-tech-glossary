@@ -1,6 +1,7 @@
 # B4-1 미션스토리 — STEP 0~11 연속형 기준 원고 v0.1 (Story First)
 
 > **상태:** S4 기준 원고 **r1** — Owner 13장면 구성 채택(S4-P2), GPT 검토 PASS WITH MINOR REVISION 반영. `READY_FOR_B41_STORY_VISUAL_INTEGRATION_REVIEW`. 웹 구현 대상이 아니며 현재 React 구현(`src/b41Pilot/`)은 바꾸지 않았다.
+> **개정 r1.1 (2026-12-02, S4-P3):** STEP 5 설정 파일을 읽는 주체 정정 — Agent는 실행용 셸이 읽어 만든 환경변수를 물려받고, `monitor.sh`는 파일을 직접 읽는다. 화면용 원고는 [s4-screen-copy-v0.1.md](s4-screen-copy-v0.1.md)로 따로 관리한다.
 > **개정 r1 (2026-12-02, S4-P2):** STEP 0 Linux 서버 중심 · STEP 1 포트 변경의 의미와 한계 · STEP 6→7→8 Agent의 자원 사용으로 연결 · STEP 7 실제 실행 순서와 설명 순서 구분 · STEP 8 종료 코드 우선순위를 r2.1과 일치 · STEP 9 영구 기록과 콘솔, 공식 로그에 남지 않는 것 · STEP 10 cron 환경은 로그인 환경과 다름 · STEP 11 유지.
 > **작성:** Claude Code · 2026-12-02 · 브랜치 `docs/b41-pilot-design-guide` · 기준 `9cf170d`(작업 시점 HEAD `3315f72`는 상태 문서 기록 커밋 1개만 더함)
 > **미션 근거:** [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `76571114` — 학습가이드 0~7강, 요구사항 수행 내역서, 회귀 기록 · Notion [B4-1 미션 관리 문서](https://app.notion.com/p/3d462d4e03808133b4ebc6d921d56d7e) "Mission Core — 공식 요구사항"·"공식 미션 원문 수신 — 1차 대조(2026-11-13)"
@@ -129,7 +130,10 @@
 **남은 문제** — 같은 Agent 프로그램이 서버마다 다른 폴더와 포트를 쓴다. 그러니 이 서버의 값을 프로그램 **밖에서** 알려 줘야 한다. 프로그램을 고치지 않고 알려 주는 방법이 필요하다.
 
 **이번에 하는 일** — **환경변수 5개**로 알려 준다 〔공식〕: `AGENT_HOME`(집 폴더) · `AGENT_PORT`(15034) · `AGENT_UPLOAD_DIR` · `AGENT_KEY_PATH` · `AGENT_LOG_DIR` — 모두 STEP 2·4에서 만든 것을 가리킨다.
-- 값은 설정 파일 하나(`/etc/default/agent-app`)에 모아 두고, Agent를 실행할 때와 점검 스크립트가 실행될 때 이 파일을 **직접 읽어 들이게** 했다 〔설계〕. 로그인할 때 자동으로 생기는 값이 아니다 — 이 선택은 STEP 10에서 다시 중요해진다.
+- 값은 설정 파일 하나(`/etc/default/agent-app`)에 모아 둔다 〔설계〕. 파일에 적힌 값은 그 자체로는 환경변수가 아니며, 누군가 읽어서 환경변수로 만들어야 한다 `[4강 §6-1]`. 읽는 주체는 둘이다.
+  - **Agent:** Agent를 실행하는 `agent-admin`의 **실행용 셸**이 이 파일을 읽어 환경변수로 만든 뒤 Agent를 실행하고, Agent 프로세스는 그 값을 **물려받는다**. Agent가 파일을 직접 읽는 것은 아니다 `[설정 B4 docs/b4-1-agent-runtime.md "실행 방법"]`.
+  - **점검 스크립트(STEP 7):** 스크립트가 **자기 안에서** 이 파일을 직접 읽는다 `[설정 B4 bin/monitor.sh]`.
+- 로그인할 때 자동으로 생기는 값이 아니다 — 이 선택은 STEP 10에서 다시 중요해진다.
 - 과제 설명과 실제 프로그램이 달랐던 곳이 있다. 과제는 `AGENT_KEY_PATH`를 **파일** 경로로 안내했지만, 실제로 받은 Agent는 **폴더** 경로를 요구했다. 이번 수행은 실제 프로그램이 요구한 값(`/opt/agent-app/api_keys`)을 따랐다 `[회귀 기록]`.
 
 **이제 가능해진 것** — Agent가 읽을 **지도**가 생겼다. 지도에 적힌 장소는 모두 앞 STEP에서 만든 곳이다.
