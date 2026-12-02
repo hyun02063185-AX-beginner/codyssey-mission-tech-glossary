@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S6 Owner 최종 승인·B4-1 제작 종료** — 승인 기준 `addfc85`, 게이트 현행화, 제작 교훈은 운영 표준 v1.3으로 승격(`7f40f2d`). 이후 변경은 배포 이후 유지보수 |
+| Updated | 2026-12-02 · **S6-P1 표준 병합 이후 브랜치 정리** — 표준 PR #57 병합(`main` `b637ce9`) 확인, `origin/main` merge(`c98c0c0`)로 표준 8파일 충돌 해결. 직전: S6 Owner 최종 승인(`addfc85`)·제작 종료 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)(2026-12-02, Git 반영은 표준 브랜치 `7f40f2d`) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
 | 단계 | **제작 종료 — Owner 최종 승인(`addfc85`)** · 다음은 배포 준비(`RELEASE_GATE`, 별도 지시). 비공개 미리보기 `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1` 인트로 + 13장면 |
 | 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · `RELEASE_GATE = 보류`(배포 검증 전) — 판정 근거 아래 S6 |
-| Push / 병합 / 공개 | S5-P2 `addfc85`까지 **원격 push 완료**(2026-12-02 `git branch -r --contains` 확인) · S6 종료 기록 커밋은 Owner push 대기 · 표준 브랜치 `7f40f2d` Owner push 대기 · 병합·공개 없음 |
+| Push / 병합 / 공개 | `943f449`까지 원격 push 완료 · S6-P1 merge·기록 커밋은 Owner push 대기 · 표준 PR #57 **main 병합 완료**(`b637ce9`) · B4-1 PR #56 열림(병합·공개 없음) |
 | GPT·Owner 검토 | 전체 기록은 아래 S6 "검토 기록 정리" |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,6 +509,14 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S6-P1 표준 병합 이후 브랜치 정리 (2026-12-02)
+
+- **원격 상태:** 공통 표준 PR #57 **병합 완료** — `main` = `b637ce97b45ec34fa8122573488596589c4b0a5c`(운영 표준 v1.3 `7f40f2d` 포함). B4-1 PR #56은 표준 문서 충돌로 병합 불가 상태였다.
+- **처리:** `origin/main`을 이 브랜치에 merge(rebase 아님) → merge commit `c98c0c0`. 충돌 8파일(`AGENTS.md`, `README.md`, `docs/mission-guides/{mission-start-gate, mission-story-production-guide, mission-ui-standard, workflow, learning-operation-policy, mission-repo-starter}.md`)은 모두 `origin/main` 판으로 통일. 이 브랜치에만 있던 내용은 같은 문서의 v1.2 이전 문장과 B4-1 파일 상대 링크뿐이며 `main` 판에 새 판(고정 커밋 링크)이 있어 잃는 내용 없음. 그 밖의 충돌 0.
+- **검증:** 8파일 `origin/main`과 동일 · 미해결 파일 0 · 충돌 마커 0 · `git diff --check` 통과 · 승인 커밋 `addfc85`·종료 기록 `943f449` 이력 보존 · merge 전후 `src/`·`content/`·`playwright/`·승인 기록 변경 0. 테스트 재실행 없음(병합으로 바뀐 것은 문서 8개뿐).
+- **PR #56 예상 변경 범위(`origin/main...HEAD`, 135파일):** `content/mission-stories/` 98 · `src/b41Pilot/` 27 · `docs/mission-guides/` 3(B4-1 상태·S5 구현 지시서·개정안 r5) · `playwright/b41-pilot.spec.ts`·`playwright.config.ts`·`package.json`(`dev:b41-p1`) · `src/App.tsx`(DEV + `b41-p1` 모드에서만 `/__preview/b41-p1`, **공개 라우트 아님**) · 공통 파일 3개 `src/missionUI/MissionStoryOverview.tsx`·`storyOverview.test.tsx`(준비 중 장면 표시, S2-P1)·`src/b32Story/reviewMode.ts` → 배포 준비 회귀 대상(RELEASE_BLOCKERS 2). 표준 문서 변경 0.
+- 게이트: `READY_FOR_B41_RELEASE_PREPARATION`.
+
 ## S6 Owner 최종 승인·B4-1 제작 종료 (2026-12-02)
 
 - **Owner 최종 승인 (2026-12-02):** 승인 기준 커밋 `addfc85cd4141ab33301772405202f064af04b0c`. "현재까지 검토하면서 발견한 수정사항은 모두 반영되었다. 실제 교육생과의 평가 및 학습 과정에서 추가 수정사항이 발생할 수 있으나, 현재 결과물을 최종 승인한다." 향후 교육 과정의 개선사항은 **배포 이후 유지보수**로 관리한다(표준 v1.3 §1-B 14).
@@ -545,7 +553,7 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 1. **공개 경로 없음:** B4-1은 비공개 미리보기(`#/__preview/b41-p1`, 개발 서버·`B41_PILOT` 빌드 전용)다. 공개 route 추가는 Owner Gate이며 별도 지시로 한다.
 2. **기존 공개 Story 회귀:** 공개 통합 시 B2-1·B3-1·B3-2·B6-1 기본 모드 무변경(UI 기준 v1.3 §10)과 기존 공개 Story Playwright 전체를 다시 확인한다. 이번까지 실행한 것은 `b41-pilot` 공개 경로 + `b32-public-release` 8건(통과).
 3. **Vitest 실패 5건:** `scripts/glossary_visual_contract.test.mjs` 5건 — B4-1 변경 전 기준 커밋에서도 같은 실패(B4-1 무관). 배포 전 원인 확인 또는 Owner 판단.
-4. **표준 병합 순서:** 표준 PR 브랜치 `docs/mission-standard-v1.2-ui-v1.3`(`7f40f2d`, 운영 표준 v1.3·UI v1.3)을 먼저 `main`에 병합한다. 이 브랜치에도 표준 문서(시작 게이트 v1.2·가이드 v1.0·UI v1.3)의 이전 사본이 있으므로, B4-1 병합 전에 표준 문서는 `main`(표준 PR) 쪽을 따르도록 정리한다.
+4. ~~표준 병합 순서~~ **해결(S6-P1):** 표준 PR #57이 `main`에 병합되었고(`b637ce9`), 이 브랜치의 표준 문서 8개를 `main` 판으로 통일했다(`c98c0c0`).
 5. **push:** 승인 커밋 `addfc85`은 원격에 있음. 이 종료 기록 커밋과 표준 브랜치 커밋은 Owner push 대기. Pages 실제 경로 확인(S3)은 공개 후.
 6. **남은 제약(차단 아님):** 공식 미션 원문 전문 미보관 → 대응표의 공식 문구 `확인 필요` 유지 · 제공 Agent 내부 소스 미확인(화면에 표시됨).
 
@@ -781,6 +789,13 @@ REUSED_BASELINE: S5-P2 검증 결과(addfc85) 재사용 — 콘텐츠·코드 �
 QA_RUN: git diff --check · 변경 문서 상대 링크 존재 확인 · 테스트 재실행 없음(문서만)
 NOTION: 운영 표준 v1.2 → v1.3(§1-B, §2 이야기 게이트·유지보수, §7 기록) · B4-1 S0 페이지 "S6 최종 승인·제작 종료" 절
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none
+# S6-P1 표준 병합 이후 브랜치 정리
+WORK_LEVEL: L1 충돌 해결 · LEAD_AGENT: Claude Code (Opus 5.5) · Codex 호출 없음 · REVIEW_AGENT: Owner
+SCOPE: merge origin/main → c98c0c0 (표준 8파일 = origin/main) · 기록 = docs/mission-guides/b4-1-status.md · protected = src/·content/·playwright/·승인 기록 무변경, 공개 라우트·PR #56 병합·배포 없음
+REUSED_BASELINE: S5-P2 검증(addfc85) — 코드·콘텐츠 변경 없음
+QA_RUN: 8파일 origin/main 일치 · 미해결 0 · 충돌 마커 0 · git diff --check · 커밋 보존 · 보호 경로 diff 0
+NOTION: B4-1 S0 페이지에 "S6-P1 표준 병합 이후 브랜치 정리" 절
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: zsh 변수 단어 분리로 checkout 1회 실패 → 배열로 재실행
 ```
 
 ## 작업 중 확인한 사실 충돌
