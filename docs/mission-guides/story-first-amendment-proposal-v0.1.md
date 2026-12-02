@@ -1,6 +1,6 @@
 # Story First 개정안 v0.1 — B4-1 제작 회고와 공통 제작 가이드 개선안
 
-> **상태: 개정안 — 효력 없음.** 이 문서는 [공통 제작 가이드 v1.0](mission-story-production-guide.md)과 [미션 시작 게이트](mission-start-gate.md)를 **바꾸지 않는다**. Owner가 별도로 승인한 뒤 표준 개정 절차(Notion 정본 → Git 가이드)로 반영한다.
+> **상태: 표준 반영 완료 — 프로젝트 기록으로 보존 (2026-12-02, S6).** B4-1 Owner 최종 승인(`addfc85`) 후 이 개정안의 원칙은 **운영 표준 v1.3**으로 일반화되어 Notion 정본 §1-B와 Git 표준 브랜치 `docs/mission-standard-v1.2-ui-v1.3` `7f40f2d`(시작 게이트 §5-B · 공통 제작 가이드 v1.1 · UI v1.3 보완)에 반영되었다. 이 문서는 B4-1 회고와 구체 사례의 기록이며 규칙의 정본이 아니다. (이전 상태: 개정안 — 효력 없음)
 > **작성:** Claude Code · 2026-12-02 · 브랜치 `docs/b41-pilot-design-guide` (B4-1 S4) · **r1 (S4-P2):** GPT 검토 PASS WITH MINOR REVISION · Owner 방향 확인 반영(§5) · **r2 (S4-P3):** 교육용 설명 문체 교훈(§6) · **r3 (S5):** 구현 교훈(§7) · **r4 (S5-P1):** 실제 목적 · 실습 목적 · 확인 범위 구분(§8) · **r5 (S5-P2):** 구성 요소 출처와 동작 주체·관찰 대상 구분(§9)
 > **사례:** B4-1 — [STEP 0~11 기준 원고](../../content/mission-stories/main-m07/story-steps-v0.1.md) · [과제 목표 대응표](../../content/mission-stories/main-m07/s4-official-alignment-v0.1.md) · [장면 재구성 설계서](../../content/mission-stories/main-m07/s4-scene-restructure-v0.1.md) · 상태 [b4-1-status.md](b4-1-status.md)
 

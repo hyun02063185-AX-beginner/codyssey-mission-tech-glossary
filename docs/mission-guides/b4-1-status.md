@@ -6,15 +6,15 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S5-P2 제공 프로그램과 직접 구현 범위 명확화** — 화면 원고 r4(인트로·장면 4·6·7·8·10·13), 구현 반영, 기술 검증 PASS, Owner 최종 검토 대기. 직전: S5-P1(`5ab1f57`) |
+| Updated | 2026-12-02 · **S6 Owner 최종 승인·B4-1 제작 종료** — 승인 기준 `addfc85`, 게이트 현행화, 제작 교훈은 운영 표준 v1.3으로 승격(`7f40f2d`). 이후 변경은 배포 이후 유지보수 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
-| Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
+| Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)(2026-12-02, Git 반영은 표준 브랜치 `7f40f2d`) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **S5 최종 검토** — 비공개 미리보기 `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1` 13장면. (이전: S4-P3 화면 문장 비교 검토 — [화면 원고](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · [문체 비교안 s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md). 비교 검토 전 구현 착수 금지. (이전: S4-P2 이야기·시각 통합 검토 — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존) |
-| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL`(S4 기준 원고로 재판정 대기) · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, r2.1 10장면 원고 기준 — 재구성 승인 시 변경분 재검토) · `VISUAL_QA_GATE = 미진행`(S3 화면 품질은 Owner 긍정, 이야기 연결로 보류) · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S5-P1 `5ab1f57`까지 **원격 push 완료**(2026-12-02 `git status` 확인) · S5-P2 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
-| GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
+| 단계 | **제작 종료 — Owner 최종 승인(`addfc85`)** · 다음은 배포 준비(`RELEASE_GATE`, 별도 지시). 비공개 미리보기 `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1` 인트로 + 13장면 |
+| 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · `RELEASE_GATE = 보류`(배포 검증 전) — 판정 근거 아래 S6 |
+| Push / 병합 / 공개 | S5-P2 `addfc85`까지 **원격 push 완료**(2026-12-02 `git branch -r --contains` 확인) · S6 종료 기록 커밋은 Owner push 대기 · 표준 브랜치 `7f40f2d` Owner push 대기 · 병합·공개 없음 |
+| GPT·Owner 검토 | 전체 기록은 아래 S6 "검토 기록 정리" |
 
 ### START_GATE 판정 근거 (2026-12-01)
 
@@ -509,7 +509,51 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
-## S5-P2 제공 프로그램과 직접 구현 범위 명확화 (2026-12-02, Owner 최종 검토 대기)
+## S6 Owner 최종 승인·B4-1 제작 종료 (2026-12-02)
+
+- **Owner 최종 승인 (2026-12-02):** 승인 기준 커밋 `addfc85cd4141ab33301772405202f064af04b0c`. "현재까지 검토하면서 발견한 수정사항은 모두 반영되었다. 실제 교육생과의 평가 및 학습 과정에서 추가 수정사항이 발생할 수 있으나, 현재 결과물을 최종 승인한다." 향후 교육 과정의 개선사항은 **배포 이후 유지보수**로 관리한다(표준 v1.3 §1-B 14).
+- **승인 범위:** 인트로와 13장면 구성(STEP 0~11 + 전체 정리) · [화면 원고 r4](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · 기존 시각화 9종·새 정적 장면 3종·장면 7 보조 개념도·시뮬레이션 · Story First 이야기 구조([이야기 원고 r1.1](../../content/mission-stories/main-m07/story-steps-v0.1.md), [대응표](../../content/mission-stories/main-m07/s4-official-alignment-v0.1.md)) · 교육용 설명 문체. 승인된 콘텐츠와 구현은 불필요하게 다시 수정하지 않는다.
+
+### 게이트 판정 (현행)
+
+| 게이트 | 값 | 근거 |
+| --- | --- | --- |
+| `START_GATE` | PASS | 2026-12-01 판정(아래 "START_GATE 판정 근거") |
+| `STORY_GATE` | **PASS** | S1 미션 수행: B4 `76571114` 최종 내역서 필수 13항목 PASS · S2 이야기 원고 STEP 0~11 r1.1 · S3 연속성 독립 검토: GPT 검토 PASS WITH MINOR REVISION(S4-P2, 지적 반영) → Owner 13장면 채택, 이후 Owner가 실제 화면을 순서대로 검토(S4-P3·S5·S5-P1·S5-P2)하며 끊김·불명확 지점을 지적하고 모두 반영 · S4 공식 목표 대응표(필수 13항목·학습 포인트 전부 대응, 원문 전문 미보관 부분 `확인 필요`) · S5 〔공식〕·〔설계〕·〔실습 환경〕·〔보너스〕 구분과 작업 유형 4종 · S6 실측·시험 입력·계산·개념도·미확인 구분(S5-P1·S5-P2) · Owner 최종 승인 |
+| `CONTENT_GATE` | **PASS** | 승인 대상 = 화면 원고 **r4**(`addfc85`). r2.1 10장면 PASS(S3) → 13장면 화면 원고 r2(GPT 보완 7건 반영, S5 착수 전 GPT 전체 화면 원고 검토) → r3(S5-P1)·r4(S5-P2) Owner 검토 질문 반영 → Owner 최종 승인 |
+| `VISUAL_DESIGN_GATE` | **PASS** | 10장면 `42fa1306`(D5 GPT·D6 Owner, S2-P4) + S4-P2 변경·신규 장면(1·2·4·6) 대표 시안 4장 GPT 검토 → Owner 구현 승인(S5 착수) · 장면 7 보조 개념도(S5-P2)는 승인 유형(정적 순서도) 안의 추가로 Owner 최종 승인에 포함 |
+| `VISUAL_QA_GATE` | **PASS** | Q1~Q6: S5 13장면+인트로 × 6뷰포트 × Dark/Light 162화면(구현 Codex, 검수 Claude = 구현 담당 이외), S5-P1·S5-P2 변경 장면 재측정(가로 넘침 0, 필수 라벨 최소 14.1px). S5-P1·S5-P2는 Claude가 직접 구현했으므로 독립 판정은 Owner 실제 화면 검토 · Q7·Q8: Owner가 강사 설명 없이 실제 화면을 넘기며 학습자 관점 질문(방화벽 기본 차단, API Key, 계정 분리, 제공 프로그램 범위)을 제기 → 반영 → 최종 승인 · 화면 문장 추출 읽기(§5 #15) S5·S5-P1·S5-P2 |
+| `RELEASE_GATE` | **보류** | 배포 검증 전까지 판정하지 않음 — 아래 RELEASE_BLOCKERS |
+
+### 검토 기록 정리 (GPT · Owner)
+
+| 시점 | 검토자 | 대상 | 결과 |
+| --- | --- | --- | --- |
+| S1 (2026-12-01) | GPT | 설계·원고 v0.1 | 이야기 구조 적합, 수정 3건 → r1 반영 |
+| S2-P4 | GPT → Owner | 10장면 시안 | D5 PASS → D6 승인 `42fa1306` (`VISUAL_DESIGN_GATE = PASS`) |
+| S3 착수 | Owner | 원고 r2.1 | `CONTENT_GATE = PASS` |
+| S3 결과 | Owner | 10장면 실제 화면 | 화면 품질 만족, 장면 연결 부자연스러움 → S4 재구성 |
+| S4-P2 | GPT → Owner | STEP 원고·13장면 설계·시안 | PASS WITH MINOR REVISION → 13장면 채택 |
+| S4-P3 | Owner | 문체 | 비유적 문체 → 교과서 수준 기술 설명체, 화면 원고 분리 |
+| S5 착수 | GPT → Owner | 화면 원고 r2·대표 시안 4장 | 보완 7건 반영 → 구현 승인 |
+| S5-P1 | Owner | 실제 화면 | UFW 기본 차단·API Key 질문 → r3 |
+| S5-P2 | Owner | 실제 화면 | 계정 분리·시작 점검 주체·제공 Agent/`monitor.sh` 범위 질문 → r4 |
+| **S6** | **Owner** | **`addfc85`** | **최종 승인** |
+
+### RELEASE_BLOCKERS (배포 준비 단계 확인 대상)
+
+1. **공개 경로 없음:** B4-1은 비공개 미리보기(`#/__preview/b41-p1`, 개발 서버·`B41_PILOT` 빌드 전용)다. 공개 route 추가는 Owner Gate이며 별도 지시로 한다.
+2. **기존 공개 Story 회귀:** 공개 통합 시 B2-1·B3-1·B3-2·B6-1 기본 모드 무변경(UI 기준 v1.3 §10)과 기존 공개 Story Playwright 전체를 다시 확인한다. 이번까지 실행한 것은 `b41-pilot` 공개 경로 + `b32-public-release` 8건(통과).
+3. **Vitest 실패 5건:** `scripts/glossary_visual_contract.test.mjs` 5건 — B4-1 변경 전 기준 커밋에서도 같은 실패(B4-1 무관). 배포 전 원인 확인 또는 Owner 판단.
+4. **표준 병합 순서:** 표준 PR 브랜치 `docs/mission-standard-v1.2-ui-v1.3`(`7f40f2d`, 운영 표준 v1.3·UI v1.3)을 먼저 `main`에 병합한다. 이 브랜치에도 표준 문서(시작 게이트 v1.2·가이드 v1.0·UI v1.3)의 이전 사본이 있으므로, B4-1 병합 전에 표준 문서는 `main`(표준 PR) 쪽을 따르도록 정리한다.
+5. **push:** 승인 커밋 `addfc85`은 원격에 있음. 이 종료 기록 커밋과 표준 브랜치 커밋은 Owner push 대기. Pages 실제 경로 확인(S3)은 공개 후.
+6. **남은 제약(차단 아님):** 공식 미션 원문 전문 미보관 → 대응표의 공식 문구 `확인 필요` 유지 · 제공 Agent 내부 소스 미확인(화면에 표시됨).
+
+### 제작 교훈의 처리
+
+B4-1 회고·사례는 이 파일과 [Story First 개정안 r5](story-first-amendment-proposal-v0.1.md)(프로젝트 기록)에 보존한다. 다른 미션에도 쓰는 일반 규칙은 **운영 표준 v1.3**(Notion 정본 §1-B)과 Git 표준 브랜치 `docs/mission-standard-v1.2-ui-v1.3` `7f40f2d`(시작 게이트 §5-B, 공통 제작 가이드 v1.1, UI v1.3 보완)에 반영했다.
+
+## S5-P2 제공 프로그램과 직접 구현 범위 명확화 (2026-12-02, S6 최종 승인 기준)
 
 - **배경:** Owner 학습 검토 질문 — ① 같은 그룹인 `agent-admin`·`agent-dev`를 왜 나누는가 ② 환경변수·시작 조건 검사는 교육생 기능인가 제공 프로그램 기능인가 ③ 제공 Agent와 `monitor.sh`의 범위. 기준 `5ab1f57`. 13장면·이야기 순서·시뮬레이션 유지, 새 장면·시뮬레이션 없음. Claude 직접 수행(Codex 호출 없음).
 - **근거(B4 `76571114`):** 3강 §2-1(세 계정 역할, 이름 ≠ 권한) · 3강 `monitor.sh` 750 구조 · 4강 머리말(소스 없음, 관찰 범위만)·실행 출력 S5-A(`Agent listening at port 15034`, `Agent Worker Started`) · `b4-1-agent-runtime.md` 작업 17(`Cycle: 0 -> 256MB/Lv10 -> 0`, `agent_app.log` `agent-admin:agent-core 660`) · 최종 내역서 §2.3~§2.9·§5(`agent_app.log` 순환 대상 아님) · `config/etc-logrotate.d-agent-app`(monitor.log만).
@@ -729,6 +773,14 @@ REUSED_BASELINE: S5 qa.mjs·text.mjs · 기준 전체 Vitest 실패 목록 · B4
 QA_RUN: tsc · Vitest 246 · 전체 Vitest(5 = 기준) · Playwright 파일럿 28/1 skip · 공개 8 · vite build·dist 0 · 변경 6장면+인트로 × 5뷰포트 × Dark/Light 캡처 · 보조 그림 별도 측정 · 화면 문장 읽기
 NOTION: S0 페이지에 "S5-P2 제공 프로그램과 직접 구현 범위 명확화" 절 추가
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 편집 스크립트 앵커 2회 재시도(문자열 중간 문장·640 문장) · 장면 7 보조 그림 1차 배치가 주 그림을 줄여 재작업
+# S6 Owner 최종 승인 기록·공통 제작 표준 확정
+WORK_LEVEL: L2 문서(승인 기록·표준 개정) · LEAD_AGENT: Claude Code (Opus 5.5) · Codex 호출 없음(지시대로) · REVIEW_AGENT: Owner 표준 최종 검토 대기
+SCOPE: touched(B4-1) = docs/mission-guides/{b4-1-status.md, story-first-amendment-proposal-v0.1.md(상태 줄)} · touched(표준 7f40f2d) = AGENTS.md, README.md, docs/mission-guides/{mission-start-gate, mission-story-production-guide, mission-ui-standard, workflow, learning-operation-policy, mission-repo-starter}.md
+       protected = 승인 콘텐츠·구현(src/·content/·playwright/ 무변경) · 다른 미션 · 공개 콘텐츠 · 표준 브랜치에 B4-1 React 없음 · main · 배포
+REUSED_BASELINE: S5-P2 검증 결과(addfc85) 재사용 — 콘텐츠·코드 변경 없음
+QA_RUN: git diff --check · 변경 문서 상대 링크 존재 확인 · 테스트 재실행 없음(문서만)
+NOTION: 운영 표준 v1.2 → v1.3(§1-B, §2 이야기 게이트·유지보수, §7 기록) · B4-1 S0 페이지 "S6 최종 승인·제작 종료" 절
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none
 ```
 
 ## 작업 중 확인한 사실 충돌
