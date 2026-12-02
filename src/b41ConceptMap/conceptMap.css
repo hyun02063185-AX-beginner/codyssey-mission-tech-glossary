@@ -1,0 +1,21 @@
+/* Preparation, observation and automation retain the approved preview colors. */
+.b41-concept-map .cm-domain-linux { --region-bg:#f4f6fa; --region-border:#c2ccda; --region-ink:#374760; }
+.b41-concept-map .map-region rect { stroke-width:1.2; }
+.b41-concept-map .cm-region-access rect { fill:#eef4fb; stroke:#a9bfdc; }
+.b41-concept-map .cm-region-runtime rect { fill:#eef8f1; stroke:#9cc3a8; }
+.b41-concept-map .cm-region-account rect { fill:#f4f1fa; stroke:#b9acd0; }
+.b41-concept-map .cm-region-monitor rect { fill:#fdf6ea; stroke:#d6bb86; }
+.b41-concept-map .cm-region-automation rect { fill:#f1f5f5; stroke:#a9bdbd; }
+.b41-concept-map .map-region text { font-size:15px; font-weight:750; fill:#3c4a5c; }
+.b41-concept-map .map-node.cm-domain-linux { --cm-card-border:#8f9fb3; }
+
+.b41-concept-map .map-node[data-map-node="N14"]:not(.is-selected) rect { stroke:#2f7a52; stroke-width:3; fill:#f6fcf8; }
+.b41-concept-map .map-node[data-map-node="N15"]:not(.is-selected) rect { stroke:#a86a12; stroke-width:3; fill:#fffaf1; }
+.b41-concept-map .cm-annotation text { font:750 13px var(--font-body); fill:#44515f; }
+
+.b41-concept-map .mission-concept-map .map-node-label { font-size:17px; font-weight:700; }
+.b41-concept-map .mission-concept-map .map-node-marker { font-size:10px; }
+.b41-concept-map .mission-concept-map .map-node-layer { font-size:11px; }
+.b41-concept-map .map-edge.is-visible:not(.is-highlighted) { opacity:.75; stroke:#596b7e; }
+.b41-concept-map .map-canvas.has-focus .map-node:not(.is-highlighted):not(.is-selected):not(.is-contrast) { opacity:.45; }
+.b41-concept-map .map-canvas.has-focus .map-edge:not(.is-highlighted) { opacity:.30; }

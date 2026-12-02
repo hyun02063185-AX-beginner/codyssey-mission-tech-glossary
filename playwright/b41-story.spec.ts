@@ -714,14 +714,18 @@ test.describe('B4-1 public route', () => {
   test('follows the mission and lecture links, keeps scene bookmarks and remembers Light', async ({ page }) => {
     await page.goto(address('/missions'));
     const card = page.locator('[data-mission="main-m07"]');
-    await expect(card.locator('.mission-material-badges')).toHaveText('미션 스토리');
+    await expect(card.locator('.mission-material-badges')).toHaveText('미션 스토리개념지도'); // C3: concept map added
     await card.getByRole('link', { name: '미션 살펴보기 →' }).click();
     await expect(page).toHaveURL(address(mission));
     const detail = page.locator('.mission-learning-page');
     await expect(detail.locator('.mission-learning-question')).toContainText('관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?');
     const storyCard = detail.locator('[data-material="story"]');
     await expect(storyCard.getByRole('heading')).toHaveText('Linux 서버 운영 환경 구축과 자동 점검');
-    for (const [kind, title] of [['concepts', '개념지도'], ['guide', '학습가이드']]) {
+    // C3: the concept map is now provided; the guide is still unavailable.
+    const conceptCard = detail.locator('[data-material="concepts"]');
+    await expect(conceptCard.getByRole('heading')).toHaveText('서버 운영 기술의 역할과 관계');
+    await expect(conceptCard.getByRole('link')).toHaveAttribute('href', '#/missions/main-M07/story/concepts');
+    for (const [kind, title] of [['guide', '학습가이드']]) {
       const unavailable = detail.locator(`[data-material="${kind}"]`);
       await expect(unavailable.getByRole('heading')).toHaveText(title);
       await expect(unavailable.getByText('준비 중 · 미제공')).toBeVisible();
