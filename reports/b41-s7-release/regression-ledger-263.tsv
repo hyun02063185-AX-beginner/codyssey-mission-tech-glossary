@@ -1,0 +1,264 @@
+# 판정	main 기준	테스트 (20 spec · 263건 · 브랜치 c7e9a0a)
+MAC PASS	main:-	accent-theme.spec.ts:5 › Accent Theme changes, persists, falls back safely, and does not change routes
+MAC PASS	main:-	accent-theme.spec.ts:35 › all preset choices remain available from the compact, keyboard-native selector
+MAC PASS	main:-	accent-theme.spec.ts:45 › Visual Themes change Map chrome while preserving its data color contract
+MAC PASS	main:-	accent-theme.spec.ts:72 › all visual themes apply their intended Korean-capable typography roles
+MAC PASS	main:-	accent-theme.spec.ts:104 › Map node interaction stays quieter than the theme chrome in every visual theme
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 forest OS-light: 12 slides, both lecture themes and map workspace
+MAC FAIL → 단독 재실행 통과 (환경)	main:-	b11-three-pillars.spec.ts:10 › 1280 forest OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 indigo OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 indigo OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 paper OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 paper OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 signal OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1280 signal OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 forest OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 forest OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 indigo OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 indigo OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 paper OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 paper OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 signal OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 1000 signal OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 forest OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 forest OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 indigo OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 indigo OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 paper OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 paper OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 signal OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 390 signal OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 forest OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 forest OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 indigo OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 indigo OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 paper OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 paper OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 signal OS-light: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:10 › 360 signal OS-dark: 12 slides, both lecture themes and map workspace
+MAC PASS	main:-	b11-three-pillars.spec.ts:52 › history, precise map/term returns, cards, extensions, safe recovery and guide chapters
+MAC PASS	main:-	b11-three-pillars.spec.ts:68 › original samples: HTML links, inactive CSS-only menu, JS click/keyboard, responsive width
+MAC PASS	main:-	b11-three-pillars.spec.ts:76 › touch pan and keyboard selection keep the map and Story usable
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 320: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 360: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 390: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 768: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 1024: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:10 › 1280: all chapters, SVG readability, navigation and screenshots
+MAC PASS	main:-	b2-1-guide.spec.ts:41 › SVG text unchanged, within boxes, no overlapping text
+MAC PASS	main:-	b2-1-guide.spec.ts:70 › entry, mobile navigation, related terms, documents and four persistent themes
+MAC PASS	main:-	b2-1-learning-story.spec.ts:23 › B2-1 mission card opens the private story and returns to the mission
+MAC PASS	main:-	b2-1-learning-story.spec.ts:54 › B2-1 story supports direct access and links all eight scenes to existing terms
+MAC PASS	main:-	b2-1-learning-story.spec.ts:70 › iterator and generator steps explain next, yield, resume and termination
+MAC PASS	main:-	b2-1-learning-story.spec.ts:89 › decorator steps distinguish normal and LedgerError return paths
+MAC PASS	main:-	b2-1-learning-story.spec.ts:101 › type hint steps separate static information from runtime validation
+MAC PASS	main:-	b2-1-learning-story.spec.ts:114 › B2-1 story remains readable without viewport overflow in every theme
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1280px forest: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1280px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1280px paper: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1280px signal: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1000px forest: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1000px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1000px paper: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 1000px signal: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 390px forest: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 390px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 390px paper: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 390px signal: reviewed B3-1 text, descriptions and original SVG proportions
+WIN FAIL = main 기존 실패 [Mac 완료분 재확인]	main:FAIL	b31-content-final-qa.spec.ts:9 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions
+WIN FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+WIN FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions
+WIN FAIL = main 기존 실패	main:FAIL	b31-content-final-qa.spec.ts:9 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions
+MAC FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 1280 dark: all lecture text, site palettes and top traversal
+MAC FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 1280 light: all lecture text, site palettes and top traversal
+MAC FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 1000 dark: all lecture text, site palettes and top traversal
+MAC FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 1000 light: all lecture text, site palettes and top traversal
+WIN FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 390 dark: all lecture text, site palettes and top traversal
+WIN FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 390 light: all lecture text, site palettes and top traversal
+WIN FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 360 dark: all lecture text, site palettes and top traversal
+WIN FAIL = main 기존 실패	main:FAIL	b31-dark-navigation.spec.ts:7 › 360 light: all lecture text, site palettes and top traversal
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:8 › 1280 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:8 › 1280 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:8 › 390 dark: Slide 5 directly runs all 26 stages and removes only the old static figure
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:8 › 390 light: Slide 5 directly runs all 26 stages and removes only the old static figure
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:38 › 1280: lecture autoplay pauses and Scene changes clear flights and timers
+WIN PASS	main:-	b31-packet-journey-story.spec.ts:38 › 390: lecture autoplay pauses and Scene changes clear flights and timers
+WIN PASS	main:-	b31-slide-flow.spec.ts:7 › 1280 light: lecture slides follow the learning order
+WIN PASS	main:-	b31-slide-flow.spec.ts:7 › 1280 dark: lecture slides follow the learning order
+WIN PASS	main:-	b31-slide-flow.spec.ts:7 › 390 light: lecture slides follow the learning order
+WIN PASS	main:-	b31-slide-flow.spec.ts:7 › 390 dark: lecture slides follow the learning order
+WIN PASS	main:-	b31-slide-flow.spec.ts:21 › new slide map link returns to the same slide and legacy URLs remain valid
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 1280x720 light: teaching visuals and controls remain usable
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 1280x720 dark: teaching visuals and controls remain usable
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 1024x768 light: teaching visuals and controls remain usable
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 1024x768 dark: teaching visuals and controls remain usable
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 390x844 light: teaching visuals and controls remain usable
+WIN PASS	main:-	b31-slide-ux.spec.ts:3 › 390x844 dark: teaching visuals and controls remain usable
+WIN FAIL = main 기존 실패	main:FAIL	b31-story-map.spec.ts:10 › mission entry, eight focused slides, optional approved figures and practice
+WIN PASS	main:-	b31-story-map.spec.ts:46 › each scene opens the relevant map selection and returns to the original scene
+WIN PASS	main:-	b31-story-map.spec.ts:63 › node, relation and flow survive panel scene and glossary round trips including reload
+WIN FAIL = main 기존 실패	main:FAIL	b31-story-map.spec.ts:85 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers
+WIN FAIL = main 기존 실패	main:FAIL	b31-story-map.spec.ts:124 › 1280px forest light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px forest dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px indigo light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px indigo dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px paper light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px paper dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px signal light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1280px signal dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px forest light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px forest dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px indigo light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px indigo dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px paper light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px paper dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px signal light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 1000px signal dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px forest light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px forest dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px indigo light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px indigo dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px paper light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px paper dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px signal light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 390px signal dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px forest light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px forest dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px indigo light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px indigo dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px paper light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px paper dark: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px signal light: readable responsive scenes and lecture enlargement
+미실행 (main 기존 실패 · 영향 없음 근거로 생략)	main:FAIL	b31-story-map.spec.ts:124 › 360px signal dark: readable responsive scenes and lecture enlargement
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:27 › nine directly accessible core lessons, collapsed A/B/C and source-backed result index
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:72 › K1–K11 each link to the correct observation, figure focus and follow-up question
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:98 › origin and return context survive reload and history, and invalid parameters recover
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:127 › copies exact guarded and heredoc commands with clipboard feedback
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:144 › all six diagrams and their teaching states distinguish output, evidence and API costs
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:173 › review P panel, old presenter notes and glossary return remain reachable
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 1280px in dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 1280px in light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 1000px in dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 1000px in light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 640px in dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 640px in light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 390px in dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 390px in light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 360px in dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-learning-cycle.spec.ts:203 › visual QA at 360px in light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 forest light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 forest dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 indigo light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 indigo dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 paper light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 paper dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 signal light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1280 signal dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 forest light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 forest dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 indigo light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 indigo dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 paper light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 paper dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 signal light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 1000 signal dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 forest light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 forest dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 indigo light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 indigo dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 paper light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 paper dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 signal light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 360 signal dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 forest light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 forest dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 indigo light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 indigo dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 paper light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 paper dark
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 signal light
+WIN SKIP (설계상 생략, main도 생략)	main:-	b32-story-web.spec.ts:8 › 390 signal dark
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 1280 light: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 1280 dark: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 1000 light: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 1000 dark: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 360 light: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 360 dark: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 390 light: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:8 › 390 dark: themes, geometry, selection and panel lifecycle
+WIN PASS	main:-	b61-concept-map.spec.ts:52 › Story → map → dictionary / guide → map and original Story; safe addresses
+WIN PASS	main:-	b61-concept-map.spec.ts:70 › 360: touch pan and pinch keep the document stationary
+WIN PASS	main:-	b61-concept-map.spec.ts:70 › 390: touch pan and pinch keep the document stationary
+WIN PASS	main:-	b61-concept-map.spec.ts:82 › 360: mobile entry, history and camera modes survive rotation and resize
+WIN PASS	main:-	b61-concept-map.spec.ts:82 › 390: mobile entry, history and camera modes survive rotation and resize
+WIN PASS	main:-	b61-concept-map.spec.ts:102 › 1280: B2-1 retained graph, area focus, selection, camera and learning navigation
+WIN PASS	main:-	b61-concept-map.spec.ts:102 › 1000: B2-1 retained graph, area focus, selection, camera and learning navigation
+WIN PASS	main:-	b61-concept-map.spec.ts:102 › 360: B2-1 retained graph, area focus, selection, camera and learning navigation
+WIN PASS	main:-	b61-concept-map.spec.ts:102 › 390: B2-1 retained graph, area focus, selection, camera and learning navigation
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 1280 dark: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 1280 light: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 1000 dark: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 1000 light: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 360 dark: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 360 light: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 390 dark: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:7 › 390 light: B6-1 approved screens, diagrams, URLs and learning returns
+WIN PASS	main:-	b61-story-web.spec.ts:67 › B6-1 inherits an existing Light presentation preference and persists subsequent changes
+WIN PASS	main:-	b61-story-web.spec.ts:74 › responsive SVG switches by available space and restores desktop after resizing
+WIN PASS	main:-	learning-story-m03.spec.ts:3 › evidence-backed M03 story is available only in preliminary M03 and leads to its asset
+WIN PASS	main:-	learning-story-m03.spec.ts:20 › MAC asset is offline, interactive, and resettable
+WIN PASS	main:-	learning-story-m03.spec.ts:35 › MAC term detail has the small story connection
+WIN PASS	main:-	mission-guide.spec.ts:9 › all nine original documents, images, code and navigation survive rendering
+WIN PASS	main:-	mission-guide.spec.ts:31 › 360px light: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 360px dark: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 390px light: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 390px dark: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 768px light: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 768px dark: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 1024px light: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 1024px dark: text, code and SVG fit
+WIN FAIL → 단독 재실행 3/3 통과 (환경)	main:-	mission-guide.spec.ts:31 › 1280px light: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:31 › 1280px dark: text, code and SVG fit
+WIN PASS	main:-	mission-guide.spec.ts:53 › mission entry, anchors, terms, previous/next and existing routes
+WIN PASS	main:-	mission-guide.spec.ts:77 › 390px light: guide uses shared themes and preserves selection
+WIN PASS	main:-	mission-guide.spec.ts:77 › 390px dark: guide uses shared themes and preserves selection
+WIN PASS	main:-	mission-guide.spec.ts:77 › 1280px light: guide uses shared themes and preserves selection
+WIN PASS	main:-	mission-guide.spec.ts:77 › 1280px dark: guide uses shared themes and preserves selection
+WIN PASS	main:-	mission-learning-entry.spec.ts:9 › all 16 missions keep titles, real counts, collapsed categories and canonical links
+WIN PASS	main:-	mission-learning-entry.spec.ts:31 › real learning paths differ by mission and B3-1 guide/supplement appear once
+WIN PASS	main:FAIL	mission-learning-entry.spec.ts:63 › mission hub preserves 3+13 cards, real recommendations and existing top-level URLs
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1280px forest: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1280px indigo: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1280px paper: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1280px signal: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1000px forest: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1000px indigo: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1000px paper: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 1000px signal: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 390px forest: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 390px indigo: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 390px paper: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 390px signal: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 360px forest: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 360px indigo: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 360px paper: learning before knowledge, readable menu and no horizontal overflow
+WIN PASS	main:-	mission-learning-entry.spec.ts:78 › 360px signal: learning before knowledge, readable menu and no horizontal overflow
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 1280 light: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 1280 dark: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 1000 light: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 1000 dark: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 360 light: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 360 dark: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 390 light: shared overview, lecture state, themes and returns
+WIN FAIL = main 기존 실패	main:FAIL	mission-story-ui-v12.spec.ts:11 › 390 dark: shared overview, lecture state, themes and returns
+WIN PASS	main:-	mission-story-ui-v12.spec.ts:66 › presentation choice reaches presenter and later lectures; blocked storage has a usable fallback
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 1280 light: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 1280 dark: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 1000 light: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 1000 dark: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 360 light: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 360 dark: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 390 light: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	mission-ui-v11.spec.ts:10 › 390 dark: shared chrome, protected content and split-panel lifecycle
+WIN PASS	main:-	presentation-colors-v12.spec.ts:14 › 1280: Dark/Light contrast and unchanged geometry across 128 steps
+WIN PASS	main:-	presentation-colors-v12.spec.ts:14 › 360: Dark/Light contrast and unchanged geometry across 128 steps

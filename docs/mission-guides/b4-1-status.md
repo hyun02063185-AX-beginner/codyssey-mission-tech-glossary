@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S7 정식 공개 통합·배포 준비** — 공개 경로 `/missions/main-M07/story` 연결, 개발용 미리보기 경로 제거, 기술·회귀·화면 검증(아래 S7). 직전: S6-P1 표준 병합 이후 브랜치 정리 |
+| Updated | 2026-12-02 · **S7-R 배포 전 회귀 검증 재개(Windows)** — 미실행 192건을 영향 범위 순으로 검증, 신규 회귀 0(아래 S7-R). 직전: S7 정식 공개 통합·배포 준비 |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)(2026-12-02, Git 반영은 표준 브랜치 `7f40f2d`) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **배포 준비 — 브랜치 회귀 검증 재개 대기**(구현·단위·빌드·화면 검증 완료, 기존 Story 회귀 미완료) · 공개 경로 `#/missions/main-M07/story` 인트로 + 13장면(`?scene=1`~`13`) · 미션 소개 `#/missions/main-M07`의 미션 스토리 카드로 진입 · 개발용 미리보기 `/__preview/b41-p1`·`dev:b41-p1` 제거 |
-| 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · **`RELEASE_GATE = 보류`**(브랜치 기존 Story 회귀 189/263건 미실행 · 배포 후 확인 전) — 근거 아래 S7 |
-| Push / 병합 / 공개 | `1ec8a14`까지 원격 push 완료 · **S7 커밋은 Owner push 대기** · 표준 PR #57 main 병합 완료(`b637ce9`) · B4-1 PR #56 열림(병합·배포 없음) |
+| 단계 | **배포 전 최종 검토 대기**(구현·단위·빌드·화면 검증 완료, 기존 Story 회귀 재개 완료 — 신규 회귀 0, 미실행 31건은 근거와 함께 생략 명시) · 공개 경로 `#/missions/main-M07/story` 인트로 + 13장면(`?scene=1`~`13`) · 미션 소개 `#/missions/main-M07`의 미션 스토리 카드로 진입 · 개발용 미리보기 `/__preview/b41-p1`·`dev:b41-p1` 제거 |
+| 게이트 | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`CONTENT_GATE = PASS`**(화면 원고 r4) · **`VISUAL_DESIGN_GATE = PASS`** · **`VISUAL_QA_GATE = PASS`** · **`RELEASE_GATE = 보류`**(배포 전 검증 완료 — GPT·Owner 최종 검토 · PR #56 병합 · 배포 후 확인 전) — 근거 아래 S7-R·S7 |
+| Push / 병합 / 공개 | `c7e9a0a`(S7)까지 원격 push 완료 · **S7-R 기록 커밋은 Owner push 대기** · 표준 PR #57 main 병합 완료(`b637ce9`) · B4-1 PR #56 열림(병합·배포 없음) |
 | GPT·Owner 검토 | 전체 기록은 아래 S6 "검토 기록 정리" |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,6 +509,63 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S7-R 배포 전 회귀 검증 재개 — Windows (2026-12-02)
+
+- **기준:** 브랜치 `c7e9a0a`(원격과 같음, PR #56 OPEN·MERGEABLE) · `main` `b637ce9`(재확인, 변경 없음) · Lead Claude Code 단독(구현 변경 없음 → Codex·Herdr 호출 없음).
+- **환경:** 집 PC Windows 11 Pro · Node 24.16 · npm 11.13 · Playwright 1.63 · Chrome 158(`PLAYWRIGHT_CHANNEL=chrome`, Mac은 157) · 의존성 = `main`과 같은 lock, `data:build` 생성 파일 변경 0 · 포트 4173~4179 비어 있음을 확인한 뒤 실행(다른 서버 재사용 방지). 상세 [`win-env.txt`](../../reports/b41-s7-release/win-env.txt).
+- **바꾸지 않은 것:** `src/`·`playwright/`·`content/`·승인 콘텐츠·시각화·`data/`·`public/`. 테스트가 다시 쓴 기존 `reports/` 파일은 복원, 새로 생긴 미추적 파일 50개 삭제.
+
+### 재사용 판단
+
+| 기존 결과 | 재사용 | 근거 |
+| --- | --- | --- |
+| S7 tsc·Vitest·빌드·B4-1 Playwright 49·공개 빌드 10·픽셀 비교 42장·진입·복귀 | 그대로 재사용, 재실행 없음 | `c7e9a0a` 이후 코드 변경 0 |
+| `main` 263건 기준(Mac) | 기준선으로 재사용 | `main` 변경 없음. 운영체제 차이는 아래 1순위 같은 환경 비교로 확인 |
+| 브랜치 Mac 부분 실행 | **완료 71건만** 재사용 | 74건은 "시작" 번호(3 workers). 결과가 없는 3건(`b31-content-final-qa` 360px indigo, `b31-dark-navigation` 390 dark·light)은 중단 시점 진행 중 → 미판정으로 보고 다시 실행 대상에 포함 |
+
+→ 남은 대상 **192건**(미시작 189 + 진행 중 3).
+
+### 영향 분석 (`main` 대비 실제 변경)
+
+- B4-1 폴더 밖 변경은 `App.tsx`(lazy 라우트 1개·import), `missionLearning.ts`(`main-m07` 정의 1개·import), 테스트 2개뿐. B3-1·B3-2·B6-1·B1-1·B2-1·`missionUI`·M03 소스와 그 spec은 `main`과 같음(차이 0). `package.json`·lock·`playwright.config.ts` 차이 0.
+- `missionLearning` 사용처: `MissionLearningPages`(미션 목록·추천·미션 소개 — **영향 있음**: 추천 수·정렬), `LearningFocusNav`·`B21ServiceStory`(자기 미션 ID만 조회 — 영향 없음).
+- 라우트: `/missions/main-M07/story`는 다른 라우트와 겹치지 않음(`main-M07` 참조는 레지스트리·데이터뿐).
+- `pilot.css`: 모든 규칙이 `.b41-pilot` 아래로 한정, 다른 화면에 새지 않음. B4-1 청크는 그 경로에서만 불러옴.
+
+### 실행 설계와 결과 (브랜치, Windows)
+
+| 순위 | 대상 | 결과 |
+| --- | --- | --- |
+| 1 직접 영향 | 미션 허브·레지스트리·미션 소개·공통 미션 UI: `mission-learning-entry` 19 · `mission-ui-v11` 8 · `mission-guide` 16 · `mission-story-ui-v12` 9 · `learning-story-m03` 3 = 55 | 46 통과 · 9 실패 — `mission-story-ui-v12` 8 = `main` 기존 실패(같은 locator `.b31-slide-extra` 없음) · `mission-guide` 1280px light 1 = **환경**(B1-1 가이드 이미지 `currentSrc` 확인 시점, 단독 3회 3/3 통과, `main`에서도 B4-1과 무관한 페이지). `mission-learning-entry` 19 모두 통과(추천 7·B4-1 링크 포함) |
+| 1 같은 환경 `main` | 위 55건을 `b637ce9`(임시 worktree, 포트 4183)에서 | 46 통과 · 9 실패 = Mac `main` 기준과 같은 9건(`mission-story-ui-v12` 8 · `mission-learning-entry` 기대 5·실제 6) → 운영체제 차이 없음 |
+| 2 기존 공개 Story 동작 | `b31-packet-journey-story` 6 · `b31-slide-flow` 5 · `b31-slide-ux` 6 · `b61-story-web` 10 · `b61-concept-map` 17 · `presentation-colors-v12` 2 · `b32-story-web` 32 · `b32-learning-cycle` 16 = 94 | **46 통과 · 실패 0** · 48 생략 = `b32-story-web`(`B32_V02=1` 전용)·`b32-learning-cycle`(`B32_REVIEW=1` 전용)의 설계상 생략, `main` 48 생략과 같음. B3-2 공개판(v0.7)은 S7 공개 빌드 `b32-public-release` 7 통과로 확인됨 |
+| 3 `main`에서 실패하는 B3-1 | `b31-content-final-qa` 360px 4(진행 중이던 1 포함 + Mac 완료분 1 재확인) · `b31-dark-navigation` 360·390 4 · `b31-story-map` 함수별 1건씩 5(46·63은 `main`에서 실패하지 않음, 10·85·124는 표본) = 13 | 2 통과(`b31-story-map` 46·63) · 11 실패 — 모두 `main`과 같은 원인(`기존 기업망 전체 구조도 더 보기`·`그림 확대하기`·`기존 요청·응답 상세 그림 더 보기` 요소 없음) |
+
+### 263건 판정 (한 줄씩: [`regression-ledger-263.tsv`](../../reports/b41-s7-release/regression-ledger-263.tsv))
+
+| 판정 | 건수 |
+| --- | --- |
+| 통과 — Mac 53 · Windows 94 | 147 |
+| 환경 — 단독 재실행 통과(Mac `b11-three-pillars` 1 · Windows `mission-guide` 1) | 2 |
+| `main`과 같은 기존 실패 — Mac 16 · Windows 19 | 35 |
+| 설계상 생략(`main`도 생략) | 48 |
+| **미실행** — `b31-story-map:124` 뷰포트 매트릭스 31건 | 31 |
+| 합계 | 263 |
+
+- **신규 회귀: 0.** `main`에 없는 실패 2건은 모두 단독 재실행 통과. `main` 기존 실패 67 = 브랜치 실행분 35 + 미실행 31 + `mission-learning-entry` 1(브랜치에서 기대값 갱신 후 통과).
+- **미실행 31건은 PASS가 아니다.** 생략 근거: ① 31건 모두 `main`에서 실패(Mac 기준) ② 같은 테스트 함수(`:124`)의 표본 1건이 이 환경에서도 `main`과 같은 요소 없음으로 실패 — 첫 단계에서 멈추므로 B4-1이 닿을 수 있는 뒤 단계까지 가지 못해 실행해도 회귀를 가려낼 수 없음 ③ 대상 화면(`#/missions/main-M05/story-map`)의 소스·spec이 `main`과 같고 B4-1 변경(라우트 1개·`main-m07` 정의)이 이 경로를 지나지 않음.
+- 통과 대응 확인: 브랜치 통과 147 + 환경 2 = 149 = `main` 통과 148 + `mission-learning-entry` 1.
+
+### 분리한 과제 (B4-1 범위 밖, 별도 유지보수)
+
+기존 실패 정비 — Playwright B3-1 58건(`b31-story-map` 34·`b31-content-final-qa` 16·`b31-dark-navigation` 8)·`mission-story-ui-v12` 8건·Vitest `glossary_visual_contract` 5건은 이후 승인된 화면·데이터 변경과 테스트 기대값 불일치로 보임. B4-1 PR에서 고치지 않는다. 처리 여부는 GPT·Owner 판단.
+
+### 남은 것
+
+- **배포 전:** GPT·Owner 최종 검토(이 기록 커밋 push 후).
+- **배포 후(미실행):** S7 "배포 전 / 배포 후 확인" ①~⑤ → `RELEASE_GATE` 판정.
+- 게이트: `READY_FOR_B41_RELEASE_FINAL_REVIEW`
+
 ## S7 정식 공개 통합·배포 준비 (2026-12-02)
 
 - **기준:** `main` `b637ce9` · 시작 HEAD `1ec8a14` · Owner 승인 콘텐츠 `addfc85` · WORK_LEVEL L3 · Lead Claude Code · 구현 Codex(Herdr, `gpt-6.2-sol` high, `workspace-write`·`on-request`·`--no-daemon`) · 브라우저 검증·회귀·기록 Claude.
@@ -540,7 +597,7 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 | B4-1 Playwright(개발 서버) | `b41-story.spec.ts` 49 통과(13장면 동작·6뷰포트×Dark/Light·공개 경로 3건) · `mission-learning-entry` 기대값 수정 후 통과 |
 | `npm run build` | PASS(`data:build`·`tsc`·`vite build`·`b21:build-check`) · 생성 파일 변경 0 |
 | 공개 빌드(Pages base `/codyssey-mission-tech-glossary/`, `vite preview`) | `B32_PUBLIC_RELEASE=1` — B4-1 공개 경로 3 + B3-2 공개 회귀 7 = **10 통과**, 28 생략(무거운 매트릭스는 개발 서버에서 실행) · `dist`에 `__preview`·`b41-p1` 0건 · 청크 `B41Story-*.js/css` |
-| 기존 공개 Story·공통 미션 UI 회귀(20 spec, 263건, `main`·브랜치 같은 환경 순차 실행) | **미완료.** `main`: 263건 실행 완료 — 148 통과 · 67 실패 · 48 생략(28.0분). 브랜치: **74/263건까지 실행 후 중단**(교육장 PC 사용 시간 제약) — 실패 18건 중 17건은 `main`과 같은 기존 실패, 1건(`b11-three-pillars` 1280 forest OS-dark, 브라우저 context 준비 시간 초과)은 단독 재실행 통과(6.4초) → 환경 요인. **나머지 189건 미실행 — PASS 아님.** |
+| 기존 공개 Story·공통 미션 UI 회귀(20 spec, 263건, `main`·브랜치 같은 환경 순차 실행) | **미완료.** `main`: 263건 실행 완료 — 148 통과 · 67 실패 · 48 생략(28.0분). 브랜치: **74/263건까지 실행 후 중단**(교육장 PC 사용 시간 제약) — 실패 18건 중 17건은 `main`과 같은 기존 실패, 1건(`b11-three-pillars` 1280 forest OS-dark, 브라우저 context 준비 시간 초과)은 단독 재실행 통과(6.4초) → 환경 요인. **나머지 189건 미실행 — PASS 아님.** → **S7-R(Windows)에서 이어 받아 완료:** 위 S7-R |
 | 승인 화면 보존 | 인트로·장면 1·7·13 × 6뷰포트(1920·1440·1280·1000·390·360) × Dark/Light **42장을 변경 전(`1ec8a14` 미리보기)과 픽셀 비교 → 42장 모두 차이 0** · 가로 넘침 0 · 그림 밖 글자 0 · 라벨 최소 14.7px |
 | 공개 진입·복귀(실제 Chrome, Pages base) | 미션 목록 → B4-1 카드 → 미션 소개 → 스토리 카드 → 인트로 → 강의 시작 → 장면 1 → `?scene=13` 새로고침 → 강의 소개로 → ← 미션 → ← 미션 학습. 1440·390 × Dark·Light, 콘솔 오류 0, 가로 넘침 0 |
 
@@ -583,7 +640,7 @@ S5·S5-P1·S5-P2 캡처와의 차이 8장은 그 캡처가 `addfc85` 마지막 C
 ### RELEASE_BLOCKERS (S7 이후)
 
 1. ~~공개 경로 없음~~ **해결(S7):** `/missions/main-M07/story` 등록, 미리보기 경로 제거.
-2. **기존 공개 Story 회귀:** **미완료** — 브랜치 기존 Story·공통 UI 회귀 189/263건 미실행(위 "회귀 검증 재개"). 완료·비교 전 `RELEASE_GATE` 보류. 이미 실행한 범위에서는 신규 실패 0, 공통 파일은 `main` 판과 같고 B4-1 밖 `src/` 차이는 라우트·레지스트리 5줄.
+2. ~~기존 공개 Story 회귀 미완료~~ **해결(S7-R):** 미실행 192건 중 161건 Windows 실행, 신규 회귀 0, 미실행 31건(`main` 기존 실패 매트릭스)은 근거와 함께 생략 명시 — 위 S7-R. 아래는 S7 당시 기록: 이미 실행한 범위에서는 신규 실패 0, 공통 파일은 `main` 판과 같고 B4-1 밖 `src/` 차이는 라우트·레지스트리 5줄.
 3. **기존 실패(B4-1 무관):** Vitest 5건 · Playwright B3-1 58건·`mission-story-ui-v12` 8건이 `main`에서도 실패 — 배포를 막는 B4-1 문제는 아니지만 기존 테스트 정비 여부는 GPT·Owner 판단.
 4. **push·병합·배포:** S7 커밋 Owner push → GPT 독립 검토 → Owner PR #56 병합 → Pages 배포 → 배포 후 확인(위).
 5. **남은 제약(차단 아님):** 미션 소개 제목(`missions.json`의 "컴퓨터가 알아서 자기 상태를 점검하게 만들기")과 스토리 제목("Linux 서버 운영 환경 구축과 자동 점검")이 다름 — 기존 미션 데이터라 변경하지 않음 · 공식 미션 원문 전문 미보관 · 제공 Agent 내부 소스 미확인(화면에 표시됨).

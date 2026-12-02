@@ -1,0 +1,272 @@
+
+Running 4 tests using 1 worker
+
+[1/4] playwright\b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice
+  1) playwright\b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      22 |     await expect(page.locator('#b31-scene-title')).toBeVisible();
+      23 |     if (legacyArt.includes(scene)) {
+    > 24 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      25 |       await expect(page.locator('.b31-story-art svg')).toHaveCount(1);
+      26 |       await page.getByRole('button', { name: '그림 확대하기', exact: true }).click();
+      27 |       await expect(page.getByRole('dialog')).toBeVisible();
+        at ~\codyssey-mission-tech-glossary\playwright\b31-story-map.spec.ts:24:55
+
+    Error Context: test-results\b31-story-map-mission-entr-59bfc-proved-figures-and-practice\error-context.md
+
+
+[2/4] playwright\b31-story-map.spec.ts:46:1 › each scene opens the relevant map selection and returns to the original scene
+[3/4] playwright\b31-story-map.spec.ts:63:1 › node, relation and flow survive panel scene and glossary round trips including reload
+[4/4] playwright\b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers
+  2) playwright\b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 요청·응답 상세 그림 더 보기', { exact: true })
+
+
+      86 |   await page.setViewportSize({ width: 1280, height: 900 });
+      87 |   await page.goto(`${story}?scene=scene-02`);
+    > 88 |   await page.getByText(extra['scene-02'],{exact:true}).click();
+         |                                                        ^
+      89 |   await expect(page.locator('.b31-art-frame')).toHaveAttribute('data-layout', 'desktop');
+      90 |   // Keep the same viewport while narrowing only the actual diagram container.
+      91 |   await page.locator('.b31-art-frame').evaluate(element => { (element as HTMLElement).style.width = '600px'; });
+        at ~\codyssey-mission-tech-glossary\playwright\b31-story-map.spec.ts:88:56
+
+    Error Context: test-results\b31-story-map-uses-actual--78553-equest-response-identifiers\error-context.md
+
+
+  2 failed
+    playwright\b31-story-map.spec.ts:10:1 › mission entry, eight focused slides, optional approved figures and practice 
+    playwright\b31-story-map.spec.ts:85:1 › uses actual figure width, isolates SVG styles and highlights the existing request/response identifiers 
+  2 passed (1.2m)
+
+Running 1 test using 1 worker
+
+[1/1] playwright\b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement
+  1) playwright\b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      129 |     for (const scene of legacyArt) {
+      130 |       await page.goto(`${story}?scene=${scene}`);
+    > 131 |       await page.getByText(extra[scene],{exact:true}).click();
+          |                                                       ^
+      132 |       await page.locator('.learning-focus-menu summary').click();
+      133 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);
+      134 |       await page.keyboard.press('Escape');
+        at ~\codyssey-mission-tech-glossary\playwright\b31-story-map.spec.ts:131:55
+
+    Error Context: test-results\b31-story-map-1280px-fores-0aaa7-nes-and-lecture-enlargement\error-context.md
+
+
+  1 failed
+    playwright\b31-story-map.spec.ts:124:3 › 1280px forest light: readable responsive scenes and lecture enlargement 
+
+Running 6 tests using 3 workers
+
+[1/6] playwright\b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal
+[2/6] playwright\b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal
+[3/6] playwright\b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions
+  1) playwright\b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~\codyssey-mission-tech-glossary\playwright\b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results\b31-content-final-qa-360px-3f7ed-nd-original-SVG-proportions\error-context.md
+
+
+[4/6] playwright\b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions
+  2) playwright\b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~\codyssey-mission-tech-glossary\playwright\b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results\b31-content-final-qa-360px-aa4ba-nd-original-SVG-proportions\error-context.md
+
+
+[5/6] playwright\b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions
+  3) playwright\b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~\codyssey-mission-tech-glossary\playwright\b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results\b31-content-final-qa-360px-64127-nd-original-SVG-proportions\error-context.md
+
+
+[6/6] playwright\b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions
+  4) playwright\b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByText('기존 기업망 전체 구조도 더 보기', { exact: true })
+
+
+      14 |     for (const scene of scenes) {
+      15 |       await page.goto(`/#/missions/main-M05/story-map?scene=${scene}`);
+    > 16 |       await page.getByText(extra[scene],{exact:true}).click();
+         |                                                       ^
+      17 |       await page.locator('.learning-focus-menu summary').click();
+      18 |       await page.getByLabel('화면 테마',{exact:true}).selectOption(theme);await page.keyboard.press('Escape');
+      19 |       const art = page.locator('.b31-story-art svg');
+        at ~\codyssey-mission-tech-glossary\playwright\b31-content-final-qa.spec.ts:16:55
+
+    Error Context: test-results\b31-content-final-qa-360px-cf52f-nd-original-SVG-proportions\error-context.md
+
+
+  5) playwright\b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~\codyssey-mission-tech-glossary\playwright\b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results\b31-dark-navigation-390-da-123ce--palettes-and-top-traversal\error-context.md
+
+
+  6) playwright\b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~\codyssey-mission-tech-glossary\playwright\b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results\b31-dark-navigation-390-li-a2f34--palettes-and-top-traversal\error-context.md
+
+
+  6 failed
+    playwright\b31-content-final-qa.spec.ts:9:3 › 360px forest: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright\b31-content-final-qa.spec.ts:9:3 › 360px indigo: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright\b31-content-final-qa.spec.ts:9:3 › 360px paper: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright\b31-content-final-qa.spec.ts:9:3 › 360px signal: reviewed B3-1 text, descriptions and original SVG proportions 
+    playwright\b31-dark-navigation.spec.ts:7:109 › 390 dark: all lecture text, site palettes and top traversal 
+    playwright\b31-dark-navigation.spec.ts:7:109 › 390 light: all lecture text, site palettes and top traversal 
+
+Running 2 tests using 2 workers
+
+[1/2] playwright\b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal
+[2/2] playwright\b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal
+  1) playwright\b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~\codyssey-mission-tech-glossary\playwright\b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results\b31-dark-navigation-360-li-cdb73--palettes-and-top-traversal\error-context.md
+
+
+  2) playwright\b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal 
+
+    Test timeout of 150000ms exceeded.
+
+    Error: locator.click: Test timeout of 150000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '그림 확대하기', exact: true })
+
+
+      24 |     await page.locator('.b31-slide-main').screenshot({path:`${out}/after-${width}-${theme}-reading.png`});
+      25 |     await nav.scrollIntoViewIfNeeded();await page.screenshot({path:`${out}/after-${width}-${theme}-navigation.png`});
+    > 26 |     await page.getByRole('button',{name:'그림 확대하기',exact:true}).click();
+         |                                                                ^
+      27 |     const dialogAudit=await page.getByRole('dialog').evaluate(measureB31Text);expect(dialogAudit.failures).toEqual([]);
+      28 |     rows.push({width,theme,site,scene,dialogMinimum:dialogAudit.minimum});await page.keyboard.press('Escape');
+      29 |    }
+        at ~\codyssey-mission-tech-glossary\playwright\b31-dark-navigation.spec.ts:26:64
+
+    Error Context: test-results\b31-dark-navigation-360-da-db687--palettes-and-top-traversal\error-context.md
+
+
+  2 failed
+    playwright\b31-dark-navigation.spec.ts:7:109 › 360 dark: all lecture text, site palettes and top traversal 
+    playwright\b31-dark-navigation.spec.ts:7:109 › 360 light: all lecture text, site palettes and top traversal 
