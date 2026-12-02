@@ -584,7 +584,9 @@ SCOPE: touched = content/mission-stories/main-m07/{story-s1-v0.1.md(r2), s3-impl
        protected = src/ · playwright/ · 설정 · 다른 미션·공개 Story · canonical/Atlas/용어/개념지도 · 공개 라우트 · B4 저장소
 REUSED_BASELINE: 42fa130 시안·측정 · S2-P3 Codex 사실 검토 10건 · 표준 분리 시험(S2-P3)
 QA_RUN: 바뀐 PNG 6장 재캡처·측정(넘침 0, PC 라벨 최소 14px), 링크·앵커 검사, git diff --check, 보호 경로 무변경, 표준 브랜치 링크 검사
-NOTION: S0 페이지에 VISUAL_DESIGN_GATE PASS·승인 SHA·시안 경로 기록 (결과는 보고)
+NOTION: S0 페이지에 "S2-P4 시각 설계 승인 — VISUAL_DESIGN_GATE = PASS" 절 추가(승인 SHA·시안 경로·후속 작업)
+STANDARD_PR: branch docs/mission-standard-v1.2-ui-v1.3 @ 0c000075d40d065feae5b04ae4072b8acb03506d (base origin/main 8d71ca5, worktree ~/codyssey-mission-tech-glossary-std-v13)
+             8 files, +539 −25 · 상대 링크 0 깨짐 · B4-1 파일 링크 2곳 → blob/6abf4465…(이 브랜치 S2-P4 커밋, push 필요) · src/content/status 없음
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: none
 ```
 
