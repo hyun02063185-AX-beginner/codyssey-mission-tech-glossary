@@ -11,7 +11,7 @@ const topics = [
 ] as const;
 const choices = [{ id: 'all', mark: '전체' }, ...topics] as const;
 
-export default function Scene13({ previewPath }: { previewPath: string }) {
+export default function Scene13({ storyPath }: { storyPath: string }) {
   const [choice, setChoice] = useState<RecapChoice>('all');
   const selected = recapSelection(choice);
   return <>
@@ -36,7 +36,7 @@ export default function Scene13({ previewPath }: { previewPath: string }) {
             <h2>{mark} <ScreenText copy={recapPrompts[index]}/></h2>
             <div className="b41-recap-links">
               {recapSelection(id)?.map(step => <Link key={step} className="b41-nav"
-                to={previewPath + '?scene=' + (step + 1)}>← 장면 {step + 1}</Link>)}
+                to={storyPath + '?scene=' + (step + 1)}>← 장면 {step + 1}</Link>)}
             </div>
           </li>)}
         </ol>

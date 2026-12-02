@@ -1,9 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-const pilotMode = process.env.B41_PILOT === '1';
 const production = process.env.B32_PUBLIC_RELEASE === '1';
-const preview = '/#/__preview/b41-p1';
-const openScene = (page: Page, id: number) => page.goto(preview + '?scene=' + id);
+const root = production ? '/codyssey-mission-tech-glossary/' : '/';
+const address = (route: string) => root + '#' + route;
+const mission = '/missions/main-M07';
+const story = mission + '/story';
+const openScene = (page: Page, id: number) => page.goto(address(story) + '?scene=' + id);
 const visual = (page: Page) => page.locator('[data-b41-visual]');
 const lecture = (page: Page) => page.locator('[data-b41-scene]');
 const navigation = (page: Page) => page.getByRole('navigation', { name: '장면 위치와 이동' });
@@ -122,11 +124,11 @@ async function verifySvgLabels(page: Page, minimum = 14) {
   return Math.min(...labels.map(label => label.size));
 }
 
-test.describe('B4-1 S5 private pilot', () => {
-  test.skip(!pilotMode || production, 'Use B41_PILOT=1 for the loopback preview.');
+test.describe('B4-1 story behavior and visual regression', () => {
+  test.skip(production, 'The full scene behavior and viewport/theme matrix runs on the standard dev server. The public build runs the route smoke tests.');
 
   test('shows the S5 outline and preserves keyboard and URL navigation', async ({ page }) => {
-    await page.goto(preview);
+    await page.goto(address(story));
     const cards = page.getByRole('navigation', { name: 'Scene 목차' });
     await expect(cards.getByRole('listitem')).toHaveCount(13);
     await expect(cards.getByRole('link')).toHaveCount(13);
@@ -141,7 +143,7 @@ test.describe('B4-1 S5 private pilot', () => {
     await expect(page.locator('.b41-orientation > p')).toHaveCount(3);
     expect(await columns.evaluateAll(nodes => [...new Set(nodes.map(node => node.getBoundingClientRect().top))])).toHaveLength(1);
     for (const [index, link] of (await cards.getByRole('link').all()).entries()) {
-      await expect(link).toHaveAttribute('href', preview.slice(1) + '?scene=' + (index + 1));
+      await expect(link).toHaveAttribute('href', '#' + story + '?scene=' + (index + 1));
     }
     await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: '강의 시작하기 →' }).click();
@@ -174,7 +176,7 @@ test.describe('B4-1 S5 private pilot', () => {
   });
 
   test('uses a clean Dark default and persists Light across reloads and intro', async ({ page }) => {
-    await page.goto(preview);
+    await page.goto(address(story));
     await expect(page.locator('[data-presentation-theme]')).toHaveCount(0);
     await openScene(page, 3);
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'dark');
@@ -626,7 +628,7 @@ test.describe('B4-1 S5 private pilot', () => {
       await expect(topic.getByRole('heading')).toBeVisible();
       await expect(topic.getByRole('link')).toHaveCount(sceneIds.length);
       for (const id of sceneIds) {
-        await expect(topic.getByRole('link', { name: '← 장면 ' + id, exact: true })).toHaveAttribute('href', preview.slice(1) + '?scene=' + id);
+        await expect(topic.getByRole('link', { name: '← 장면 ' + id, exact: true })).toHaveAttribute('href', '#' + story + '?scene=' + id);
       }
     }
     await page.getByRole('button', { name: '전체', exact: true }).click();
@@ -705,14 +707,97 @@ test.describe('B4-1 S5 private pilot', () => {
   });
 });
 
-test('keeps the B4-1 pilot off the public mission and default routes', async ({ page }) => {
-  test.skip(pilotMode, 'Run in standard development or with B32_PUBLIC_RELEASE=1 after the default build.');
-  const root = production ? '/codyssey-mission-tech-glossary/' : '/';
-  await page.goto(root + '#/missions/main-M07');
-  const cards = page.locator('.mission-start-cards .is-unavailable');
-  await expect(cards).toHaveCount(3);
-  await expect(cards.getByRole('link')).toHaveCount(0);
-  await page.goto(root + '#/__preview/b41-p1?scene=3');
-  await expect(page.getByRole('navigation', { name: '주요 메뉴' })).toBeVisible();
-  await expect(page.locator('.b41-pilot')).toHaveCount(0);
+test.describe('B4-1 public route', () => {
+  const retiredTerms = /pilot|파일럿|__preview|b41-p1/i;
+  const introHeading = 'B4-1 — Linux 서버 운영 환경 구축과 자동 점검';
+
+  test('follows the mission and lecture links, keeps scene bookmarks and remembers Light', async ({ page }) => {
+    await page.goto(address('/missions'));
+    const card = page.locator('[data-mission="main-m07"]');
+    await expect(card.locator('.mission-material-badges')).toHaveText('미션 스토리');
+    await card.getByRole('link', { name: '미션 살펴보기 →' }).click();
+    await expect(page).toHaveURL(address(mission));
+    const detail = page.locator('.mission-learning-page');
+    await expect(detail.locator('.mission-learning-question')).toContainText('관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?');
+    const storyCard = detail.locator('[data-material="story"]');
+    await expect(storyCard.getByRole('heading')).toHaveText('Linux 서버 운영 환경 구축과 자동 점검');
+    for (const [kind, title] of [['concepts', '개념지도'], ['guide', '학습가이드']]) {
+      const unavailable = detail.locator(`[data-material="${kind}"]`);
+      await expect(unavailable.getByRole('heading')).toHaveText(title);
+      await expect(unavailable.getByText('준비 중 · 미제공')).toBeVisible();
+      await expect(unavailable.getByRole('link')).toHaveCount(0);
+    }
+    await expect(detail).not.toContainText(retiredTerms, { useInnerText: true });
+    const storyLink = storyCard.getByRole('link', { name: '미션 스토리 시작 →' });
+    await expect(storyLink).toHaveAttribute('href', '#' + story);
+    await storyLink.click();
+    const intro = page.getByRole('heading', { name: introHeading, level: 1 });
+    await expect(page).toHaveURL(address(story));
+    await expect(intro).toBeVisible();
+    await expect(page.locator('body')).not.toContainText(retiredTerms, { useInnerText: true });
+    await page.getByRole('link', { name: '강의 시작하기 →' }).click();
+    await expect(page).toHaveURL(address(story) + '?scene=1');
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
+    const surface = page.locator('[data-presentation-theme]');
+    await expect(surface).toHaveAttribute('data-presentation-theme', 'dark');
+    await expect(page.locator('body')).not.toContainText(retiredTerms, { useInnerText: true });
+    await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '2');
+    await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
+
+    await openScene(page, 7);
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
+    await materials(page).click();
+    await expect(themeSelector(page)).toHaveValue('dark');
+    await themeSelector(page).selectOption('light');
+    await expect(surface).toHaveAttribute('data-presentation-theme', 'light');
+    await page.reload();
+    await expect(page).toHaveURL(address(story) + '?scene=7');
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
+    await expect(surface).toHaveAttribute('data-presentation-theme', 'light');
+
+    await openScene(page, 13);
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '13');
+    await navigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
+    await expect(page).toHaveURL(address(story));
+    await expect(intro).toBeVisible();
+    const back = page.getByRole('link', { name: /B4-1 미션 소개로 돌아가기/ });
+    await expect(back).toHaveText('← 미션');
+    await back.click();
+    await expect(page).toHaveURL(address(mission));
+    await expect(storyLink).toBeVisible();
+    await page.getByRole('link', { name: '← 미션 학습', exact: true }).click();
+    await expect(page).toHaveURL(address('/missions'));
+    await expect(card).toBeVisible();
+  });
+
+  test('opens the intro and first scene at 390×844 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(address(story));
+    await expect(page.getByRole('heading', { name: introHeading, level: 1 })).toBeVisible();
+    const horizontalOverflow = () => page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    expect(await horizontalOverflow()).toBe(0);
+    await page.getByRole('link', { name: '강의 시작하기 →' }).click();
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
+    await expect(visual(page)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    expect(await horizontalOverflow()).toBe(0);
+  });
+
+  test('returns the missing-page notice for the retired URL and keeps existing story URLs', async ({ page }) => {
+    await page.goto(address('/__preview/b41-p1?scene=3'));
+    await expect(page.getByText('존재하지 않는 페이지입니다.', { exact: true })).toBeVisible();
+    await expect(page.locator('.b41-pilot')).toHaveCount(0);
+    for (const [route, content] of [
+      ['/missions/main-M03/story', '.b21-service-page .mission-story-overview'],
+      ['/missions/main-M05/story-map', '.mission-story-overview'],
+      ['/missions/main-M06/story', '.b32-v07.v07-hub'],
+      ['/missions/main-M11/story', '.b61-story-overview'],
+    ]) {
+      await page.goto(address(route));
+      await expect(page.locator(content)).toBeVisible();
+    }
+  });
 });

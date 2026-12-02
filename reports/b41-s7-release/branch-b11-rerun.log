@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] playwright/b11-three-pillars.spec.ts:10:3 › 1280 forest OS-dark: 12 slides, both lecture themes and map workspace
+  1 passed (6.4s)

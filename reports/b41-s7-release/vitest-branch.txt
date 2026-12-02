@@ -1,0 +1,8 @@
+      Tests  5 failed | 738 passed (743)
+ FAIL  scripts/glossary_visual_contract.test.mjs > approved B6-1 glossary visual integration contracts > keeps 523 IDs, canonical metadata and all unrelated generated entries unchanged
+ FAIL  scripts/glossary_visual_contract.test.mjs > Browser Rendering scoped integration > changes only the target entry while retaining metadata, section order, links and original question
+ FAIL  scripts/glossary_visual_contract.test.mjs > Fast Batch B shared IP visual contracts > changes only the two target generated entries and preserves every existing source paragraph
+ FAIL  scripts/glossary_visual_contract.test.mjs > Fast Batch B shared IP visual contracts > provides exactly two accessible SVG editions with identical concepts and isolated IDs/styles
+ FAIL  scripts/glossary_visual_contract.test.mjs > Fast Batch C beginner visual contracts > keeps unrelated entries, source section order, existing code, related terms and questions
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 50 passed (51)
