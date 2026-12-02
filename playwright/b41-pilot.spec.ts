@@ -16,9 +16,16 @@ const autoplay = (page: Page) => page.getByRole('button', { name: '▶ 재생', 
 const nextStep = (page: Page) => page.getByRole('button', { name: '한 단계', exact: true });
 
 const titles = new Map([
-  [1, '서버의 위치'], [2, '들어오는 길'], [3, '열 수 있는 폴더'], [4, 'Agent의 출발 점검'],
-  [5, '살아 있다는 판정'], [6, '경고와 장애'], [7, '기록 한 줄'], [8, '매분 실행'], [9, '기록 정리'], [10, '전체 복귀'],
+  [1, 'Linux 서버 준비'], [2, 'SSH 원격 접속 환경 구성'], [3, '방화벽 설정'],
+  [4, '사용자와 그룹 구성'], [5, '디렉터리 접근 권한 설정'],
+  [6, '환경변수를 이용한 프로그램 실행 환경 설정'], [7, '제공 Agent 실행과 시작 점검'],
+  [8, 'Bash 점검 스크립트 monitor.sh 작성'], [9, '장애와 경고 판정'],
+  [10, '점검 결과 기록'], [11, 'cron을 이용한 자동 점검'],
+  [12, 'logrotate를 이용한 로그 관리'], [13, '완성된 서버 운영 환경'],
 ]);
+const parts = ['A 환경 구축', 'B 실행', 'C 모니터링 개발', 'D 자동화'];
+const staticScenes = [2, 4, 6];
+
 async function verifyNoNestedBorders(panel: Locator) {
   const nested = await panel.evaluate(root => {
     const elements = [root, ...root.querySelectorAll('*')].filter(element => {
@@ -77,7 +84,7 @@ async function measureContrast(page: Page) {
       }
       throw new Error('Background is unresolved');
     }
-    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-recap-topics p')]
+    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-supplement, .b41-next')]
       .filter(visible).map(node => ratio(getComputedStyle(node).color, background(node)));
     const controls = [...root.querySelectorAll('button, select, .b41-nav, .b41-evidence summary, .learning-focus-nav :is(summary, a)')]
       .filter(node => visible(node) && !node.matches(':disabled')).flatMap(node => {
@@ -92,7 +99,7 @@ async function measureContrast(page: Page) {
   });
 }
 
-async function verifySvgLabels(page: Page) {
+async function verifySvgLabels(page: Page, minimum = 14) {
   await expect(diagram(page)).toHaveCount(1);
   const labels = await diagram(page).evaluate(node => {
     const svg = node as SVGSVGElement;
@@ -111,29 +118,42 @@ async function verifySvgLabels(page: Page) {
       });
   });
   expect(labels.length).toBeGreaterThan(0);
-  expect(labels.filter(label => label.size < 14 || !label.inside)).toEqual([]);
+  expect(labels.filter(label => label.size < minimum || !label.inside)).toEqual([]);
   return Math.min(...labels.map(label => label.size));
 }
 
-test.describe('B4-1 S3 private pilot, bundles A–D', () => {
+test.describe('B4-1 S5 private pilot', () => {
   test.skip(!pilotMode || production, 'Use B41_PILOT=1 for the loopback preview.');
 
-  test('keeps ten slots and preserves keyboard and URL navigation', async ({ page }) => {
+  test('shows the S5 outline and preserves keyboard and URL navigation', async ({ page }) => {
     await page.goto(preview);
     const cards = page.getByRole('navigation', { name: 'Scene 목차' });
-    await expect(cards.getByRole('listitem')).toHaveCount(10);
-    await expect(cards.getByRole('link')).toHaveCount(10);
+    await expect(cards.getByRole('listitem')).toHaveCount(13);
+    await expect(cards.getByRole('link')).toHaveCount(13);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Linux 서버 운영 환경 구축과 자동 점검');
+    await expect(page.getByText('Notion 미션 문서 정리 기준, 과제 원문 전체는 확인하지 못함')).toBeVisible();
+    const introLists = page.locator('.b41-orientation > ol');
+    await expect(introLists.nth(0).getByRole('listitem')).toHaveCount(13);
+    await expect(introLists.nth(1).getByRole('listitem')).toHaveCount(4);
+    const columns = cards.getByRole('heading', { level: 3 });
+    await expect(columns).toHaveCount(5);
+    await expect(columns.last()).toHaveText('전체 정리');
+    await expect(page.locator('.b41-orientation > p')).toHaveCount(2);
+    expect(await columns.evaluateAll(nodes => [...new Set(nodes.map(node => node.getBoundingClientRect().top))])).toHaveLength(1);
+    for (const [index, link] of (await cards.getByRole('link').all()).entries()) {
+      await expect(link).toHaveAttribute('href', preview.slice(1) + '?scene=' + (index + 1));
+    }
     await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: '강의 시작하기 →' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
     await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
     await expect(navigation(page).getByRole('button', { name: /이전 장면/ })).toBeDisabled();
-    await expect(navigation(page).getByText('A 안전한 바탕', { exact: true })).toHaveAttribute('aria-current', 'step');
+    await expect(navigation(page).getByText('A 환경 구축', { exact: true })).toHaveAttribute('aria-current', 'step');
     await navigation(page).getByRole('link', { name: /다음 장면/ }).press('Enter');
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '2');
     await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
     await page.reload();
-    await expect(position(page)).toHaveText('장면 2 / 10 · 들어오는 길');
+    await expect(position(page)).toHaveText('STEP 1 · 장면 2 / 13 · SSH 원격 접속 환경 구성');
     await page.goBack();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
     await openScene(page, 6);
@@ -145,9 +165,9 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
       await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
       await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
     }
-    await openScene(page, 9);
+    await openScene(page, 12);
     await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
-    await expect(position(page)).toHaveText('장면 10 / 10 · 전체 복귀');
+    await expect(position(page)).toHaveText('전체 정리 · 장면 13 / 13');
     await navigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
     await expect(cards).toBeVisible();
     await expect(lecture(page)).toHaveCount(0);
@@ -156,7 +176,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   test('uses a clean Dark default and persists Light across reloads and intro', async ({ page }) => {
     await page.goto(preview);
     await expect(page.locator('[data-presentation-theme]')).toHaveCount(0);
-    await openScene(page, 2);
+    await openScene(page, 3);
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'dark');
     await materials(page).click();
     await expect(themeSelector(page)).toHaveValue('dark');
@@ -167,7 +187,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
     await materials(page).click();
     await page.getByRole('link', { name: '강의 소개 보기' }).click();
     await expect(page.locator('[data-presentation-theme]')).toHaveCount(0);
-    await openScene(page, 6);
+    await openScene(page, 9);
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'light');
   });
 
@@ -176,28 +196,27 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
       test.use({ viewport: { width, height }, hasTouch: width < 600 });
 
       for (const theme of ['dark', 'light']) {
-        test(theme + ' fits scenes 1–10, preserves readable labels and captures both states', async ({ page }, testInfo) => {
+        test(theme + ' fits scenes 1–13 and preserves readable labels in each available state', async ({ page }, testInfo) => {
           test.setTimeout(120_000);
           await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
           for (const id of titles.keys()) {
             await openScene(page, id);
             await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
             await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', theme);
-            await expect(position(page)).toContainText(titles.get(id)!);
-            await expect(position(page)).toBeVisible();
-            await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
-            const sceneTitle = lecture(page).locator('[data-b41-title]:visible');
-            await expect(sceneTitle).toHaveCount(1);
-            await expect(sceneTitle).toHaveText(titles.get(id)!);
-            const otherHeadings = await lecture(page).locator('h2:visible,h3:visible,h4:visible,h5:visible,h6:visible,[role="heading"]:visible').allTextContents();
-            expect(otherHeadings.map(text => text.trim())).not.toContain(titles.get(id)!);
-            if (id === 1 && width === 360) {
-              await expect(lecture(page).locator('.b41-message code')).toHaveCSS('white-space', 'nowrap');
+            const heading = lecture(page).getByRole('heading', { level: 1 });
+            await expect(heading).toHaveText(titles.get(id)!);
+            await expect(heading).not.toBeFocused();
+            await expect(position(page)).toHaveText(id === 13 ? '전체 정리 · 장면 13 / 13' : `STEP ${id - 1} · 장면 ${id} / 13 · ${titles.get(id)}`);
+            for (const part of parts) {
+              await expect(navigation(page).getByText(part, { exact: true })).toBeVisible();
             }
-            for (const act of ['A 안전한 바탕', 'B 실행과 판정', 'C 사람 없이 계속']) {
-              await expect(navigation(page).getByText(act, { exact: true })).toBeVisible();
-            }
-            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : id === 10 ? '^0 0 1100 ' : '^0 0 1800 '));
+            const active = navigation(page).locator('[aria-current="step"]');
+            if (id === 13) await expect(active).toHaveCount(0);
+            else await expect(active).toHaveText(parts[id <= 5 ? 0 : id <= 7 ? 1 : id <= 10 ? 2 : 3]);
+            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([5, 6, 8, 10, 11, 12].includes(id) ? 1 : 0);
+            await expect(lecture(page).locator('.b41-next')).toHaveCount(id === 13 ? 0 : 1);
+            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
+            if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);
             const question = (await lecture(page).getByRole('heading', { level: 1 }).boundingBox())!;
             const message = (await lecture(page).locator('.b41-message').boundingBox())!;
             const drawing = (await diagram(page).boundingBox())!;
@@ -209,13 +228,13 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
             const contrast = await measureContrast(page);
             expect(contrast.body).toBeGreaterThanOrEqual(4.5);
             expect(contrast.boundary).toBeGreaterThanOrEqual(3);
-            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 6 ? '6강 구조도 1' : id === 10 ? '1강 시각자료' : /실측/);
+            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 9 ? '6강 구조도 1' : id === 6 ? '4강 §1~§7' : id === 13 ? '1강 시각자료' : /실측/);
             await expect(lecture(page).locator('.b41-evidence')).not.toHaveAttribute('open', '');
             await expect(visual(page).getByRole('img')).toHaveAccessibleName(/.+/);
             const capture = async (state: string) => {
               await verifyLayout(page);
               await verifyNoNestedBorders(visual(page));
-              const minLabel = await verifySvgLabels(page);
+              const minLabel = await verifySvgLabels(page, id === 8 && width === 1920 ? 18 : 14);
               console.log(JSON.stringify({ scene: id, theme, viewport: [width, height], state, minLabel }));
               await testInfo.attach('scene-' + id + '-' + width + '-' + theme + '-' + state, {
                 body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
@@ -224,37 +243,37 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
             };
             await capture('initial');
             if (id === 1) {
-              await page.getByRole('group', { name: '구역 보기' }).getByRole('button', { name: 'B 실행과 판정' }).click();
+              await page.getByRole('group', { name: '파트 보기' }).getByRole('button', { name: 'B 실행' }).click();
               await nextStep(page).click();
               await nextStep(page).click();
-            } else if (id === 2) {
+            } else if (id === 3) {
               await page.getByRole('button', { name: '15034', exact: true }).click();
               await page.getByRole('button', { name: '중지', exact: true }).click();
-            } else if (id === 3) {
+            } else if (id === 5) {
               const testAccount = page.getByRole('button', { name: 'agent-test', exact: true });
               if (width < 600) await testAccount.tap();
               else await testAccount.click();
-            } else if (id === 4) {
+            } else if (id === 7) {
               await page.getByRole('button', { name: /파일 — 과제 설명/ }).click();
               await nextStep(page).click();
               await nextStep(page).click();
-            } else if (id === 5) {
+            } else if (id === 8) {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
-            } else if (id === 6) {
+            } else if (id === 9) {
               await page.getByRole('button', { name: 'CPU 20.04%', exact: true }).click();
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
-            } else if (id === 7) {
+            } else if (id === 10) {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
               await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
-            } else if (id === 8) {
+            } else if (id === 11) {
               await page.getByRole('button', { name: '정상', exact: true }).click();
               for (let step = 0; step < 7; step++) await nextStep(page).click();
-            } else if (id === 9) {
+            } else if (id === 12) {
               await page.getByRole('button', { name: '격리 시험 Machine' }).click();
-            } else {
+            } else if (id === 13) {
               await page.getByRole('button', { name: '③', exact: true }).click();
             }
-            await capture('changed');
+            if (!staticScenes.includes(id)) await capture('changed');
           }
         });
       }
@@ -264,6 +283,15 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   test('plays, pauses, restarts and steps through the command path', async ({ page }) => {
     await page.clock.install();
     await openScene(page, 1);
+    const views = page.getByRole('group', { name: '파트 보기' });
+    await expect(views.getByRole('button')).toHaveCount(5);
+    await expect(diagram(page).locator('[data-server-step].later')).toHaveCount(11);
+    for (const part of parts) {
+      await views.getByRole('button', { name: part, exact: true }).click();
+      await expect(diagram(page).locator('[data-zone-active="true"]')).toHaveAttribute('data-zone', part[0]);
+    }
+    await views.getByRole('button', { name: '전체', exact: true }).click();
+    await expect(diagram(page).locator('[data-zone-active="true"]')).toHaveCount(4);
     const drawing = visual(page).locator('[data-command-step]');
     await expect(drawing).toHaveAttribute('data-command-step', '0');
     await commandPlay(page).click();
@@ -276,14 +304,14 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
     await page.clock.runFor(900);
     await expect(visual(page).getByRole('status')).toContainText('sudo');
     await page.clock.runFor(900);
-    await expect(visual(page).getByRole('status')).toContainText('Mac 터미널 화면으로 돌아온다');
+    await expect(visual(page).getByRole('status')).toContainText('Mac 터미널 화면으로 돌아옵니다.');
     await expect(nextStep(page)).toBeDisabled();
     await page.getByRole('button', { name: '초기화' }).click();
     await expect(drawing).toHaveAttribute('data-command-step', '0');
 
     await commandPlay(page).click();
     await page.clock.runFor(900);
-    await page.getByRole('group', { name: '구역 보기' }).getByRole('button', { name: 'B 실행과 판정' }).click();
+    await page.getByRole('group', { name: '파트 보기' }).getByRole('button', { name: 'B 실행' }).click();
     await page.clock.runFor(1800);
     await expect(drawing).toHaveAttribute('data-command-step', '0');
 
@@ -296,7 +324,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
 
   test('exercises all connection cases with evidence and no SSH login result', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
-    await openScene(page, 2);
+    await openScene(page, 3);
     const agentGroup = page.getByRole('group', { name: 'Agent 상태' });
     const running = agentGroup.getByRole('button', { name: '실행 중' });
     const stopped = agentGroup.getByRole('button', { name: '중지' });
@@ -313,7 +341,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
         await active.click();
         await expect(active).toHaveAttribute('aria-pressed', 'true');
       } else {
-        await expect(agentGroup).toHaveAccessibleDescription(/15034에서만/);
+        await expect(agentGroup).toHaveAccessibleDescription(/STEP 6 이후.*15034번 포트에만/);
         for (const button of [running, stopped]) {
           await expect(button).toBeDisabled();
           await expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -324,7 +352,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
       await expect(diagram(page)).toContainText(basis);
       await expect(diagram(page).getByText('시험 안 함', { exact: true })).toHaveCount(2);
       await expect(diagram(page).getByText('OpenSSH_9.6p1', { exact: false })).toHaveCount(port === '20022' ? 1 : 0);
-      if (port === '20022') await expect(visual(page).getByRole('status')).toContainText('로그인 성공은 아니다');
+      if (port === '20022') await expect(visual(page).getByRole('status')).toContainText('로그인 성공을 뜻하지는 않습니다.');
       if (reach === '1') {
         await expect(diagram(page)).toContainText('확인 안 함');
         await expect(visual(page).getByRole('status')).toContainText('방화벽 차단 판단 = 해석');
@@ -333,7 +361,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('keeps nonselected accounts readable and recalculates folder access', async ({ page }) => {
-    await openScene(page, 3);
+    await openScene(page, 5);
     for (const [account, core] of [['agent-admin', 'rw'], ['agent-dev', 'rw'], ['agent-test', 'denied']]) {
       await page.getByRole('button', { name: account, exact: true }).press('Enter');
       await expect(diagram(page).locator('[data-account].quiet')).toHaveCount(2);
@@ -345,11 +373,11 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('aggregates real checks and follows the two questions', async ({ page }) => {
-    await openScene(page, 5);
+    await openScene(page, 8);
     const verdict = visual(page).locator('[data-verdict]');
     await expect(verdict).toHaveAttribute('data-verdict', 'v3');
     await expect(diagram(page)).toContainText('PID 180046 · 180047');
-    await expect(diagram(page)).toContainText('주인 PID 180047');
+    await expect(diagram(page)).toContainText('포트 사용 프로세스 PID 180047');
     await expect(visual(page).getByRole('status')).toContainText('HEALTHY · exit 0 · 실측 S6-A');
     await expect(diagram(page)).toContainText('fail=0 pending=0 error=0');
     await page.getByRole('button', { name: '종료 후' }).click();
@@ -363,7 +391,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
 
   test('pauses and resumes boot and reveals a failure only at step two', async ({ page }) => {
     await page.clock.install();
-    await openScene(page, 4);
+    await openScene(page, 7);
     const svg = diagram(page);
     const consoleOutput = visual(page).locator('[data-boot-console]:visible');
     const result = visual(page).getByRole('status');
@@ -402,7 +430,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('keeps measured resources, trial inputs and combination evidence distinct', async ({ page }) => {
-    await openScene(page, 6);
+    await openScene(page, 9);
     const result = diagram(page).locator('[data-warning-result]');
     const agent = page.getByRole('group', { name: 'Agent 상태' });
     for (const [condition, resultText, source, metric, reading] of [
@@ -431,7 +459,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('shows two measured console excerpts and draws brackets to the current log text', async ({ page }) => {
-    await openScene(page, 7);
+    await openScene(page, 10);
     await expect(diagram(page)).toContainText('스크롤백에는 보이지만');
     await expect(diagram(page)).toContainText('저장 안 하면 영구 기록 아님');
     const fields = () => diagram(page).locator('[data-log-field]');
@@ -466,7 +494,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
 
   test('pauses and restarts cron playback when the example changes', async ({ page }) => {
     await page.clock.install();
-    await openScene(page, 8);
+    await openScene(page, 11);
     const step = visual(page).locator('[data-cron-step]');
     const play = page.getByRole('button', { name: '▶ 1분씩 재생' });
     await expect(step).toHaveAttribute('data-cron-step', '7');
@@ -496,13 +524,13 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
 
   test('steps through six measured minutes and distinguishes all five simulations with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await openScene(page, 4);
+    await openScene(page, 7);
     await expect(autoplay(page)).toBeDisabled();
     await expect(diagram(page).locator('[data-boot-outcome]')).toHaveAttribute('data-boot-outcome', 'ready');
     await page.getByRole('button', { name: '초기화' }).click();
     await nextStep(page).press('Enter');
     await expect(diagram(page).locator('[data-status="pass"]')).toHaveCount(1);
-    await openScene(page, 8);
+    await openScene(page, 11);
     await expect(page.getByRole('button', { name: '▶ 1분씩 재생' })).toBeDisabled();
     await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(6);
     await expect(diagram(page).locator('[data-cron-result]')).toContainText('exit 1');
@@ -549,7 +577,7 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('shows operating evidence and compares only the isolated inclusive rotation boundary', async ({ page }) => {
-    await openScene(page, 9);
+    await openScene(page, 12);
     const area = visual(page);
     const operation = area.locator('[data-rotation-operation]:visible');
     const comparison = area.locator('[data-rotation-comparison]:visible');
@@ -579,19 +607,21 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
   });
 
   test('highlights the four recap choices and links each prompt to its scenes', async ({ page }) => {
-    await openScene(page, 10);
+    await openScene(page, 13);
     const graph = diagram(page);
-    await expect(graph.locator('[data-recap-node]')).toHaveCount(9);
-    await expect(graph.locator('[data-recap-edge]')).toHaveCount(6);
+    await expect(graph.locator('[data-server-step].carry')).toHaveCount(11);
+    await expect(graph.locator('[data-server-step] .tick')).toHaveCount(11);
     await expect(graph.locator('[data-highlighted]')).toHaveCount(0);
     const topics = [
-      ['①', 4, [2, 3]], ['②', 5, [4]], ['③', 5, [5, 6, 7]], ['④', 7, [8, 9]],
+      ['①', [2, 3, 4, 5]], ['②', [6, 7]], ['③', [8, 9, 10]], ['④', [11, 12]],
     ] as const;
-    for (const [index, [mark, highlighted, sceneIds]] of topics.entries()) {
+    for (const [index, [mark, sceneIds]] of topics.entries()) {
       await page.getByRole('button', { name: mark, exact: true }).click();
-      await expect(graph.locator('[data-highlighted]')).toHaveCount(highlighted);
+      await expect(graph.locator('[data-highlighted]')).toHaveCount(sceneIds.length);
+      expect(await graph.locator('[data-highlighted]').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('data-server-step')))))
+        .toEqual(sceneIds.map(id => id - 1));
       const topic = visual(page).locator('[data-recap-topic="' + (index + 1) + '"]');
-      await expect(topic.locator('p')).toBeVisible();
+      await expect(topic.getByRole('heading')).toBeVisible();
       await expect(topic.getByRole('link')).toHaveCount(sceneIds.length);
       for (const id of sceneIds) {
         await expect(topic.getByRole('link', { name: '← 장면 ' + id, exact: true })).toHaveAttribute('href', preview.slice(1) + '?scene=' + id);
@@ -603,6 +633,55 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
   });
 
+  test('shares the STEP coordinates between the first and last scenes', async ({ page }) => {
+    const viewports = [[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 844], [360, 800], [390, 844, true]] as const;
+    for (const [width, height, reduced] of viewports) {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+      const slots = () => diagram(page).locator('[data-server-step] > rect').evaluateAll(rects =>
+        rects.map(rect => ['x', 'y', 'width', 'height'].map(key => rect.getAttribute(key))));
+      await openScene(page, 1);
+      await expect(diagram(page).locator('[data-server-step].later')).toHaveCount(11);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      const before = await slots();
+      const first = (await diagram(page).boundingBox())!;
+      await openScene(page, 13);
+      await expect(diagram(page).locator('[data-server-step].carry')).toHaveCount(11);
+      expect(await slots()).toEqual(before);
+      const last = (await diagram(page).boundingBox())!;
+      for (const key of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(first[key] - last[key]), key + ' at ' + width).toBeLessThan(1);
+      }
+      const topics = visual(page).locator('[data-recap-topic]');
+      expect((await topics.first().boundingBox())!.y).toBeGreaterThanOrEqual(last.y + last.height);
+      expect(await topics.evaluateAll(nodes => new Set(nodes.map(node => node.getBoundingClientRect().left)).size))
+        .toBe(width >= 1000 ? 4 : 1);
+    }
+  });
+
+  test('keeps the SSH and port-owner labels inside their cards without overlap', async ({ page }) => {
+    for (const width of [1920, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const [scene, count] of [[2, 2], [8, 1]]) {
+        await openScene(page, scene);
+        const cards = diagram(page).locator('[data-text-card]');
+        await expect(cards).toHaveCount(count);
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        const problems = await cards.evaluateAll(nodes => nodes.flatMap(card => {
+          const bounds = card.querySelector('rect')!.getBoundingClientRect();
+          const labels = Array.from(card.querySelectorAll('text')).map(text => text.getBoundingClientRect());
+          const overflows = labels.some(label => label.left < bounds.left || label.right > bounds.right ||
+            label.top < bounds.top || label.bottom > bounds.bottom);
+          const overlaps = labels.some((label, index) => labels.slice(index + 1).some(other =>
+            Math.min(label.right, other.right) - Math.max(label.left, other.left) > 1 &&
+            Math.min(label.bottom, other.bottom) - Math.max(label.top, other.top) > 1));
+          return overflows || overlaps ? [card.getAttribute('data-text-card')] : [];
+        }));
+        expect(problems).toEqual([]);
+      }
+    }
+  });
+
   test('keeps evidence URLs pinned and B3-2 available', async ({ page }) => {
     for (const id of titles.keys()) {
       await openScene(page, id);
@@ -611,10 +690,10 @@ test.describe('B4-1 S3 private pilot, bundles A–D', () => {
       const links = await evidence.getByRole('link').evaluateAll(elements => elements.map(link => link.getAttribute('href')));
       expect(links.length).toBeGreaterThan(0);
       expect(links.every(link => link?.includes('github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/'))).toBe(true);
-      if (id === 9) {
+      if (id === 12) {
         expect(links.some(link => link?.includes('docs/b4-1-log-rotation.md#L186-L203'))).toBe(true);
       }
-      if (id === 8) {
+      if (id === 11) {
         expect(links.some(link => link?.includes('docs/b4-1-monitor.md'))).toBe(true);
         expect(links.some(link => link?.includes('docs/b4-1-cron.md'))).toBe(true);
       }

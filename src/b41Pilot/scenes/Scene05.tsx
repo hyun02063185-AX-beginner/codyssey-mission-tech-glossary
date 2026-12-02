@@ -1,225 +1,176 @@
-import { useId, useState } from 'react';
-import { healthCopy, verdictLabels } from '../copy';
-import { healthChecks, monitorMeasurements, monitorVerdict, type AgentState } from '../simulation';
-import { AgentChoice, Arrow, ArrowMarkers } from './SceneDiagramParts';
+import { useState } from 'react';
+import { accessCopy } from '../copy';
+import { folderAccess, folderGroups, memberships } from '../simulation';
 
-const description = '설정 확인 뒤 프로세스·포트 주인·기타 점검 결과를 모아 두 질문으로 판정한다. FAIL 또는 PENDING이면 exit 1, 다음으로 ERROR면 exit 2, 둘 다 없으면 exit 0.';
-const checks = [
-  {
-    key: 'process', title: '① Agent 프로세스', prompt: '맞는 PID가 있나?', label: '① 프로세스',
-    ok: '맞는 프로세스 있음', fail: '맞는 프로세스 없음', pending: '패턴이 설정되지 않음',
-    x: 200, width: 360,
-  },
-  {
-    key: 'port', title: '② 15034 소켓의 주인', prompt: '소켓 주인이 Agent인가?', label: '② 포트',
-    ok: '0.0.0.0 · 주인이 Agent', fail: '닫힘 · 주소 틀림 · 주인 다름', pending: '주인 PID가 안 보임 등',
-    x: 600, width: 380,
-  },
-] as const;
-const ruleBranches = ['OK', 'FAIL', 'PENDING'] as const;
+const description = '세 계정의 그룹 소속과 디렉터리의 소유 그룹을 연결하고, 권한 2770에 따른 읽기·쓰기 결과를 표시합니다.';
+const groups = ['common', 'core'] as const;
+const accountRoles = ['운영 계정', '개발 계정', '제한 계정 (검증용)'];
+const memberDesktopPaths = [
+  ['M440,135 C570,135 570,190 700,190', 'M440,135 C580,135 560,480 700,480'],
+  ['M440,345 C580,345 560,200 700,200', 'M440,345 C570,345 570,470 700,470'],
+  ['M440,555 C590,555 550,210 700,210'],
+];
+const ownerDesktopPaths = [
+  'M1100,200 C1220,200 1220,130 1340,130',
+  'M1100,470 C1220,470 1220,350 1340,350',
+  'M1100,490 C1220,490 1220,570 1340,570',
+];
+const memberMobilePaths = [
+  ['M55,108 C55,146 76,146 76,180', 'M55,108 C55,152 235,152 235,180'],
+  ['M164,108 C164,153 88,153 88,180', 'M164,108 C164,150 249,150 249,180'],
+  ['M273,108 C273,156 100,156 100,180'],
+];
+const ownerMobilePaths = [
+  'M81,268 V280 H14 V374 H34',
+  'M248,268 V280 H314 V474 H304',
+  'M314,474 V574 H304',
+];
 
-type DiagramProps = { agent: AgentState; verdict: ReturnType<typeof monitorVerdict>; summary: string };
+type DiagramProps = {
+  account: number;
+  access: ReturnType<typeof folderAccess>;
+  memberOf: ReadonlySet<string>;
+};
 
-function DesktopDiagram({ agent, verdict, summary }: DiagramProps) {
-  const id = useId();
-  const { ladder, counts } = verdict;
-  const statuses = healthChecks[agent];
-
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 690" preserveAspectRatio="xMidYMin meet"
+function DesktopDiagram({ account, access, memberOf }: DiagramProps) {
+  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 680" preserveAspectRatio="xMidYMid meet"
     role="img" aria-label={description}>
-    <ArrowMarkers id={id} size={20}/>
-    <g className="aside">
-      <rect x="10" y="30" width="160" height="110" rx="14" className="node"/>
-      <text x="28" y="78" fontSize="28" fontWeight="800">설정 확인</text>
-      <text x="28" y="116" fontSize="26">통과하면 →</text>
-      <text x="28" y="184" fontSize="24" className="sub">문제면 점검 전</text>
-      <text x="28" y="214" fontSize="24" className="sub">종료 · exit 2</text>
+    <g fontSize="26" fontWeight="800" className="faint">
+      <text x="40" y="32">계정</text>
+      <text x="700" y="32">그룹</text>
+      <text x="1340" y="32">디렉터리 <tspan fontWeight="600">— 권한 <tspan className="mono">2770</tspan></tspan></text>
     </g>
-    <Arrow id={id} path="M170,85 H194"/>
+    <g fontSize="26" className="faint" textAnchor="middle">
+      <text x="570" y="32">소속</text>
+      <text x="1220" y="32">소유 그룹</text>
+    </g>
 
-    {checks.map((check, index) => {
-      const { x, width, title, prompt, label, key } = check;
-      const status = statuses[index];
-      const passed = status === 'OK';
-      return <g key={key}>
-        <rect x={x} y="30" width={width} height="110" rx="14" className="node"/>
-        <text x={x + 22} y="78" fontSize="32" fontWeight="800">{title}</text>
-        <text x={x + 22} y="120" fontSize="26" className="muted">{prompt}</text>
-        <path d={`M${x},118 H${x - 14} V595 H${x}`} className="edge e-sel"/>
-        {ruleBranches.map((branch, i) => {
-          const y = 150 + i * 124;
-          const active = branch === status;
-          const branchFill = branch === 'OK' ? 'res-ok' : 'res-no';
-          return <g key={branch} className={branch === 'PENDING' ? 'aside' : active ? undefined : 'quiet'}>
-            <path d={`M${x - 14},${y + 56} H${x}`} className={active ? 'edge e-sel' : 'edge thin'}/>
-            <rect x={x} y={y} width={width} height="112" rx="12" className={active ? branchFill + ' n-sel' : 'zone'}/>
-            <text x={x + 22} y={y + 36} fontSize="26" fontWeight="800"
-              className={branch === 'OK' ? 'k-ok' : branch === 'FAIL' ? 'k-no' : 'muted'}>{branch}</text>
-            <text x={x + 22} y={y + 68} fontSize="26" className="muted">
-              {branch === 'OK' ? check.ok : branch === 'FAIL' ? check.fail : '확인할 수 없음'}
-            </text>
-            {(active || branch === 'PENDING') && <text x={x + 22} y={y + 100} fontSize="26"
-              className={active && (passed || key === 'port') ? 'mono' : 'muted'}>
-              {active ? healthCopy[agent][key] : check.pending}
-            </text>}
-          </g>;
-        })}
-        <rect x={x} y="550" width={width} height="90" rx="12" className={passed ? 'res-ok' : 'res-no'}/>
-        <text x={x + 22} y="586" fontSize="26" fontWeight="700">{label}</text>
-        <text x={x + 22} y="624" fontSize="28" className={passed ? 'res-ok-t' : 'res-no-t'}>{passed ? '✓ OK' : '✕ FAIL'}</text>
-        <Arrow id={id} path={index === 0 ? 'M560,85 H594' : 'M980,85 H1004'}/>
+    {memberDesktopPaths.map((paths, index) => paths.map(path => <path key={path} d={path}
+      className={index === account ? 'edge e-sel' : 'edge thin'}/>))}
+    {ownerDesktopPaths.map((path, index) => <path key={path} d={path}
+      className={access[index] === 'rw' ? 'edge e-ok' : 'edge e-off'}/>)}
+
+    {accessCopy.accounts.map((name, index) => {
+      const y = 70 + index * 210;
+      const selected = index === account;
+      return <g key={name} className={selected ? undefined : 'quiet'} data-account={name}>
+        <rect x="40" y={y} width="400" height="130" rx="14" className={selected ? 'node n-sel' : 'node'}/>
+        <text x="66" y={y + 54} fontSize="36" fontWeight="800" className="mono">{name}</text>
+        <text x="66" y={y + 98} fontSize="26" className="muted">{accountRoles[index]}</text>
       </g>;
     })}
 
-    <g className="aside">
-      <rect x="1010" y="30" width="160" height="110" rx="14" className="node"/>
-      <text x="1028" y="78" fontSize="28" fontWeight="800">기타 점검</text>
-      <text x="1028" y="116" fontSize="26">방화벽·자원</text>
-    </g>
-    <path d="M1090,140 V544" className="edge thin dash"/>
-    <rect x="1010" y="550" width="160" height="90" rx="12" className="res-ok"/>
-    <text x="1028" y="586" fontSize="26" fontWeight="700">방화벽·자원</text>
-    <text x="1028" y="624" fontSize="28" className="res-ok-t">✓ OK</text>
-    <path d="M380,640 V664 M790,640 V664 M1090,640 V664" className="edge"/>
-    <Arrow id={id} path="M380,664 H1186 V95 H1204" selected/>
-    <text x="222" y="674" fontSize="26" className="muted">모아서</text>
-
-    <rect x="1210" y="40" width="230" height="110" rx="14" className="node frame"/>
-    <text x="1325" y="86" fontSize="26" fontWeight="800" textAnchor="middle">FAIL · PENDING</text>
-    <text x="1325" y="124" fontSize="26" fontWeight="800" textAnchor="middle">하나라도 있나?</text>
-    <Arrow id={id} path="M1440,95 H1524" selected={ladder === 'v1'}/>
-    <text x="1484" y="80" fontSize="26" className="muted" textAnchor="middle">있음</text>
-    {counts.fail > 0 && <text x="1484" y="130" fontSize="26" className="k-no" textAnchor="middle">FAIL {counts.fail}</text>}
-    <Arrow id={id} path="M1325,150 V204" selected={ladder !== 'v1'}/>
-    <text x="1342" y="186" fontSize="26" className="muted">없음</text>
-
-    <g className={ladder === 'v1' ? 'quiet' : undefined}>
-      <rect x="1210" y="210" width="230" height="110" rx="14" className="node frame"/>
-      <text x="1325" y="256" fontSize="26" fontWeight="800" textAnchor="middle">ERROR가</text>
-      <text x="1325" y="294" fontSize="26" fontWeight="800" textAnchor="middle">하나라도 있나?</text>
-    </g>
-    <Arrow id={id} path="M1440,265 H1524" selected={ladder === 'v2'}/>
-    <text x="1484" y="250" fontSize="26" className="muted" textAnchor="middle">있음</text>
-    <Arrow id={id} path="M1325,320 V374" selected={ladder === 'v3'}/>
-    <text x="1342" y="356" fontSize="26" className="muted">없음</text>
-
-    {[
-      { exit: 1, x: 1530, y: 40, width: 260, fill: 'res-no' },
-      { exit: 2, x: 1530, y: 210, width: 260, fill: 'res-no' },
-      { exit: 0, x: 1210, y: 380, width: 230, fill: 'res-ok' },
-    ].map(({ exit, x, y, width, fill }) => {
-      const code = exit as keyof typeof verdictLabels;
-      const active = verdict.exit === exit;
-      return <g key={exit} className={exit === 2 ? 'aside' : active ? undefined : 'quiet'}>
-        <rect x={x} y={y} width={width} height="110" rx="14" className={active ? fill : 'node'}/>
-        <text x={x + width / 2} y={y + 48} fontSize={exit === 2 ? 26 : 30} textAnchor="middle"
-          fontWeight="800" className={active ? fill + '-t mono' : 'mono'}>{verdictLabels[code]}</text>
-        <text x={x + width / 2} y={y + 88} fontSize="26" textAnchor="middle" className={active ? fill + '-t mono' : 'mono'}>
-          exit {exit}{exit === 2 && ' · 장면 6'}
+    {groups.map((group, index) => {
+      const y = 120 + index * 280;
+      const member = memberOf.has(group);
+      return <g key={group} className={member ? undefined : 'quiet'}>
+        <rect x="700" y={y} width="400" height="160" rx="14" className="node"/>
+        <text x="726" y={y + 58} fontSize="36" fontWeight="800" className="mono">{accessCopy.groups[group]}</text>
+        <text x="726" y={y + 102} fontSize="26" className="muted">구성원 {group === 'common' ? 'admin · dev · test' : 'admin · dev'}</text>
+        <text x="726" y={y + 142} fontSize="26" fontWeight="700" className={member ? 't-sel' : 'k-no'}>
+          {member ? '✓ 선택한 계정이 구성원' : '✕ 선택한 계정은 구성원 아님'}
         </text>
       </g>;
     })}
-    <g className="aside">
-      <text x="1490" y="410" fontSize="26">WARNING·UNKNOWN은</text>
-      <text x="1490" y="444" fontSize="26">두 질문에 쓰이지 않는다</text>
-      <text x="1490" y="478" fontSize="26">→ 장면 6</text>
-    </g>
-    <text x="1210" y="548" fontSize="26" className="muted">{monitorMeasurements[agent]}</text>
-    <text x="1210" y="580" fontSize="26" className="mono muted">{summary}</text>
-    <text x="1210" y="614" fontSize="24" className="faint sub">※ ①에서 Agent를 못 찾으면</text>
-    <text x="1210" y="646" fontSize="24" className="faint sub">②는 주인을 비교하지 않는다</text>
+    {account === 2 && <text x="700" y="606" fontSize="26" className="muted">
+      agent-test는 구성원도 아니고 ACL 항목도
+      <tspan x="700" dy="34">없어 ‘그 외 사용자’ 권한 <tspan className="mono">---</tspan> 이 적용</tspan>
+    </text>}
+
+    {accessCopy.folders.map((folder, index) => {
+      const y = 40 + index * 220;
+      const allowed = access[index] === 'rw';
+      return <g key={folder} data-folder={index} data-access={access[index]}>
+        <rect x="1340" y={y} width="420" height="180" rx="14" className="node"/>
+        <text x="1364" y={y + 52} fontSize={index === 2 ? 32 : 34} fontWeight="800" className="mono">{folder}</text>
+        <text x="1364" y={y + 92} fontSize="26" className="muted">소유 그룹 <tspan className="mono">{accessCopy.groups[folderGroups[index]]}</tspan></text>
+        <rect x="1364" y={y + 110} width="372" height="54" rx="10" className={allowed ? 'res-ok' : 'res-no'}/>
+        <text x="1550" y={y + 147} fontSize="28" textAnchor="middle" className={allowed ? 'res-ok-t' : 'res-no-t'}>
+          {allowed ? '✓ 읽기 · 쓰기' : '✕ 거부'}
+        </text>
+      </g>;
+    })}
   </svg>;
 }
 
-function MobileDiagram({ agent, verdict, summary }: DiagramProps) {
-  const id = useId();
-  const statuses = healthChecks[agent];
-  return <svg className="b41-diagram b41-narrow" viewBox="0 0 328 955" role="img" aria-label={description} fontSize="14">
-    <ArrowMarkers id={id} size={8}/>
-    <rect x="6" y="6" width="316" height="58" rx="9" className="zone"/>
-    <text x="18" y="29" fontSize="16" fontWeight="800">설정 확인</text>
-    <text x="18" y="49" className="muted">통과하면 점검 · 설정 문제면 exit 2</text>
-    <Arrow id={id} path="M33,64 V82"/>
+function MobileDiagram({ account, access, memberOf }: DiagramProps) {
+  return <svg className="b41-diagram b41-narrow" viewBox="0 0 328 680" role="img" aria-label={description} fontSize="14">
+    <text x="6" y="24" fontWeight="800" className="faint">계정</text>
+    <text x="322" y="24" textAnchor="end" className="faint">소속 · 실측 S3-A</text>
 
-    {checks.map((check, index) => {
-      const y = index === 0 ? 86 : 285;
-      const status = statuses[index];
-      return <g key={check.key}>
-        <rect x="6" y={y} width="316" height="175" rx="9" className="node"/>
-        <text x="18" y={y + 23} fontSize="16" fontWeight="800">{check.title}</text>
-        <text x="18" y={y + 43} className="muted">{check.prompt}</text>
-        <path d={`M18,${y + 52} V${y + 161} H27`} className="edge thin"/>
-        {ruleBranches.map((branch, i) => {
-          const top = y + 54 + i * 36;
-          const active = status === branch;
-          const fill = branch === 'OK' ? 'res-ok' : 'res-no';
-          return <g key={branch} className={branch === 'PENDING' ? 'aside' : active ? undefined : 'quiet'}>
-            <path d={`M18,${top + 15} H28`} className={active ? 'edge e-sel' : 'edge thin'}/>
-            <rect x="28" y={top} width="282" height="32" rx="6" className={active ? fill + ' n-sel' : 'zone'}/>
-            <text x="38" y={top + 21} className={active ? fill + '-t' : 'muted'}>{branch}</text>
-            <text x="298" y={top + 21} textAnchor="end" className={active ? 'mono' : 'muted'}>
-              {active ? healthCopy[agent][check.key] : branch === 'PENDING' ? '확인할 수 없음' : branch === 'OK' ? check.ok : check.fail}
-            </text>
-          </g>;
-        })}
-        <Arrow id={id} path={`M33,${y + 175} V${y + 195}`}/>
+    {memberMobilePaths.map((paths, index) => paths.map(path => <path key={path} d={path}
+      className={index === account ? 'edge e-sel' : 'edge thin'}/>))}
+    {accessCopy.accounts.map((name, index) => {
+      const x = 6 + 109 * index;
+      const selected = index === account;
+      return <g key={name} className={selected ? undefined : 'quiet'} data-account={name}>
+        <rect x={x} y="42" width="98" height="66" rx="9" className={selected ? 'node n-sel' : 'node'}/>
+        <text x={x + 49} y="63" textAnchor="middle" fontWeight="800" className="mono">
+          agent-<tspan x={x + 49} dy="17">{name.slice('agent-'.length)}</tspan>
+        </text>
+        <text x={x + 49} y="99" textAnchor="middle" className="muted">{accountRoles[index].split(' (')[0]}</text>
       </g>;
     })}
 
-    <rect x="6" y="484" width="316" height="46" rx="9" className="zone"/>
-    <text x="18" y="513" fontWeight="800">기타 점검 · 방화벽·자원</text>
-    <text x="310" y="513" textAnchor="end" className="k-ok">✓ OK</text>
-    <Arrow id={id} path="M33,530 V550"/>
-    <rect x="6" y="554" width="316" height="114" rx="9" className="node"/>
-    <text x="18" y="577" fontSize="16" fontWeight="800">결과 모아서</text>
-    <text x="310" y="577" textAnchor="end" className="muted">{monitorMeasurements[agent]}</text>
-    {[...statuses, 'OK'].map((status, index) => {
-      const x = 18 + index * 99;
-      const fill = status === 'OK' ? 'res-ok' : 'res-no';
-      return <g key={index}>
-        <rect x={x} y="590" width="93" height="31" rx="5" className={fill}/>
-        <text x={x + 46} y="611" textAnchor="middle" className={fill + '-t'}>
-          {['①', '②', '기타'][index]} {status}
+    {ownerMobilePaths.map((path, index) => <path key={path} d={path}
+      className={access[index] === 'rw' ? 'edge e-ok' : 'edge e-off'}/>)}
+    {groups.map((group, index) => {
+      const x = index === 0 ? 6 : 173;
+      const member = memberOf.has(group);
+      return <g key={group} className={member ? undefined : 'quiet'}>
+        <rect x={x} y="180" width="149" height="88" rx="9" className="node"/>
+        <text x={x + 12} y="204" className="mono" fontSize="16" fontWeight="800">{accessCopy.groups[group]}</text>
+        <text x={x + 12} y="225" className="muted">{group === 'common' ? 'admin · dev · test' : 'admin · dev'}</text>
+        <text x={x + 12} y="250" fontWeight="700" className={member ? 't-sel' : 'k-no'}>
+          {member ? '✓ 구성원' : '✕ 구성원 아님'}
         </text>
       </g>;
     })}
-    <text x="18" y="648" className="mono muted">{summary}</text>
-    <Arrow id={id} path="M33,668 V690" selected/>
-    {[
-      { code: 1, label: 'FAIL·PENDING이 있나?' },
-      { code: 2, label: '없고 ERROR가 있나?' },
-      { code: 0, label: '둘 다 없음' },
-    ].map(({ code, label }, index) => {
-      const y = 694 + index * 72;
-      const active = verdict.exit === code;
-      const fill = code === 0 ? 'res-ok' : 'res-no';
-      return <g key={code} className={active ? undefined : 'quiet'}>
-        <rect x="6" y={y} width="316" height="61" rx="8" className={active ? fill + ' n-sel' : 'node'}/>
-        <text x="18" y={y + 23} fontWeight="800">{label}</text>
-        <text x="18" y={y + 45} className={active ? fill + '-t mono' : 'muted mono'}>
-          → {verdictLabels[code as keyof typeof verdictLabels]} · exit {code}
+
+    <text x="34" y="301" fontWeight="800">디렉터리 · 권한 2770</text>
+    <text x="34" y="322" className="faint">소유 그룹 실측 S3-B1 · 결과 회귀 기록</text>
+    {accessCopy.folders.map((folder, index) => {
+      const y = 334 + index * 100;
+      const allowed = access[index] === 'rw';
+      return <g key={folder} data-folder={index} data-access={access[index]}>
+        <rect x="34" y={y} width="270" height="82" rx="9" className="node"/>
+        <text x="46" y={y + 25} fontSize="16" fontWeight="800" className="mono">{folder}</text>
+        <text x="46" y={y + 51} className="muted">소유 그룹</text>
+        <text x="46" y={y + 70} className="mono muted">{accessCopy.groups[folderGroups[index]]}</text>
+        <rect x="183" y={y + 43} width="106" height="28" rx="6" className={allowed ? 'res-ok' : 'res-no'}/>
+        <text x="236" y={y + 62} textAnchor="middle" fontSize="15" className={allowed ? 'res-ok-t' : 'res-no-t'}>
+          {allowed ? '✓ 읽기 · 쓰기' : '✕ 거부'}
         </text>
-        {index < 2 && <Arrow id={id} path={`M33,${y + 61} V${y + 70}`} selected={verdict.exit === 0}/>}
       </g>;
     })}
-    <text x="18" y="927" className="muted">WARNING·UNKNOWN은 판정에서 제외</text>
-    <text x="18" y="947" className="muted">설정 · monitor.sh verdict()</text>
+    {account === 2 && <text x="34" y="640" className="muted">
+      agent-test는 소유 그룹과 ACL에 없어
+      <tspan x="34" dy="21">‘그 외 사용자’ 권한 --- 이 적용된다.</tspan>
+    </text>}
   </svg>;
 }
 
 export default function Scene05() {
-  const [agent, setAgent] = useState<AgentState>('running');
-  const verdict = monitorVerdict([...healthChecks[agent], 'OK']);
-  const { fail, pending, error } = verdict.counts;
-  const summary = `fail=${fail} pending=${pending} error=${error}`;
-  const result = `${verdictLabels[verdict.exit]} · exit ${verdict.exit}`;
+  const [account, setAccount] = useState(0);
+  const access = folderAccess(account);
+  const memberOf = new Set<string>(memberships[account]);
+
   return <>
-    <div className="b41-stage-controls"><AgentChoice value={agent} onChange={setAgent}/></div>
-    <div className="b41-drawing" data-verdict={verdict.ladder}>
-      <DesktopDiagram agent={agent} verdict={verdict} summary={summary}/>
-      <MobileDiagram agent={agent} verdict={verdict} summary={summary}/>
+    <div className="b41-stage-controls">
+      <div className="b41-control-set">
+        <span className="b41-control-label">계정 선택</span>
+        <div className="b41-seg b41-account-options" role="group" aria-label="계정 선택">
+          {accessCopy.accounts.map((name, index) => <button className="b41-mono" key={name} type="button"
+            aria-pressed={index === account} onClick={() => setAccount(index)}>{name}</button>)}
+        </div>
+      </div>
+    </div>
+    <div className="b41-drawing">
+      <DesktopDiagram account={account} access={access} memberOf={memberOf}/>
+      <MobileDiagram account={account} access={access} memberOf={memberOf}/>
       <p className="b41-sr-only" role="status">
-        {result} · {monitorMeasurements[agent]}. {healthCopy[agent].process}. {healthCopy[agent].port}. 방화벽·자원 OK. {summary}.
+        {accessCopy.accounts[account]} 소속 {Array.from(memberOf, group => 'agent-' + group).join(', ')}. 실측 S3-A.
+        {' '}{accessCopy.folders.map((folder, index) => folder + ' ' + (access[index] === 'rw' ? '읽기·쓰기' : '접근 거부')).join(', ')}. 회귀 기록.
       </p>
     </div>
   </>;

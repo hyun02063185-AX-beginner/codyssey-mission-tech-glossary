@@ -1,176 +1,228 @@
-import { useState } from 'react';
-import { accessCopy } from '../copy';
-import { folderAccess, folderGroups, memberships } from '../simulation';
+import { useId, useState } from 'react';
+import { connectionCaseCopy } from '../copy';
+import { connectionResult, ports, type AgentState, type Port } from '../simulation';
 
-const description = '세 계정의 그룹 소속, 세 폴더의 소유 그룹과 권한 2770, 계정별로 시험한 읽기·쓰기 결과를 잇는 관계도';
-const groups = ['common', 'core'] as const;
-const accountRoles = ['운영 계정', '개발 계정', '제한 계정 (검증용)'];
-const memberDesktopPaths = [
-  ['M440,135 C570,135 570,190 700,190', 'M440,135 C580,135 560,480 700,480'],
-  ['M440,345 C580,345 560,200 700,200', 'M440,345 C570,345 570,470 700,470'],
-  ['M440,555 C590,555 550,210 700,210'],
-];
-const ownerDesktopPaths = [
-  'M1100,200 C1220,200 1220,130 1340,130',
-  'M1100,470 C1220,470 1220,350 1340,350',
-  'M1100,490 C1220,490 1220,570 1340,570',
-];
-const memberMobilePaths = [
-  ['M55,108 C55,146 76,146 76,180', 'M55,108 C55,152 235,152 235,180'],
-  ['M164,108 C164,153 88,153 88,180', 'M164,108 C164,150 249,150 249,180'],
-  ['M273,108 C273,156 100,156 100,180'],
-];
-const ownerMobilePaths = [
-  'M81,268 V280 H14 V374 H34',
-  'M248,268 V280 H314 V474 H304',
-  'M314,474 V574 H304',
-];
+const description = '접속 대상 포트의 방화벽(UFW) 허용 여부와 연결 대기(LISTEN) 여부를 확인한 뒤 TCP 연결과 SSH 서버 응답을 확인합니다.';
+const tcpLabels = { connected: '✓ 연결됨', refused: '✕ 연결 거부', failed: '✕ 연결 실패' };
+const agents = [
+  { id: 'running', title: '실행 중' },
+  { id: 'stopped', title: '중지' },
+] as const;
 
 type DiagramProps = {
-  account: number;
-  access: ReturnType<typeof folderAccess>;
-  memberOf: ReadonlySet<string>;
+  port: Port;
+  result: ReturnType<typeof connectionResult>;
+  copy: ReturnType<typeof connectionCaseCopy>;
 };
 
-function DesktopDiagram({ account, access, memberOf }: DiagramProps) {
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 680" preserveAspectRatio="xMidYMid meet"
+function ConnectionArrows({ id, size }: { id: string; size: number }) {
+  return <defs>
+    <marker id={id + '-on'} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse"
+      markerWidth={size} markerHeight={size} orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="arrow-head selected"/>
+    </marker>
+    <marker id={id + '-off'} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse"
+      markerWidth={size} markerHeight={size} orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" className="arrow-head"/>
+    </marker>
+  </defs>;
+}
+
+function gateRows(port: Port, result: DiagramProps['result']) {
+  return [
+    { label: '20022', selected: port === 20022, allowed: true, listener: 'sshd' },
+    { label: '15034', selected: port === 15034, allowed: true,
+      listener: port === 15034 && !result.listener ? '없음 (Agent 꺼짐)' : 'Agent' },
+    { label: '그 외 포트', selected: !result.allowed, allowed: false, listener: '확인 안 함' },
+  ];
+}
+
+function DesktopDiagram({ port, result, copy }: DiagramProps) {
+  const id = useId();
+  const connected = result.tcp === 'connected';
+  const rows = gateRows(port, result);
+  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
     role="img" aria-label={description}>
-    <g fontSize="26" fontWeight="800" className="faint">
-      <text x="40" y="32">계정</text>
-      <text x="700" y="32">그룹</text>
-      <text x="1340" y="32">폴더 <tspan fontWeight="600">— 세 폴더 모두 권한 <tspan className="mono">2770</tspan></tspan></text>
-    </g>
-    <g fontSize="26" className="faint" textAnchor="middle">
-      <text x="570" y="32">소속</text>
-      <text x="1220" y="32">소유 그룹</text>
-    </g>
+    <ConnectionArrows id={id} size={20}/>
 
-    {memberDesktopPaths.map((paths, index) => paths.map(path => <path key={path} d={path}
-      className={index === account ? 'edge e-sel' : 'edge thin'}/>))}
-    {ownerDesktopPaths.map((path, index) => <path key={path} d={path}
-      className={access[index] === 'rw' ? 'edge e-ok' : 'edge e-off'}/>)}
+    <rect x="10" y="40" width="230" height="380" rx="14" className="node"/>
+    <text x="32" y="88" fontSize="30" fontWeight="800">교육장 Mac</text>
+    <text x="32" y="128" fontSize="26" className="muted"><tspan className="mono">nc -z</tspan> 연결 시험</text>
+    <text x="32" y="250" fontSize="26" className="faint">접속 대상 포트</text>
+    <text x="32" y="304" fontSize="46" fontWeight="800" className="mono t-sel">→ {port}</text>
 
-    {accessCopy.accounts.map((name, index) => {
-      const y = 70 + index * 210;
-      const selected = index === account;
-      return <g key={name} className={selected ? undefined : 'quiet'} data-account={name}>
-        <rect x="40" y={y} width="400" height="130" rx="14" className={selected ? 'node n-sel' : 'node'}/>
-        <text x="66" y={y + 54} fontSize="36" fontWeight="800" className="mono">{name}</text>
-        <text x="66" y={y + 98} fontSize="26" className="muted">{accountRoles[index]}</text>
+    <rect x="290" y="40" width="380" height="380" rx="14" className="node"/>
+    <text x="312" y="88" fontSize="30" fontWeight="800">① 방화벽(UFW)</text>
+    <text x="312" y="128" fontSize="26" className="muted">허용 여부</text>
+    {rows.map((row, index) => <g key={row.label} className={row.selected ? undefined : 'quiet'}>
+      <rect x="306" y={168 + index * 78} width="348" height="64" rx="10" className={row.selected ? 'zone n-sel' : 'zone'}/>
+      <text x="324" y={210 + index * 78} fontSize="28" className={row.allowed ? 'mono' : undefined}>
+        {row.allowed ? row.label + '/tcp' : row.label}
+      </text>
+      <text x="636" y={210 + index * 78} fontSize="26" textAnchor="end" className={row.allowed ? 'k-ok' : 'k-no'}>
+        {row.allowed ? 'ALLOW' : '기본 차단'}
+      </text>
+    </g>)}
+    <text x="312" y="407" fontSize="26" className="faint">실측 S2 <tspan className="mono sub">· ufw status</tspan></text>
+
+    <rect x="710" y="40" width="380" height="380" rx="14" className={result.allowed ? 'node' : 'node quiet'}/>
+    <text x="732" y="88" fontSize="30" fontWeight="800">② 연결 대기(LISTEN)</text>
+    <text x="732" y="128" fontSize="26" className="muted">연결 대기 여부</text>
+    {rows.map((row, index) => {
+      const selected = row.selected && result.allowed;
+      return <g key={row.label} className={selected ? undefined : 'quiet'}>
+        <rect x="726" y={168 + index * 78} width="348" height="64" rx="10" className={selected ? 'zone n-sel' : 'zone'}/>
+        <text x="744" y={210 + index * 78} fontSize="28" className={row.allowed ? 'mono' : undefined}>{row.label}</text>
+        <text x="1056" y={210 + index * 78} fontSize="26" textAnchor="end"
+          className={row.listener.startsWith('없음') ? 'k-no' : row.allowed ? 'mono' : 'faint'}>{row.listener}</text>
       </g>;
     })}
+    <text x="732" y="407" fontSize="26" className="faint">실측 S1·S5-B <tspan className="mono sub">· ss -tlnp</tspan></text>
 
-    {groups.map((group, index) => {
-      const y = 120 + index * 280;
-      const member = memberOf.has(group);
-      return <g key={group} className={member ? undefined : 'quiet'}>
-        <rect x="700" y={y} width="400" height="160" rx="14" className="node"/>
-        <text x="726" y={y + 58} fontSize="36" fontWeight="800" className="mono">{accessCopy.groups[group]}</text>
-        <text x="726" y={y + 102} fontSize="26" className="muted">구성원 {group === 'common' ? 'admin · dev · test' : 'admin · dev'}</text>
-        <text x="726" y={y + 142} fontSize="26" fontWeight="700" className={member ? 't-sel' : 'k-no'}>
-          {member ? '✓ 선택한 계정이 구성원' : '✕ 선택한 계정은 구성원 아님'}
-        </text>
-      </g>;
-    })}
-    {account === 2 && <text x="700" y="606" fontSize="26" className="muted">
-      agent-test는 구성원도 아니고 ACL 항목도
-      <tspan x="700" dy="34">없어 ‘그 외 사용자’ 권한 <tspan className="mono">---</tspan> 이 적용</tspan>
+    <rect x="1130" y="40" width="270" height="380" rx="14" className="node"/>
+    <text x="1152" y="88" fontSize="30" fontWeight="800">TCP 연결</text>
+    <text x="1152" y="128" fontSize="26" className="muted">Mac에서 본 결과</text>
+    <rect x="1146" y="168" width="238" height="120" rx="12" className={connected ? 'res-ok' : 'res-no'}/>
+    <text x="1265" y="220" fontSize="30" textAnchor="middle" className={connected ? 'res-ok-t' : 'res-no-t'}>{tcpLabels[result.tcp]}</text>
+    <text x="1265" y="262" fontSize="26" textAnchor="middle" className="muted">{copy.basis}</text>
+    {result.tcp !== 'connected' && <text x="1152" y="330" fontSize="24" className="faint sub">
+      {result.tcp === 'failed' ? '실패 원인(시간 초과·거부)은' : '방화벽은 통과했지만'}
+      <tspan x="1152" y="362">{result.tcp === 'failed' ? '제출 화면에 없다' : '연결 대기 프로그램 없음'}</tspan>
     </text>}
 
-    {accessCopy.folders.map((folder, index) => {
-      const y = 40 + index * 220;
-      const allowed = access[index] === 'rw';
-      return <g key={folder} data-folder={index} data-access={access[index]}>
-        <rect x="1340" y={y} width="420" height="180" rx="14" className="node"/>
-        <text x="1364" y={y + 52} fontSize={index === 2 ? 32 : 34} fontWeight="800" className="mono">{folder}</text>
-        <text x="1364" y={y + 92} fontSize="26" className="muted">소유 그룹 <tspan className="mono">{accessCopy.groups[folderGroups[index]]}</tspan></text>
-        <rect x="1364" y={y + 110} width="372" height="54" rx="10" className={allowed ? 'res-ok' : 'res-no'}/>
-        <text x="1550" y={y + 147} fontSize="28" textAnchor="middle" className={allowed ? 'res-ok-t' : 'res-no-t'}>
-          {allowed ? '✓ 읽기 · 쓰기' : '✕ 거부'}
-        </text>
-      </g>;
+    <g className={result.banner ? undefined : 'quiet'}>
+      <rect x="1440" y="40" width="350" height="380" rx="14" className="node"/>
+      <text x="1462" y="88" fontSize="30" fontWeight="800">SSH 다음 단계</text>
+      <text x="1462" y="128" fontSize="26" className="muted">
+        {result.banner ? '20022 = SSH 서버' : port === 15034 ? '15034는 SSH 포트가 아닙니다.' : '연결 전에 멈춤'}
+      </text>
+      <rect x="1456" y="168" width="318" height="76" rx="10" className={result.banner ? 'res-ok' : 'zone'}/>
+      <text x="1474" y="200" fontSize="26">배너 응답</text>
+      <text x="1756" y="200" fontSize="26" textAnchor="end" className={result.banner ? 'res-ok-t' : 'faint'}>{result.banner ? '✓ 받음' : '—'}</text>
+      {result.banner && <text x="1474" y="232" fontSize="26" className="mono muted">OpenSSH_9.6p1</text>}
+      <g className="aside">
+        {['사용자 인증', '로그인 세션'].map((label, index) => <g key={label}>
+          <rect x="1456" y={256 + 76 * index} width="318" height="64" rx="10" className="zone frame dash"/>
+          <text x="1474" y={297 + 76 * index} fontSize="26">{label}</text>
+          <text x="1756" y={297 + 76 * index} fontSize="26" textAnchor="end">시험 안 함</text>
+        </g>)}
+      </g>
+    </g>
+
+    {['M240,96 H284', 'M670,96 H704', 'M1090,96 H1124', 'M1400,96 H1434'].map((path, index) => {
+      const reached = index < result.reach;
+      return <path key={path} d={path} className={reached ? 'edge e-sel' : 'edge e-off'}
+        markerEnd={`url(#${id}-${reached ? 'on' : 'off'})`}/>;
     })}
+
+    <rect x="10" y="460" width="1780" height="180" rx="14" className="zone"/>
+    <text x="40" y="512" fontSize="26" fontWeight="700" className="faint">이 포트의 결과</text>
+    <text x="40" y="566" fontSize="32" className={connected ? 'res-ok-t' : 'res-no-t'}>{copy.result}</text>
+    <text x="40" y="612" fontSize="26" className="muted">{copy.detail}</text>
   </svg>;
 }
 
-function MobileDiagram({ account, access, memberOf }: DiagramProps) {
-  return <svg className="b41-diagram b41-narrow" viewBox="0 0 328 680" role="img" aria-label={description} fontSize="14">
-    <text x="6" y="24" fontWeight="800" className="faint">계정</text>
-    <text x="322" y="24" textAnchor="end" className="faint">소속 · 실측 S3-A</text>
+function MobileDiagram({ port, result, copy }: DiagramProps) {
+  const id = useId();
+  const connected = result.tcp === 'connected';
+  const rows = gateRows(port, result);
+  return <>
+    <svg className="b41-diagram b41-narrow" viewBox="0 0 328 626" role="img" aria-label={description} fontSize="14">
+      <ConnectionArrows id={id} size={8}/>
+      <rect x="6" y="6" width="316" height="52" rx="9" className="node"/>
+      <text x="20" y="30" fontSize="16" fontWeight="800">교육장 Mac</text>
+      <text x="20" y="49" className="muted">접속 대상 포트</text>
+      <text x="306" y="46" textAnchor="end" fontSize="19" fontWeight="800" className="mono t-sel">{port}</text>
 
-    {memberMobilePaths.map((paths, index) => paths.map(path => <path key={path} d={path}
-      className={index === account ? 'edge e-sel' : 'edge thin'}/>))}
-    {accessCopy.accounts.map((name, index) => {
-      const x = 6 + 109 * index;
-      const selected = index === account;
-      return <g key={name} className={selected ? undefined : 'quiet'} data-account={name}>
-        <rect x={x} y="42" width="98" height="66" rx="9" className={selected ? 'node n-sel' : 'node'}/>
-        <text x={x + 49} y="63" textAnchor="middle" fontWeight="800" className="mono">
-          agent-<tspan x={x + 49} dy="17">{name.slice('agent-'.length)}</tspan>
-        </text>
-        <text x={x + 49} y="99" textAnchor="middle" className="muted">{accountRoles[index].split(' (')[0]}</text>
-      </g>;
-    })}
+      {(['ufw', 'listen'] as const).map((gate, gateIndex) => {
+        const ufw = gate === 'ufw';
+        const y = ufw ? 82 : 244;
+        return <g key={gate}>
+          <rect x="6" y={y} width="316" height="138" rx="9" className={ufw || result.allowed ? 'node' : 'node quiet'}/>
+          <text x="20" y={y + 24} fontSize="16" fontWeight="800">{ufw ? '① 방화벽(UFW) 허용 여부' : '② 연결 대기(LISTEN) 여부'}</text>
+          <text x="307" y={y + 24} textAnchor="end" className="faint">{ufw ? '실측 S2' : '실측 S1·S5-B'}</text>
+          {rows.map((row, index) => {
+            const active = row.selected && (ufw || result.allowed);
+            const label = ufw ? row.allowed ? 'ALLOW' : '기본 차단' : row.listener;
+            const top = y + 34 + 32 * index;
+            return <g key={row.label} className={active ? undefined : 'quiet'}>
+              <rect x="20" y={top} width="287" height="27" rx="5" className={active ? 'zone n-sel' : 'zone'}/>
+              <text x="30" y={top + 18} className={row.allowed ? 'mono' : undefined}>
+                {gateIndex === 0 && row.allowed ? row.label + '/tcp' : row.label}
+              </text>
+              <text x="296" y={top + 18} textAnchor="end"
+                className={ufw ? row.allowed ? 'k-ok' : 'k-no' : row.listener.startsWith('없음') ? 'k-no' : 'muted'}>{label}</text>
+            </g>;
+          })}
+        </g>;
+      })}
 
-    {ownerMobilePaths.map((path, index) => <path key={path} d={path}
-      className={access[index] === 'rw' ? 'edge e-ok' : 'edge e-off'}/>)}
-    {groups.map((group, index) => {
-      const x = index === 0 ? 6 : 173;
-      const member = memberOf.has(group);
-      return <g key={group} className={member ? undefined : 'quiet'}>
-        <rect x={x} y="180" width="149" height="88" rx="9" className="node"/>
-        <text x={x + 12} y="204" className="mono" fontSize="16" fontWeight="800">{accessCopy.groups[group]}</text>
-        <text x={x + 12} y="225" className="muted">{group === 'common' ? 'admin · dev · test' : 'admin · dev'}</text>
-        <text x={x + 12} y="250" fontWeight="700" className={member ? 't-sel' : 'k-no'}>
-          {member ? '✓ 구성원' : '✕ 구성원 아님'}
-        </text>
-      </g>;
-    })}
+      <rect x="6" y="406" width="316" height="56" rx="9" className={connected ? 'res-ok' : 'res-no'}/>
+      <text x="20" y="429" fontSize="16" fontWeight="800">TCP 연결</text>
+      <text x="307" y="429" textAnchor="end" fontSize="16" className={connected ? 'res-ok-t' : 'res-no-t'}>{tcpLabels[result.tcp]}</text>
+      <text x="307" y="449" textAnchor="end" className="muted">{copy.basis}</text>
 
-    <text x="34" y="301" fontWeight="800">폴더 · 권한 2770</text>
-    <text x="34" y="322" className="faint">소유 그룹 실측 S3-B1 · 결과 회귀 기록</text>
-    {accessCopy.folders.map((folder, index) => {
-      const y = 334 + index * 100;
-      const allowed = access[index] === 'rw';
-      return <g key={folder} data-folder={index} data-access={access[index]}>
-        <rect x="34" y={y} width="270" height="82" rx="9" className="node"/>
-        <text x="46" y={y + 25} fontSize="16" fontWeight="800" className="mono">{folder}</text>
-        <text x="46" y={y + 51} className="muted">소유 그룹</text>
-        <text x="46" y={y + 70} className="mono muted">{accessCopy.groups[folderGroups[index]]}</text>
-        <rect x="183" y={y + 43} width="106" height="28" rx="6" className={allowed ? 'res-ok' : 'res-no'}/>
-        <text x="236" y={y + 62} textAnchor="middle" fontSize="15" className={allowed ? 'res-ok-t' : 'res-no-t'}>
-          {allowed ? '✓ 읽기 · 쓰기' : '✕ 거부'}
+      <g className={result.banner ? undefined : 'quiet'}>
+        <rect x="6" y="486" width="316" height="136" rx="9" className="node"/>
+        <text x="20" y="510" fontSize="16" fontWeight="800">SSH 다음 단계</text>
+        <rect x="20" y="520" width="287" height="26" rx="5" className={result.banner ? 'res-ok' : 'zone'}/>
+        <text x="30" y="538">배너 응답</text>
+        <text x="296" y="538" textAnchor="end" className={result.banner ? 'mono res-ok-t' : 'muted'}>
+          {result.banner ? '✓ OpenSSH_9.6p1' : port === 15034 ? 'SSH 아님' : '연결 전에 멈춤'}
         </text>
-      </g>;
-    })}
-    {account === 2 && <text x="34" y="640" className="muted">
-      agent-test는 소유 그룹과 ACL에 없어
-      <tspan x="34" dy="21">‘그 외 사용자’ 권한 --- 이 적용된다.</tspan>
-    </text>}
-  </svg>;
+        <g className="aside">
+          {['사용자 인증', '로그인 세션'].map((label, index) => <g key={label}>
+            <rect x="20" y={553 + index * 32} width="287" height="26" rx="5" className="zone frame dash"/>
+            <text x="30" y={571 + index * 32}>{label}</text>
+            <text x="296" y={571 + index * 32} textAnchor="end">시험 안 함</text>
+          </g>)}
+        </g>
+      </g>
+      {[58, 220, 382, 462].map((y, index) => {
+        const reached = index < result.reach;
+        return <path key={y} d={`M34,${y} V${y + 21}`} className={reached ? 'edge e-sel' : 'edge e-off'}
+          markerEnd={`url(#${id}-${reached ? 'on' : 'off'})`}/>;
+      })}
+    </svg>
+    <div className="b41-connection-result b41-narrow">
+      <p className="b41-control-label">이 포트의 결과</p>
+      <p className={connected ? 'b41-text-ok' : 'b41-text-no'}><strong>{copy.result}</strong></p>
+      <p>{copy.detail}</p>
+    </div>
+  </>;
 }
 
 export default function Scene03() {
-  const [account, setAccount] = useState(0);
-  const access = folderAccess(account);
-  const memberOf = new Set<string>(memberships[account]);
+  const [port, setPort] = useState<Port>(20022);
+  const [agent, setAgent] = useState<AgentState>('running');
+  const reason = useId();
+  const result = connectionResult(port, agent);
+  const copy = connectionCaseCopy(port, agent);
 
   return <>
     <div className="b41-stage-controls">
       <div className="b41-control-set">
-        <span className="b41-control-label">계정 선택</span>
-        <div className="b41-seg b41-account-options" role="group" aria-label="계정 선택">
-          {accessCopy.accounts.map((name, index) => <button className="b41-mono" key={name} type="button"
-            aria-pressed={index === account} onClick={() => setAccount(index)}>{name}</button>)}
+        <span className="b41-control-label">접속 대상 포트</span>
+        <div className="b41-seg" role="group" aria-label="연결할 포트">
+          {ports.map(option => <button className="b41-mono" type="button" key={option} aria-pressed={port === option}
+            onClick={() => setPort(option)}>{option}</button>)}
         </div>
       </div>
+      <div className="b41-control-set">
+        <span className="b41-control-label">Agent</span>
+        <div className="b41-seg" role="group" aria-label="Agent 상태" aria-describedby={reason}>
+          {agents.map(({ id, title }) => <button type="button" key={id} disabled={port !== 15034}
+            aria-pressed={port === 15034 && agent === id} onClick={() => setAgent(id)}>{title}</button>)}
+        </div>
+      </div>
+      <p className="b41-control-label" id={reason}>Agent 실행 여부 — STEP 6 이후. 15034번 포트에만 영향을 줍니다.</p>
     </div>
-    <div className="b41-drawing">
-      <DesktopDiagram account={account} access={access} memberOf={memberOf}/>
-      <MobileDiagram account={account} access={access} memberOf={memberOf}/>
+    <div className="b41-drawing" data-reach={result.reach}>
+      <DesktopDiagram port={port} result={result} copy={copy}/>
+      <MobileDiagram port={port} result={result} copy={copy}/>
       <p className="b41-sr-only" role="status">
-        {accessCopy.accounts[account]} 소속 {Array.from(memberOf, group => 'agent-' + group).join(', ')}. 실측 S3-A.
-        {' '}{accessCopy.folders.map((folder, index) => folder + ' ' + (access[index] === 'rw' ? '읽기·쓰기' : '거부')).join(', ')}. 회귀 기록.
+        {copy.result} {copy.detail} {result.banner ? '배너는 OpenSSH_9.6p1입니다. 사용자 인증과 로그인 세션은 시험하지 않았습니다.'
+          : !result.allowed ? '연결 대기 여부는 확인하지 않았습니다.' : 'SSH 포트가 아닙니다.'}
       </p>
     </div>
   </>;

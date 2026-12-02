@@ -39,9 +39,9 @@
 | 2 | UFW 또는 firewalld 활성, TCP 20022·15034만 인바운드 허용 | 2 | UFW 선택, 나가는 통신 허용, 활성화 전 20022 규칙 먼저 | 연결 시험은 Mac → Machine IP |
 | 3 | 계정 `agent-admin`·`agent-dev`·`agent-test`, 그룹 `agent-common`(admin·dev·test)·`agent-core`(admin·dev) | 3 | 세 계정 sudo 없음, `agent-admin`만 `ufw status` 한 명령 허용(최소 권한) | — |
 | 4 | `upload_files` = agent-common R/W, `api_keys`·`/var/log/agent-app` = agent-core만 R/W | 4 | `/opt/agent-app` 경로(공식 예시는 `/home/agent-admin/agent-app`), `2770`+ACL | — |
-| 5 | 환경변수 `AGENT_HOME`·`AGENT_PORT`·`AGENT_UPLOAD_DIR`·`AGENT_KEY_PATH`·`AGENT_LOG_DIR`. 키 파일에 실습 문자열 한 줄 | 5 | `/etc/default/agent-app` 한 파일을 Agent·`monitor.sh`가 직접 로드. **`AGENT_KEY_PATH`는 공식 설명(`…/api_keys/t_secret.key`)과 달리 실제 Agent 요구(폴더 `…/api_keys`, 안의 `secret.key`)를 따름** | — |
+| 5 | 환경변수 `AGENT_HOME`·`AGENT_PORT`·`AGENT_UPLOAD_DIR`·`AGENT_KEY_PATH`·`AGENT_LOG_DIR`. 키 파일에 실습 문자열 한 줄 | 5 | `/etc/default/agent-app` 한 파일에 모음 — Agent는 실행용 셸이 읽어 만든 환경변수를 물려받고, `monitor.sh`는 직접 읽음(S4-P3 정정). **`AGENT_KEY_PATH`는 공식 설명(`…/api_keys/t_secret.key`)과 달리 실제 Agent 요구(폴더 `…/api_keys`, 안의 `secret.key`)를 따름** | — |
 | 6 | 제공 앱을 일반 계정으로 실행 → Boot Sequence 5단계 `[OK]`, `Agent READY`, `0.0.0.0:15034` LISTEN. 앱은 수정하지 않음 | 6 | `agent-admin` 수동 실행, 상주 서비스로 만들지 않음 | 제공 ZIP 안의 x86-64 실행 파일 사용(arm64판도 있음) |
-| 7 | `$AGENT_HOME/bin/monitor.sh` Bash 구현(Python 대체 금지), 소유자 agent-dev·그룹 agent-core·750 | 7 | 실행 순서(설정→프로세스→포트→방화벽→자원→판정→기록) | — |
+| 7 | `$AGENT_HOME/bin/monitor.sh` Bash 구현(Python 대체 금지), 소유자 agent-dev·그룹 agent-core·750 | 7 | 실행 순서(준비·설정→프로세스→포트→방화벽→자원→기록→최종 판정, S4-P2 정정) | — |
 | 8 | 프로세스·TCP 15034 Health Check, 실패 시 `exit 1` | 7 | 포트 **주인 PID**까지 비교, 확인 불가는 PENDING | — |
 | 9 | 방화벽 점검, 비활성 시 WARNING만 내고 계속 | 8 | 권한 거부는 UNKNOWN, 도구 오류는 `exit 2` | 비활성 시험은 격리 시험 Machine에서만 |
 | 10 | CPU·MEM·DISK 수집, CPU>20%·MEM>10%·DISK_USED>80%면 WARNING | 8 | 반올림 전 값으로 엄격한 `>` 비교 | — |

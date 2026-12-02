@@ -1,179 +1,234 @@
-import { useId, useState } from 'react';
-import { rotationCopy } from '../copy';
-import { rotationBoundary, rotationScene, rotationSlots, type RotationMode, type RotationSize } from '../simulation';
-import { Arrow, ArrowMarkers } from './SceneDiagramParts';
+import { useState } from 'react';
+import { verdictLabels } from '../copy';
+import { resourceThresholds, warningConditions, warningResult, type AgentState, type WarningCondition } from '../simulation';
+import { AgentChoice } from './SceneDiagramParts';
 
-const description = '운영에서는 하루 한 번 logrotate가 크기를 확인한다. 격리 시험에서는 직접 실행해 9 MiB 경계에서의 파일 순환 전후를 비교한다.';
-const dates = ['11-17 00:00', '11-18 00:00', '11-19 00:00'];
-const filename = (index: number) => index ? 'monitor.log.' + index : 'monitor.log';
-const number = new Intl.NumberFormat('en-US');
-type Result = ReturnType<typeof rotationScene>;
-const resultLabel = (result: Result) => result.rotated ? '9 MiB 이상 → 순환' : '9 MiB 미만 → 그대로';
-const valueBasis = (isolated: boolean) => isolated ? '회귀 기록 · 작업 21 경계 시험' : '실측 S8 · 기준의 약 1.8%';
+const description = 'CPU·메모리·디스크 사용률과 방화벽 상태를 점검하고, 경고와 별개로 장애와 오류의 우선순위에 따라 종료 코드를 판정합니다.';
+const choices: Record<WarningCondition, string> = {
+  none: '기준 이내',
+  'mem-equal': 'MEM 10.0%',
+  'mem-over': 'MEM 11.0%',
+  'cpu-rounded': 'CPU 20.04%',
+  'ufw-off': 'UFW 꺼짐',
+};
+const metrics = [
+  { key: 'cpu', label: 'CPU' }, { key: 'memory', label: 'MEM' }, { key: 'disk', label: 'DISK' },
+] as const;
+const ladderRows = [
+  { key: 'v1', label: '① FAIL·PENDING이 있나?', exit: 1 },
+  { key: 'v2', label: '② 없고 ERROR가 있나?', exit: 2 },
+  { key: 'v3', label: '③ 둘 다 없음', exit: 0 },
+] as const;
+type Result = ReturnType<typeof warningResult>;
+type Zoom = { value: number; display: string; limits: readonly [number, number]; threshold: number; warning: boolean };
 
-function DesktopDiagram({ result }: { result: Result }) {
-  const id = useId();
-  const { bytes, rotated, comparison } = result;
-  const fillHeight = 390 * bytes / (10 * 1024 * 1024);
-  const boundaryY = 620 - 390 * rotationBoundary / (10 * 1024 * 1024);
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
+function boundaryZoom(condition: WarningCondition): Zoom | undefined {
+  const input = warningConditions[condition];
+  if (!('raw' in input)) return;
+  const threshold = resourceThresholds[input.kind];
+  return {
+    value: input.raw, display: input.displayed, threshold, warning: input.raw > threshold,
+    limits: input.kind === 'cpu' ? [19.9, 20.2] : [9, 12],
+  };
+}
+
+function warningMark(item: 'OK' | 'WARNING') {
+  return item === 'WARNING' ? { fill: 'res-pe', label: 'WARNING' } : { fill: 'res-ok', label: '✓ OK' };
+}
+
+function badge(x: number, y: number, width: number, height: number, fontSize: number, fill: string, text: string) {
+  return <g>
+    <rect x={x} y={y} width={width} height={height} rx={height > 40 ? 10 : 6} className={fill}/>
+    <text x={x + width / 2} y={y + (height + fontSize * .69) / 2} fontSize={fontSize} textAnchor="middle" className={fill + '-t'}>{text}</text>
+  </g>;
+}
+
+const finalLabel = (result: Result) =>
+  `${verdictLabels[result.exit]} · exit ${result.exit}${result.warningCount ? ' + WARNING' : ''}`;
+const finalBasis = (basis: Result['basis']) => basis === '해석' ? '해석 (조합)' : basis;
+
+function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefined }) {
+  const { resources, firewall, checks, warningCount, ladder, exit, basis } = result;
+  const verdictFill = exit === 0 ? 'res-ok' : 'res-no';
+  const fw = warningMark(firewall.item);
+  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 660" preserveAspectRatio="xMidYMin meet"
     role="img" aria-label={description}>
-    <ArrowMarkers id={id} size={18}/>
-    <g className={comparison ? 'quiet' : undefined}>
-      <text x="20" y="52" fontSize="30" fontWeight="800">하루 한 번</text>
-      <text x="20" y="90" fontSize="26" className="mono muted">logrotate.timer</text>
-      <path d="M280,70 H1240" className="edge"/>
-      {dates.map((date, index) => {
-        const x = 420 + index * 380;
-        return <g key={date} textAnchor="middle">
-          <circle cx={x} cy="70" r="10" className={index < 2 ? 'res-ok-t' : 'b41-muted-dot'}/>
-          <text x={x} y="40" fontSize="26" className="mono">{date}</text>
-          <text x={x} y="114" fontSize="26" className="muted">{index < 2 ? '✓ 실행' : '다음 예정'}</text>
-        </g>;
-      })}
-      <text x="1310" y="62" fontSize="26">깨우면 → <tspan className="mono">logrotate</tspan> → 크기 확인</text>
-      <text x="1310" y="100" fontSize="26" className="faint">운영 · 실측 S10-A·S10-B</text>
+    <rect x="10" y="10" width="1060" height="640" rx="14" className="zone-2"/>
+    <text x="32" y="52" fontSize="26" fontWeight="700" className="faint">경고 점검 — 기준을 <tspan className="ink">넘을 때만</tspan> WARNING</text>
+    {metrics.map(({ key, label }, index) => {
+      const reading = resources[key];
+      const y = 98 + index * 120;
+      const thresholdX = 210 + 620 * resourceThresholds[key] / 100;
+      const { fill, label: mark } = warningMark(reading.item);
+      const trial = reading.basis.startsWith('시험 입력');
+      return <g key={key} data-warning-metric={key}>
+        <text x="32" y={y + 20} fontSize="30" fontWeight="800">{label}</text>
+        <rect x="210" y={y} width="620" height="30" rx="6" className="zone-3"/>
+        <rect x="210" y={y} width={reading.raw ? Math.max(4, 620 * reading.raw / 100) : 0} height="30" rx="6"
+          className={reading.item === 'WARNING' ? 'res-pe' : trial ? 'res-sel' : 'res-ok'}/>
+        <path d={`M${thresholdX},${y - 12} V${y + 42}`} className="edge b41-threshold"/>
+        <text x={thresholdX} y={y - 16} fontSize="26" textAnchor="middle" className="faint">기준 {resourceThresholds[key]}%</text>
+        <text x="210" y={y + 68} fontSize="26" className="mono">{reading.display}% ({reading.basis})</text>
+        {badge(880, y - 12, 170, 54, 26, fill, mark)}
+      </g>;
+    })}
+    <g data-warning-metric="firewall">
+      <text x="32" y="474" fontSize="30" fontWeight="800">방화벽</text>
+      <text x="210" y="474" fontSize="28" className="mono">{firewall.active ? 'active' : 'inactive'} ({firewall.basis})</text>
+      {badge(880, 438, 170, 54, 26, fw.fill, fw.label)}
     </g>
-    {comparison && <text x="1310" y="134" fontSize="26" className="t-sel">{rotationCopy.direct}</text>}
-    <path d="M10,154 H1790" className="edge thin"/>
 
-    <text x="20" y="200" fontSize="26" fontWeight="700" className="faint"><tspan className="mono">monitor.log</tspan> 크기</text>
-    <rect x="40" y="230" width="90" height="390" rx="8" className="zone-3"/>
-    <rect x="40" y={620 - fillHeight} width="90" height={fillHeight} rx="8" className={rotated ? 'res-pe' : 'res-ok'}/>
-    <path d={`M30,${boundaryY} H150`} className="edge"/>
-    <text x="160" y="262" fontSize="26" fontWeight="800">기준 9 MiB</text>
-    <text x="160" y="296" fontSize="26" className="mono muted">9,437,184 B</text>
-    <text x="160" y="420" fontSize="28" className={rotated ? 'k-pe' : 'k-ok'}>{resultLabel(result)}</text>
-    <text x="160" y="456" fontSize="26" className="muted">
-      {comparison ? 'logrotate를 직접 실행해 확인' : '타이머가 돌 때만 크기 확인'}
-    </text>
-    <text x="160" y="560" fontSize="26" className="mono">{number.format(bytes)} B</text>
-    <text x="160" y="596" fontSize="26" className="faint">{valueBasis(!!comparison)}</text>
+    <rect x="26" y="506" width="1028" height="140" rx="12" className="zone"/>
+    <text x="46" y="542" fontSize="26" fontWeight="700">경계 확대 <tspan fontWeight="400" className="muted">— 반올림 전 값으로 비교, 같으면 OK</tspan></text>
+    {zoom
+      ? <Boundary zoom={zoom} x={60} width={960} y={606} fontSize={26} desktop/>
+      : <text x="46" y="600" fontSize="26" className="muted">
+        {firewall.active ? '자원 사용률 기준 이내 · 경계 사례는 MEM·CPU 시험 입력으로 확인'
+          : '방화벽 비활성 시 WARNING (회귀 기록)'}
+      </text>}
 
-    {comparison ? <g data-rotation-comparison>
-      <text x="640" y="214" fontSize="28" fontWeight="800">순환 전</text>
-      <text x="1330" y="214" fontSize="28" fontWeight="800">순환 후</text>
-      <text x="1760" y="214" fontSize="26" textAnchor="end" className="muted">{rotated ? '활성 1개 + 보관본 9개' : '순환 없음 · 그대로'}</text>
-      {comparison.rows.map(({ before, after }) => {
-        const y = 236 + before * 40;
-        return <g key={before} data-rotation-before={before}>
-          <rect x="640" y={y} width="440" height="36" rx="8" className={after === null ? 'res-no' : before === 0 && rotated ? 'res-pe' : 'zone'}/>
-          <text x="654" y={y + 27} fontSize="26" className="mono">{filename(before)}</text>
-          {before === 0 && <text x="1066" y={y + 27} fontSize="26" textAnchor="end" className="muted">{rotated ? '9 MiB 이상' : '9,437,183 B'}</text>}
-          {after === null
-            ? <text x="1066" y={y + 27} fontSize="26" textAnchor="end" className="k-no" data-rotation-deleted>이전 .9 → 삭제</text>
-            : <Arrow id={id} path={`M1080,${y + 18} L1323,${254 + after * 40}`}/>}
-        </g>;
-      })}
-      {rotationSlots.map(after => {
-        const y = 236 + after * 40;
-        return <g key={after} data-rotation-after={after}>
-          <rect x="1330" y={y} width="440" height="36" rx="8" className={rotated && after === 0 ? 'res-ok' : rotated && after === 1 ? 'res-sel' : 'zone'}/>
-          <text x="1344" y={y + 27} fontSize="26" className="mono">{filename(after)}</text>
-          {rotated && after === 0 && <text x="1756" y={y + 27} fontSize="26" textAnchor="end" className="muted">새 파일 0 B · 0660</text>}
-        </g>;
-      })}
-    </g> : <g data-rotation-operation>
-      <rect x="620" y="180" width="1170" height="300" rx="14" className="zone-2 frame"/>
-      <text x="644" y="222" fontSize="26" fontWeight="700">운영 사전 점검 · <tspan className="mono">logrotate -d</tspan> · 실측 S10-B</text>
-      {rotationCopy.output.map((line, index) => <text key={line} x="644" y={272 + index * 40} fontSize="26" className={index === 2 ? 'mono k-ok' : 'mono muted'}>{line}</text>)}
-      <rect x="620" y="500" width="1170" height="130" rx="14" className="res-ok"/>
-      <text x="644" y="552" fontSize="32" className="res-ok-t">{rotationCopy.noop}</text>
-      <text x="644" y="598" fontSize="26" className="muted">S10 확인 시점까지 운영 로그 순환 없음 · 강제 순환 안 함</text>
-    </g>}
+    <text x="1110" y="52" fontSize="26" fontWeight="700" className="faint">최종 판정 — <tspan className="mono">verdict()</tspan> 순서</text>
+    <rect x="1100" y="74" width="690" height="128" rx="14" className="node"/>
+    <text x="1122" y="114" fontSize="26" className="muted">Health Check (← STEP 7)</text>
+    {checks.map((check, index) => {
+      const label = index === 0 ? '프로세스' : '포트';
+      return <g key={label}>{badge(1122 + index * 268, 130, 250, 56, 26, check === 'OK' ? 'res-ok' : 'res-no',
+        check === 'OK' ? `✓ ${label} OK` : `✕ ${label} FAIL`)}</g>;
+    })}
+    <rect x="1100" y="216" width="690" height="84" rx="14" className="node"/>
+    <text x="1122" y="268" fontSize="26" className="muted">경고 점검</text>
+    {badge(1300, 230, 340, 56, 26, warningCount ? 'res-pe' : 'res-ok', `WARNING ${warningCount}건`)}
+
+    {ladderRows.map(({ key, label, exit }, index) => {
+      const y = 320 + index * 72;
+      return <g key={key} className={ladder === key ? undefined : 'quiet'}>
+        <rect x="1100" y={y} width="690" height="62" rx="10" className={ladder === key ? 'res-sel n-sel' : 'zone'}/>
+        <text x="1122" y={y + 41} fontSize="26">{label}</text>
+        <text x="1768" y={y + 41} fontSize="26" textAnchor="end" className="mono">→ exit {exit}</text>
+      </g>;
+    })}
+    <text x="1122" y="554" fontSize="24" className="faint sub">WARNING은 종료 코드에 영향을 주지 않습니다.</text>
+    <g data-warning-result>
+      <rect x="1100" y="570" width="690" height="80" rx="14" className={verdictFill}/>
+      <text x="1122" y="622" fontSize="30" className={verdictFill + '-t mono'}>{finalLabel(result)}</text>
+      <text x="1768" y="622" fontSize="26" textAnchor="end" className={basis === '해석' ? 't-sel' : 'muted'}>{finalBasis(basis)}</text>
+    </g>
   </svg>;
 }
 
-function MobileDiagram({ result }: { result: Result }) {
-  const id = useId();
-  const { bytes, rotated, comparison } = result;
-  return <div className="b41-narrow">
-    <svg className="b41-diagram b41-mobile-diagram" viewBox={`0 0 328 ${comparison ? 725 : 289}`} role="img" aria-label={description} fontSize="14">
-      <ArrowMarkers id={id} size={8}/>
-      <rect x="6" y="6" width="316" height="125" rx="9" className="node"/>
-      <g className={comparison ? 'quiet' : undefined}>
-        <text x="18" y="28" fontSize="16" fontWeight="800">하루 한 번 · logrotate.timer</text>
-        {dates.map((date, index) => <g key={date} textAnchor="middle">
-          <text x={61 + index * 102} y="56" className="mono">{date}</text>
-          <text x={61 + index * 102} y="77" className="muted">{index < 2 ? '✓ 실행' : '다음 예정'}</text>
-        </g>)}
-        <text x="18" y="99" className="muted">운영 · 실측 S10-A·S10-B</text>
-      </g>
-      {comparison && <text x="18" y="121" className="t-sel">{rotationCopy.direct}</text>}
-      <rect x="6" y="141" width="316" height="140" rx="9" className="zone"/>
-      <text x="18" y="164" fontSize="16" fontWeight="800">monitor.log 크기</text>
-      <text x="310" y="164" textAnchor="end" className="faint">기준 9 MiB</text>
-      <rect x="18" y="176" width="292" height="14" rx="4" className="zone-3"/>
-      <rect x="18" y="176" width={292 * bytes / (10 * 1024 * 1024)} height="14" rx="4" className={rotated ? 'res-pe' : 'res-ok'}/>
-      <path d="M280.8,171 V195" className="edge thin"/>
-      <text x="18" y="214" className="mono">{number.format(bytes)} B</text>
-      <text x="18" y="237" className={rotated ? 'k-pe' : 'k-ok'}>{resultLabel(result)}</text>
-      <text x="18" y="261" className="muted">{valueBasis(!!comparison)}</text>
-      {comparison && <g data-rotation-comparison>
-        <text x="15" y="310" fontSize="16" fontWeight="800">순환 전</text>
-        <text x="180" y="310" fontSize="16" fontWeight="800">순환 후</text>
-        {comparison.newActive && <g data-rotation-after="0">
-          <rect x="177" y="322" width="143" height="33" rx="6" className="res-ok"/>
-          <text x="15" y="343" className="muted">새 활성 파일</text>
-          <text x="184" y="343" className="mono res-ok-t">monitor.log</text>
-          <text x="309" y="343" textAnchor="end" className="muted">0 B</text>
-        </g>}
-        {comparison.rows.map(({ before, after }) => {
-          const y = 361 + before * 34;
-          return <g key={before}>
-            <g data-rotation-before={before}>
-              <rect x="8" y={y} width="141" height="27" rx="5" className={after === null ? 'res-no' : 'node'}/>
-              <text x="15" y={y + 18} className="mono">{filename(before)}</text>
-            </g>
-            <Arrow id={id} path={`M149,${y + 14} H172`} blocked={after === null}/>
-            {after === null
-              ? <text x="184" y={y + 18} className="k-no" data-rotation-deleted>이전 .9 삭제</text>
-              : <g data-rotation-after={after}>
-                <rect x="177" y={y} width="143" height="27" rx="5" className="node"/>
-                <text x="184" y={y + 18} className="mono">{filename(after)}</text>
-              </g>}
-          </g>;
-        })}
-        <text x="15" y="711" className="muted">{rotated ? '활성 1개 + 보관본 9개 · 회귀 기록 작업 21' : '순환 없음 · 앞뒤 파일 그대로'}</text>
-      </g>}
-    </svg>
-    {!comparison && <div className="b41-cron-transcript" data-rotation-operation>
-      <h2>운영 사전 점검 · logrotate -d · 실측 S10-B</h2>
-      {rotationCopy.output.map(line => <p key={line}><code>{line}</code></p>)}
-      <p><strong>{rotationCopy.noop}</strong></p>
-      <p>{rotationCopy.limit}</p>
-    </div>}
-  </div>;
+function Boundary({ zoom, x, width, y, fontSize, desktop }: {
+  zoom: Zoom; x: number; width: number; y: number; fontSize: number; desktop?: boolean;
+}) {
+  const { limits: [min, max], threshold, value, display, warning } = zoom;
+  const position = (v: number) => x + (v - min) / (max - min) * width;
+  const center = position(threshold);
+  const resultClass = warning ? 'k-pe' : 'k-ok';
+  const barHeight = desktop ? 16 : 10;
+  return <g data-boundary>
+    <rect x={center} y={y - barHeight / 2} width={x + width - center} height={barHeight} className="res-pe"/>
+    <path d={`M${x},${y} H${x + width}`} className="edge thin"/>
+    <path d={`M${center},${y - barHeight} V${y + barHeight}`} className="edge b41-threshold"/>
+    <circle cx={position(value)} cy={y} r={desktop ? 12 : 7} className={resultClass + ' b41-boundary-point'}/>
+    <text x={center} y={y + (desktop ? 36 : 26)} fontSize={fontSize} textAnchor="middle" className="faint">기준 {threshold}%</text>
+    <text x={x + width - 5} y={y + (desktop ? 36 : 26)} fontSize={fontSize} textAnchor="end" className="k-pe">WARNING 구역</text>
+    <text x={desktop ? 46 : x} y={y - (desktop ? 28 : 23)} fontSize={fontSize} className="mono">
+      실제 {value}% · 표시 {display}% → <tspan className={resultClass}>{warning ? 'WARNING' : 'OK'}</tspan>
+    </text>
+  </g>;
+}
+
+function MobileDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefined }) {
+  const { resources, firewall, checks, warningCount, ladder, exit, basis } = result;
+  const verdictFill = exit === 0 ? 'res-ok' : 'res-no';
+  const fw = warningMark(firewall.item);
+  return <svg className="b41-diagram b41-narrow" viewBox="0 0 328 950" role="img" aria-label={description} fontSize="14">
+    <rect x="6" y="6" width="316" height="523" rx="10" className="zone-2"/>
+    <text x="18" y="30" fontSize="16" fontWeight="800">경고 점검 — 기준을 넘을 때만</text>
+    {metrics.map(({ key, label }, index) => {
+      const reading = resources[key];
+      const y = 61 + index * 102;
+      const thresholdX = 18 + 292 * resourceThresholds[key] / 100;
+      const { fill, label: mark } = warningMark(reading.item);
+      return <g key={key} data-warning-metric={key}>
+        <text x="18" y={y + 13} fontSize="16" fontWeight="800">{label}</text>
+        <text x="90" y={y + 13} className="faint">기준 {resourceThresholds[key]}%</text>
+        {badge(214, y - 6, 96, 27, 14, fill, mark)}
+        <rect x="18" y={y + 31} width="292" height="13" rx="4" className="zone-3"/>
+        <rect x="18" y={y + 31} width={292 * reading.raw / 100} height="13" rx="3"
+          className={reading.item === 'WARNING' ? 'res-pe' : reading.basis.startsWith('시험 입력') ? 'res-sel' : 'res-ok'}/>
+        <path d={`M${thresholdX},${y + 27} V${y + 49}`} className="edge b41-threshold"/>
+        <text x="18" y={y + 66} className="mono">{reading.display}% ({reading.basis})</text>
+      </g>;
+    })}
+    <g data-warning-metric="firewall">
+      <text x="18" y="378" fontSize="16" fontWeight="800">방화벽</text>
+      {badge(214, 359, 96, 27, 14, fw.fill, fw.label)}
+      <text x="18" y="403" className="mono">{firewall.active ? 'active' : 'inactive'} ({firewall.basis})</text>
+    </g>
+    <rect x="11" y="416" width="306" height="105" rx="8" className="zone"/>
+    <text x="18" y="438" fontWeight="800">경계 확대 · 반올림 전 비교, 같으면 OK</text>
+    {zoom
+      ? <Boundary zoom={zoom} x={18} width={292} y={487} fontSize={14}/>
+      : <text x="18" y="471" className="muted">
+        {firewall.active ? '세 값 모두 기준 이내' : '방화벽을 끄면 WARNING'}
+        <tspan x="18" dy="21">{firewall.active ? 'MEM·CPU 시험 입력에서 경계 확인' : '회귀 기록 · UFW 비활성'}</tspan>
+      </text>}
+    <path d="M33,530 V548" className="edge"/>
+    <rect x="6" y="549" width="316" height="132" rx="9" className="node"/>
+    <text x="18" y="573" fontSize="16" fontWeight="800">최종 판정 · verdict() 순서</text>
+    <text x="18" y="597" className="muted">Health Check (← STEP 7)</text>
+    {checks.map((check, index) => {
+      const label = index === 0 ? '프로세스' : '포트';
+      return <g key={label}>{badge(18 + 149 * index, 606, 142, 27, 14, check === 'OK' ? 'res-ok' : 'res-no',
+        check === 'OK' ? `✓ ${label} OK` : `✕ ${label} FAIL`)}</g>;
+    })}
+    <text x="18" y="660" className="muted">경고 점검</text>
+    {badge(167, 640, 142, 28, 14, warningCount ? 'res-pe' : 'res-ok', `WARNING ${warningCount}건`)}
+
+    {ladderRows.map(({ key, label, exit }, index) => {
+      const y = 691 + index * 42;
+      return <g key={key} className={ladder === key ? undefined : 'quiet'}>
+        <rect x="6" y={y} width="316" height="36" rx="7" className={ladder === key ? 'res-sel n-sel' : 'zone'}/>
+        <text x="18" y={y + 23}>{label}</text>
+        <text x="310" y={y + 23} textAnchor="end" className="mono">→ exit {exit}</text>
+      </g>;
+    })}
+    <g data-warning-result>
+      <rect x="6" y="819" width="316" height="69" rx="9" className={verdictFill}/>
+      <text x="18" y="846" fontSize="16" className={verdictFill + '-t mono'}>{finalLabel(result)}</text>
+      <text x="18" y="871" className={basis === '해석' ? 't-sel' : 'muted'}>{finalBasis(basis)}</text>
+    </g>
+    <text x="18" y="913" className="muted">경고 내용은 콘솔에만 표시</text>
+    <text x="18" y="936" className="muted">설정 · monitor.sh verdict()</text>
+  </svg>;
 }
 
 export default function Scene09() {
-  const [mode, setMode] = useState<RotationMode>('operation');
-  const [size, setSize] = useState<RotationSize>('boundary');
-  const result = rotationScene(mode, size);
+  const [condition, setCondition] = useState<WarningCondition>('none');
+  const [agent, setAgent] = useState<AgentState>('running');
+  const result = warningResult(condition, agent);
+  const zoom = boundaryZoom(condition);
   return <>
     <div className="b41-stage-controls">
-      <div className="b41-control-set b41-rotation-choice">
-        <span className="b41-control-label">어디서</span>
-        <div className="b41-seg" role="group" aria-label="환경">
-          {(['operation', 'isolated'] as const).map(option => <button key={option} type="button" aria-pressed={mode === option}
-            onClick={() => setMode(option)}>{rotationCopy[option]}</button>)}
+      <div className="b41-control-set b41-warning-choice">
+        <span className="b41-control-label">경고 조건</span>
+        <div className="b41-seg" role="group" aria-label="경고 조건">
+          {(Object.keys(choices) as WarningCondition[]).map(option => <button type="button" key={option}
+            aria-pressed={option === condition} onClick={() => setCondition(option)}>{choices[option]}</button>)}
         </div>
       </div>
-      <div className="b41-control-set">
-        <span className="b41-control-label">크기</span>
-        <div className="b41-seg" role="group" aria-label="파일 크기" aria-describedby={mode === 'operation' ? 'b41-size-reason' : undefined}>
-          {(['under', 'boundary'] as const).map(option => <button key={option} type="button" disabled={mode === 'operation'}
-            aria-pressed={mode === 'isolated' && size === option} onClick={() => setSize(option)}>{rotationCopy[option]}</button>)}
-        </div>
-      </div>
-      {mode === 'operation' && <span className="b41-control-label" id="b41-size-reason">크기는 격리 시험에서만 바꾼다.</span>}
+      <AgentChoice value={agent} onChange={setAgent}/>
+      <p className="b41-control-label">방화벽 상태는 <code>agent-admin</code>의 조회 권한으로 확인(← STEP 3)</p>
     </div>
-    <div className="b41-drawing">
-      <DesktopDiagram result={result}/>
-      <MobileDiagram result={result}/>
+    <div className="b41-drawing" data-verdict={result.ladder}>
+      <DesktopDiagram result={result} zoom={zoom}/>
+      <MobileDiagram result={result} zoom={zoom}/>
       <p className="b41-sr-only" role="status">
-        {number.format(result.bytes)} B · {resultLabel(result)} · {valueBasis(mode === 'isolated')}.
-        {mode === 'operation' ? ' ' + rotationCopy.noop : result.rotated ? ' 활성 1개와 보관본 9개. 이전 .9 삭제.' : ' 순환 전후 그대로.'}
+        {finalLabel(result)} · {finalBasis(result.basis)}. {' '}
+        {metrics.map(({ key, label }) => {
+          const { raw, display, item, basis } = result.resources[key];
+          return `${label} ${display}%, ${raw !== Number(display) ? '실제 ' + raw + '%, ' : ''}${item}, ${basis}`;
+        }).join('. ')}. 방화벽 {result.firewall.active ? 'active' : 'inactive'}, {result.firewall.item}, {result.firewall.basis}.
       </p>
     </div>
   </>;

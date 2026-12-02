@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S4-P3 교육용 설명 문체 정비** — 13장면 화면 원고 v0.1, 문체 비교안 4장면, 이야기 원고 r1.1(STEP 5 정정), 개정안 r2. 직전: S4-P2(`36802a1`) |
+| Updated | 2026-12-02 · **S5 Story First 13장면 구현** — 화면 원고 r2 확정, `src/b41Pilot/` 13장면 구현(Codex)·검수(Claude), 기술 검증 PASS, Owner 최종 검토 대기. 직전: S4-P3(`c78e0b1`) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **S4-P3 화면 문장 비교 검토** — [화면 원고](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · [문체 비교안 s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md). 비교 검토 전 구현 착수 금지. (이전: S4-P2 이야기·시각 통합 검토 — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존) |
+| 단계 | **S5 최종 검토** — 비공개 미리보기 `npm run dev:b41-p1` → `http://127.0.0.1:4180/#/__preview/b41-p1` 13장면. (이전: S4-P3 화면 문장 비교 검토 — [화면 원고](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) · [문체 비교안 s4-p3](../../content/mission-stories/main-m07/visual-design/s4-p3/README.md). 비교 검토 전 구현 착수 금지. (이전: S4-P2 이야기·시각 통합 검토 — 13장면 채택, [시안 s4-p2](../../content/mission-stories/main-m07/visual-design/s4-p2/README.md) 검토 후 장면별 원고 r3·구현. S3 10장면 구현(비공개 미리보기 `b41-p1`)은 보존) |
 | 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL`(S4 기준 원고로 재판정 대기) · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, r2.1 10장면 원고 기준 — 재구성 승인 시 변경분 재검토) · `VISUAL_QA_GATE = 미진행`(S3 화면 품질은 Owner 긍정, 이야기 연결로 보류) · `RELEASE_GATE = 미진행` |
-| Push / 병합 / 공개 | S4 `4514ab0`까지 **원격 push 완료**(2026-12-02 `git fetch` 확인) · S4-P2 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
+| Push / 병합 / 공개 | S4-P3 `c78e0b1`까지 **원격 push 완료**(2026-12-02 `git status` 확인) · S5 커밋은 Owner push 대기 · 표준 문서 PR 브랜치 push 완료·PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
 ### START_GATE 판정 근거 (2026-12-01)
@@ -509,6 +509,18 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 - **Owner 결정 필요:** ① STEP 원고 승인 ② 13장면안/10장면안 ③ 장면 1 영역 3막→4파트 재묶음(승인 시안 변경) ④ 개정안을 표준 개정으로 진행할지와 경로(진행 중 표준 PR에 추가 / 별도).
 - 게이트: `STORY_GATE` 재판정 대기 · `READY_FOR_B41_STORY_RESTRUCTURE_REVIEW`.
 
+## S5 Story First 13장면 구현 (2026-12-02, Owner 최종 검토 대기)
+
+- **착수:** Owner 구현 승인 · GPT 전체 화면 원고·대표 시안 4장 검토 완료 · 기준 `c78e0b1`. Lead Claude, 구현 Codex(Herdr `codex-s3`), 독립 검토 GPT, 최종 승인 Owner. Codex는 commit·push하지 않음.
+- **원고 확정(Claude):** [화면 원고 r2](../../content/mission-stories/main-m07/s4-screen-copy-v0.1.md) — GPT 보완 7건 반영(장면 5 ACL 의미·목적, 장면 6 실행용 셸 전달과 직접 읽기 구분, 장면 8 직접 작성·소유자·그룹·750, 장면 9 FAIL·PENDING 구분과 우선순위, 장면 10 기록 미남음 예외, 장면 11 일반 cron 동작과 이번 실습 관찰 구분, 장면 12 매분 누적량과 순환 한계), 인트로에 과제 목적·공식 필수 요구사항 13항목(출처 한계 표기)·학습 목표. 구현 중 텍스트만 읽기 검사에서 장면 9 다음 단계 문장 1건 정정("화면에서 사라짐" → "화면에만 출력되므로 따로 저장하지 않으면 남지 않음"). 대응표 [s4-official-alignment](../../content/mission-stories/main-m07/s4-official-alignment-v0.1.md) STEP 5·7 행을 S4-P2·P3 정정에 맞춤.
+- **구현 지시서:** [b4-1-s5-implementation-brief.md](b4-1-s5-implementation-brief.md).
+- **구현(Codex):** `src/b41Pilot/` 13장면 — 인트로(목적·요구사항 13·학습 목표·4파트 STEP 목록), `SceneFrame`(4파트 위치 줄 · 제목 · 설명 · 그림 · 보충 · 다음 단계 · 근거), 신규 정적 장면 2·4·6(PC 시안 SVG + 모바일 세로 그림), 장면 1(준비된 것과 열한 칸 점선 · 보기 5개 · 명령 전달 재생 유지), 장면 13(장면 1과 같은 좌표의 완성판 · 네 항목과 장면 링크는 그림 아래), 기존 장면 3·5·7~12는 그림·시뮬레이션 유지하고 STEP 참조·용어·문체만 교체, 장면 8 실행 순서 띠. 새 시뮬레이션 없음.
+- **검수 1차(Claude → Codex):** 장면 2 root 줄 글자 겹침·22번 라벨 넘침, 장면 8 PID 라벨 넘침과 그림 축소(1920에서 라벨 14.5px → 19.2px), 장면 13 그림 크기를 장면 1과 같게(610px), 인트로 단계 요약 중복 제거.
+- **기술 검증(Claude 재실행):** `tsc -b` PASS · 전체 Vitest 744개 중 5개 실패 = 기준 `c78e0b1`(임시 worktree)과 같은 `scripts/glossary_visual_contract.test.mjs` 5건(B4-1 무관) · `B41_PILOT=1` Playwright `b41-pilot.spec.ts` 28 통과·1 생략(공개 빌드 전용) · 공개 빌드 Playwright(`b41-pilot` 공개 경로 + `b32-public-release`) 8 통과 · 기본 `vite build` PASS(기존 500 kB 경고), `dist` 398개 파일에 파일럿 경로·고유 문구·근거 SHA·`b41` 이름 0 · Claude 캡처 13장면+인트로 × 6뷰포트 × Dark/Light 162화면: 가로 넘침 0, SVG 잘림 0, 필수 라벨 최소 19.2px(1920)·14.4(1440)·14.1(1280·1000)·15.3(390)·14.7(360).
+- **이야기 전달력(Claude 사전 점검, 독립 검사 아님):** 인트로~장면 13의 화면 문장만 추출해 그림 없이 읽음 — 각 STEP의 이유·결과가 설명 안에 있음, 제공 Agent(장면 6·7)와 직접 작성하는 `monitor.sh`(장면 6 보충·8)의 역할 구분, 공식 필수 13항목 모두 장면에 대응. 장면 2·4는 이전 결과를 설명 대신 그림의 "이전 단계" 표시가 맡음(S4-P3 기록대로). 독립 검사는 GPT·Owner.
+- **바꾸지 않은 것:** 다른 미션 Story·공통 컴포넌트 동작, 공개 라우트(`App.tsx` DEV·`b41-p1` 조건), 시안 원본, 이야기 원고 r1.1. main 병합·배포 없음.
+- 게이트: `READY_FOR_B41_FINAL_OWNER_REVIEW`.
+
 ## S4-P3 교육용 설명 문체 정비 (2026-12-02, Owner 비교 검토 대기)
 
 - **Owner 검토:** S4-P2 시안 4개 확인, 시각화 구성·13장면 방향 유지. 설명 문체가 어색하고 지나치게 비유적 → 고등학생 정보 교과서 수준의 존댓말 기술 설명체.
@@ -666,6 +678,14 @@ REUSED_BASELINE: s4-p2 배치·s4.css·측정 스크립트 · B4 docs/b4-1-agent
 QA_RUN: 비교안 4개 × PC 4뷰포트 + Light 측정(넘침 0, 라벨 최소 14.0px), 상대 링크 검사, git diff --check
 NOTION: S0 페이지에 "S4-P3 교육용 설명 문체 정비" 절 추가
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 없음
+# S5 Story First 13장면 구현
+WORK_LEVEL: L3 구현 · LEAD_AGENT: Claude Code (Opus 5.5) · IMPL_AGENT: Codex (Herdr codex-s3, GPT-6.2-Sol high) · REVIEW_AGENT: GPT(원고 검토 완료, 구현 독립 검토 대기) · Owner 최종 승인 대기
+SCOPE: touched = src/b41Pilot/**, playwright/b41-pilot.spec.ts, content/mission-stories/main-m07/{s4-screen-copy-v0.1.md(r2), s4-official-alignment-v0.1.md(STEP 5·7 행)}, docs/mission-guides/{b4-1-s5-implementation-brief.md(신규), story-first-amendment-proposal-v0.1.md(r3 §7), b4-1-status.md}
+       protected = src/App.tsx 공개 조건 · 다른 미션 Story · 공통 missionUI 동작 · 시안 s2-p3·s4-p2·s4-p3 · 이야기 원고 r1.1 · 공통 가이드 본문 · main · 배포
+REUSED_BASELINE: s4-p3 시안 SVG · S3 시뮬레이션·테스트 · 기준 c78e0b1 전체 Vitest(임시 worktree, 5 실패)
+QA_RUN: tsc · 전체 Vitest · Playwright 파일럿 28/1 skip · 공개 빌드 8 · vite build·dist 흔적 0 · Claude 캡처 162화면 · 화면 문장 추출 읽기
+NOTION: S0 페이지에 "S5 13장면 구현" 절 추가
+USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 검수 1회 왕복(장면 2·8·13·인트로) · Playwright 1회 포트 충돌(직접 띄운 미리보기 서버)
 ```
 
 ## 작업 중 확인한 사실 충돌

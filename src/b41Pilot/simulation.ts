@@ -29,7 +29,7 @@ export function advancePlayback(state: PlaybackState, action: PlaybackAction, la
   }
 }
 
-export const commandZones = ['A', 'B', 'C'] as const;
+export const commandZones = ['A', 'B', 'C', 'D'] as const;
 type CommandZone = typeof commandZones[number];
 export type CommandView = 'all' | CommandZone;
 
@@ -205,13 +205,13 @@ export function rotationScene(mode: RotationMode, size: RotationSize) {
 }
 
 const recapHighlights = {
-  '1': ['n-mac', 'n-ssh', 'n-acc', 'e-con'],
-  '2': ['n-env', 'n-agent', 'n-acc', 'n-ssh', 'e-set'],
-  '3': ['n-mon', 'n-agent', 'n-log', 'e-obs', 'e-rec'],
-  '4': ['n-cron', 'n-rot', 'n-log', 'n-mon', 'e-run', 'e-rec', 'e-man'],
+  '1': [1, 2, 3, 4],
+  '2': [5, 6],
+  '3': [7, 8, 9],
+  '4': [10, 11],
 } as const;
 export type RecapChoice = 'all' | keyof typeof recapHighlights;
 
-export function recapSelection(choice: RecapChoice): readonly string[] | null {
+export function recapSelection(choice: RecapChoice): readonly number[] | null {
   return choice === 'all' ? null : recapHighlights[choice];
 }

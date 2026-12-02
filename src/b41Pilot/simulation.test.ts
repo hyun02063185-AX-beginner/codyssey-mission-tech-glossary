@@ -95,7 +95,7 @@ describe('B4-1 pilot simulation', () => {
   });
 });
 
-describe('scene 9 — measured operation and isolated rotation', () => {
+describe('scene 12 — measured operation and isolated rotation', () => {
   it('keeps the observed operation independent of the isolation input', () => {
     const measured = { bytes: 173_897, rotated: false, comparison: null };
     expect(rotationScene('operation', 'under')).toEqual(measured);
@@ -115,24 +115,25 @@ describe('scene 9 — measured operation and isolated rotation', () => {
   });
 });
 
-describe('scene 10 — recap selection', () => {
+describe('scene 13 — recap selection', () => {
   it.each([
     ['all', null],
-    ['1', ['n-mac', 'n-ssh', 'n-acc', 'e-con']],
-    ['2', ['n-env', 'n-agent', 'n-acc', 'n-ssh', 'e-set']],
-    ['3', ['n-mon', 'n-agent', 'n-log', 'e-obs', 'e-rec']],
-    ['4', ['n-cron', 'n-rot', 'n-log', 'n-mon', 'e-run', 'e-rec', 'e-man']],
-  ] as const)('highlights the approved nodes and relationships for %s', (choice, expected) => {
+    ['1', [1, 2, 3, 4]],
+    ['2', [5, 6]],
+    ['3', [7, 8, 9]],
+    ['4', [10, 11]],
+  ] as const)('highlights the approved STEP cells for %s', (choice, expected) => {
     expect(recapSelection(choice)).toEqual(expected);
   });
 });
 
 describe('scene 1 — structure and command delivery', () => {
   it.each([
-    ['all', ['A', 'B', 'C']],
+    ['all', ['A', 'B', 'C', 'D']],
     ['A', ['A']],
     ['B', ['B']],
     ['C', ['C']],
+    ['D', ['D']],
   ] as const)('highlights the %s view', (view, zones) => {
     expect(commandView(view)).toEqual(zones);
   });
@@ -148,7 +149,7 @@ describe('scene 1 — structure and command delivery', () => {
   });
 });
 
-describe('scene 2 — connection gates', () => {
+describe('scene 3 — connection gates', () => {
   const cases: [Port, AgentState, boolean, string | null, string, boolean, string, number, string][] = [
     [20022, 'running', true, 'sshd', 'connected', true, 'banner-only', 4, '실측 S1·S2'],
     [15034, 'running', true, 'Agent', 'connected', false, 'not-ssh', 3, '회귀 기록'],
@@ -163,7 +164,7 @@ describe('scene 2 — connection gates', () => {
   });
 });
 
-describe('scene 4 — startup progress', () => {
+describe('scene 7 — startup progress', () => {
   it.each([
     ['directory', 0], ['directory', 1], ['directory', 2],
     ['directory', 3], ['directory', 4], ['file', 0],
@@ -175,7 +176,7 @@ describe('scene 4 — startup progress', () => {
   });
 });
 
-describe('scene 5 — measured aggregation', () => {
+describe('scene 8 — measured aggregation', () => {
   it.each([
     ['running', 0, 'v3', 0], ['stopped', 2, 'v1', 1],
   ] as const)('%s aggregates all checks and selects %s failures', (agent, fail, ladder, exit) => {
@@ -183,7 +184,7 @@ describe('scene 5 — measured aggregation', () => {
   });
 });
 
-describe('scene 6 — warning inputs and agent verdict', () => {
+describe('scene 9 — warning inputs and agent verdict', () => {
   const cases: [WarningCondition, AgentState, string, number, string, string, string][] = [
     ['none', 'running', 'OK', 0, '실측 S6-A', '4.2', '4.0'],
     ['mem-equal', 'running', 'OK', 0, '해석', '4.2', '10.0'],
@@ -223,7 +224,7 @@ describe('scene 6 — warning inputs and agent verdict', () => {
   });
 });
 
-describe('scene 7 — one execution and three outputs', () => {
+describe('scene 10 — one execution and three outputs', () => {
   it.each([
     ['running', '실측 S6-A', '[2026-11-18 16:20:45]', 'PID:180047', 'CPU:4.2% MEM:4.0% DISK_USED:0.2%', 0, 'HEALTHY'],
     ['stopped', '실측 S6-B', '[2026-11-18 16:25:33]', 'PID:N/A', 'CPU:0.0% MEM:3.3% DISK_USED:0.2%', 1, 'UNHEALTHY'],
@@ -236,7 +237,7 @@ describe('scene 7 — one execution and three outputs', () => {
   });
 });
 
-describe('scene 8 — a complete record is independent of exit status', () => {
+describe('scene 11 — a complete record is independent of exit status', () => {
   const cases: [CronCase, AgentState, boolean, boolean, number, string | null, number | null, string, string][] = [
     ['normal', 'running', true, true, 1, 'number', 0, '해석', '회귀 기록'],
     ['agent-down', 'stopped', true, true, 1, 'N/A', 1, '설정', '실측 S9 모양'],
@@ -257,7 +258,7 @@ describe('scene 8 — a complete record is independent of exit status', () => {
   });
 });
 
-describe('scene 8 — measured minutes precede the simulation', () => {
+describe('scene 11 — measured minutes precede the simulation', () => {
   it.each([
     [0, [], false],
     [1, ['18:26'], false],
