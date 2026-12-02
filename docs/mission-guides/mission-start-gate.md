@@ -1,6 +1,6 @@
 # 미션 시작 게이트 (START GATE) — Git 실행 계약
 
-> **상위 기준:** [코디세이 미션 운영 표준 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.2 · 2026-12-02** (Notion 정본과 같은 버전). v1.0의 START GATE·생애주기·역할과 v1.1의 토큰·컨텍스트 효율 조항(§4)은 그대로이며, v1.2는 **Visual First 필수 기준과 시각 게이트**(§3·§5-A)와 **환경 독립 Herdr 실행**(§7-A)을 더한다.
+> **상위 기준:** [코디세이 미션 운영 표준 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.3 · 2026-12-02** (Notion 정본과 같은 버전). v1.0의 START GATE·생애주기·역할과 v1.1의 토큰·컨텍스트 효율 조항(§4)은 그대로이며, v1.2는 **Visual First 필수 기준과 시각 게이트**(§3·§5-A)와 **환경 독립 Herdr 실행**(§7-A)을, v1.3은 **Story First와 교육용 설명 기준**(§3 `STORY_GATE` 강화·§5-B)과 **공개 후 유지보수**(§3)를 더한다. 새 승인 단계는 없다.
 > **템플릿:** [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) · **적용 지시:** [Herdr 작업지시 — GitHub 미션 시작 게이트 적용](https://app.notion.com/p/42962d4e038081ac9b4de4daffb6b028)
 > **상태:** Owner가 승인한 운영 방향을 바탕으로 한 표준이며 **코디세이 운영기관의 공식 규정이 아니다.** 이 문서는 에이전트가 Git에서 읽는 **실행 계약**이고, 정책 전문은 Notion에 있다. 둘이 다르면 아래 §8의 불일치 규칙을 따른다.
 
@@ -12,8 +12,8 @@
 | --- | --- | --- |
 | [학습 운영 정책 및 교육 철학 v1.1](learning-operation-policy.md) | 교육 철학·대면 강의·콘텐츠 역할 | START GATE 통과 후 S0부터 적용. v1.2: §3에 미션 스토리 그림 범위(Visual First) 한 줄 |
 | [제작·검토·웹 통합 절차](workflow.md) | 스토리 제작 5단계 | §3 S0~S3에 대응. v1.2: 2~4단계에 시각 게이트 연결 |
-| [미션 공통 UI 기준 v1.2](mission-ui-standard.md) | UI 단일 Source of Truth | 변경 없음 (v1.3 개정은 별도 작업) |
-| [미션 스토리 공통 제작 가이드](mission-story-production-guide.md) | 장면 제작 판단·화면 검수·시각 게이트 점검표 | v1.2의 Visual First 실행 기준 (§5-A) |
+| [미션 공통 UI 기준 v1.3](mission-ui-standard.md) | UI 단일 Source of Truth | v1.3: 신규 Story 강의 화면 절(`main` 병합 시 효력). 표준 v1.3에서 장면 구조의 보충·다음 단계 자리와 세로 스크롤 기준 보완 |
+| [미션 스토리 공통 제작 가이드](mission-story-production-guide.md) v1.1 | 장면 제작 판단·설명 기준·화면 검수·게이트 점검표 | v1.2 Visual First(§5-A)·v1.3 Story First(§5-B)의 실행 기준 |
 | [에이전트 거버넌스 계약](../knowledge-encyclopedia/06-agent-governance-model.md) | 상설 4역할·Owner Gate·Git/Notion 경계 | 변경 없음. §4의 commit/push 경계는 이 계약을 그대로 따른다 |
 | Canonical·Atlas·용어 ID | 용어 데이터 | 이 표준 적용으로 바꾸지 않는다 |
 
@@ -54,15 +54,17 @@
 | **M0** 시작·사전 확인 | Notion 시작 카드, START/AGENTS 연결, 공식 요구·제약, `START_GATE` | Owner 목적·범위 확인 | 이 문서 §2 |
 | **M1** 미션 개발·실습 | 프로그램·설정, 실제 테스트·증빙, 질문·학습 체크포인트 | 필수 요구 충족과 미검증 구분 | 미션 저장소에서 진행 |
 | **M2** 기능 마감·학습 | 요구사항 수행 내역, 소스, 회귀·스크린샷, 동료평가 준비 (`FEATURE_GATE`) | **기능 완료 ≠ 학습 완료 ≠ 제출·평가 완료** | 미션 저장소에서 진행 |
-| **S0** 스토리 착수 | 실제 완료된 미션 결과, 체크포인트, 중심 질문, Story·Map·Glossary·Guide 역할 (`STORY_GATE`) | 원고 설계 범위 Owner 승인 | [workflow](workflow.md) "미션 수행 선행" + 1단계 |
-| **S1** 콘텐츠 편집·설계 | 장면·학습 경로·관계·시각 설계, 편집 판단표, **시각 설계 시안** (`VISUAL_DESIGN_GATE` → `CONTENT_GATE`) | GPT 독립 검토, Owner 주요 방향 승인, **`VISUAL_DESIGN_GATE = PASS`**, **게시 대상 원고 커밋 SHA Owner 승인** | workflow 2~3단계 |
+| **S0** 스토리 착수 | 실제 완료된 미션 결과, 체크포인트, 중심 질문, Story·Map·Glossary·Guide 역할, **이야기 원고(미션 수행 STEP)·공식 목표 대응표·수행 환경 구분**(v1.3) (`STORY_GATE`) | **연속성 독립 검토**(v1.3), 장면 목록·원고 설계 범위 Owner 승인 | [workflow](workflow.md) "미션 수행 선행" + 1단계 |
+| **S1** 콘텐츠 편집·설계 | 장면·학습 경로·관계·시각 설계, 편집 판단표, **시각 설계 시안**, **화면 원고**(이야기 원고와 분리, v1.3) (`VISUAL_DESIGN_GATE` → `CONTENT_GATE`) | GPT 독립 검토, Owner 주요 방향 승인, **`VISUAL_DESIGN_GATE = PASS`**, **게시 대상 원고 커밋 SHA Owner 승인** | workflow 2~3단계 |
 | **S2** Herdr 구현·QA | 승인된 원고·시안 기준 웹 구현, 교육·브라우저 검토, 기존 기능 회귀, RESUME·커밋 (`VISUAL_QA_GATE` → `RELEASE_GATE` 준비) | 검증 근거·미검증 기록, **`VISUAL_QA_GATE = PASS`**(구현 담당 이외 판정), Owner 공개 판정 | workflow 4단계 |
-| **S3** 병합·공개·회고 | 승인 커밋, PR, Pages 실제 경로 확인, Notion 상태·원칙 후보 반영 | 다음 미션에 재사용할 규칙만 정책 승격 | workflow 5단계 |
+| **S3** 병합·공개·회고 | 승인 커밋, PR, Pages 실제 경로 확인, Notion 상태·원칙 후보 반영 | 다음 미션에 재사용할 규칙만 정책 승격. 공개 후 학습자 피드백은 유지보수(v1.3) | workflow 5단계 |
 
 - **미션을 실제로 수행하지 않았으면 `STORY_GATE`를 PASS로 표시하지 않는다.** 미션 수행 전에 미션스토리 완료를 선언하지 않는다. AI가 사용자의 경험이나 이해를 만들어내지 않는다.
 - 승인은 **단계 전환·핵심 내용 변경·공개**에 집중한다. 매 커밋마다 Owner 승인이나 새 QA 보고서를 강제하지 않는다. 영향 없는 기존 PASS 결과는 재사용하고 변경 범위만 다시 검증한다(거버넌스 계약 §5와 같다).
 - 게이트 값은 `PASS / PARTIAL / BLOCKED / 미진행`만 쓴다.
 - **시각 게이트 (v1.2):** `VISUAL_DESIGN_GATE`는 텍스트 설계서만으로 PASS가 아니다(실제 시안 필요). `VISUAL_QA_GATE`는 빌드 성공·기능 테스트 통과로 PASS가 아니다(실제 렌더링 캡처와 구현 담당 이외의 판정 필요). 점검 항목은 [공통 제작 가이드 §8](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12).
+- **이야기 게이트 (v1.3):** `STORY_GATE`는 이야기 원고·연속성 독립 검토·공식 목표 대응표·수행 환경 구분이 없으면 최대 `PARTIAL`이다. 장면 목록은 `STORY_GATE = PASS` 뒤에 확정하고, 시각 시안은 확정된 장면 목록에서 출발한다. `VISUAL_QA_GATE`에는 **강사 설명 없이 이해되는지(Q8)** 를 더한다. 점검 항목은 [가이드 §8-0·§8-2](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12).
+- **최종 승인과 유지보수 (v1.3):** Owner가 미션 콘텐츠를 최종 승인하면 그 커밋을 기준으로 승인된 콘텐츠·구현을 다시 설계하지 않는다. `RELEASE_GATE`는 배포 검증까지 따로 판정한다. 정식 공개 이후 학습자·강의에서 나온 피드백은 **유지보수 작업**(L1·L2)으로 미션 상태 문서에 기록하고 영향 장면만 고친다. 장면 목록·순서를 바꾸는 피드백만 `STORY_GATE`부터 다시 거친다.
 
 ## 4. 역할과 commit/push 권한
 
@@ -104,6 +106,30 @@ B3-2(v0.7까지 반복 수정)와 B4-1(파일럿 2회 방향 불일치)에서 �
 - 게이트: §3의 `VISUAL_DESIGN_GATE`(S1)·`VISUAL_QA_GATE`(S2).
 - 적용: 신규 Story 전부, 진행 중인 B4-1은 S2-P3부터. 완료·공개된 B2-1·B3-1·B3-2 등에는 소급하지 않는다(개정할 때 적용).
 
+## 5-B. Story First와 교육용 설명 기준 (v1.3)
+
+B4-1 제작(네 차례 완성도 개선 → Owner 최종 승인 `addfc85`, 2026-12-02)에서 확인한 교훈을 **다른 미션에도 쓰는 일반 규칙**으로 정리했다. B4-1의 구체 사례와 회고는 프로젝트 기록([Story First 개정안 r5](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/addfc85cd4141ab33301772405202f064af04b0c/docs/mission-guides/story-first-amendment-proposal-v0.1.md))에 두고 여기에 복제하지 않는다. 정책 문장의 정본은 Notion 표준 §1-B, 실행 기준은 공통 제작 가이드다.
+
+| # | 원칙 | 실행 기준 | 게이트 |
+| --- | --- | --- | --- |
+| 1 | **Story First 이후 Visual First** — 장면 목록·순서·연결을 먼저 정하고, 그 안에서 장면별 시각 설계 | 가이드 §0-1·§0-5 | `STORY_GATE` → `VISUAL_DESIGN_GATE` |
+| 2 | 공식 미션 목표와 **실제 수행 기록**에 기반한 이야기(STEP 원고·대응표, 원문 미확보는 `확인 필요`) | §0-5 · §8-0 S2·S4 | `STORY_GATE` |
+| 3 | 장면 간 이야기 연속성의 **독립 검토**(작성자 외 1명, 연결 문장 존재로 판정하지 않음) | §8-0 S3 | `STORY_GATE` |
+| 4 | 시각화·시뮬레이션은 **이야기 전달의 수단** — 시뮬레이션 후보가 장면 선정 기준이 아님 | §0-5 · §1-1 · §4-1 | `STORY_GATE`·`VISUAL_DESIGN_GATE` |
+| 5 | **고등학생 정보 교과서 수준**의 자연스러운 존댓말 기술 설명 | §1-9 | `CONTENT_GATE` |
+| 6 | 기술 용어를 **비유로 대체하지 않고** 의미와 필요성을 설명 | §1-9 | `CONTENT_GATE` |
+| 7 | **이야기 원고와 화면 원고 분리 관리**, 구현은 화면 원고를 그대로 옮김 | §0-5 | `STORY_GATE`·`CONTENT_GATE` |
+| 8 | 설명 축약·시각화 축소보다 **세로 스크롤 허용**, 큰 화면 라벨도 측정 | §0-1 · §5 #14 · UI 기준 v1.3 §7 | `VISUAL_QA_GATE` |
+| 9 | **실제 서비스의 목적 · 미션의 실습 목적 · 확인된 동작 범위** 구분 | §1-10 | `CONTENT_GATE` |
+| 10 | **직접 개발 · 환경 설정 · 제공 프로그램 · 기존 도구 활용** 구분 | §1-11 | `STORY_GATE` S5·`CONTENT_GATE` |
+| 11 | 프로그램의 **동작 주체와 관찰 대상** 구분 | §1-11 | `CONTENT_GATE` |
+| 12 | **강사의 추가 설명 없이** 이해되는지 최종 검수 | §1-2 · §5 #15 · §8-2 Q8 | `VISUAL_QA_GATE` |
+| 13 | **실측 · 시험 입력 · 계산값 · 개념도 · 미확인** 구분 | §1-6 · §1-7 · §8-0 S6 | `STORY_GATE`·`CONTENT_GATE` |
+| 14 | 정식 배포 이후 학습자 피드백은 **유지보수**로 관리 | §7 · 이 문서 §3 | (게이트 재개방 없음) |
+
+- **기존 원칙과의 관계:** §5-1(한 화면 = 한 질문 = 한 시각화)과 §5-A Visual First는 그대로다. 장면 목록을 STEP에서 정한 뒤 각 장면 안에서 적용한다. 장면 번호 고정(가이드 v1.0 §1-1)은 STEP 키 고정으로 바뀐다.
+- **적용:** 신규 미션 Story 전부. 완료·공개된 Story(B2-1·B3-1·B3-2 등)에는 소급하지 않고, 크게 고칠 때 함께 적용한다. B4-1이 시범 적용 사례다.
+
 ## 6. 불확실성 STOP
 
 다음이면 추측해서 채우지 않고 `PARTIAL` 또는 `BLOCKED`로 표시한 뒤 Owner가 볼 결정점만 보고한다.
@@ -129,7 +155,7 @@ B3-2(v0.7까지 반복 수정)와 B4-1(파일럿 2회 방향 불일치)에서 �
 # RESUME — [미션 / 작업]
 - Updated: YYYY-MM-DD
 - Repo / Branch / Base SHA / HEAD:
-- Notion mission card / standard version: v1.2 (2026-12-02)
+- Notion mission card / standard version: v1.3 (2026-12-02)
 - Phase / Gate: (M0~S3) · START/FEATURE/STORY/VISUAL_DESIGN/CONTENT/VISUAL_QA/RELEASE = PASS/PARTIAL/BLOCKED/미진행
 - (v1.2) Environment: OS · shell(실제 실행 파일) · Herdr 종류·버전 · agent CLI 버전 · model·reasoning effort·sandbox·approval · daemon 모드 · pane PATH 조정 여부 — 마지막 확인 날짜
 - Changed / unchanged / protected files:
@@ -216,3 +242,4 @@ herdr agent start <name> --kind codex --pane <pane_id> -- -m <model> -c model_re
 | 2026-12-01 | v1.0 | base `c335c22` (B3-2 v0.7 PR #54 병합) · 브랜치 `docs/mission-start-standard-v1` | 이 문서·[미션 저장소 스타터](mission-repo-starter.md) 추가, `AGENTS.md`·[workflow](workflow.md)·[학습 운영 정책](learning-operation-policy.md)·README에 진입 링크 연결. PR #55로 main 병합(`8d71ca5`) |
 | 2026-12-01 | v1.1 | base `8d71ca5` · 브랜치 `content/b41-story-s1-design` | 진입 문서 표기 v1.1, §4 작업 등급 한 줄, §7 RESUME v1.1 항목. B4-1 S1 설계 작업과 함께 반영(Notion §5-A "별도 표준 PR 반복 금지") |
 | 2026-12-01 ~ 02 | v1.2 | 개정안 `333cec2`(base `8cad587`) → 확정 커밋(이 행을 담은 커밋, base `333cec2`) · 브랜치 `docs/b41-pilot-design-guide` | §3 `VISUAL_DESIGN_GATE`·`VISUAL_QA_GATE`, §5-A Visual First, §7 RESUME 게이트·Environment 줄, §7-A 환경 독립 Herdr 실행. [공통 제작 가이드](mission-story-production-guide.md) v0.2 §0·§2-6·§5·§8, workflow·학습 운영 정책·AGENTS·README·저장소 스타터 표기. 확정(2026-12-02): GPT 독립 검토 PASS WITH MINOR REVISION 반영 — 가이드 v1.0(§0-2 예외·§5 대형 PC 뷰포트·§5-1·§8 D3), Notion 정본 v1.2 개정. main 병합은 Owner 최종 검토 후 |
+| 2026-12-02 | v1.3 | base `0c00007`(표준 v1.2·UI v1.3 분리 커밋) · 브랜치 `docs/mission-standard-v1.2-ui-v1.3` · 근거 B4-1 Owner 최종 승인 `addfc85`·개정안 r5 | §3 S0·S1·S3 행과 이야기 게이트·최종 승인과 유지보수, §5-B Story First와 교육용 설명 기준(원칙 14개), §7 RESUME 표준 버전. [공통 제작 가이드](mission-story-production-guide.md) v1.1(§0-5·§1-9~§1-11·§5 #14·#15·§8-0·Q8), [UI 기준](mission-ui-standard.md) v1.3 보완(§5 보충·다음 단계, §7 세로 스크롤), workflow·AGENTS·README·학습 운영 정책·저장소 스타터 표기. Notion 정본 v1.3 개정. main 병합은 Owner 최종 검토 후 |
