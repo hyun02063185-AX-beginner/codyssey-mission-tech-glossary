@@ -108,7 +108,7 @@
 
 **미션 학습 콘텐츠**
 
-- [미션 시작 게이트](docs/mission-guides/mission-start-gate.md) — 새 미션은 여기서 시작 ([Notion 미션 운영 표준 v1.0](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)) · [새 미션 저장소 스타터](docs/mission-guides/mission-repo-starter.md)
+- [미션 시작 게이트](docs/mission-guides/mission-start-gate.md) — 새 미션은 여기서 시작 ([Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.2) · [미션 스토리 공통 제작 가이드](docs/mission-guides/mission-story-production-guide.md) (Visual First) · [새 미션 저장소 스타터](docs/mission-guides/mission-repo-starter.md)
 - [학습 운영 정책 및 교육 철학](docs/mission-guides/learning-operation-policy.md)
 - [제작·검토·웹 통합 절차](docs/mission-guides/workflow.md)
 - [미션 공통 UI 기준](docs/mission-guides/mission-ui-standard.md)

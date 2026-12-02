@@ -1,6 +1,6 @@
 # 미션 시작 게이트 (START GATE) — Git 실행 계약
 
-> **상위 기준:** [코디세이 미션 운영 표준 v1.0 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.0 · 2026-12-01**
+> **상위 기준:** [코디세이 미션 운영 표준 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.2 · 2026-12-02** (Notion 정본과 같은 버전). v1.0의 START GATE·생애주기·역할과 v1.1의 토큰·컨텍스트 효율 조항(§4)은 그대로이며, v1.2는 **Visual First 필수 기준과 시각 게이트**(§3·§5-A)와 **환경 독립 Herdr 실행**(§7-A)을 더한다.
 > **템플릿:** [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) · **적용 지시:** [Herdr 작업지시 — GitHub 미션 시작 게이트 적용](https://app.notion.com/p/42962d4e038081ac9b4de4daffb6b028)
 > **상태:** Owner가 승인한 운영 방향을 바탕으로 한 표준이며 **코디세이 운영기관의 공식 규정이 아니다.** 이 문서는 에이전트가 Git에서 읽는 **실행 계약**이고, 정책 전문은 Notion에 있다. 둘이 다르면 아래 §8의 불일치 규칙을 따른다.
 
@@ -10,9 +10,10 @@
 
 | 기존 기준 | 역할 | 이 문서와의 관계 |
 | --- | --- | --- |
-| [학습 운영 정책 및 교육 철학 v1.1](learning-operation-policy.md) | 교육 철학·대면 강의·콘텐츠 역할 | 변경 없음. START GATE 통과 후 S0부터 적용 |
-| [제작·검토·웹 통합 절차](workflow.md) | 스토리 제작 5단계 | 변경 없음. §3 S0~S3에 대응 |
-| [미션 공통 UI 기준 v1.2](mission-ui-standard.md) | UI 단일 Source of Truth | 변경 없음 |
+| [학습 운영 정책 및 교육 철학 v1.1](learning-operation-policy.md) | 교육 철학·대면 강의·콘텐츠 역할 | START GATE 통과 후 S0부터 적용. v1.2: §3에 미션 스토리 그림 범위(Visual First) 한 줄 |
+| [제작·검토·웹 통합 절차](workflow.md) | 스토리 제작 5단계 | §3 S0~S3에 대응. v1.2: 2~4단계에 시각 게이트 연결 |
+| [미션 공통 UI 기준 v1.2](mission-ui-standard.md) | UI 단일 Source of Truth | 변경 없음 (v1.3 개정은 별도 작업) |
+| [미션 스토리 공통 제작 가이드](mission-story-production-guide.md) | 장면 제작 판단·화면 검수·시각 게이트 점검표 | v1.2의 Visual First 실행 기준 (§5-A) |
 | [에이전트 거버넌스 계약](../knowledge-encyclopedia/06-agent-governance-model.md) | 상설 4역할·Owner Gate·Git/Notion 경계 | 변경 없음. §4의 commit/push 경계는 이 계약을 그대로 따른다 |
 | Canonical·Atlas·용어 ID | 용어 데이터 | 이 표준 적용으로 바꾸지 않는다 |
 
@@ -54,13 +55,14 @@
 | **M1** 미션 개발·실습 | 프로그램·설정, 실제 테스트·증빙, 질문·학습 체크포인트 | 필수 요구 충족과 미검증 구분 | 미션 저장소에서 진행 |
 | **M2** 기능 마감·학습 | 요구사항 수행 내역, 소스, 회귀·스크린샷, 동료평가 준비 (`FEATURE_GATE`) | **기능 완료 ≠ 학습 완료 ≠ 제출·평가 완료** | 미션 저장소에서 진행 |
 | **S0** 스토리 착수 | 실제 완료된 미션 결과, 체크포인트, 중심 질문, Story·Map·Glossary·Guide 역할 (`STORY_GATE`) | 원고 설계 범위 Owner 승인 | [workflow](workflow.md) "미션 수행 선행" + 1단계 |
-| **S1** 콘텐츠 편집·설계 | 장면·학습 경로·관계·시각 설계, 편집 판단표 (`CONTENT_GATE`) | GPT 독립 검토, Owner 주요 방향 승인, **게시 대상 원고 커밋 SHA Owner 승인** | workflow 2~3단계 |
-| **S2** Herdr 구현·QA | 승인된 원고 커밋 기준 웹 구현, 교육·브라우저 검토, 기존 기능 회귀, RESUME·커밋 (`RELEASE_GATE` 준비) | 검증 근거·미검증 기록, Owner 공개 판정 | workflow 4단계 |
+| **S1** 콘텐츠 편집·설계 | 장면·학습 경로·관계·시각 설계, 편집 판단표, **시각 설계 시안** (`VISUAL_DESIGN_GATE` → `CONTENT_GATE`) | GPT 독립 검토, Owner 주요 방향 승인, **`VISUAL_DESIGN_GATE = PASS`**, **게시 대상 원고 커밋 SHA Owner 승인** | workflow 2~3단계 |
+| **S2** Herdr 구현·QA | 승인된 원고·시안 기준 웹 구현, 교육·브라우저 검토, 기존 기능 회귀, RESUME·커밋 (`VISUAL_QA_GATE` → `RELEASE_GATE` 준비) | 검증 근거·미검증 기록, **`VISUAL_QA_GATE = PASS`**(구현 담당 이외 판정), Owner 공개 판정 | workflow 4단계 |
 | **S3** 병합·공개·회고 | 승인 커밋, PR, Pages 실제 경로 확인, Notion 상태·원칙 후보 반영 | 다음 미션에 재사용할 규칙만 정책 승격 | workflow 5단계 |
 
 - **미션을 실제로 수행하지 않았으면 `STORY_GATE`를 PASS로 표시하지 않는다.** 미션 수행 전에 미션스토리 완료를 선언하지 않는다. AI가 사용자의 경험이나 이해를 만들어내지 않는다.
 - 승인은 **단계 전환·핵심 내용 변경·공개**에 집중한다. 매 커밋마다 Owner 승인이나 새 QA 보고서를 강제하지 않는다. 영향 없는 기존 PASS 결과는 재사용하고 변경 범위만 다시 검증한다(거버넌스 계약 §5와 같다).
 - 게이트 값은 `PASS / PARTIAL / BLOCKED / 미진행`만 쓴다.
+- **시각 게이트 (v1.2):** `VISUAL_DESIGN_GATE`는 텍스트 설계서만으로 PASS가 아니다(실제 시안 필요). `VISUAL_QA_GATE`는 빌드 성공·기능 테스트 통과로 PASS가 아니다(실제 렌더링 캡처와 구현 담당 이외의 판정 필요). 점검 항목은 [공통 제작 가이드 §8](mission-story-production-guide.md#8-시각-설계검수-게이트-표준-v12).
 
 ## 4. 역할과 commit/push 권한
 
@@ -74,7 +76,8 @@
 - 작업별로 역할을 바꿀 수 있지만 **한 에이전트가 작성·검토·최종 승인을 모두 자가 선언하지 않는다.**
 - 원고 승인 커밋과 코드 구현 커밋을 분리한다.
 - 현행 [`AGENTS.md`](../../AGENTS.md)의 **Claude 로컬 커밋 → Owner push** 규칙을 우회하지 않는다. 완료 보고에는 정확한 `git push origin <branch>` 명령을 포함한다.
-- Herdr는 에이전트를 연결하는 **실행 인터페이스**이며 정책·완료의 정본이 아니다. pane ID·포트는 환경마다 다시 만든다.
+- Herdr는 에이전트를 연결하는 **실행 인터페이스**이며 정책·완료의 정본이 아니다. pane ID·포트는 환경마다 다시 만든다. 실행 절차는 §7-A.
+- **작업 등급 (v1.1):** START GATE에서 L1 단순(1개 에이전트, 기본 검사) / L2 일반(주 담당 + 영향 범위 독립 검토 1회) / L3 복잡·고위험(역할이 겹치지 않게 배치, 주 담당이 범위를 좁힌 뒤 넘김)을 정한다. 검토는 1차 → 수정 → 지적 영역 1회 재확인이 기본이며, 품질·안전·Owner Gate는 줄이지 않는다. 상세는 Notion 표준 §5-A.
 
 ## 5. B3-2에서 승격한 일반 제작 원칙
 
@@ -90,6 +93,16 @@
 8. **RESUME 기반 환경 독립 인수인계** (§7).
 
 **강제하지 않는 것:** B3-2의 화면 수, Side Quest 편수(2편), 관점·기술 축 목록, 시각화 개수는 그 미션의 결정이다. 다른 미션은 같은 원칙으로 자기 숫자를 정한다.
+
+## 5-A. Visual First — 최상위 교육 제작 원칙 (v1.2)
+
+> **그림을 보조하는 설명을 만들며, 설명을 보조하기 위한 그림에 머무르지 않는다.**
+
+B3-2(v0.7까지 반복 수정)와 B4-1(파일럿 2회 방향 불일치)에서 반복된 문제를 공통 표준으로 해결한다. 미션 스토리는 시각화 중심 교육 콘텐츠이며, 시각 설명 구조를 먼저 설계하고 설명문이 그것을 보완한다. 위 §5-1(한 화면 = 한 질문 = 한 시각화)은 이 원칙의 일부가 된다.
+
+- 장면 단위 기준(설계·화면 순서, 시각화 인정 기준과 텍스트·표 예외, 형식 선택, 코드 분리, 조작 UI 구분)은 [공통 제작 가이드 §0](mission-story-production-guide.md#0-visual-first--최상위-제작-원칙-표준-v12), 강의 화면·대형 PC(1920×1080·1440×900)를 포함한 화면 검수는 [가이드 §5](mission-story-production-guide.md#5-pc모바일-검수-기준) — 정책 문장을 여기와 가이드에 중복하지 않는다.
+- 게이트: §3의 `VISUAL_DESIGN_GATE`(S1)·`VISUAL_QA_GATE`(S2).
+- 적용: 신규 Story 전부, 진행 중인 B4-1은 S2-P3부터. 완료·공개된 B2-1·B3-1·B3-2 등에는 소급하지 않는다(개정할 때 적용).
 
 ## 6. 불확실성 STOP
 
@@ -116,8 +129,9 @@
 # RESUME — [미션 / 작업]
 - Updated: YYYY-MM-DD
 - Repo / Branch / Base SHA / HEAD:
-- Notion mission card / standard version: v1.0 (2026-12-01)
-- Phase / Gate: (M0~S3) · START/FEATURE/STORY/CONTENT/RELEASE = PASS/PARTIAL/BLOCKED/미진행
+- Notion mission card / standard version: v1.2 (2026-12-02)
+- Phase / Gate: (M0~S3) · START/FEATURE/STORY/VISUAL_DESIGN/CONTENT/VISUAL_QA/RELEASE = PASS/PARTIAL/BLOCKED/미진행
+- (v1.2) Environment: OS · shell(실제 실행 파일) · Herdr 종류·버전 · agent CLI 버전 · model·reasoning effort·sandbox·approval · daemon 모드 · pane PATH 조정 여부 — 마지막 확인 날짜
 - Changed / unchanged / protected files:
 - Owner-verified facts and evidence (SHA, logs, screens):
 - QA command / result / baseline / unverified:
@@ -126,9 +140,68 @@
 - Pending Owner decision:
 - Push / merge / publish state:
 - Rebuild on a fresh Mac: git clone → runtime setup → verification
+- (v1.1) WORK_LEVEL · LEAD_AGENT · REVIEW_AGENT · REUSED_BASELINE · QA_RUN · USAGE(미측정이면 "미측정")
 ```
 
+v1.1 항목은 이 RESUME 또는 기존 QA 기록 **한 곳에만** 더한다. 토큰 보고 파일을 따로 만들지 않는다.
+
 로컬 절대경로·Herdr pane ID·포트는 참고용 힌트다. 원격에 push되지 않은 로컬 커밋은 Mac 초기화 시 사라지므로, 초기화 전에 Owner push가 필요하다고 보고한다.
+
+## 7-A. 환경 독립 Herdr 협업 실행 (v1.2)
+
+교육장 Mac과 집 Windows 모두 **Herdr TUI**를 우선 사용한다. 정책 원칙은 Notion 표준 §3, 아래는 에이전트가 실행할 절차다.
+
+### 1. 시작할 때 실제 환경을 확인한다
+
+OS만으로 실행 환경을 추정하지 않는다. Lead Agent는 첫 Worker를 띄우기 전에 아래를 확인하고 RESUME의 `Environment` 줄과 비교한다. **같으면 재검증하지 않고, 달라진 항목만** 다시 검증한다.
+
+| 항목 | 확인 방법 (예) |
+| --- | --- |
+| Herdr 안에서 실행 중인가 | `HERDR_ENV=1` — 아니면 Herdr 제어를 하지 않는다 |
+| Herdr 종류·버전·서버 호환 | `herdr status`, 명령 문법은 `herdr --skill`·`herdr agent` |
+| 실제 Shell | 셸 실행 파일 경로·버전 (Windows: Store판 `WindowsApps\pwsh.exe`인지) |
+| 에이전트 CLI | `codex --version`, `codex --help`의 `--no-daemon`·`-s`·`-a` 지원 |
+| 모델·추론·권한 | 실행 전: 실행 인자로 명시. 첫 turn 후: 세션 기록(Codex rollout의 model·effort·sandbox·approval)으로 실제 값 확인, 다르면 작업을 멈추고 보고 |
+| Git | `git status -sb`, HEAD, 기준 SHA |
+
+### 2. Worker 실행 — 모델·추론·샌드박스·승인을 인자로 명시
+
+```sh
+# macOS (pane 생성 시 PATH 조정 불필요)
+herdr pane split --current --direction right --cwd "$PWD" --no-focus
+herdr agent start <name> --kind codex --pane <pane_id> -- \
+  -m <model> -c model_reasoning_effort=<effort> -s <read-only|workspace-write> -a on-request --no-daemon
+```
+
+```powershell
+# Windows — Store판 PowerShell이면: WindowsApps를 뺀 PATH를 그 pane에만 적용
+$p = (($env:PATH -split ';') | Where-Object { $_ -and $_ -notmatch '\\WindowsApps' }) -join ';'
+herdr pane split --current --direction right --cwd "$PWD" --env "PATH=$p" --no-focus
+herdr agent start <name> --kind codex --pane <pane_id> -- -m <model> -c model_reasoning_effort=<effort> -s read-only -a on-request --no-daemon
+```
+
+- **Windows 기록:** Store판 PowerShell 7(MSIX)을 Codex가 셸로 고르면 Windows 샌드박스에서 `CreateProcessAsUserW failed: 5`가 난다. 같은 오류가 나면 원인을 다시 조사하지 않고 위 방식을 쓴다. pane PATH에서 WindowsApps를 빼면 Codex는 Windows PowerShell 5.1로 명령을 실행한다.
+- **`--no-daemon` 필수(Windows):** 없으면 Codex가 이미 떠 있는 공유 백그라운드 서버로 명령을 실행해 pane PATH가 반영되지 않는다. macOS에서도 Worker 환경을 pane 단위로 고정하기 위해 같은 인자를 쓴다.
+- **권한:** 읽기 전용 검토는 `-s read-only`, 구현은 `-s workspace-write`. 승인 정책은 `-a on-request`를 유지한다. **Full Access(`danger-full-access`, `--dangerously-bypass-*`, `/permissions`의 Full Access)는 기본 실행 방식이 아니다.** 꼭 필요하면 이유를 밝히고 Owner의 그 세션 한정 명시 승인을 받는다.
+- 전역 PATH·셸 설치·Codex 전역 설정·시스템 설정을 바꾸지 않는다. 관리자 권한으로 실행하지 않는다.
+
+### 3. 지시·수집 규칙
+
+1. **입력 준비 확인 후 첫 지시:** `agent start`가 idle을 반환해도 화면(`herdr agent read <name> --source visible`)에서 빈 입력창을 확인한 뒤 보낸다.
+2. **작업 시작 확인:** 제출 응답(`agent_prompted`)만으로 판단하지 않는다. 화면에 지시문·작업 진행이 보이는지, 필요하면 에이전트 세션 기록(Codex는 rollout 파일)이 생겼는지 본다.
+3. **수집:** `herdr agent prompt <name> "<지시>" --wait --timeout <ms>` → `herdr agent read <name> --source recent-unwrapped --lines N`. Worker에게 결과를 고정 블록(`RESULT_BEGIN … RESULT_END`)으로 출력하게 하면 수집이 안정적이다. 수집한 결과는 Lead가 Git·파일로 직접 대조한다.
+4. **재전송:** 작업 시작이 확인되지 않으면 화면·상태를 확인하고, 입력창이 비어 있고 turn이 없을 때만 한 번 재전송한다. `timeout`·`stalled`는 전달 실패의 증거가 아니다.
+5. **승인 화면:** `blocked`면 화면을 읽어 Owner에게 보고한다. Lead가 승인 화면에 자동 입력하지 않는다(거절 Esc 포함 — 거절이 필요하면 이유를 보고한 뒤).
+6. **pane 제어권:** Worker pane은 기본적으로 Lead가 관리한다. Owner가 직접 조작해야 하면 Lead는 그 pane 입력을 멈추고, Owner가 끝났다고 확인한 뒤 재개한다. 둘이 동시에 입력하지 않는다.
+7. **정리:** Lead가 직접 만든 테스트 pane·에이전트만 닫는다. 다른 세션·프로세스(다른 Codex 서버 포함)는 건드리지 않는다. Codex를 Ctrl+C로 끝낸 뒤 셸 입력줄에 남은 문자가 있으면 Esc로 지운 다음 다음 명령을 보낸다.
+
+### 4. 검증 현황
+
+| 환경 | 범위 | 결과 | 근거 |
+| --- | --- | --- | --- |
+| Windows 11 · PowerShell 7.7 Store판 · Herdr TUI 0.9.5 · Codex CLI 0.172.0 (`gpt-6.2-sol` high) | `read-only` + `on-request` + `--no-daemon` + pane PATH | **PASS** (2026-12-01) — 첫 지시·후속 지시 자동 제출, 샌드박스 안 git 읽기 명령 성공, `agent read` 수집, Owner 개입 0 | 세션 기록: sandbox `read-only`, 실행 셸 System32 PowerShell 5.1 |
+| 같은 환경 | `workspace-write` | **미검증** — 첫 구현 작업에서 정상 동작(파일 쓰기·테스트 실행)을 먼저 확인한다 | — |
+| 교육장 Mac · Herdr TUI | 위 절차 | 미검증 — macOS의 이전 협업(B3-2·B4-1 S2)은 Herdr App 기준 | — |
 
 ## 8. 불일치·변경 관리
 
@@ -140,4 +213,6 @@
 
 | 날짜 | 표준 | Git 기준 | 내용 |
 | --- | --- | --- | --- |
-| 2026-12-01 | v1.0 | base `c335c22` (B3-2 v0.7 PR #54 병합) · 브랜치 `docs/mission-start-standard-v1` | 이 문서·[미션 저장소 스타터](mission-repo-starter.md) 추가, `AGENTS.md`·[workflow](workflow.md)·[학습 운영 정책](learning-operation-policy.md)·README에 진입 링크 연결. Owner push·병합 전 |
+| 2026-12-01 | v1.0 | base `c335c22` (B3-2 v0.7 PR #54 병합) · 브랜치 `docs/mission-start-standard-v1` | 이 문서·[미션 저장소 스타터](mission-repo-starter.md) 추가, `AGENTS.md`·[workflow](workflow.md)·[학습 운영 정책](learning-operation-policy.md)·README에 진입 링크 연결. PR #55로 main 병합(`8d71ca5`) |
+| 2026-12-01 | v1.1 | base `8d71ca5` · 브랜치 `content/b41-story-s1-design` | 진입 문서 표기 v1.1, §4 작업 등급 한 줄, §7 RESUME v1.1 항목. B4-1 S1 설계 작업과 함께 반영(Notion §5-A "별도 표준 PR 반복 금지") |
+| 2026-12-01 ~ 02 | v1.2 | 개정안 `333cec2`(base `8cad587`) → 확정 커밋(이 행을 담은 커밋, base `333cec2`) · 브랜치 `docs/b41-pilot-design-guide` | §3 `VISUAL_DESIGN_GATE`·`VISUAL_QA_GATE`, §5-A Visual First, §7 RESUME 게이트·Environment 줄, §7-A 환경 독립 Herdr 실행. [공통 제작 가이드](mission-story-production-guide.md) v0.2 §0·§2-6·§5·§8, workflow·학습 운영 정책·AGENTS·README·저장소 스타터 표기. 확정(2026-12-02): GPT 독립 검토 PASS WITH MINOR REVISION 반영 — 가이드 v1.0(§0-2 예외·§5 대형 PC 뷰포트·§5-1·§8 D3), Notion 정본 v1.2 개정. main 병합은 Owner 최종 검토 후 |
