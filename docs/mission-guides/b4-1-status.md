@@ -489,7 +489,9 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 
 - Codex `codex-s3`(gpt-6.2-sol high, workspace-write)가 묶음 A~D로 10장면 구현, Claude가 묶음마다 검수. 모바일은 Owner 승인에 따라 세로 재배치.
 - **Claude QA:** 10장면 × 6뷰포트 × Dark/Light 120화면 — 가로 넘침 0, 필수 SVG 라벨 최소 14.1px(PC)·14.7px(모바일), 44px 미만 조작 0. HTML 글자 대비 기준 미달 0(장면 10 정리 제목 Dark 색 누락은 Claude가 CSS 한 줄로 수정). Playwright `b41-pilot.spec.ts` **26 통과 · 1 생략(공개 빌드 전용)**(장면 10 링크 href 기대값을 해시 라우터 형식으로 Claude 수정). `tsc -b` PASS, Vitest 파일럿+missionUI 92 PASS. 기본 빌드 흔적 0(Codex 확인).
-- **미실행:** 기존 Story 5종 회귀 실행(사용량 한도로 이번에 돌리지 못함 — 기준 54 통과·42 실패 집합과 비교 필요), 전체 Vitest의 `scripts/glossary_visual_contract.test.mjs` 5건 실패가 기존 실패인지 main 동등 소스에서의 확인(Codex는 HEAD `351acfa`에서 재현만 함), 표준 문서 PR main 병합 반영.
+- **기존 Story 회귀(Claude, Chrome, `9cf170d`):** 5종 96건 — 54 통과 · 42 실패. 실패 42건의 **테스트 목록이 S2-P2 기준과 완전히 같음**(diff 0) → 이번 구현에 의한 회귀 없음. 회귀 실행이 덮어쓴 `reports/` 캡처는 되돌림.
+- **전체 Vitest `scripts/glossary_visual_contract.test.mjs` 5건 실패:** main 동등 소스(`0f531f1`, `src`·`scripts`·`data`·`public`이 `8d71ca5`와 같음)에서도 같은 5건 실패 → 기존 실패, B4-1과 무관.
+- **표준 문서 main 반영:** 미완료 — PR 없음, `origin/main` = `8d71ca5`(2026-12-02 재확인). 병합되면 `git merge origin/main`.
 - **Owner 확인:** 6뷰포트 × Dark/Light 실제 화면(특히 모바일 세로 배치) · 장면 1 "점검 대상" 화살표 방향(monitor.sh → Agent, 장면 10과 일치) · 장면 4·8 첫 화면을 완료 상태로 연 결정.
 - 게이트: `VISUAL_QA_GATE` 미선언 · `READY_FOR_B41_VISUAL_QA_OWNER_REVIEW`.
 
