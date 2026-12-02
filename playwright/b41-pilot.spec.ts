@@ -7,25 +7,20 @@ const openScene = (page: Page, id: number) => page.goto(preview + '?scene=' + id
 const visual = (page: Page) => page.locator('[data-b41-visual]');
 const lecture = (page: Page) => page.locator('[data-b41-scene]');
 const navigation = (page: Page) => page.getByRole('navigation', { name: '장면 위치와 이동' });
-const sceneMenu = (page: Page) => navigation(page).locator('summary');
+const position = (page: Page) => navigation(page).locator('[data-b41-position]');
+const diagram = (page: Page) => visual(page).locator('.b41-diagram:visible');
+const commandPlay = (page: Page) => page.getByRole('button', { name: '▶ 명령 전달 보기' });
 const materials = (page: Page) => page.getByRole('navigation', { name: '미션 학습 메뉴' }).locator('summary');
 const themeSelector = (page: Page) => page.getByRole('combobox', { name: '강의 화면 테마' });
 const value = (page: Page, name: string) => visual(page).locator('[data-b41-value="' + name + '"]');
-const autoplay = (page: Page) => page.getByRole('button', { name: '재생', exact: true });
+const autoplay = (page: Page) => page.getByRole('button', { name: '▶ 재생', exact: true });
 const nextStep = (page: Page) => page.getByRole('button', { name: '한 단계', exact: true });
 
 const titles = new Map([
   [1, '서버의 위치'], [2, '들어오는 길'], [3, '열 수 있는 폴더'], [4, 'Agent의 출발 점검'],
-  [5, '살아 있다는 판정'], [6, '경고와 장애'], [8, '매분 실행'], [9, '기록 정리'],
+  [5, '살아 있다는 판정'], [6, '경고와 장애'], [7, '기록 한 줄'], [8, '매분 실행'], [9, '기록 정리'],
 ]);
 const initialValues: Record<number, string[]> = {
-  1: ['command-1', 'command-2', 'command-3', 'ubuntu-version', 'structure-ports'],
-  2: ['firewall', 'listener', 'tcp', 'ssh-auth', 'ssh-banner', 'root-policy'],
-  3: ['membership-common', 'membership-core', 'folder-0', 'folder-1', 'folder-2'],
-  4: ['boot-step-1', 'boot-step-2', 'boot-step-3', 'boot-step-4', 'boot-step-5'],
-  5: ['process', 'port-owner', 'verdict', 'exit-meanings'],
-  6: ['warning-item', 'agent-checks', 'warning-verdict', 'verdict-order'],
-  8: ['cron-condition'],
   9: ['rotation-check', 'rotation-size', 'rotation-result', 'rotation-evidence'],
 };
 
@@ -78,15 +73,10 @@ async function verifyLayout(page: Page) {
       return height > 0 && (height < 44 || width < 44 || left < 0 || right > document.documentElement.clientWidth + 1)
         ? [control.getAttribute('aria-label') ?? control.textContent?.trim()] : [];
     }),
-    controlCenters: [...root.querySelectorAll('.b41-controls button, .b41-controls select')].map(control => {
-      const { top, height } = control.getBoundingClientRect();
-      return top + height / 2;
-    }),
   }));
   expect(layout.document).toBeLessThanOrEqual(layout.viewport);
   expect(layout.root).toBeLessThanOrEqual(layout.viewport);
   expect(layout.controls).toEqual([]);
-  expect(Math.max(...layout.controlCenters) - Math.min(...layout.controlCenters)).toBeLessThanOrEqual(15);
 }
 
 async function measureContrast(page: Page) {
@@ -110,94 +100,77 @@ async function measureContrast(page: Page) {
       }
       throw new Error('Background is unresolved');
     }
-    const text = [...root.querySelectorAll('.b41-message, .b41-source-line, .b41-note, .b41-field small, [data-b41-value]')]
+    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-source-line, .b41-note, .b41-field small, [data-b41-value]')]
       .filter(visible).map(node => ratio(getComputedStyle(node).color, background(node)));
-    const controls = [...root.querySelectorAll('button, select, .b41-control, .learning-focus-nav :is(summary, a)')]
+    const controls = [...root.querySelectorAll('button, select, .b41-nav, .b41-evidence summary, .learning-focus-nav :is(summary, a)')]
       .filter(node => visible(node) && !node.matches(':disabled')).flatMap(node => {
         const css = getComputedStyle(node);
-        return parseFloat(css.borderTopWidth) > 0
-          ? [Math.min(ratio(css.borderTopColor, background(node)), ratio(css.borderTopColor, background(node.parentElement)))]
-          : [];
+        const parent = background(node.parentElement);
+        if (parseFloat(css.borderTopWidth) > 0 && css.borderTopColor !== 'rgba(0, 0, 0, 0)') {
+          return [Math.min(ratio(css.borderTopColor, background(node)), ratio(css.borderTopColor, parent))];
+        }
+        return node.matches('.b41-action:not(.b41-action-secondary)') ? [ratio(background(node), parent)] : [];
       });
     return { body: Math.min(...text), boundary: Math.min(...controls) };
   });
 }
 
-async function changeRepresentativeState(page: Page, scene: number) {
-  switch (scene) {
-    case 1:
-      await nextStep(page).click();
-      break;
-    case 2:
-      await page.getByRole('combobox', { name: '포트' }).selectOption('15034');
-      await page.getByRole('button', { name: '중지', exact: true }).click();
-      break;
-    case 3:
-      await page.getByRole('button', { name: 'agent-test' }).click();
-      break;
-    case 4:
-      await page.getByRole('button', { name: '파일 경로' }).click();
-      await nextStep(page).click();
-      await nextStep(page).click();
-      break;
-    case 5:
-      await page.getByRole('button', { name: '종료 후' }).click();
-      break;
-    case 6:
-      await page.getByRole('combobox', { name: '경고 조건' }).selectOption('cpu-rounded');
-      await page.getByRole('button', { name: '종료 후' }).click();
-      break;
-    case 8:
-      await page.getByRole('combobox', { name: '사례 선택' }).selectOption('log-fail');
-      for (let step = 1; step <= 4; step++) await nextStep(page).click();
-      break;
-    case 9:
-      await page.getByRole('button', { name: '격리 시험 Machine' }).click();
-      break;
-  }
+async function verifySvgLabels(page: Page) {
+  await expect(diagram(page)).toHaveCount(1);
+  const labels = await diagram(page).evaluate(node => {
+    const svg = node as SVGSVGElement;
+    const bounds = svg.getBoundingClientRect();
+    return [...svg.querySelectorAll<SVGTextContentElement>('text, tspan')]
+      .filter(label => label.textContent?.trim() && label.getClientRects().length && !label.closest('.sub'))
+      .map(label => {
+        const matrix = label.getScreenCTM()!;
+        const rect = label.getBoundingClientRect();
+        return {
+          text: label.textContent!.trim(),
+          size: parseFloat(getComputedStyle(label).fontSize) * Math.hypot(matrix.c, matrix.d),
+          inside: rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
+            rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1,
+        };
+      });
+  });
+  expect(labels.length).toBeGreaterThan(0);
+  expect(labels.filter(label => label.size < 14 || !label.inside)).toEqual([]);
+  return Math.min(...labels.map(label => label.size));
 }
 
-test.describe('B4-1 S2-P2 private pilot', () => {
+test.describe('B4-1 S3 private pilot, bundles A–C', () => {
   test.skip(!pilotMode || production, 'Use B41_PILOT=1 for the loopback preview.');
 
-  test('keeps ten slots, activates 2 and 6 and preserves keyboard and URL navigation', async ({ page }) => {
+  test('keeps ten slots and preserves keyboard and URL navigation', async ({ page }) => {
     await page.goto(preview);
     const cards = page.getByRole('navigation', { name: 'Scene 목차' });
     await expect(cards.getByRole('listitem')).toHaveCount(10);
-    await expect(cards.getByRole('link')).toHaveCount(8);
-    await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(2);
-    await expect(cards.getByRole('link', { name: /들어오는 길/ })).toBeVisible();
-    await expect(cards.getByRole('link', { name: /경고와 장애/ })).toBeVisible();
+    await expect(cards.getByRole('link')).toHaveCount(9);
+    await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(1);
     await page.getByRole('link', { name: '강의 시작하기 →' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
-    await expect(navigation(page).getByRole('button', { name: '이전 장면' })).toBeDisabled();
-    await sceneMenu(page).focus();
-    await page.keyboard.press('Enter');
-    await expect(navigation(page).getByRole('listitem')).toHaveCount(10);
-    for (const id of [7, 10]) {
-      await expect(navigation(page).getByRole('button', { name: new RegExp('^' + id + ' ·') })).toBeDisabled();
-    }
-    await page.keyboard.press('Escape');
-    await expect(sceneMenu(page)).toBeFocused();
-    await expect(navigation(page).getByRole('list')).toHaveCount(0);
-    await sceneMenu(page).press('Enter');
-    await navigation(page).getByRole('link', { name: '2 · 들어오는 길' }).press('Enter');
+    await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
+    await expect(navigation(page).getByRole('button', { name: /이전 장면/ })).toBeDisabled();
+    await expect(navigation(page).getByText('A 안전한 바탕', { exact: true })).toHaveAttribute('aria-current', 'step');
+    await navigation(page).getByRole('link', { name: /다음 장면/ }).press('Enter');
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '2');
     await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
     await page.reload();
-    await expect(sceneMenu(page)).toHaveText(/A막 › 2 들어오는 길/);
+    await expect(position(page)).toHaveText('장면 2 / 10 · 들어오는 길');
     await page.goBack();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
     await openScene(page, 6);
-    await navigation(page).getByRole('link', { name: '다음 장면' }).click();
-    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '8');
-    await navigation(page).getByRole('link', { name: '이전 장면' }).click();
-    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '6');
-    for (const id of [7, 10]) {
-      await openScene(page, id);
-      await expect(cards).toBeVisible();
-      await expect(lecture(page)).toHaveCount(0);
+    for (const id of ['7', '8']) {
+      await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
+      await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
     }
+    for (const id of ['7', '6']) {
+      await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
+      await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
+    }
+    await openScene(page, 10);
+    await expect(cards).toBeVisible();
+    await expect(lecture(page)).toHaveCount(0);
   });
 
   test('uses a clean Dark default and persists Light across reloads and intro', async ({ page }) => {
@@ -218,68 +191,87 @@ test.describe('B4-1 S2-P2 private pilot', () => {
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'light');
   });
 
-  for (const [width, height] of [[1280, 720], [1000, 720], [390, 844], [360, 800]]) {
+  for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 844], [360, 800]]) {
     test.describe(width + '×' + height, () => {
       test.use({ viewport: { width, height }, hasTouch: width < 600 });
 
       for (const theme of ['dark', 'light']) {
-        test(theme + ' keeps question, explanation and visual start on the first screen', async ({ page }, testInfo) => {
-          test.setTimeout(90_000);
+        test(theme + ' fits scenes 1–8, preserves readable labels and captures both states', async ({ page }, testInfo) => {
+          test.setTimeout(120_000);
           await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
-          for (const [id, title] of titles) {
+          for (const id of [1, 2, 3, 4, 5, 6, 7, 8]) {
             await openScene(page, id);
             await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
             await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', theme);
+            await expect(position(page)).toContainText(titles.get(id)!);
+            await expect(position(page)).toBeVisible();
+            await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
+            const sceneTitle = lecture(page).locator('[data-b41-title]:visible');
+            await expect(sceneTitle).toHaveCount(1);
+            await expect(sceneTitle).toHaveText(titles.get(id)!);
+            const otherHeadings = await lecture(page).locator('h2:visible,h3:visible,h4:visible,h5:visible,h6:visible,[role="heading"]:visible').allTextContents();
+            expect(otherHeadings.map(text => text.trim())).not.toContain(titles.get(id)!);
+            if (id === 1 && width === 360) {
+              await expect(lecture(page).locator('.b41-message code')).toHaveCSS('white-space', 'nowrap');
+            }
+            for (const act of ['A 안전한 바탕', 'B 실행과 판정', 'C 사람 없이 계속']) {
+              await expect(navigation(page).getByText(act, { exact: true })).toBeVisible();
+            }
+            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
             const question = (await lecture(page).getByRole('heading', { level: 1 }).boundingBox())!;
             const message = (await lecture(page).locator('.b41-message').boundingBox())!;
-            const panel = (await visual(page).boundingBox())!;
-            expect(question.y).toBeGreaterThanOrEqual(0);
+            const drawing = (await diagram(page).boundingBox())!;
             expect(question.y + question.height).toBeLessThanOrEqual(message.y);
-            expect(message.y + message.height).toBeLessThanOrEqual(panel.y);
-            expect(message.y + message.height).toBeLessThanOrEqual(height);
-            expect(panel.y).toBeLessThan(height);
+            expect(message.y + message.height).toBeLessThan(drawing.y);
+            expect(drawing.y).toBeLessThan(height);
 
-            const position = (await navigation(page).boundingBox())!;
-            const buttons = await navigation(page).locator('.b41-control').evaluateAll(elements =>
-              elements.map(element => { const r = element.getBoundingClientRect(); return r.top + r.height / 2; }),
-            );
-            expect(Math.max(...buttons) - Math.min(...buttons)).toBeLessThanOrEqual(2);
-            const escape = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const titlePattern = new RegExp('(?:^|[\\s·›])' + escape + '(?=$|[\\s·›])', 'gu');
-            await expect(sceneMenu(page)).toContainText(title);
-            expect((await lecture(page).innerText()).match(titlePattern)).toHaveLength(1);
-            const expand = navigation(page).getByRole('button', { name: '전체 구조 펼치기' });
-            await expect(expand).toHaveAttribute('aria-expanded', 'false');
-            if (width < 600) await expand.tap();
-            else await expand.click();
-            await expect(navigation(page).getByRole('button', { name: '전체 구조 접기' })).toHaveAttribute('aria-expanded', 'true');
-            await expect(lecture(page).getByRole('figure', { name: '미션 전체 구조' })).toHaveCount(1);
-            expect((await lecture(page).innerText()).match(titlePattern)).toHaveLength(1);
-            if (id !== 1) {
-              const expanded = lecture(page).locator('.b41-expanded-structure');
-              await verifySources(expanded, ['ubuntu-version', 'structure-ports']);
-              await verifyNoNestedBorders(expanded);
-            }
-            await navigation(page).getByRole('button', { name: '전체 구조 접기' }).click();
-
-            await verifyLayout(page);
-            await verifySources(visual(page), initialValues[id]);
-            await verifyNoNestedBorders(visual(page));
+            if (width <= 1279 || height <= 800) await expect(diagram(page).locator('.sub:visible')).toHaveCount(0);
             const contrast = await measureContrast(page);
-            expect(contrast.body, 'scene ' + id + ' body contrast').toBeGreaterThanOrEqual(4.5);
-            expect(contrast.boundary, 'scene ' + id + ' control contrast').toBeGreaterThanOrEqual(3);
-            console.log(JSON.stringify({ scene: id, theme, viewport: [width, height], contrast,
-              positionHeight: position.height, ...(width === 360 ? { priorMobileLocationHeight: 216.6 } : {}) }));
+            expect(contrast.body).toBeGreaterThanOrEqual(4.5);
+            expect(contrast.boundary).toBeGreaterThanOrEqual(3);
+            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 6 ? '6강 구조도 1' : /실측/);
             await expect(lecture(page).locator('.b41-evidence')).not.toHaveAttribute('open', '');
-            await expect(page.locator('.b41-pilot img')).toHaveCount(0);
-            const capture = async (state: string) => testInfo.attach('scene-' + id + '-' + width + '-' + theme + '-' + state, {
-              body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
-              contentType: 'image/png',
-            });
+            await expect(visual(page).getByRole('img')).toHaveAccessibleName(/.+/);
+            const capture = async (state: string) => {
+              await verifyLayout(page);
+              await verifyNoNestedBorders(visual(page));
+              const minLabel = await verifySvgLabels(page);
+              console.log(JSON.stringify({ scene: id, theme, viewport: [width, height], state, minLabel }));
+              await testInfo.attach('scene-' + id + '-' + width + '-' + theme + '-' + state, {
+                body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+                contentType: 'image/png',
+              });
+            };
             await capture('initial');
-            await changeRepresentativeState(page, id);
-            await verifyLayout(page);
-            await verifyNoNestedBorders(visual(page));
+            if (id === 1) {
+              await page.getByRole('group', { name: '구역 보기' }).getByRole('button', { name: 'B 실행과 판정' }).click();
+              await nextStep(page).click();
+              await nextStep(page).click();
+            } else if (id === 2) {
+              await page.getByRole('button', { name: '15034', exact: true }).click();
+              await page.getByRole('button', { name: '중지', exact: true }).click();
+            } else if (id === 3) {
+              const testAccount = page.getByRole('button', { name: 'agent-test', exact: true });
+              if (width < 600) await testAccount.tap();
+              else await testAccount.click();
+            } else if (id === 4) {
+              for (let step = 0; step < 5; step++) await nextStep(page).click();
+              await capture('directory-ready');
+              await page.getByRole('button', { name: /파일 — 과제 설명/ }).click();
+              await nextStep(page).click();
+              await nextStep(page).click();
+            } else if (id === 5) {
+              await page.getByRole('button', { name: '종료 후', exact: true }).click();
+            } else if (id === 6) {
+              await page.getByRole('button', { name: 'CPU 20.04%', exact: true }).click();
+              await page.getByRole('button', { name: '종료 후', exact: true }).click();
+            } else if (id === 7) {
+              await page.getByRole('button', { name: '종료 후', exact: true }).click();
+              await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
+            } else {
+              await page.getByRole('button', { name: 'Agent 꺼짐', exact: true }).click();
+              for (let step = 0; step < 7; step++) await nextStep(page).click();
+            }
             await capture('changed');
           }
         });
@@ -287,184 +279,281 @@ test.describe('B4-1 S2-P2 private pilot', () => {
     });
   }
 
-  test('traces the command and exercises every connection case without asserting SSH login', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
+  test('plays, pauses, restarts and steps through the command path', async ({ page }) => {
+    await page.clock.install();
     await openScene(page, 1);
-    await expect(visual(page).locator('[aria-current=step]')).toContainText('B sshd -T');
-    await nextStep(page).click();
-    await expect(visual(page).locator('[aria-current=step]')).toContainText('sudo');
-    await nextStep(page).click();
-    await expect(visual(page).locator('[aria-current=step]')).toContainText('Mac');
+    const drawing = visual(page).locator('[data-command-step]');
+    await expect(drawing).toHaveAttribute('data-command-step', '0');
+    await commandPlay(page).click();
+    await page.clock.runFor(900);
+    await expect(visual(page).getByRole('status')).toContainText('터미널에서 명령을 입력');
+    await page.getByRole('button', { name: /일시정지/ }).click();
+    await page.clock.runFor(1800);
+    await expect(drawing).toHaveAttribute('data-command-step', '1');
+    await page.getByRole('button', { name: /재개/ }).click();
+    await page.clock.runFor(900);
+    await expect(visual(page).getByRole('status')).toContainText('sudo');
+    await page.clock.runFor(900);
+    await expect(visual(page).getByRole('status')).toContainText('Mac 터미널 화면으로 돌아온다');
     await expect(nextStep(page)).toBeDisabled();
     await page.getByRole('button', { name: '초기화' }).click();
-    await expect(visual(page).locator('[aria-current=step]')).toContainText('B sshd -T');
-    const emptyBands = await visual(page).locator('.b41-acts section').evaluateAll(acts => acts.map(act => {
-      const box = act.getBoundingClientRect();
-      return Math.max(act.firstElementChild!.getBoundingClientRect().top - box.top,
-        box.bottom - act.lastElementChild!.getBoundingClientRect().bottom);
-    }));
-    expect(Math.max(...emptyBands)).toBeLessThanOrEqual(8);
+    await expect(drawing).toHaveAttribute('data-command-step', '0');
+
+    await commandPlay(page).click();
+    await page.clock.runFor(900);
+    await page.getByRole('group', { name: '구역 보기' }).getByRole('button', { name: 'B 실행과 판정' }).click();
+    await page.clock.runFor(1800);
+    await expect(drawing).toHaveAttribute('data-command-step', '0');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(commandPlay(page)).toBeDisabled();
+    await nextStep(page).press('Enter');
+    await page.clock.runFor(2400);
+    await expect(drawing).toHaveAttribute('data-command-step', '1');
+  });
+
+  test('exercises all connection cases with evidence and no SSH login result', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await openScene(page, 2);
-    const port = page.getByRole('combobox', { name: '포트' });
-    const running = page.getByRole('button', { name: '실행 중' });
-    const stopped = page.getByRole('button', { name: '중지', exact: true });
-    for (const [number, agent, tcp, authentication] of [
-      ['20022', null, '연결됨', '배너 수신까지 확인 · 로그인은 확인하지 않음(이번 실습 범위 밖)'],
-      ['15034', 'running', '연결됨', '해당 없음 — SSH 포트가 아님'],
-      ['15034', 'stopped', '연결 거부', '해당 없음 — SSH 포트가 아님'],
-      ['15035', null, '연결 실패', '진행하지 않음 — ③에서 연결 실패'],
-      ['22', null, '연결 실패', '진행하지 않음 — ③에서 연결 실패'],
+    const agentGroup = page.getByRole('group', { name: 'Agent 상태' });
+    const running = agentGroup.getByRole('button', { name: '실행 중' });
+    const stopped = agentGroup.getByRole('button', { name: '중지' });
+    for (const [port, agent, tcp, reach, basis] of [
+      ['20022', null, '연결됨', '4', '실측 S1·S2'],
+      ['15034', 'running', '연결됨', '3', '회귀 기록'],
+      ['15034', 'stopped', '연결 거부', '2', '회귀 기록'],
+      ['15035', null, '연결 실패', '1', '실측 S2'],
+      ['22', null, '연결 실패', '1', '실측 S2'],
     ] as const) {
-      await port.selectOption(number);
+      await page.getByRole('button', { name: port, exact: true }).press('Enter');
       if (agent) {
         const active = agent === 'running' ? running : stopped;
         await active.click();
         await expect(active).toHaveAttribute('aria-pressed', 'true');
       } else {
+        await expect(agentGroup).toHaveAccessibleDescription(/15034에서만/);
         for (const button of [running, stopped]) {
           await expect(button).toBeDisabled();
           await expect(button).toHaveAttribute('aria-pressed', 'false');
-          await expect(button).toHaveCSS('box-shadow', 'none');
         }
       }
-      await expect(value(page, 'tcp')).toContainText(tcp);
-      await expect(value(page, 'ssh-auth')).toHaveText(authentication);
-      if (number === '20022') await expect(value(page, 'ssh-banner')).toContainText('배너 ≠ 로그인');
-      if (number === '22') await expect(value(page, 'listener')).toHaveText('22번에서 기다리는 프로그램 없음 (SSH는 20022로 옮김)');
-      await verifySources(visual(page), initialValues[2].filter(name => number === '20022' || name !== 'ssh-banner'));
+      await expect(visual(page).locator('[data-reach]')).toHaveAttribute('data-reach', reach);
+      await expect(diagram(page)).toContainText(tcp);
+      await expect(diagram(page)).toContainText(basis);
+      await expect(diagram(page).getByText('시험 안 함', { exact: true })).toHaveCount(2);
+      await expect(diagram(page).getByText('OpenSSH_9.6p1', { exact: false })).toHaveCount(port === '20022' ? 1 : 0);
+      if (port === '20022') await expect(visual(page).getByRole('status')).toContainText('로그인 성공은 아니다');
+      if (reach === '1') {
+        await expect(diagram(page)).toContainText('확인 안 함');
+        await expect(visual(page).getByRole('status')).toContainText('방화벽 차단 판단 = 해석');
+      }
     }
   });
 
-  test('preserves folder permissions, live check values and their sources', async ({ page }) => {
+  test('keeps nonselected accounts readable and recalculates folder access', async ({ page }) => {
     await openScene(page, 3);
-    await page.getByRole('button', { name: 'agent-test', exact: true }).press('Enter');
-    await expect(value(page, 'folder-0')).toContainText('읽기·쓰기');
-    await expect(value(page, 'folder-1')).toContainText('거부');
-    await expect(value(page, 'folder-2')).toContainText('거부');
-    await verifySources(visual(page), initialValues[3]);
-
-    await openScene(page, 5);
-    await expect(value(page, 'process')).toContainText('PID 180046·180047');
-    await expect(value(page, 'port-owner')).toContainText('소켓 주인 PID 180047');
-    await expect(value(page, 'verdict')).toContainText('MONITOR_EXIT=0');
-    await page.getByRole('button', { name: '종료 후' }).click();
-    await expect(value(page, 'verdict')).toContainText('MONITOR_EXIT=1');
-    await expect(visual(page)).toContainText('UFW·CPU·메모리·디스크 점검 → 장면 6');
-    await verifySources(visual(page), initialValues[5]);
+    for (const [account, core] of [['agent-admin', 'rw'], ['agent-dev', 'rw'], ['agent-test', 'denied']]) {
+      await page.getByRole('button', { name: account, exact: true }).press('Enter');
+      await expect(diagram(page).locator('[data-account].quiet')).toHaveCount(2);
+      await expect(diagram(page).locator('[data-account].quiet').first()).toHaveCSS('opacity', '1');
+      for (const [index, permission] of ['rw', core, core].entries()) {
+        await expect(diagram(page).locator('[data-folder="' + index + '"]')).toHaveAttribute('data-access', permission);
+      }
+    }
   });
 
-  test('pauses and resumes boot, then shows the documented file-path failure', async ({ page }) => {
+  test('keeps the existing pilot renderers available', async ({ page }) => {
+    for (const id of [9]) {
+      await openScene(page, id);
+      await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
+      await verifySources(visual(page), initialValues[id]);
+    }
+  });
+
+  test('aggregates real checks and follows the two questions', async ({ page }) => {
+    await openScene(page, 5);
+    const verdict = visual(page).locator('[data-verdict]');
+    await expect(verdict).toHaveAttribute('data-verdict', 'v3');
+    await expect(diagram(page)).toContainText('PID 180046 · 180047');
+    await expect(diagram(page)).toContainText('주인 PID 180047');
+    await expect(visual(page).getByRole('status')).toContainText('HEALTHY · exit 0 · 실측 S6-A');
+    await expect(diagram(page)).toContainText('fail=0 pending=0 error=0');
+    await page.getByRole('button', { name: '종료 후' }).click();
+    await expect(verdict).toHaveAttribute('data-verdict', 'v1');
+    await expect(diagram(page)).toContainText('찾은 PID 없음');
+    await expect(diagram(page)).toContainText('15034 LISTEN 없음');
+    await expect(visual(page).getByRole('status')).toContainText('UNHEALTHY · exit 1 · 실측 S6-B');
+    await expect(diagram(page)).toContainText('fail=2 pending=0 error=0');
+    await expect(diagram(page)).toContainText('MONITOR_ERROR');
+  });
+
+  test('pauses and resumes boot and reveals a failure only at step two', async ({ page }) => {
     await page.clock.install();
     await openScene(page, 4);
-    const keyPath = page.getByRole('group', { name: '키 경로(AGENT_KEY_PATH)' });
-    await expect(keyPath.getByText('키 경로(AGENT_KEY_PATH)', { exact: true })).toBeVisible();
+    const svg = diagram(page);
+    const consoleOutput = visual(page).locator('[data-boot-console]:visible');
+    const result = visual(page).getByRole('status');
+    await expect(svg.locator('[data-boot-stage][data-status="waiting"]')).toHaveCount(5);
     await autoplay(page).click();
     await page.clock.runFor(900);
-    await page.getByRole('button', { name: '일시정지' }).click();
+    await page.getByRole('button', { name: /일시정지/ }).click();
     await page.clock.runFor(2400);
-    await expect(visual(page).locator('[data-status="pass"]')).toHaveCount(1);
-    await page.getByRole('button', { name: '재개' }).click();
+    await expect(svg.locator('[data-status="pass"]')).toHaveCount(1);
+    await expect(result).not.toContainText('Agent READY');
+    await page.getByRole('button', { name: /재개/ }).click();
     for (let passes = 2; passes <= 5; passes++) {
       await page.clock.runFor(900);
-      await expect(visual(page).locator('[data-status="pass"]')).toHaveCount(passes);
+      await expect(svg.locator('[data-status="pass"]')).toHaveCount(passes);
+      if (passes < 5) await expect(result).not.toContainText('Agent READY');
     }
-    await expect(value(page, 'boot-result')).toContainText('Agent READY');
-    await page.getByRole('button', { name: '파일 경로', exact: true }).click();
+    await expect(result).toContainText('Agent READY · 0.0.0.0:15034 LISTEN');
+    await page.getByRole('button', { name: /파일 — 과제 설명/ }).click();
+    await expect(consoleOutput).toContainText('대기');
+    await expect(consoleOutput).not.toContainText('Key Path Mismatch');
     await nextStep(page).click();
+    await expect(consoleOutput).toContainText('Checking User Account');
+    await expect(consoleOutput).not.toContainText(/FAIL|Key Path Mismatch/);
     await nextStep(page).click();
-    await expect(visual(page).locator('.b41-boot [data-status="fail"]')).toContainText('[2/5]');
-    await expect(visual(page).locator('[data-status="skipped"]')).toHaveCount(3);
-    await expect(value(page, 'boot-result')).toContainText('Key Path Mismatch');
-    await verifySources(visual(page), [...initialValues[4], 'boot-result']);
+    await expect(svg.locator('[data-status="fail"]')).toHaveAttribute('data-boot-stage', '2');
+    await expect(svg.locator('[data-status="skipped"]')).toHaveCount(3);
+    await expect(result).toContainText('READY·LISTEN에 도달 못 함');
+    await expect(consoleOutput).toContainText('Key Path Mismatch');
+    await expect(nextStep(page)).toBeDisabled();
     await page.getByRole('button', { name: '초기화' }).click();
-    await expect(visual(page).locator('[data-status="waiting"]')).toHaveCount(5);
+    await expect(svg.locator('[data-status="waiting"]')).toHaveCount(5);
   });
 
-  test('keeps warning evidence separate from the agent verdict', async ({ page }) => {
+  test('keeps measured resources, trial inputs and combination evidence distinct', async ({ page }) => {
     await openScene(page, 6);
-    const condition = page.getByRole('combobox', { name: '경고 조건' });
-    for (const [key, item, source] of [
-      ['none', 'OK', '실측 S6-A·S7-B'], ['mem-equal', 'OK', '해석'], ['mem-over', 'WARNING', '해석'],
-      ['cpu-rounded', 'WARNING', '해석'], ['ufw-off', 'WARNING', '회귀 기록'],
+    const result = diagram(page).locator('[data-warning-result]');
+    const agent = page.getByRole('group', { name: 'Agent 상태' });
+    for (const [condition, resultText, source, metric, reading] of [
+      ['기준 이내', '', '실측 S6-A', 'cpu', '4.2% (실측 S6-A)'],
+      ['MEM 10.0%', '', '해석', 'memory', '10.0% (시험 입력 S7-C)'],
+      ['MEM 11.0%', ' + WARNING', '해석', 'memory', '11.0% (시험 입력 S7-C)'],
+      ['CPU 20.04%', ' + WARNING', '해석', 'cpu', '20.0% (시험 입력 S7-D)'],
+      ['UFW 꺼짐', ' + WARNING', '회귀 기록', 'firewall', 'inactive (회귀 기록)'],
     ]) {
-      await condition.selectOption(key);
-      await page.getByRole('button', { name: '실행 중' }).click();
-      await expect(value(page, 'warning-item')).toContainText(item);
-      await expect(value(page, 'warning-verdict')).toContainText('HEALTHY · exit 0');
-      await expect(value(page, 'warning-verdict')).toHaveAccessibleDescription(source);
-      await page.getByRole('button', { name: '종료 후' }).click();
-      await expect(value(page, 'warning-item')).toContainText(item);
-      await expect(value(page, 'warning-verdict')).toContainText('UNHEALTHY · exit 1');
-      await expect(value(page, 'warning-verdict')).toHaveAccessibleDescription(key === 'none' ? '실측 S6-B' : '해석');
-      if (item === 'WARNING') {
-        const warning = value(page, 'warning-item').locator('[data-status="warning"]');
-        const failure = visual(page).locator('[data-status="fail"]').filter({ has: page.locator('[data-b41-value="warning-verdict"]') });
-        await expect(warning).toHaveText('WARNING');
-        const warningFill = await warning.evaluate(node => getComputedStyle(node).backgroundColor);
-        await expect(failure).not.toHaveCSS('background-color', warningFill);
+      await page.getByRole('button', { name: condition, exact: true }).click();
+      await agent.getByRole('button', { name: '실행 중', exact: true }).click();
+      await expect(result).toContainText('HEALTHY · exit 0' + resultText);
+      await expect(result).toContainText(source);
+      await expect(diagram(page).locator('[data-warning-metric="' + metric + '"]')).toContainText(reading);
+      if (condition === 'CPU 20.04%') await expect(diagram(page).locator('[data-boundary]')).toContainText('실제 20.04% · 표시 20.0%');
+      if (condition === 'MEM 10.0%') await expect(diagram(page).locator('[data-boundary]')).toContainText('→ OK');
+      await agent.getByRole('button', { name: '종료 후' }).click();
+      await expect(result).toContainText('UNHEALTHY · exit 1' + resultText);
+      await expect(result).toContainText(condition === '기준 이내' ? '실측 S6-B' : '해석');
+      await expect(diagram(page).locator('[data-warning-metric="disk"]')).toContainText('0.2% (실측 S6-B)');
+      if (condition === '기준 이내') {
+        await expect(diagram(page).locator('[data-warning-metric="cpu"]')).toContainText('0.0% (실측 S6-B)');
+        await expect(diagram(page).locator('[data-warning-metric="memory"]')).toContainText('3.3% (실측 S6-B)');
       }
-      await verifySources(visual(page), initialValues[6]);
     }
   });
 
-  test('shows complete cron records separately from exit status with reduced motion', async ({ page }) => {
+  test('shows two measured console excerpts and draws brackets to the current log text', async ({ page }) => {
+    await openScene(page, 7);
+    await expect(diagram(page)).toContainText('스크롤백에는 보이지만');
+    await expect(diagram(page)).toContainText('저장 안 하면 영구 기록 아님');
+    const fields = () => diagram(page).locator('[data-log-field]');
+    const verifyBrackets = async () => {
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
+      await expect.poll(() => diagram(page).evaluate(node => {
+        return [...node.querySelectorAll<SVGGraphicsElement>('[data-log-field]')].map((field, index) => {
+          const text = field.getBBox();
+          const bracket = node.querySelector<SVGGraphicsElement>('[data-log-bracket="' + index + '"]')!.getBBox();
+          return Math.abs(text.x + 1 - bracket.x) < 0.1 && Math.abs(text.width - 2 - bracket.width) < 0.1;
+        });
+      })).toEqual([true, true, true]);
+    };
+    for (const [agent, basis, time, pid, resource, exit, cpu] of [
+      ['실행 중', 'S6-A', '[2026-11-18 16:20:45]', 'PID:180047', 'CPU:4.2% MEM:4.0% DISK_USED:0.2%', 0, '4.2%'],
+      ['종료 후', 'S6-B', '[2026-11-18 16:25:33]', 'PID:N/A', 'CPU:0.0% MEM:3.3% DISK_USED:0.2%', 1, '0.0%'],
+    ] as const) {
+      await page.getByRole('button', { name: agent, exact: true }).click();
+      await expect(fields()).toHaveText([time, pid, resource]);
+      await expect(diagram(page).locator('[data-console-excerpt]')).toContainText('CPU usage=' + cpu);
+      await expect(visual(page).getByRole('status')).toContainText('실측 ' + basis);
+      await expect(diagram(page)).toContainText('MONITOR_EXIT=' + exit);
+      await verifyBrackets();
+    }
+    for (const width of [390, 360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(fields().nth(1)).toHaveText('PID:N/A');
+      await verifyBrackets();
+    }
+  });
+
+  test('pauses and restarts cron playback when the example changes', async ({ page }) => {
+    await page.clock.install();
+    await openScene(page, 8);
+    const step = visual(page).locator('[data-cron-step]');
+    const play = page.getByRole('button', { name: '▶ 1분씩 재생' });
+    await expect(step).toHaveAttribute('data-cron-step', '0');
+    await play.click();
+    await page.clock.runFor(900);
+    await expect(step).toHaveAttribute('data-cron-step', '1');
+    await page.getByRole('button', { name: /일시정지/ }).click();
+    await page.clock.runFor(2000);
+    await expect(step).toHaveAttribute('data-cron-step', '1');
+    await page.getByRole('button', { name: /재개/ }).click();
+    await page.clock.runFor(900);
+    await expect(step).toHaveAttribute('data-cron-step', '2');
+    await page.getByRole('button', { name: 'Agent 꺼짐', exact: true }).click();
+    await page.clock.runFor(2000);
+    await expect(step).toHaveAttribute('data-cron-step', '0');
+    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(0);
+  });
+
+  test('steps through six measured minutes and distinguishes all five simulations with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openScene(page, 4);
     await expect(autoplay(page)).toBeDisabled();
     await nextStep(page).press('Enter');
-    await expect(visual(page).locator('[data-status="pass"]')).toHaveCount(1);
-    await page.getByRole('button', { name: '파일 경로', exact: true }).click();
-    await nextStep(page).press('Enter');
-    await nextStep(page).press('Enter');
-    const bootFailure = visual(page).locator('.b41-boot [data-status="fail"]');
-    const failureFill = await bootFailure.evaluate(node => getComputedStyle(node).backgroundColor);
-    await expect(bootFailure).toHaveCSS('outline-width', '2px');
+    await expect(diagram(page).locator('[data-status="pass"]')).toHaveCount(1);
     await openScene(page, 8);
-    const choice = page.getByRole('combobox', { name: '사례 선택' });
-    await expect(autoplay(page)).toHaveCount(0);
-    for (const [scenario, log, exit, exitSource] of [
-      ['normal', '+1줄 · PID 숫자', 'exit 0 · HEALTHY', /해석/],
-      ['agent-down', '+1줄 · PID:N/A', 'exit 1 · UNHEALTHY', /해석/],
-      ['early-stop', '+0줄', 'exit 2 · MONITOR_ERROR', /회귀 기록/],
-      ['log-fail', '+0줄', 'Agent 정상 exit 2 · Agent 중지 exit 1 (1 우선)', /회귀 기록/],
-      ['cron-miss', '+0줄', 'monitor.sh가 실행되지 않아 종료 코드 없음', /개념/],
+    await expect(page.getByRole('button', { name: '▶ 1분씩 재생' })).toBeDisabled();
+
+    for (const [scenario, log, exit, exitBasis, pid] of [
+      ['정상', '+1줄', 'exit 0', '해석', 'PID:<Agent PID>'],
+      ['Agent 꺼짐', '+1줄', 'exit 1', '설정', 'PID:N/A'],
+      ['기록 전 멈춤', '+0줄', 'exit 2', '회귀 기록', null],
+      ['기록 실패', '+0줄', 'exit 2', 'Agent 없으면 exit 1', null],
+      ['cron 미실행', '+0줄', '반환할 종료 코드 없음', '해석', null],
     ] as const) {
-      await choice.selectOption(scenario);
-      await expect(value(page, 'cron-log')).toHaveCount(0);
-      for (let step = 1; step <= 3; step++) await nextStep(page).press('Enter');
-      await expect(value(page, 'cron-exit')).toHaveCount(0);
-      await expect(value(page, 'cron-log')).toContainText(log);
-      const activeStep = visual(page).locator('[aria-current=step]');
-      await expect(activeStep).toHaveCSS('animation-name', 'none');
-      if (scenario === 'early-stop') {
-        await expect(activeStep).toContainText('자원 점검 전에 멈춘다');
-        await expect(activeStep).toHaveCSS('background-color', failureFill);
+      await page.getByRole('button', { name: scenario, exact: true }).click();
+      const minutes = diagram(page).locator('[data-cron-minute]');
+      const result = diagram(page).locator('[data-cron-result]');
+      await expect(minutes).toHaveCount(0);
+      await expect(result).toHaveCount(0);
+      for (let step = 1; step <= 6; step++) {
+        await nextStep(page).press('Enter');
+        await expect(minutes).toHaveCount(step);
+        await expect(minutes.last()).toContainText('PID:N/A');
+        await expect(result).toHaveCount(0);
       }
-      if (scenario === 'agent-down') await expect(value(page, 'cron-log')).toHaveAccessibleDescription(/실측 S9/);
       await nextStep(page).press('Enter');
-      await expect(value(page, 'cron-exit')).toHaveText(exit);
-      await expect(value(page, 'cron-exit')).toHaveAccessibleDescription(exitSource);
-      await expect(value(page, 'cron-no-recovery')).toContainText('/dev/null');
-      if (scenario === 'agent-down' || scenario === 'early-stop' || scenario === 'log-fail') {
-        await expect(activeStep).toHaveCSS('background-color', failureFill);
+      await expect(minutes).toHaveCount(6);
+      await expect(result).toContainText(log);
+      await expect(result).toContainText(exit);
+      await expect(result).toContainText(exitBasis);
+      await expect(nextStep(page)).toBeDisabled();
+      const sample = visual(page).locator('[data-cron-sample]:visible');
+      if (pid) {
+        await expect(sample).toContainText(pid);
+        await expect(sample).toContainText('CPU:…% MEM:…% DISK_USED:…%');
+      } else {
+        await expect(sample).toContainText('18:32 새 줄 없음');
       }
-      const expected = [...initialValues[8], 'cron-log', 'cron-exit', 'cron-no-recovery'];
-      if (scenario === 'log-fail') {
-        expected.push('cron-log-gap');
-        await expect(value(page, 'cron-log-gap')).toContainText('알려진 한계');
-        await expect(visual(page).locator('.b41-source-line')).toHaveText('출처: 시뮬레이션 · 회귀 기록 · 해석');
+      const status = visual(page).getByRole('status');
+      if (scenario === 'cron 미실행') {
+        await expect(status).toContainText('monitor.log 새 줄 없음 + journal CRON … CMD 없음 — 회귀 기록(b4-1-cron §4)');
+      } else {
+        await expect(status).toContainText('이번 구성에서 cron은 종료 코드를 기록하지 않음');
       }
-      if (scenario === 'early-stop') {
-        expected.push('cron-exit-detail');
-        await expect(value(page, 'cron-exit-detail')).toContainText('10/10');
-      }
-      if (scenario === 'normal' || scenario === 'agent-down') {
-        expected.push('cron-log-detail', 'cron-exit-detail');
-        for (const time of ['18:26', '18:27', '18:28', '18:29']) expected.push('cron-record-' + time);
-        await expect(visual(page).locator('.b41-cron-timeline li').first()).toHaveCSS('animation-name', 'none');
-      }
-      await verifySources(visual(page), expected);
+      await page.getByRole('button', { name: '초기화' }).click();
     }
   });
 
