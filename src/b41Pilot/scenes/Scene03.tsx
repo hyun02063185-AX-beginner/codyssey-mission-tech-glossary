@@ -51,6 +51,7 @@ function DesktopDiagram({ port, result, copy }: DiagramProps) {
     <text x="32" y="250" fontSize="26" className="faint">접속 대상 포트</text>
     <text x="32" y="304" fontSize="46" fontWeight="800" className="mono t-sel">→ {port}</text>
 
+    <text x="290" y="28" fontSize="26" className="muted">UFW 기본 정책(Default Deny) — 들어오는 새 연결 <tspan className="k-no">DENY</tspan> · 허용 목록만 예외 · 나가는 연결 <tspan className="k-ok">ALLOW</tspan></text>
     <rect x="290" y="40" width="380" height="380" rx="14" className="node"/>
     <text x="312" y="88" fontSize="30" fontWeight="800">① 방화벽(UFW)</text>
     <text x="312" y="128" fontSize="26" className="muted">허용 여부</text>
@@ -129,6 +130,7 @@ function MobileDiagram({ port, result, copy }: DiagramProps) {
   return <>
     <svg className="b41-diagram b41-narrow" viewBox="0 0 328 626" role="img" aria-label={description} fontSize="14">
       <ConnectionArrows id={id} size={8}/>
+      <text x="316" y="75" textAnchor="end" className="muted">들어오는 연결 <tspan className="k-no">DENY</tspan> · 나가는 연결 <tspan className="k-ok">ALLOW</tspan></text>
       <rect x="6" y="6" width="316" height="52" rx="9" className="node"/>
       <text x="20" y="30" fontSize="16" fontWeight="800">교육장 Mac</text>
       <text x="20" y="49" className="muted">접속 대상 포트</text>

@@ -129,7 +129,7 @@ export function EnvironmentDiagram({ description }: MobileProps) {
       'monitor.sh → STEP 7·10', '스크립트가 설정 파일을 직접 읽음',
     ]} mono/>
     <Card y={723} height={82} tone="res-pe" lines={[
-      'AGENT_KEY_PATH · STEP 6에서 확인', '과제 설명은 파일 경로', '실제 Agent는 디렉터리 경로를 요구',
+      'AGENT_KEY_PATH · STEP 6에서 확인', '키 값이 아니라 디렉터리 경로를 전달', '과제 설명(파일 경로)과 다름',
     ]}/>
     <Card y={816} height={82} tone="zone-3" lines={[
       '로그인할 때 자동으로 설정되는 값이 아님', '실행할 때 읽어야 환경변수가 됨', '→ STEP 10',

@@ -8,7 +8,7 @@ const description = 'Agent는 5단계 시작 점검을 통과하면 READY를 출
 const gates = [
   { title: '계정 확인', prompt: '실행 계정', note: '← STEP 3', output: '[1/5] Checking User Account' },
   { title: '환경변수 5개', prompt: '설정값 확인', note: '← STEP 5', output: '[2/5] Verifying Environment Variables' },
-  { title: '키 파일', prompt: '키 경로 확인', note: '← STEP 4', output: '[3/5] Checking Required Files' },
+  { title: '키 파일', prompt: '파일·문자열 일치', note: '← STEP 4', output: '[3/5] Checking Required Files' },
   { title: '포트 15034', prompt: '포트 사용 여부', note: '← STEP 2', output: '[4/5] Checking Port Availability' },
   { title: '로그 디렉터리', prompt: '쓰기 권한 확인', note: '← STEP 4', output: '[5/5] Verifying Log Permission' },
 ] as const;

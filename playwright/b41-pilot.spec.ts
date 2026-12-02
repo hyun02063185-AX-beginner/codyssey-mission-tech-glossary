@@ -213,7 +213,7 @@ test.describe('B4-1 S5 private pilot', () => {
             const active = navigation(page).locator('[aria-current="step"]');
             if (id === 13) await expect(active).toHaveCount(0);
             else await expect(active).toHaveText(parts[id <= 5 ? 0 : id <= 7 ? 1 : id <= 10 ? 2 : 3]);
-            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([5, 6, 8, 10, 11, 12].includes(id) ? 1 : 0);
+            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([3, 5, 6, 7, 8, 10, 11, 12].includes(id) ? 1 : 0);
             await expect(lecture(page).locator('.b41-next')).toHaveCount(id === 13 ? 0 : 1);
             await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
             if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);

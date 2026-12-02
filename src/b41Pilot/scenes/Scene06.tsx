@@ -71,7 +71,7 @@ export default function Scene06() {
 
       {/* 키 경로 차이 */}
       <rect x="520" y="502" width="1240" height="44" rx="8" className="res-pe"/>
-      <text x="540" y="533" fontSize="26"><tspan className="res-pe-t mono">AGENT_KEY_PATH</tspan> 과제 설명은 파일 경로 · 실제 Agent는 디렉터리 경로를 요구 → STEP 6에서 확인</text>
+      <text x="540" y="533" fontSize="26"><tspan className="res-pe-t mono">AGENT_KEY_PATH</tspan> 키 값이 아니라 디렉터리 경로를 전달 · 과제 설명(파일 경로)과 다름 → STEP 6에서 확인</text>
 
       {/* 직접 읽는 이유 */}
       <text x="40" y="586" fontSize="26" className="muted">설정 파일의 값은 로그인할 때 자동으로 설정되지 않음 — 실행할 때 읽어야 환경변수가 됨(설계) → STEP 10</text>

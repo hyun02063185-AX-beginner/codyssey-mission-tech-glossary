@@ -48,9 +48,10 @@ export const sceneEvidence = {
     ],
   },
   3: {
-    source: '2강 §3-1 판단 흐름·세 가지 성공 · UFW = 실측 S2 · LISTEN = 실측 S1·S5-B',
+    source: '2강 §3-1 판단 흐름·세 가지 성공·§8 기본 정책 · UFW = 실측 S2 · LISTEN = 실측 S1·S5-B · 응답 통신 허용 = UFW 일반 동작(이번 실습에서 시험하지 않음)',
     evidence: [
       ['2강 §3-1 판단 흐름 · SSH와 UFW', lesson('02-ssh-ufw')],
+      ['2강 §8 · 기본 정책 deny (incoming)·allow (outgoing)와 허용 규칙', lesson('02-ssh-ufw') + '#8-b4-1에서는-어떤-통신을-허용했을까'],
       ['실측 S1·S2·S5-B · 배너·허용 규칙·Agent LISTEN', finalEvidence],
       ['회귀 기록 · 15034 연결·거부 및 차단 포트 시간 초과', regression],
       ['설정 S1 · Root 원격 로그인 차단(permitrootlogin no)', finalEvidence],
@@ -65,31 +66,34 @@ export const sceneEvidence = {
     ],
   },
   5: {
-    source: '3강 §3-2 관계도·§10 폴더 표 · 소속 실측 S3-A · 소유 그룹·권한 실측 S3-B1 · 결과 회귀 기록 · 3강 §11 · 실측 S3-B2',
+    source: '3강 §3-2 관계도·§10 폴더 표 · 소속 실측 S3-A · 소유 그룹·권한 실측 S3-B1 · 결과 회귀 기록 · 3강 §11 · 실측 S3-B2 · API Key 분리 = 4강 §7',
     evidence: [
       ['3강 §3-2 관계도 및 §10 폴더 표', permissions],
       ['실측 S3-A·S3-B1 · 소속·소유 그룹·권한 2770', finalEvidence],
       ['회귀 기록 · 계정별 RW matrix', regression],
       ['회귀 기록 · agent-admin만 sudo로 ufw status 조회 가능(STEP 8)', evidence + 'docs/b4-1-monitor.md#작업-19-ufw-상태-점검과-최소-권한'],
       ['3강 §11 · 기본 ACL과 실측 S3-B2', permissions + '#11-acl은-무엇일까'],
+      ['4강 §7 · 키 파일과 접근 권한', boot + '#7-키-파일과-접근-권한'],
     ],
   },
   6: {
-    source: '4강 §1~§7·구조도 1 · 설정 S4 · 키 경로 회귀 기록 · B4 Agent 실행 기록 · bin/monitor.sh',
+    source: '4강 §1~§7·구조도 1 · 설정 S4 · 키 경로 회귀 기록 · B4 Agent 실행 기록 · bin/monitor.sh · 키 파일 root:agent-core 0640·내용 출력 금지 = 최종 내역서 §2.4·4강 §7-4·§7-5',
     evidence: [
       ['4강 §1~§7 · 환경변수 전달', boot],
       ['설정 S4 및 최종 내역서 §3 · 환경변수와 키 경로', finalEvidence],
       ['B4 Agent 실행 기록 · 실행용 셸', evidence + 'docs/b4-1-agent-runtime.md'],
       ['bin/monitor.sh · 스크립트에서 설정 파일 직접 읽기', monitor + '#L107-L141'],
+      ['4강 §7 · 키 파일 경로·권한·실습 문자열·비밀값 출력 금지', boot + '#7-키-파일과-접근-권한'],
     ],
   },
   7: {
-    source: '4강 구조도 2 · 폴더 실측 S5-A·S5-B · 파일 경로 회귀 기록(시도 1) · 환경변수 설정 S4',
+    source: '4강 구조도 2·§7-3 · 폴더 실측 S5-A·S5-B · 파일 경로·키 파일 없음 회귀 기록(시도 1·2) · 환경변수 설정 S4 · 3단계 출력 = Agent 실행 기록',
     evidence: [
       ['4강 구조도 1·2 · 환경변수 전달과 Boot Sequence', boot],
       ['실측 S5-A·S5-B · 수동 실행과 포트 대기', finalEvidence],
       ['회귀 기록 · 최종 내역서 §3 파일 경로 시도 1', finalEvidence],
       ['설정 S4 · 환경변수 5개', finalEvidence],
+      ['B4 Agent 실행 기록 · 시도 1~3과 3단계 출력', evidence + 'docs/b4-1-agent-runtime.md'],
     ],
   },
   8: {
