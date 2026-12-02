@@ -1,6 +1,6 @@
 # B4-1 S3 — 10장면 미션 스토리 구현 지시서 v0.1 (Codex용)
 
-> **상태:** 지시서 초안 — Owner 검토 후 S3 착수. **이 문서 작성 단계에서는 구현하지 않는다.**
+> **상태:** v0.1 — S3 착수(2026-12-02). `CONTENT_GATE = PASS`(원고 r2.1). 화면 문구는 **원고 r2.1이 기준**이며 시안 HTML과 다르면 원고를 따른다(장면 7 콘솔 스크롤백·영구 저장 구분, 장면 8 cron 기록 범위).
 > **작성:** Claude Code · 2026-12-02 (S2-P4)
 > **기준 리비전:** 시각 설계 승인 `42fa1306854595977d682d3095b00af97b314988`(`VISUAL_DESIGN_GATE = PASS`) + S2-P4 커밋(원고 r2, 라벨 2곳 수정). 착수 전 `CONTENT_GATE`(원고 r2 GPT 검토·Owner 승인) 확인.
 > **입력 문서:** [시안 README](visual-design/s2-p3/README.md)(10장면 PNG·HTML, **B4-1 전용 설계 규칙**) · [원고 r2](story-s1-v0.1.md) · [UI 기준 v1.3](../../../docs/mission-guides/mission-ui-standard.md#신규-story-강의-화면-v13) · [공통 제작 가이드](../../../docs/mission-guides/mission-story-production-guide.md) §4·§5·§8 · [상태 문서](../../../docs/mission-guides/b4-1-status.md)

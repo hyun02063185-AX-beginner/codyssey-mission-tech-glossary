@@ -6,13 +6,13 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-02 · **S2-P4 시각 설계 승인·원고 r2·구현 준비** — `VISUAL_DESIGN_GATE = PASS`(승인 `42fa1306`), 원고 r2, UI 기준 v1.3 확정, 표준 문서 PR 브랜치 준비, S3 구현 지시서. 구현 없음 |
+| Updated | 2026-12-02 · **S3 착수** — 원고 r2.1·`CONTENT_GATE = PASS`, 10장면 구현(Codex, Herdr) 진행. 직전: S2-P4(`f5cea6d`) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.2](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **현재** branch `docs/b41-pilot-design-guide` · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |
-| 단계 | **S2-P4 완료 → 원고 검토(`CONTENT_GATE`)·S3 구현 지시서 검토 대기**. 비공개 파일럿 S2-P2(장면 1·2·3·4·5·6·8·9)는 보존 |
-| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · **`VISUAL_DESIGN_GATE = PASS`**(2026-12-02, `42fa1306`) · **`CONTENT_GATE = 검토 대기`**(원고 r2 — GPT 수정 부분 검토·Owner 승인) · `VISUAL_QA_GATE = 미진행` · `RELEASE_GATE = 미진행` · `READY_FOR_B41_CONTENT_AND_IMPLEMENTATION_REVIEW` |
+| 단계 | **S3 구현** — 지시서 [s3-implementation-brief-v0.1.md](../../content/mission-stories/main-m07/s3-implementation-brief-v0.1.md) 기준 10장면, 비공개 미리보기 `b41-p1` |
+| 게이트 | `START_GATE = PASS` · `STORY_GATE = PARTIAL` · **`VISUAL_DESIGN_GATE = PASS`**(`42fa1306`) · **`CONTENT_GATE = PASS`**(2026-12-02, GPT PASS WITH MINOR REVISION → r2.1 반영 → Owner 승인) · `VISUAL_QA_GATE = 미진행` · `RELEASE_GATE = 미진행` |
 | Push / 병합 / 공개 | ~S2-P3 확대 `42fa130`까지 **원격 push 완료**(2026-12-02 `git fetch`로 확인) · S2-P4 커밋과 표준 문서 PR 브랜치는 Owner push 대기 · PR 없음 · 병합·공개 없음 |
 | GPT 독립 검토 | [Notion S0 "S1 푸시·GPT 독립 콘텐츠 검토"](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213): 이야기 구조 적합, 수정 필요 3건 → r1에서 반영. 수정 부분 재검토 대기 |
 
@@ -477,6 +477,13 @@ Playwright b41-pilot (Claude, Chrome): 17 passed · 1 skipped(공개 빌드 전�
 ### S3 구현 지시서
 
 [s3-implementation-brief-v0.1.md](../../content/mission-stories/main-m07/s3-implementation-brief-v0.1.md): 범위(10장면, 비공개 미리보기 유지, 공개 등록은 Owner Gate) · 금지(값 지어내기·라벨 혼동·재디자인) · 파일럿 재사용 표 · 장면별 상태·계산·라벨·단위 테스트 표 · 6뷰포트·Dark/Light·모바일 배치안(사전 검토에서 제출)·모션 감소·접근성 · 회귀(기존 42건 실패 집합 비교) · 검증 담당 · 진행 절차 · 완료 보고 형식.
+
+## S3 착수 — CONTENT_GATE와 착수 준비 (2026-12-02)
+
+- **원고 검토:** GPT 원고 r2 검토 **PASS WITH MINOR REVISION** → r2.1에서 반영: 장면 8 cron 표현을 이번 미션 확인 범위로 한정(journal에 `CRON … CMD`는 있고 종료 코드 기록은 0건 — B4 `docs/b4-1-cron.md` §4; r2의 "cron은 실행 여부를 따로 남기지 않는다"는 근거 밖이라 정정) · 장면 7 콘솔은 터미널 스크롤백과 영구 저장 구분.
+- **`CONTENT_GATE = PASS`** — Owner 원고 승인(2026-12-02, S3 착수 지시). 승인 원고 = 이 착수 커밋의 `content/mission-stories/main-m07/story-s1-v0.1.md`(r2.1).
+- **표준 문서 main 반영:** **미완료.** `docs/mission-standard-v1.2-ui-v1.3`(`0c00007`)은 원격에 push됐지만 PR이 없고 `origin/main`은 `8d71ca5` 그대로(2026-12-02 `git fetch`·`gh pr list` 확인). 이 브랜치에는 같은 표준 내용이 이미 있으므로 구현은 진행하고, main 병합 후 `git merge origin/main`으로 받는다(차이는 링크 2곳뿐이라 이 브랜치 쪽 상대 링크를 유지).
+- **구현 문구 우선순위:** 화면 문구는 원고 r2.1이 기준이다. 시안 HTML과 다르면 원고를 따른다(장면 7·8).
 
 ## 재개 방법 (새 PC)
 
