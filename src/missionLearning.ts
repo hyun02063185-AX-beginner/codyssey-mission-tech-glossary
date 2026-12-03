@@ -1,4 +1,6 @@
 import {guideRoot as b32GuideRoot} from './b32Story/storyAddress';
+import { b32V07 } from './b32Story/reviewMode';
+import { conceptPath } from './b32ConceptMap/paths';
 import { highlightTerms, missionAnswers, missions, normalizeMissionId } from './encyclopedia';
 import { learnerAcademic, learnerMission, learnerTerm } from './learnerView';
 import mapRegistry from './data/generated/map-registry.json';
@@ -28,7 +30,13 @@ const definitions: Record<string, { intro: string; question?: string; materials:
     { kind: 'story', title: '흐름을 따라 이해하기', description: '전체 구조에서 요청·응답, AWS 접속 조건까지 장면별로 살펴봅니다.', href: b31StoryPath, action: '미션 스토리맵으로 학습 시작하기 →' },
     { kind: 'concepts', title: '기술 관계 탐색하기', description: '개념을 선택해 연결 관계와 일반망·AWS의 공통점과 차이점을 읽습니다.', href: b31ConceptPath, action: '인터랙티브 개념지도 바로 보기 →' }, guide('main-m05'),
   ] },
-  'main-m06': {intro:'Git의 변경 내용을 AI가 어떻게 설명할까?',question:'내가 고친 내용을 AI가 설명하려면, 무엇이 어디로 전달되어야 할까?',materials:[{kind:'story',title:'Git의 변경 내용을 AI가 어떻게 설명할까?',description:'변경을 읽는다 → Git을 실행한다 → AI에게 묻는다 → 초안을 확인한다',href:'/missions/main-M06/story',action:'미션 스토리 시작하기 →'},guide('main-m06')]},
+  'main-m06': { intro: 'Git의 변경 내용을 AI가 어떻게 설명할까?', question: '내가 고친 내용을 AI가 설명하려면, 무엇이 어디로 전달되어야 할까?', materials: [
+    { kind: 'story', title: 'Git의 변경 내용을 AI가 어떻게 설명할까?', description: '변경을 읽는다 → Git을 실행한다 → AI에게 묻는다 → 초안을 확인한다', href: '/missions/main-M06/story', action: '미션 스토리 시작하기 →' },
+    ...(b32V07 ? [{
+      kind: 'concepts' as const, title: 'Git·Python·외부 AI 기술의 역할과 관계', description: '개념 30개와 관계 35개로, Python이 운영체제와 HTTP API를 사이에 두고 Git과 외부 AI를 어떻게 잇는지 탐색합니다.', href: conceptPath, action: '개념지도 탐색하기 →',
+    }] : []),
+    guide('main-m06'),
+  ] },
   'main-m07': { intro: '이 미션에서는 과제가 제공한 Agent 프로그램을 Linux 서버에서 안전하게 실행하고, 관리자가 계속 지켜보지 않아도 서버가 스스로 상태를 점검하고 기록하도록 구성합니다.', question: '관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?', materials: [
     { kind: 'story', title: 'Linux 서버 운영 환경 구축과 자동 점검', description: 'Linux 서버 운영 환경 구축 → 제공 프로그램 실행 → 모니터링 프로그램 개발 → 서버 운영 자동화', href: b41StoryPath, action: '미션 스토리 시작하기 →' },
     { kind: 'concepts', title: '서버 운영 기술의 역할과 관계', description: '개념 23개와 관계 28개로 Agent 실행 준비와 monitor.sh의 점검·판정·기록이 어떻게 이어지는지 탐색합니다.', href: `${b41StoryPath}/concepts`, action: '개념지도 탐색하기 →' },

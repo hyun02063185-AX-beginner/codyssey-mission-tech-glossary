@@ -1,0 +1,95 @@
+PASS 01-default-1920 1920x1080 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.927 minTitlePx=14.8 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=1892/0x0
+PASS 01-default-1440 1440x900 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.692 minTitlePx=11.1 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=1412/0x0
+PASS 01-default-1280 1280x720 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.613 minTitlePx=9.8 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=1252/0x0
+PASS 01-default-1000 1000x720 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.476 minTitlePx=7.6 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=972/0x0
+PASS 01-default-390 390x844 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.179 minTitlePx=2.9 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=366/0x0
+PASS 01-default-360 360x800 (기본) theme=forest/forest nodes=30 layoutMatch=true scale=0.165 minTitlePx=2.6 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=336/0x0
+PASS 02-git-python-rel-1440 1440x900 rel=R07 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1054/350x711 edgeLabel="returncode로 전달" labelVisible=true
+PASS 02-git-python-node-1920 1920x1080 node=N13&story=unit%3Dgit-result%26lens%3Dgit theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1534/350x891 selectedVisible=true relatedVisible=4/4 dimmedOthers=25
+PASS 03-python-ai-rel-1440 1440x900 rel=R29 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1054/350x711 edgeLabel="형식을 검사" labelVisible=true
+PASS 03-python-ai-node-1920 1920x1080 node=N21 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1534/350x891 selectedVisible=true relatedVisible=4/4 dimmedOthers=25
+PASS 04-contrast-status-exit-1440 1440x900 node=N25&detail=C04 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1054/350x711 selectedVisible=true relatedVisible=2/2 dimmedOthers=27 card C04 open=1
+PASS 04-contrast-diff-1280 1280x720 node=N03&detail=C01 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=894/350x531 selectedVisible=true relatedVisible=3/3 dimmedOthers=26 card C01 open=1
+PASS 04-contrast-git-ai-1440 1440x900 node=N01&detail=C10 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1054/350x711 selectedVisible=true relatedVisible=5/5 dimmedOthers=24 card C10 open=1
+PASS 05-mobile-node-390 390x844 node=N13&story=unit%3Dgit-result%26lens%3Dgit theme=forest/forest nodes=30 layoutMatch=true scale=0.620 minTitlePx=9.9 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=366/368x363 selectedVisible=true relatedVisible=2/4 dimmedOthers=25
+PASS 05-mobile-contrast-390 390x844 node=N25&detail=C04 theme=forest/forest nodes=30 layoutMatch=true scale=0.620 minTitlePx=9.9 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=366/368x363 selectedVisible=true relatedVisible=0/2 dimmedOthers=27 card C04 open=1
+PASS 05-mobile-relation-360 360x800 rel=R29 theme=forest/forest nodes=30 layoutMatch=true scale=0.620 minTitlePx=9.9 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=336/338x344 edgeLabel="형식을 검사" labelVisible=true
+PASS 05-mobile-relation-390 390x844 rel=R29 theme=forest/forest nodes=30 layoutMatch=true scale=0.620 minTitlePx=9.9 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=366/368x363 edgeLabel="형식을 검사" labelVisible=true
+PASS 05-mobile-readsize-390 390x844 (기본) +read theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=0 overflowX=0 consoleErrors=0 map/panel=366/0x0
+PASS 06-extension-1440 1440x900 node=N26&detail=E03 theme=forest/forest nodes=30 layoutMatch=true scale=0.875 minTitlePx=14.0 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=1054/350x711 selectedVisible=true relatedVisible=4/4 dimmedOthers=25 card E03 open=1
+PASS 07-theme-indigo-1280 1280x720 node=N13 theme=indigo/indigo nodes=30 layoutMatch=true scale=0.834 minTitlePx=13.4 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=894/350x531 selectedVisible=true relatedVisible=4/4 dimmedOthers=25
+PASS 07-theme-paper-1280 1280x720 node=N13 theme=paper/paper nodes=30 layoutMatch=true scale=0.834 minTitlePx=13.4 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=894/350x531 selectedVisible=true relatedVisible=4/4 dimmedOthers=25
+PASS 07-theme-signal-1280 1280x720 node=N13 theme=signal/signal nodes=30 layoutMatch=true scale=0.834 minTitlePx=13.4 labelsFitCard=true panel=1 overflowX=0 consoleErrors=0 map/panel=894/350x531 selectedVisible=true relatedVisible=4/4 dimmedOthers=25
+PASS 1440 start panel closed=true · zoom: fit=0.692 +=0.830 −−=0.576 읽기=0.875 전체=0.692
+PASS 1440 pan: viewBox changed=true
+PASS 1440 fixed layout on select: unchanged=true
+PASS 1440 keyboard: Enter→node=N12 panel=true Esc closes=true reopen=true
+PASS 1440 Tab reaches a map node=true
+PASS 1440 interaction console errors=0
+PASS 390 start panel closed=true · zoom: fit=0.179 +=0.215 −−=0.179 읽기=0.875 전체=0.179
+PASS 390 pan: viewBox changed=true
+PASS 390 fixed layout on select: unchanged=true
+PASS 390 keyboard: Enter→node=N12 panel=true Esc closes=true reopen=true
+PASS 390 Tab reaches a map node=true
+PASS 390 interaction console errors=0
+PASS 360 start panel closed=true · zoom: fit=0.165 +=0.197 −−=0.165 읽기=0.875 전체=0.165
+PASS 360 pan: viewBox changed=true
+PASS 360 fixed layout on select: unchanged=true
+PASS 360 keyboard: Enter→node=N12 panel=true Esc closes=true reopen=true
+PASS 360 Tab reaches a map node=true
+PASS 360 interaction console errors=0
+PASS ends 360 R29 from=N20(출력 검증) visibleBefore=false button=1 → url=node=N20 selected=true visibleAfter=true errors=0
+PASS ends 360 R29 to=N30(생성 초안) visibleBefore=false button=1 → url=node=N30 selected=true visibleAfter=true errors=0
+PASS ends 390 R29 from=N20(출력 검증) visibleBefore=false button=1 → url=node=N20 selected=true visibleAfter=true errors=0
+PASS ends 390 R29 to=N30(생성 초안) visibleBefore=false button=1 → url=node=N30 selected=true visibleAfter=true errors=0
+PASS ends 360 R24 from=N26(외부 AI API) visibleBefore=true button=1 → url=node=N26 selected=true visibleAfter=true errors=0
+PASS ends 360 R24 to=N21(JSON) visibleBefore=true button=1 → url=node=N21 selected=true visibleAfter=true errors=0
+PASS ends 390 R07 from=N11(종료 코드) visibleBefore=true button=1 → url=node=N11 selected=true visibleAfter=true errors=0
+PASS ends 390 R07 to=N13(subprocess) visibleBefore=true button=1 → url=node=N13 selected=true visibleAfter=true errors=0
+PASS story unit=git-result&lens=git: landed=unit=git-result&lens=git menu→#/missions/main-M06/story/concepts?story=unit%3Dgit-result%26lens%3Dgit map=story=unit=git-result&lens=git select→node=N26&story=unit=git-result&lens=git back→#/missions/main-M06/story?unit=git-result&lens=git returned=unit=git-result&lens=git errors=0
+PASS story side=stage-3&lens=git&ret=git-ask: landed=side=stage-3&lens=git&ret=git-ask menu→#/missions/main-M06/story/concepts?story=side%3Dstage-3%26lens%3Dgit%26ret%3Dgit-ask map=story=side=stage-3&lens=git&ret=git-ask select→node=N26&story=side=stage-3&lens=git&ret=git-ask back→#/missions/main-M06/story?side=stage-3&lens=git&ret=git-ask returned=side=stage-3&lens=git&ret=git-ask errors=0
+PASS story unit=git-result&lens=git&from-lab=05: landed=unit=git-result&lens=git&from-lab=05 menu→#/missions/main-M06/story/concepts?story=unit%3Dgit-result%26lens%3Dgit%26from-lab%3D05 map=story=unit=git-result&lens=git&from-lab=05 select→node=N26&story=unit=git-result&lens=git&from-lab=05 back→#/missions/main-M06/story?unit=git-result&lens=git&from-lab=05 returned=unit=git-result&lens=git&from-lab=05 errors=0
+PASS story unit=api-request&lens=ai: landed=unit=api-request&lens=ai menu→#/missions/main-M06/story/concepts?story=unit%3Dapi-request%26lens%3Dai map=story=unit=api-request&lens=ai select→node=N26&story=unit=api-request&lens=ai back→#/missions/main-M06/story?unit=api-request&lens=ai returned=unit=api-request&lens=ai errors=0
+PASS story side=rest-1&lens=ai: landed=side=rest-1&lens=ai menu→#/missions/main-M06/story/concepts?story=side%3Drest-1%26lens%3Dai map=story=side=rest-1&lens=ai select→node=N26&story=side=rest-1&lens=ai back→#/missions/main-M06/story?side=rest-1&lens=ai returned=side=rest-1&lens=ai errors=0
+PASS story lens=python: landed=lens=python menu→#/missions/main-M06/story/concepts?story=lens%3Dpython map=story=lens=python select→node=N26&story=lens=python back→#/missions/main-M06/story?lens=python returned=lens=python errors=0
+PASS story hub(all): menu→#/missions/main-M06/story/concepts map menu story→#/missions/main-M06/story errors=0
+PASS story panel scenes (N03 from git) #/missions/main-M06/story?unit=git-ask&lens=git #/missions/main-M06/story?unit=diff-hunk&lens=git #/missions/main-M06/story?side=stage-3&lens=git
+PASS story panel scenes (N10, no origin) #/missions/main-M06/story?unit=capture&lens=python #/missions/main-M06/story?unit=git-result
+PASS story panel → Side Quest B #/missions/main-M06/story?side=rest-1&lens=ai landed=side=rest-1&lens=ai
+PASS story hub/panel console errors=0
+PASS terms: #/terms/git-diff?b32-map=node%3DN03%26story%3Dside%253Dstage-3%2526lens%253Dgit%2526ret%253Dgit-ask%26detail%3DC01 → nav [← B3-2 개념지도로 돌아가기⇒#/missions/main-M06/story/concepts?node=N03&story=side%3Dstage-3%26lens%3Dgit%26ret%3Dgit-ask&detail=C01 · 스토리의 이전 화면으로 돌아가기⇒#/missions/main-M06/story?side=stage-3&lens=git&ret=git-ask] → map node=N03&story=side=stage-3&lens=git&ret=git-ask&detail=C01 card C01 open=1
+PASS terms → story: side=stage-3&lens=git&ret=git-ask
+PASS terms extension: #/terms/rest-api?b32-map=node%3DN26%26detail%3DE03 → back node=N26&detail=E03 E03 open=1
+PASS terms return duplicate key: shown=0
+PASS terms return non-canonical: shown=0
+PASS terms return external: shown=0
+PASS terms return too long: shown=0
+PASS terms return valid: shown=1
+PASS map bad origin https://evil.example: story kept=false menu story→#/missions/main-M06/story
+PASS map bad origin //evil.example: story kept=false menu story→#/missions/main-M06/story
+PASS map bad origin unit=diff-hunk&lens=ai: story kept=false menu story→#/missions/main-M06/story
+PASS map bad origin lens=git&unit=git-result: story kept=false menu story→#/missions/main-M06/story
+PASS map bad origin unit=git-result&unit=git-ask&lens=git: story kept=false menu story→#/missions/main-M06/story
+PASS terms console errors=0
+PASS reload node=N13 → node=N13 panel=1
+PASS reload rel=R29 → rel=R29 panel=1
+PASS reload node=N25&detail=C04 → node=N25&detail=C04 panel=1
+PASS reload node=N13&story=unit%3Dgit-result%26lens%3Dgit → node=N13&story=unit=git-result&lens=git panel=1
+PASS reload node=N99 → (정리됨) panel=0
+PASS reload node=N13&detail=C04 → node=N13 panel=1
+PASS history: N13 → N14 (node=N14) · back → node=N13 selected=N13 · forward → node=N14
+PASS history console errors=0
+PASS mission intro: materials=story,concepts,guide concepts href=#/missions/main-M06/story/concepts text="2 개념지도 Git·Python·외부 AI 기술의 역할과 관계 개념 30개와 관계 35개로, Python이 운영체제와 HTTP API를 사이에 두고 Git과 외부" errors=0
+PASS regression B1-1 map /missions/main-M01/story/concepts?node=N01 consoleErrors=0 b32MapReturn=0
+PASS regression B2-1 map /missions/main-M03/story/concepts consoleErrors=0 b32MapReturn=0
+PASS regression B3-1 map /missions/main-M05/story-map/concepts consoleErrors=0 b32MapReturn=0
+PASS regression B4-1 map /missions/main-M07/story/concepts?node=N14 consoleErrors=0 b32MapReturn=0
+PASS regression B6-1 map /missions/main-M11/story/concepts consoleErrors=0 b32MapReturn=0
+PASS regression B3-2 hub /missions/main-M06/story consoleErrors=0 b32MapReturn=0
+PASS regression B3-2 Main unit /missions/main-M06/story?unit=git-result&lens=git consoleErrors=0 b32MapReturn=0
+PASS regression B3-2 Side B /missions/main-M06/story?side=rest-3&lens=ai consoleErrors=0 b32MapReturn=0
+PASS regression B3-2 Practice Lab /missions/main-M06/lab consoleErrors=0 b32MapReturn=0
+PASS regression B3-2 story term return /terms/git-diff?b32-story=unit%3Dgit-result%26lens%3Dgit consoleErrors=0 b32MapReturn=0
+PASS regression B4-1 term return /terms/cron?b41-map=node%3DN21 consoleErrors=0 b32MapReturn=0
+PASS regression missions list /missions consoleErrors=0 b32MapReturn=0
+94/94 PASS

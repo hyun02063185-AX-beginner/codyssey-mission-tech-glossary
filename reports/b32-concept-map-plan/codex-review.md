@@ -121,3 +121,57 @@ RESULT_BEGIN
 
 VERDICT: READY_FOR_OWNER
 RESULT_END
+
+## Phase C — Codex 웹 구현 보고 (2026-12-03)
+
+작업지시: [codex-brief-c.md](codex-brief-c.md). Codex(`gpt-6.2-sol` high)는 같은 pane `w1:p8`에서 `-s workspace-write -a on-request --no-daemon`으로 다시 시작했고, Full Access는 쓰지 않았다. 권한 상승 요청도 없었다. Codex 샌드박스에서 막힌 vitest·vite·Playwright는 Claude가 샌드박스 밖에서 실행했다(아래 Claude 판정).
+
+<details><summary>Codex RESULT 원문</summary>
+
+RESULT_BEGIN
+FILES:
+- src/b32ConceptMap/paths.ts — 지도 경로와 스토리 출발 쿼리 생성.
+- src/b32ConceptMap/navigation.ts — 승인 시안의 탐색 로직과 b32-map 복귀 검증.
+- src/b32ConceptMap/B32ConceptMap.tsx — 공통 엔진 연결.
+- src/b32ConceptMap/B32MapReturn.tsx — 용어 상세에서 지도와 스토리로 복귀.
+- src/b32ConceptMap/conceptMap.css — 승인된 영역 색과 선택 대비 적용.
+- src/App.tsx — 지도 라우트와 용어 상세 복귀 컴포넌트 지연 로딩.
+- src/missionLearning.ts — B3-2 학습자료를 스토리 → 개념지도 → 가이드 순서로 등록.
+- src/b32ConceptMap/navigation.test.ts — 데이터 무결성, 주소 정규화, 복귀, 학습자료 등록 검증.
+- playwright/b32-concept-map.spec.ts — 지도, 모바일, 스토리·용어 왕복, 새로고침·뒤로가기 검증 16개.
+
+ENGINE_IMPACT: src/missionConceptMap 변경 0건. git diff --exit-code와 git ls-files --others로 확인.
+
+STORY_TOUCH:
+src/b32Story/B32StoryV07.tsx
+import { storyConceptHref } from '../b32ConceptMap/paths';
+      <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1))}>
+src/b32Story/B32HubV07.tsx
+import { storyConceptHref } from '../b32ConceptMap/paths';
+    <LearningFocusNav missionId="main-m06" active="story" storyHref={hubHref(lens)} conceptHref={storyConceptHref(parsePath(hubHref(lens)).search?.slice(1) ?? '')}><PresentationThemeSelector/></LearningFocusNav>
+
+MODE_GATING: production·development·b32-v07에서만 지도 라우트, 학습자료 항목, 용어 복귀를 활성화한다. v0.2·review·v0.4~v0.6에서는 세 진입점이 제외되는 것을 코드로 확인했다. reviewMode.ts와 paths.ts 모두 자체 import가 없어 순환 의존성이 없다.
+
+ROUTES: App에서 흐름 시안 → Practice Lab → 개념지도 → 스토리 순으로 등록했다. 지도·스토리·Lab 경로가 각각 달라 충돌하지 않는다. b32-story와 b32-map이 함께 유효하면 용어 상세에 스토리 복귀 안내와 지도 복귀 안내가 모두 표시된다. 지도 출발 정보가 있으면 지도 안내에 해당 스토리로 바로 돌아가는 링크도 표시된다. 실제 화면 검증은 대기 중이다.
+
+TESTS:
+- npx.cmd tsc -b — PASS.
+- python -B -X utf8 scripts/validate_b32_concept_map.py — PASS. 노드 30, 관계 35, 비교 10, 확장 4.
+- git diff --check, 신규 파일 7개 공백 검사, git status --short — 확인 완료.
+- B32_V07=1 npx.cmd playwright test playwright/b32-concept-map.spec.ts --list — 16개 확인. 별도 spec 타입 검사에서는 @types/node 부재로 process 타입 확인이 막혔다.
+- npx.cmd vitest run src/b32ConceptMap/navigation.test.ts --mode development — Vite 설정 로딩 중 esbuild spawn EPERM. Vitest·Vite 빌드·Playwright 브라우저 실행은 Claude 실행 필요. 개발 서버는 시작하지 않았다.
+
+OPEN_ISSUES: 정식 데이터 검증에서 발견된 문제 없음. 다른 모드의 제외 동작, 실제 브라우저 왕복, 독립 시각 QA는 검증 대기 중이다.
+RESULT_END
+
+</details>
+
+### Claude 독립 판정
+
+| 항목 | 결과 |
+| --- | --- |
+| 보호 범위 | `src/missionConceptMap/**` 변경 0. v0.7 두 파일은 import 1줄 + `conceptHref` prop 1개. 다른 미션·용어사전·데이터 변경 0 |
+| 시안과의 일치 | `navigation.ts`는 시안과 import 경로·정식 데이터·`readMapReturn` 추가만 다르다. `conceptMap.css`는 시안 규칙에서 배너만 뺐다 |
+| 모드 한정 | 라우트·학습자료·`b32-map` 복귀가 모두 `b32V07`(production·development·b32-v07)에서만 열린다. v0.4·v0.5·v0.6·review 서버에서 "준비 중" 유지·지도 노드 0·복귀 0을 확인했고, v0.2 spec도 통과했다 |
+| 번들 | 지도 데이터는 지연 로딩 청크에만 있고 첫 화면·스토리 번들에는 없다 |
+| 실제 화면 | `qa.mjs` 94/94 · Codex spec 16/16 · v0.7 spec 26/26 · 공개 빌드 spec 33/33 (자세한 내용은 [README.md](README.md)의 Phase C 절) |
