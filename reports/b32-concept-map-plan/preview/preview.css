@@ -1,0 +1,19 @@
+/* B3-2 concept map Phase A review preview — mission-scoped styles only (same pattern as
+   src/b41ConceptMap/conceptMap.css). The shared engine CSS is not modified. */
+.b32-preview-banner { margin:0; padding:4px 12px; font-size:.75rem; text-align:center; color:#5b3b00; background:#fff3cd; border-bottom:1px solid #e7cf86; }
+.b32-preview-outside { max-width:720px; margin:48px auto; padding:0 20px; line-height:1.6; }
+
+/* Three technology axes (Git · Python · external AI) in distinct tints; the two connecting
+   layers (OS, HTTP API) are neutral so they read as "the road between", not as a fourth axis. */
+.b32-concept-map .mission-concept-map .map-region rect { stroke-width:1.2; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-git rect { fill:#fdf1ec; stroke:#dfae98; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-os rect { fill:#f5f6f8; stroke:#c3c9d2; stroke-dasharray:6 4; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-python rect { fill:#eef4fb; stroke:#a9bfdc; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-http rect { fill:#f5f6f8; stroke:#c3c9d2; stroke-dasharray:6 4; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-ai rect { fill:#f3f0fa; stroke:#b7aad3; }
+.b32-concept-map .mission-concept-map .map-region.cm-region-human rect { fill:#eef8f1; stroke:#9cc3a8; }
+.b32-concept-map .map-region text { font-size:15px; font-weight:750; fill:#3c4a5c; }
+
+/* Keep unrelated items legible while a selection is active (engine default .32 / .24). */
+.b32-concept-map .map-canvas.has-focus .map-node:not(.is-highlighted):not(.is-selected):not(.is-contrast) { opacity:.45; }
+.b32-concept-map .map-canvas.has-focus .map-edge:not(.is-highlighted) { opacity:.3; }

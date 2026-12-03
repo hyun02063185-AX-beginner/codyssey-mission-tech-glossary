@@ -1,0 +1,78 @@
+01-default-1920 1920x1080 (기본) theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+01-default-1440 1440x900 (기본) theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+01-default-1280 1280x720 (기본) theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+01-default-1000 1000x720 (기본) theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+01-default-390 390x844 (기본) theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+02-git-python-rel-1440 1440x900 rel=R07 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?rel=R07
+02-git-python-node-1920 1920x1080 node=N13&story=unit%3Dgit-result%26lens%3Dgit theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N13&story=unit%3Dgit-result%26lens%3Dgit
+03-python-ai-rel-1440 1440x900 rel=R29 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?rel=R29
+03-python-ai-node-1920 1920x1080 node=N21 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N21
+04-contrast-status-exit-1440 1440x900 node=N25&detail=C04 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N25&detail=C04
+04-contrast-diff-1280 1280x720 node=N03&detail=C01 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N03&detail=C01
+04-contrast-git-ai-1440 1440x900 node=N01&detail=C10 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N01&detail=C10
+05-mobile-node-390 390x844 node=N13&story=unit%3Dgit-result%26lens%3Dgit theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N13&story=unit%3Dgit-result%26lens%3Dgit
+05-mobile-contrast-390 390x844 node=N25&detail=C04 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N25&detail=C04
+05-mobile-relation-360 360x800 rel=R29 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?rel=R29
+05-mobile-readsize-390 390x844 (기본) +read theme=forest applied=forest nodes=30 panel=0 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts
+06-extension-1440 1440x900 node=N26&detail=E03 theme=forest applied=forest nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N26&detail=E03
+07-theme-indigo-1280 1280x720 node=N13 theme=indigo applied=indigo nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N13
+07-theme-paper-1280 1280x720 node=N13 theme=paper applied=paper nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N13
+07-theme-signal-1280 1280x720 node=N13 theme=signal applied=signal nodes=30 panel=1 overflowX=0 consoleErrors=0 url=#/missions/main-M06/story/concepts?node=N13
+
+[link] N03 · Git 관점에서 옴 · url=#/missions/main-M06/story/concepts?node=N03&story=unit%3Dgit-result%26lens%3Dgit
+  menu(스토리) ⇒ #/missions/main-M06/story?unit=git-result&lens=git
+  scene Main · Python이 Git에게 묻는 다섯 가지 → ⇒ #/missions/main-M06/story?unit=git-ask&lens=git
+  scene Main · Git이 건네는 diff 한 덩어리 → ⇒ #/missions/main-M06/story?unit=diff-hunk&lens=git
+  scene Side Quest A · 두 diff는 어느 칸을 비교할까 → ⇒ #/missions/main-M06/story?side=stage-3&lens=git
+  term #/terms/git-diff?b32-map=node%3DN03%26story%3Dunit%253Dgit-result%2526lens%253Dgit
+  term #/terms/line-diff?b32-map=node%3DN03%26story%3Dunit%253Dgit-result%2526lens%253Dgit
+
+[link] N12 · Python 관점에서 옴 · url=#/missions/main-M06/story/concepts?node=N12&story=unit%3Dparams%26lens%3Dpython
+  menu(스토리) ⇒ #/missions/main-M06/story?unit=params&lens=python
+  scene Main · 명령 한 줄에서 검토용 초안까지 → ⇒ #/missions/main-M06/story?unit=intro
+  scene Main · 명령 한 줄이 Python 프로세스가 되기까지 → ⇒ #/missions/main-M06/story?unit=cli-entry&lens=python
+  scene Main · 파라미터는 요청의 키가 된다 → ⇒ #/missions/main-M06/story?unit=params&lens=python
+  term #/terms/python-cli?b32-map=node%3DN12%26story%3Dunit%253Dparams%2526lens%253Dpython
+  term #/terms/cli?b32-map=node%3DN12%26story%3Dunit%253Dparams%2526lens%253Dpython
+
+[link] N10 · 전체 관점(origin 없음) · url=#/missions/main-M06/story/concepts?node=N10
+  menu(스토리) ⇒ #/missions/main-M06/story
+  scene Main · 화면에 보이는 결과와 Python이 받은 값 → ⇒ #/missions/main-M06/story?unit=capture&lens=python
+  scene Main · Git 실행 결과: 출력 통로와 종료 상태 → ⇒ #/missions/main-M06/story?unit=git-result
+  term #/terms/stdin-stdout?b32-map=node%3DN10
+
+[link] N06 · Side A에서 옴 · url=#/missions/main-M06/story/concepts?node=N06&story=side%3Dstage-3%26lens%3Dgit
+  menu(스토리) ⇒ #/missions/main-M06/story?side=stage-3&lens=git
+  scene Side Quest A · Git이 변경을 두는 세 칸 → ⇒ #/missions/main-M06/story?side=stage-2&lens=git
+  scene Side Quest A · 두 diff는 어느 칸을 비교할까 → ⇒ #/missions/main-M06/story?side=stage-3&lens=git
+  term #/terms/staging-area-git-add?b32-map=node%3DN06%26story%3Dside%253Dstage-3%2526lens%253Dgit
+
+[link] N26 · AI 관점에서 옴 · url=#/missions/main-M06/story/concepts?node=N26&story=unit%3Dapi-request%26lens%3Dai
+  menu(스토리) ⇒ #/missions/main-M06/story?unit=api-request&lens=ai
+  scene Main · 외부 AI API 요청과 인증 → ⇒ #/missions/main-M06/story?unit=api-request&lens=ai
+  scene Side Quest B · 목표에는 REST API, 우리가 만든 것은 클라이언트 → ⇒ #/missions/main-M06/story?side=rest-1&lens=ai
+  scene Side Quest B · 자원 주소와 메서드: CRUD 시뮬레이션 → ⇒ #/missions/main-M06/story?side=rest-3&lens=ai
+  scene Side Quest B · API를 만드는 쪽과 쓰는 쪽: Express · FastAPI · B3-2 → ⇒ #/missions/main-M06/story?side=rest-5&lens=ai
+  term #/terms/ai-api?b32-map=node%3DN26%26story%3Dunit%253Dapi-request%2526lens%253Dai
+  term #/terms/rest-api?b32-map=node%3DN26%26story%3Dunit%253Dapi-request%2526lens%253Dai
+
+[link] Side A에서 ret과 함께 · url=#/missions/main-M06/story/concepts?node=N04&story=side%3Dstage-3%26lens%3Dgit%26ret%3Dgit-ask
+  menu(스토리) ⇒ #/missions/main-M06/story?side=stage-3&lens=git&ret=git-ask
+  scene Main · Python이 Git에게 묻는 다섯 가지 → ⇒ #/missions/main-M06/story?unit=git-ask&lens=git
+  scene Side Quest A · 두 diff는 어느 칸을 비교할까 → ⇒ #/missions/main-M06/story?side=stage-3&lens=git
+  scene Side Quest A · 그래서 B3-2는 두 diff를 모두 모은다 → ⇒ #/missions/main-M06/story?side=stage-4&lens=git
+  term #/terms/git-diff?b32-map=node%3DN04%26story%3Dside%253Dstage-3%2526lens%253Dgit%2526ret%253Dgit-ask
+  term #/terms/staging-area-git-add?b32-map=node%3DN04%26story%3Dside%253Dstage-3%2526lens%253Dgit%2526ret%253Dgit-ask
+
+[link] Lab에서 온 스토리 · url=#/missions/main-M06/story/concepts?node=N11&story=unit%3Dgit-result%26lens%3Dgit%26from-lab%3D05
+  menu(스토리) ⇒ #/missions/main-M06/story?unit=git-result&lens=git&from-lab=05
+  scene Main · Git 실행 결과: 출력 통로와 종료 상태 → ⇒ #/missions/main-M06/story?unit=git-result&lens=git
+  scene Main · 검증·후처리와 프로그램의 종료 코드 → ⇒ #/missions/main-M06/story?unit=validate-exit
+  term #/terms/exit-code?b32-map=node%3DN11%26story%3Dunit%253Dgit-result%2526lens%253Dgit%2526from-lab%253D05
+  term #/terms/exit-status-1?b32-map=node%3DN11%26story%3Dunit%253Dgit-result%2526lens%253Dgit%2526from-lab%253D05
+
+[link] 잘못된 origin · url=#/missions/main-M06/story/concepts?node=N13
+  menu(스토리) ⇒ #/missions/main-M06/story
+  scene Main · 화면에 보이는 결과와 Python이 받은 값 → ⇒ #/missions/main-M06/story?unit=capture&lens=python
+  scene Main · Git 실행 결과: 출력 통로와 종료 상태 → ⇒ #/missions/main-M06/story?unit=git-result
+  term #/terms/python-subprocess?b32-map=node%3DN13

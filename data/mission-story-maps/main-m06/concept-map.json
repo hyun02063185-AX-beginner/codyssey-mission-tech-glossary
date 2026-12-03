@@ -1,0 +1,2555 @@
+{
+  "mapId": "main-m06-concept-map-draft",
+  "title": "B3-2 개념지도",
+  "question": "Git, Python, 외부 AI는 각각 어떤 역할을 맡으며 어떤 기술을 통해 서로 연결될까?",
+  "nodes": [
+    {
+      "id": "N01",
+      "label": "Git 프로그램",
+      "domain": "common",
+      "conceptType": "software",
+      "region": "git",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "b32-existing-tool",
+      "summary": "파일의 변경 이력을 관리하는 프로그램. B3-2에서는 Python이 명령을 내려 실행시키는 기존 도구다.",
+      "description": "Git은 파일의 변경을 작업 폴더·스테이징 영역·로컬 저장소에 나누어 기억한다. B3-2에서 Git은 스스로 외부 AI와 통신하지 않는다. Python이 운영체제에 요청해 Git 명령을 별도 프로세스로 실행하면, Git은 결과를 출력 통로에 쓰고 끝날 때 종료 코드를 남기는 데까지만 일한다. git status로 바뀐 파일 목록을, git diff 두 가지로 줄 단위 변경을 알려 주며, 바뀐 파일이 없으면 B3-2는 외부 AI에 요청하지 않고 끝난다.",
+      "termIds": [
+        "git"
+      ],
+      "relatedTermIds": [
+        "git-status"
+      ],
+      "storyScenes": [
+        "git-ask",
+        "git-result"
+      ]
+    },
+    {
+      "id": "N03",
+      "label": "git diff",
+      "domain": "common",
+      "conceptType": "명령",
+      "region": "git",
+      "order": 3,
+      "importance": "core",
+      "implementationStatus": "b32-existing-tool",
+      "summary": "아직 add하지 않은 변경, 곧 작업 폴더가 스테이징 영역과 어떻게 다른지 줄 단위로 보여 주는 명령.",
+      "description": "git diff는 스테이징 영역을 기준으로 작업 폴더의 변경을 보여 준다. 파일 전체가 아니라 바뀐 줄과 그 주변 몇 줄(문맥), 위치 정보를 덩어리(hunk)로 담기 때문에, AI가 초안을 쓰는 근거도 사람이 초안을 확인하는 근거도 이 덩어리들이다. 변경을 add하면 그 부분은 git diff에서 사라지고 git diff --cached에 나타난다.",
+      "termIds": [
+        "git-diff"
+      ],
+      "relatedTermIds": [
+        "line-diff"
+      ],
+      "storyScenes": [
+        "git-ask",
+        "diff-hunk",
+        "stage-3"
+      ],
+      "extensions": [
+        {
+          "id": "E01",
+          "title": "세 칸과 git add · git commit",
+          "termIds": [
+            "commit"
+          ],
+          "body": "git add는 작업 폴더의 변경을 스테이징 영역에 복사하고, git commit은 스테이징 영역의 내용을 로컬 저장소에 새 커밋으로 남긴다. 그래서 같은 변경이라도 add 전에는 git diff에, add 뒤에는 git diff --cached에 보인다. 세 칸을 직접 움직여 보는 탐구는 미션 스토리 Side Quest A에 있다."
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "label": "git diff --cached",
+      "domain": "common",
+      "conceptType": "명령",
+      "region": "git",
+      "order": 4,
+      "importance": "core",
+      "implementationStatus": "b32-existing-tool",
+      "summary": "add한 변경, 곧 스테이징 영역이 마지막 커밋(HEAD)과 어떻게 다른지 줄 단위로 보여 주는 명령.",
+      "description": "--cached를 붙이면 비교하는 두 칸이 바뀐다. 마지막 커밋(HEAD)을 기준으로 스테이징 영역의 변경을 보여 주며, 첫 커밋 전이면 스테이징된 내용 전체가 변경으로 보인다. 사용자가 어디까지 add했는지 프로그램은 알 수 없으므로, B3-2는 git diff와 git diff --cached를 모두 실행해 Git 문맥의 Unstaged diff 칸과 Staged diff 칸에 나누어 담는다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "git-diff",
+        "staging-area-git-add"
+      ],
+      "storyScenes": [
+        "git-ask",
+        "stage-3",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "N05",
+      "label": "작업 폴더",
+      "domain": "common",
+      "conceptType": "area",
+      "region": "git",
+      "order": 5,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "내가 지금 편집하고 있는 파일들이 놓인 곳(Working Tree).",
+      "description": "편집기로 README.md를 고치면 먼저 작업 폴더의 파일이 바뀐다. 이 변경은 아직 Git이 기록할 대상으로 고른 것이 아니다. git diff는 스테이징 영역과 비교해 작업 폴더에서 무엇이 달라졌는지 보여 준다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "staging-area-git-add"
+      ],
+      "storyScenes": [
+        "stage-2",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "N06",
+      "label": "스테이징 영역",
+      "domain": "common",
+      "conceptType": "area",
+      "region": "git",
+      "order": 6,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "다음 커밋에 넣으려고 git add로 골라 둔 변경을 모아 두는 곳(Staging Area).",
+      "description": "스테이징 영역은 작업 폴더와 로컬 저장소 사이에 있다. 그래서 두 diff 명령 모두에 등장한다. git diff에서는 비교의 기준이고, git diff --cached에서는 비교 대상이다.",
+      "termIds": [
+        "staging-area-git-add"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "stage-2",
+        "stage-3"
+      ]
+    },
+    {
+      "id": "N07",
+      "label": "로컬 저장소",
+      "domain": "common",
+      "conceptType": "area",
+      "region": "git",
+      "order": 7,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "커밋으로 확정한 변경 이력이 내 컴퓨터 안에 쌓이는 곳(Local Repository).",
+      "description": "git commit을 하면 스테이징 영역의 내용이 로컬 저장소에 새 커밋으로 남는다. git diff --cached는 이 저장소의 마지막 커밋(HEAD)을 기준으로 스테이징 영역을 비교한다. 아직 커밋이 하나도 없으면 비교할 기준이 비어 있다. B3-2는 커밋·push를 하지 않고, 초안을 쓸지는 사람이 정한다.",
+      "termIds": [
+        "repository"
+      ],
+      "relatedTermIds": [
+        "commit",
+        "branch"
+      ],
+      "storyScenes": [
+        "stage-2"
+      ]
+    },
+    {
+      "id": "N08",
+      "label": "운영체제와 프로세스",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "os",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "실행 중인 프로그램(프로세스)을 만들고, 프로세스 사이의 통로와 종료 상태를 관리하는 시스템 소프트웨어.",
+      "description": "Python 프로그램과 Git은 서로 다른 프로세스로 실행된다. Python은 Git의 함수를 직접 부르지 않는다. 운영체제에 Git을 새 프로세스로 실행해 달라고 요청하고, 운영체제가 두 프로세스 사이에 출력 통로(파이프)를 이어 주며, Git이 끝나면 그 종료 상태를 기다리던 Python에 전달한다. B3-2는 셸을 거치지 않고 명령 목록을 그대로 운영체제에 넘긴다.",
+      "termIds": [
+        "process"
+      ],
+      "relatedTermIds": [
+        "kernel",
+        "shell"
+      ],
+      "storyScenes": [
+        "cli-entry",
+        "git-result"
+      ]
+    },
+    {
+      "id": "N09",
+      "label": "파이프",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "os",
+      "order": 2,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "한 프로세스가 쓴 글자를 다른 프로세스가 읽을 수 있게 운영체제가 이어 주는 통로(Pipe).",
+      "description": "subprocess.run에 capture_output=True를 주면 운영체제가 Git의 stdout과 stderr를 각각 파이프로 Python에 잇는다. 캡처나 다른 리디렉션이 없으면 Git은 부모 프로세스(Python)의 출력 대상을 그대로 이어받는다. 터미널에서 실행했다면 Git의 글자가 화면에 바로 찍히고, 화면에 보여도 Python은 그 글자를 값으로 받지 못한다.",
+      "termIds": [],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "capture",
+        "git-result"
+      ]
+    },
+    {
+      "id": "N10",
+      "label": "stdout · stderr",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "os",
+      "order": 3,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "프로세스가 글을 내보내는 두 출력 통로. stdout은 결과물, stderr는 안내와 오류 설명에 쓴다.",
+      "description": "Git은 diff 같은 결과물을 stdout에, 진행 정보나 오류 설명을 stderr에 쓴다. 두 통로로 오는 것은 글자일 뿐 성공 여부가 아니다. 변경이 없으면 성공해도 stdout이 비어 있고, 성공한 명령도 stderr에 안내를 쓸 수 있다. 성공 여부는 종료 코드로 따로 판단한다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "stdin-stdout"
+      ],
+      "storyScenes": [
+        "capture",
+        "git-result"
+      ]
+    },
+    {
+      "id": "N11",
+      "label": "종료 코드",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "os",
+      "order": 4,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "프로세스가 끝날 때 남기는 수. 0은 성공, 0이 아닌 값은 실패를 뜻한다(Exit Code).",
+      "description": "종료 코드는 출력 통로가 아니라 운영체제를 거쳐 따로 전달된다. B3-2에는 종료 코드가 두 번 나온다. Git이 남긴 종료 코드는 Python이 subprocess의 returncode로 읽어 Git 명령의 성공을 판단한다. B3-2 프로그램 자신은 초안을 출력했거나 변경이 없어 안내만 했으면 0, 처리한 오류(Git·민감정보·API·초안 형식)가 있으면 1을 남긴다. 명령 인수가 잘못되면 argparse가 오류 처리에 들어가기 전에 먼저 끝낸다(종료 코드 2).",
+      "termIds": [
+        "exit-code"
+      ],
+      "relatedTermIds": [
+        "exit-status-1"
+      ],
+      "storyScenes": [
+        "git-result",
+        "validate-exit"
+      ]
+    },
+    {
+      "id": "N12",
+      "label": "Python CLI · argparse",
+      "domain": "common",
+      "conceptType": "technology",
+      "region": "python",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "터미널에 입력한 명령 한 줄을 프로그램의 값으로 바꾸는 입구. B3-2에서 직접 작성했다.",
+      "description": "python3 main.py commit --temperature 0.2처럼 입력하면 운영체제가 Python 프로세스를 실행하며 그 글자들을 넘기고, 표준 라이브러리 argparse가 commit·pr 같은 명령과 옵션 값으로 나눈다. --model·--temperature·--max-tokens는 요청 JSON의 같은 이름 키(model·temperature·max_tokens)와 그 값이 되고, --api-url은 요청을 보낼 주소가 된다. 옵션을 주지 않으면 model과 주소는 환경변수에서 읽는다.",
+      "termIds": [
+        "python-cli",
+        "cli"
+      ],
+      "relatedTermIds": [
+        "python"
+      ],
+      "storyScenes": [
+        "intro",
+        "cli-entry",
+        "params"
+      ]
+    },
+    {
+      "id": "N13",
+      "label": "subprocess",
+      "domain": "common",
+      "conceptType": "모듈",
+      "region": "python",
+      "order": 2,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "Python에서 다른 프로그램을 새 프로세스로 실행하고 그 결과를 값으로 받는 표준 모듈.",
+      "description": "B3-2의 _git()은 subprocess.run으로 Git 명령을 실행하고 세 값을 받는다. 출력 통로로 온 result.stdout과 result.stderr, 그리고 운영체제가 전달한 result.returncode다. returncode가 0이 아니면 GitError로 멈추고, 0일 때만 stdout을 Git 문맥의 재료로 쓴다. collect_changes()는 이 방식으로 Git 명령을 여섯 번 실행한다.",
+      "termIds": [
+        "python-subprocess"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "capture",
+        "git-result"
+      ]
+    },
+    {
+      "id": "N14",
+      "label": "Git 문맥",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "python",
+      "order": 3,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "Git에게 받은 결과에 제목 줄을 붙여 하나로 묶은 글. Python의 prepare_context()가 만든다.",
+      "description": "Branch·Status·Changed files·Untracked files·Staged diff·Unstaged diff 여섯 칸을 하나의 문자열로 묶는다. 2026-11-25 실제 실행에서는 README.md 메모 줄이 Unstaged diff 칸에 들어간 535자 글이 되었다. 이 글이 외부 AI 요청의 user 메시지 내용이 되며, 내 컴퓨터 밖으로 나가기 전에 민감정보 검사를 받는다.",
+      "termIds": [],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "context"
+      ]
+    },
+    {
+      "id": "N15",
+      "label": "민감정보 검사",
+      "domain": "common",
+      "conceptType": "technology",
+      "region": "python",
+      "order": 4,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "Git 문맥을 보내기 전에 위험한 파일이면 멈추고, 비밀처럼 보이는 값은 가리는 B3-2의 검사.",
+      "description": "변경 목록에 .env나 개인키처럼 보이는 파일이 있으면 전송을 멈춘다. 이메일·Bearer 토큰·api_key = … 같은 값은 [REDACTED]로 가리고 계속한다. 글이 16,000자를 넘으면 잘라 보내지 않고 멈춘다. 멈추면 외부 AI 요청은 0회다. 자동 검사가 모든 비밀을 찾지는 못하므로 보내기 전에 git diff를 직접 확인하는 습관이 필요하다.",
+      "termIds": [
+        "data-masking"
+      ],
+      "relatedTermIds": [
+        "secret-management"
+      ],
+      "storyScenes": [
+        "context"
+      ]
+    },
+    {
+      "id": "N16",
+      "label": "System Prompt",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "python",
+      "order": 5,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "AI가 따라야 할 글의 형식과 규칙을 적은 지시문. 요청의 system 메시지로 보낸다.",
+      "description": "AI는 미션 문서를 읽지 않는다. 그래서 B3-2는 \"제목 72자 이내\", \"Why·What·How to Test 섹션\", \"테스트를 했다고 주장하지 말 것\" 같은 미션 규칙을 prompts.py에 문장으로 적어 두고, 요청마다 system 메시지로 함께 보낸다. 프롬프트는 부탁이지 보장이 아니어서 결과는 Python이 다시 검증한다.",
+      "termIds": [
+        "prompt-design"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "prompt",
+        "request-json"
+      ]
+    },
+    {
+      "id": "N17",
+      "label": "User Prompt",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "python",
+      "order": 6,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "이번 요청에서 다룰 재료. B3-2에서는 Git 문맥이 그대로 user 메시지의 내용이 된다.",
+      "description": "System Prompt가 \"어떤 글을 쓸지\"라면 User Prompt는 \"무엇에 대해 쓸지\"다. B3-2는 민감정보 검사를 통과한 Git 문맥을 고치지 않고 user 메시지에 넣는다. 그래서 초안의 근거는 이 메시지에 담긴 diff 줄뿐이다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "prompt-design"
+      ],
+      "storyScenes": [
+        "request-json"
+      ]
+    },
+    {
+      "id": "N18",
+      "label": "API 요청 코드",
+      "domain": "common",
+      "conceptType": "모듈",
+      "region": "python",
+      "order": 7,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "외부 AI API에 요청 한 건을 만들어 보내고 응답을 받는 B3-2의 코드(ai_client.py, urllib.request).",
+      "description": "Python 딕셔너리로 model·messages와 입력된 파라미터를 모은 뒤 json.dumps로 JSON 글로 바꾸고, 표준 라이브러리 urllib.request로 HTTPS POST 요청을 보낸다. 네트워크 대기에는 30초 시간 제한(timeout)을 둔다. 응답이 오면 json.load로 다시 데이터로 읽어 choices[0].message.content만 꺼낸다. 실행 한 번에 요청은 한 번이며, 실패해도 프로그램이 다시 보내지 않는다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "http-post",
+        "serialization"
+      ],
+      "storyScenes": [
+        "api-request",
+        "response-extract"
+      ]
+    },
+    {
+      "id": "N19",
+      "label": "예외 처리",
+      "domain": "common",
+      "conceptType": "technology",
+      "region": "python",
+      "order": 9,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "실행 중 생긴 문제를 잡아 원인을 알리고 프로그램을 정해진 방식으로 끝내는 코드.",
+      "description": "B3-2는 문제를 네 종류의 오류로 나누어 잡는다. Git 실패(GitError), 민감정보로 인한 중단(SecurityError), API 실패(APIError), 초안 형식 위반(DraftError)이다. APIError는 요청을 보내기 전의 설정 검사 실패(https가 아닌 주소, 모델·키 없음, 범위 밖 temperature·max_tokens)와, 보낸 뒤의 실패 넷 — 상태 코드가 오류인 응답(HTTPError, 401·403은 인증·권한 오류), 응답이 오지 않은 연결 실패·시간 초과, 올바르지 않은 JSON, 텍스트가 없는 응답 — 을 모두 담는다. 어느 경우든 원인을 stderr에 쓰고 종료 코드 1로 끝난다.",
+      "termIds": [
+        "exception-handling"
+      ],
+      "relatedTermIds": [
+        "network-error",
+        "authentication-error"
+      ],
+      "storyScenes": [
+        "http-response",
+        "validate-exit"
+      ]
+    },
+    {
+      "id": "N20",
+      "label": "출력 검증",
+      "domain": "common",
+      "conceptType": "technology",
+      "region": "python",
+      "order": 10,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "AI가 돌려준 초안이 미션이 정한 형식을 지키는지 Python이 검사하고 다듬는 단계.",
+      "description": "validators.py가 커밋과 PR 초안의 형식을 각각 검사한다. 커밋은 비어 있지 않고 코드 블록이 아니며 제목이 8~72자이고 \"update\"·\"수정\" 같은 뜻 없는 한 단어가 아니어야 한다. PR은 Title·Why·What·How to Test 순서와 섹션마다 불릿이 있어야 하고, 제목·Why·What에 \"테스트 통과\" 같은 수행 주장이 있으면 거른다. 통과한 PR의 How to Test는 실행을 권하는 정해진 문장으로 바꾼다. 어기면 초안을 버리고 다시 요청하지 않은 채 종료 코드 1로 끝난다. 검사하는 것은 형식이고, 내용이 실제 변경과 맞는지는 검사하지 않는다.",
+      "termIds": [
+        "output-validation",
+        "post-processing"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "validate-exit",
+        "max-tokens"
+      ]
+    },
+    {
+      "id": "N21",
+      "label": "JSON",
+      "domain": "common",
+      "conceptType": "데이터 형식",
+      "region": "http",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "키와 값을 글자로 적는 데이터 형식. 외부 AI API의 요청과 응답 본문이 이 형식이다.",
+      "description": "요청 JSON은 model과 messages(각 메시지의 role·content)를 담고, 입력했을 때만 temperature·max_tokens를 더한다. 이 키의 모양은 API가 정한 약속이고, 그 안의 system·user 내용은 우리가 채운다. 응답도 JSON이며 B3-2는 choices[0].message.content 자리의 글만 꺼낸다. JSON은 데이터를 담는 그릇의 형식일 뿐, AI가 쓴 초안 글의 양식(제목 한 줄, Why·What 섹션)과는 다른 층이다.",
+      "termIds": [
+        "json",
+        "json-request-response"
+      ],
+      "relatedTermIds": [
+        "serialization"
+      ],
+      "storyScenes": [
+        "request-json",
+        "response-extract"
+      ]
+    },
+    {
+      "id": "N22",
+      "label": "HTTP",
+      "domain": "common",
+      "conceptType": "protocol",
+      "region": "http",
+      "order": 2,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "클라이언트가 요청을 보내고 서버가 응답을 돌려주는 통신 규약.",
+      "description": "B3-2의 요청은 HTTP 요청 한 건이다. 메서드(POST), 주소(URL), 헤더(Authorization·Content-Type), 본문(JSON)으로 이루어지고, 서버는 상태 코드·헤더·본문을 담은 응답을 돌려준다. HTTP는 무엇을 어떤 모양으로 주고받을지 정할 뿐, 내용을 암호화하지는 않는다.",
+      "termIds": [
+        "http",
+        "http-request-response"
+      ],
+      "relatedTermIds": [
+        "http-post"
+      ],
+      "storyScenes": [
+        "api-request",
+        "http-response",
+        "rest-2"
+      ]
+    },
+    {
+      "id": "N23",
+      "label": "HTTPS",
+      "domain": "common",
+      "conceptType": "protocol",
+      "region": "http",
+      "order": 3,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "TLS로 암호화한 연결 위에서 HTTP를 주고받는 방식.",
+      "description": "HTTPS는 HTTP와 다른 새 규약이 아니라, 먼저 TLS로 연결을 맺어 서버의 신원을 확인하고 그 암호화된 연결 안에서 HTTP 요청과 응답을 주고받는 방식이다. 그래서 API 키가 든 헤더와 Git 문맥이 든 본문이 전송 중에 읽히거나 바뀌기 어렵다. B3-2는 API 주소가 https가 아니면(또는 사용자 정보·쿼리가 붙어 있으면) 요청을 만들기 전에 멈춘다.",
+      "termIds": [
+        "https"
+      ],
+      "relatedTermIds": [
+        "tls-certificate"
+      ],
+      "storyScenes": [
+        "api-request",
+        "rest-2"
+      ]
+    },
+    {
+      "id": "N24",
+      "label": "API 키",
+      "domain": "common",
+      "conceptType": "인증 정보",
+      "region": "http",
+      "order": 4,
+      "importance": "core",
+      "implementationStatus": "b32-configured",
+      "summary": "외부 AI 서비스에 요청할 자격을 증명하는 비밀 값. 코드가 아니라 환경변수에서 읽는다.",
+      "description": "B3-2는 API 키를 코드에 적지 않고 환경변수 CODYSSEY_API_KEY에서 읽어, HTTP 요청의 Authorization 헤더(Bearer 방식)에만 넣는다. 키는 서비스에 \"이 요청을 보낸 자격이 있다\"고 제시하는 비밀 값이다. Git 문맥이나 요청 본문에는 들어가지 않는다. 키가 틀리거나 권한이 없으면 서버는 인증·권한 오류 상태 코드(401·403)를 돌려준다.",
+      "termIds": [
+        "api-key",
+        "environment-variable"
+      ],
+      "relatedTermIds": [
+        "secret-management"
+      ],
+      "storyScenes": [
+        "api-request"
+      ],
+      "extensions": [
+        {
+          "id": "E02",
+          "title": "키는 왜 환경변수에 둘까",
+          "termIds": [
+            "secret-management"
+          ],
+          "body": "코드에 키를 적으면 Git 커밋과 함께 저장소에 남고, 저장소를 공유하는 순간 키도 함께 퍼진다. 환경변수는 실행하는 컴퓨터에만 있는 값이라 코드와 비밀을 나눌 수 있다. 그래도 화면 캡처·로그·diff에 키가 찍히지 않는지는 사람이 확인해야 한다."
+        }
+      ]
+    },
+    {
+      "id": "N25",
+      "label": "HTTP 상태 코드",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "http",
+      "order": 5,
+      "importance": "core",
+      "implementationStatus": "concept",
+      "summary": "요청을 처리한 결과를 알리려고 서버가 응답에 넣는 세 자리 수. 200은 처리 성공이다.",
+      "description": "상태 코드는 응답을 보낸 서버가 정해서 넣는 값이다. 응답 자체가 오지 않은 연결 실패에는 상태 코드가 없다. 2026-11-25 실제 실행에서는 처음에 400을 받았고, 주소와 모델을 확인한 뒤 200을 받았다(400의 정확한 원인은 미확인). 200은 \"요청을 처리했다\"는 뜻일 뿐, 그 안의 초안이 미션 형식을 지켰다는 뜻은 아니다.",
+      "termIds": [
+        "http-status-code"
+      ],
+      "relatedTermIds": [
+        "http-200-ok",
+        "http-status-code-403"
+      ],
+      "storyScenes": [
+        "http-response",
+        "validate-exit",
+        "rest-4"
+      ]
+    },
+    {
+      "id": "N26",
+      "label": "외부 AI API",
+      "domain": "common",
+      "conceptType": "서비스",
+      "region": "ai",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "b32-external-service",
+      "summary": "다른 프로그램이 AI 모델의 기능을 HTTP 요청으로 쓸 수 있게 열어 둔 서비스 창구.",
+      "description": "B3-2는 이 창구에 요청을 보내는 클라이언트다. 요청을 받아 처리하는 API 서버는 만들지 않았다. B3-2가 쓴 창구는 Chat Completions 형식의 HTTPS 주소이며(2026-11-25 실제 실행), 서비스 내부에서 모델을 어떻게 실행하는지와 REST 설계 원칙을 엄밀히 지키는지는 확인하지 않았다(미확인).",
+      "termIds": [
+        "ai-api"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "api-request",
+        "rest-1",
+        "rest-3",
+        "rest-5"
+      ],
+      "extensions": [
+        {
+          "id": "E03",
+          "title": "REST API와 CRUD는 어디서 배울까",
+          "termIds": [
+            "rest-api",
+            "crud"
+          ],
+          "body": "REST는 통신 규약이 아니라 자원·표현·상태 없는 요청 같은 제약으로 API를 설계하는 아키텍처 스타일이다. 자원 주소와 HTTP 메서드로 할 일을 나타내는 방식이 CRUD(만들기·읽기·고치기·지우기)와 자주 짝지어지지만, 메서드와 CRUD는 같은 것이 아니고 REST가 CRUD만을 위한 방식도 아니다. API를 만드는 쪽의 기술(Express·FastAPI·Uvicorn)과 함께 미션 스토리 Side Quest B에서 다룬다. B3-2의 미션 범위는 API를 쓰는 클라이언트다."
+        }
+      ]
+    },
+    {
+      "id": "N27",
+      "label": "모델",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "ai",
+      "order": 2,
+      "importance": "core",
+      "implementationStatus": "b32-external-service",
+      "summary": "글의 다음 조각(토큰)을 확률로 골라 이어 쓰는 AI. 요청의 model 값으로 고른다.",
+      "description": "대규모 언어 모델은 지금까지의 글 다음에 올 후보마다 확률을 매기고 하나씩 골라 글을 이어 쓴다. 받은 system·user 메시지가 그 확률에 영향을 준다. 그럴듯한 문장을 고르는 것이지 사실을 확인하는 것이 아니어서, 초안에 diff에 없는 내용이 섞일 수 있다. B3-2는 --model 옵션이나 환경변수 CODYSSEY_MODEL로 모델을 정한다.",
+      "termIds": [
+        "ai-model",
+        "llm"
+      ],
+      "relatedTermIds": [
+        "inference"
+      ],
+      "storyScenes": [
+        "params",
+        "temperature"
+      ]
+    },
+    {
+      "id": "N28",
+      "label": "temperature",
+      "domain": "common",
+      "conceptType": "파라미터",
+      "region": "ai",
+      "order": 3,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "다음 표현을 고르는 확률을 높은 후보로 모을지, 고르게 펼지 정하는 생성 파라미터.",
+      "description": "--temperature 옵션을 입력했을 때만 요청 JSON에 temperature 키로 들어가며, 0~2 범위를 벗어나면 보내기 전에 멈춘다. 낮으면 표현이 일관되고 높으면 다양해진다. 낮은 값도 사실을 보장하지는 않는다. B3-2가 쓴 서비스가 이 값을 실제로 어떻게 적용하는지는 확인하지 않았다(미확인). 미션 스토리의 확률 막대는 교육용 시뮬레이션이다.",
+      "termIds": [
+        "temperature"
+      ],
+      "relatedTermIds": [],
+      "storyScenes": [
+        "params",
+        "temperature"
+      ]
+    },
+    {
+      "id": "N29",
+      "label": "max_tokens",
+      "domain": "common",
+      "conceptType": "파라미터",
+      "region": "ai",
+      "order": 4,
+      "importance": "core",
+      "implementationStatus": "b32-developed",
+      "summary": "생성할 글의 최대 길이(토큰 수)를 정하는 상한. 목표 길이가 아니다.",
+      "description": "--max-tokens 옵션을 입력했을 때만 요청 JSON에 들어가며 1~8192 범위만 허용한다. 서비스가 이 값을 적용하면 모델은 한도에 닿을 때 글을 쓰다가 멈추므로, 너무 작으면 PR 초안의 섹션이 잘릴 수 있다. B3-2는 돌아온 글을 검사할 뿐이다. 서비스의 실제 지원과 토큰 계산 방식은 미확인이다.",
+      "termIds": [
+        "max-tokens"
+      ],
+      "relatedTermIds": [
+        "token-usage-cost"
+      ],
+      "storyScenes": [
+        "params",
+        "max-tokens"
+      ]
+    },
+    {
+      "id": "N30",
+      "label": "생성 초안",
+      "domain": "common",
+      "conceptType": "concept",
+      "region": "ai",
+      "order": 5,
+      "importance": "core",
+      "implementationStatus": "b32-external-service",
+      "summary": "모델이 쓴 커밋 메시지나 PR 초안 글. 응답 JSON의 content 자리에 담겨 돌아온다.",
+      "description": "초안은 System Prompt가 부탁한 양식을 따르려 하지만 반드시 지키지는 않는다. 그래서 Python이 형식을 검증한다. 형식을 통과해도 내용이 실제 변경과 맞는지는 별개다. 2026-11-25 실제 실행의 PR 초안도 사람이 diff와 대조해 사용 여부를 정했다.",
+      "termIds": [],
+      "relatedTermIds": [
+        "commit-message-convention",
+        "pull-request"
+      ],
+      "storyScenes": [
+        "response-extract",
+        "human-judgment"
+      ]
+    },
+    {
+      "id": "N31",
+      "label": "사용자",
+      "domain": "common",
+      "conceptType": "actor",
+      "region": "human",
+      "order": 1,
+      "importance": "core",
+      "implementationStatus": "b32-person",
+      "summary": "명령을 입력하고, 검증을 통과한 초안을 실제 변경과 비교해 쓸지 정하는 사람.",
+      "description": "B3-2는 초안 텍스트를 출력하는 데서 멈춘다. 커밋·push·PR 등록은 구현하지 않았고 사람이 한다. 검증기는 형식만 보므로, 초안의 문장이 diff에 근거한 설명인지 추측인지는 사람이 diff와 대조해 판단한다.",
+      "termIds": [
+        "human-in-the-loop"
+      ],
+      "relatedTermIds": [
+        "commit",
+        "push",
+        "pull-request"
+      ],
+      "storyScenes": [
+        "intro",
+        "human-judgment"
+      ],
+      "extensions": [
+        {
+          "id": "E04",
+          "title": "그럴듯하지만 근거 없는 문장",
+          "termIds": [
+            "hallucination"
+          ],
+          "body": "AI가 사실과 다르거나 근거 없는 내용을 자연스럽게 쓰는 것을 환각이라고 한다. 예를 들어 diff에는 메모 한 줄만 있는데 초안이 \"테스트를 추가했다\"고 쓸 수 있다. B3-2의 System Prompt는 테스트를 했다고 주장하지 말라고 지시하고, PR 검증기는 일부 테스트 수행 표현을 거른다. 하지만 근거 없는 문장을 모두 찾아내지는 못한다. 커밋 초안에는 그런 검사가 없다."
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "R01",
+      "from": "N13",
+      "to": "N08",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "Git 실행을 요청",
+      "description": "Python은 Git을 함수처럼 부르지 않는다. subprocess.run이 [\"git\", …] 명령 목록을 운영체제에 넘겨 새 프로세스로 실행해 달라고 요청한다. B3-2는 셸을 거치지 않는다.",
+      "source": [
+        "b32-repo",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "git-result",
+        "capture"
+      ],
+      "relatedTermIds": [
+        "python-subprocess"
+      ]
+    },
+    {
+      "id": "R02",
+      "from": "N08",
+      "to": "N01",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "별도 프로세스로 실행",
+      "description": "운영체제는 Git을 Python과 다른 프로세스로 실행한다. 두 프로그램은 메모리를 나누어 쓰지 않으므로, 결과는 출력 통로로, 성공 여부는 종료 상태로 따로 건너온다.",
+      "source": [
+        "python-docs",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "cli-entry",
+        "git-result"
+      ],
+      "relatedTermIds": [
+        "process"
+      ]
+    },
+    {
+      "id": "R03",
+      "from": "N01",
+      "to": "N10",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "결과는 stdout, 안내는 stderr에",
+      "description": "Git은 diff 같은 결과물을 stdout에, 진행 정보·오류 설명을 stderr에 쓴다. 성공한 명령도 stderr에 글을 쓸 수 있고, 변경이 없으면 성공해도 stdout이 비어 있다.",
+      "source": [
+        "b32-record",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "git-result"
+      ],
+      "relatedTermIds": [
+        "stdin-stdout"
+      ]
+    },
+    {
+      "id": "R04",
+      "from": "N10",
+      "to": "N09",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "capture_output이면 파이프로",
+      "description": "capture_output=True로 실행하면 두 출력 통로가 각각 파이프로 이어져 Python 쪽으로 흐른다. 캡처하지 않으면 Git은 부모의 출력 대상(터미널이면 화면)에 쓰고 Python은 그 글을 받지 못한다(2026-11-28 재현).",
+      "source": [
+        "b32-record",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "capture"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R05",
+      "from": "N09",
+      "to": "N13",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "문자열 stdout·stderr로 받음",
+      "description": "파이프를 지난 글자는 Python에서 result.stdout과 result.stderr 문자열이 된다. B3-2는 이 중 stdout만 Git 문맥의 재료로 쓰고, stderr는 Git이 실패했을 때 오류 메시지로 쓴다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "capture",
+        "git-result"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R06",
+      "from": "N01",
+      "to": "N11",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "끝날 때 0 또는 0이 아닌 수",
+      "description": "Git은 명령이 끝날 때 성공이면 0, 실패면 0이 아닌 수를 종료 상태로 남긴다. 저장소 밖에서 실행했을 때는 128이었다(2026-11-28 재현). 이 값은 출력 통로를 지나는 글자가 아니다.",
+      "source": [
+        "b32-record"
+      ],
+      "storyScenes": [
+        "git-result"
+      ],
+      "relatedTermIds": [
+        "exit-code"
+      ]
+    },
+    {
+      "id": "R07",
+      "from": "N11",
+      "to": "N13",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "returncode로 전달",
+      "description": "Git이 남긴 종료 상태는 운영체제가 기다리던 Python에 전달하고, subprocess는 그 값을 result.returncode로 제공한다. B3-2의 _git()은 returncode가 0이 아니면 GitError를 일으킨다.",
+      "source": [
+        "b32-repo",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "git-result"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R08",
+      "from": "N03",
+      "to": "N06",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "기준",
+      "description": "git diff는 스테이징 영역을 기준으로 삼는다. 그래서 add한 변경은 git diff에 나오지 않는다.",
+      "source": [
+        "git-docs",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "stage-3"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R09",
+      "from": "N03",
+      "to": "N05",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "변경을 보여 줌",
+      "description": "git diff는 기준(스테이징 영역)과 비교해 작업 폴더에서 바뀐 줄을 보여 준다. 아직 add하지 않은 변경이다.",
+      "source": [
+        "git-docs",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "stage-3",
+        "git-ask"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R10",
+      "from": "N04",
+      "to": "N07",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "기준: 마지막 커밋(HEAD)",
+      "description": "git diff --cached는 로컬 저장소의 마지막 커밋(HEAD)을 기준으로 삼는다. 첫 커밋 전이면 기준이 비어 있어 스테이징된 내용 전체가 변경으로 보인다.",
+      "source": [
+        "git-docs",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "stage-3"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R11",
+      "from": "N04",
+      "to": "N06",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "변경을 보여 줌",
+      "description": "git diff --cached는 마지막 커밋과 비교해 스테이징 영역에서 바뀐 줄을 보여 준다. add했지만 아직 커밋하지 않은 변경이다. 2026-11-25 실제 실행에서 add 뒤 메모 줄이 이쪽으로 옮겨 나타났다.",
+      "source": [
+        "git-docs",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "stage-1",
+        "stage-3"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R13",
+      "from": "N31",
+      "to": "N12",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "명령과 옵션 입력",
+      "description": "사용자가 터미널에 python3 main.py commit 또는 pr과 옵션을 입력하면서 프로그램이 시작된다. 모델과 API 주소는 옵션이나 환경변수로, temperature·max_tokens는 옵션으로만 정한다.",
+      "source": [
+        "b32-repo",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "intro",
+        "cli-entry"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R14",
+      "from": "N13",
+      "to": "N14",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "받은 stdout을 여섯 칸에",
+      "description": "Git 명령 여섯 번의 stdout이 GitChanges의 칸(브랜치·상태·파일 목록·추적되지 않은 파일·두 diff)에 담기고, prepare_context()가 제목 줄을 붙여 하나의 글로 묶는다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "context",
+        "git-result"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R15",
+      "from": "N15",
+      "to": "N14",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "보내기 전에 멈춤·가림",
+      "description": "민감정보 검사를 통과해야 Git 문맥이 요청에 실린다. 위험한 파일이면 멈추고, 비밀처럼 보이는 값은 가린다. --unsafe 옵션을 주면 이 검사를 끈다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "context"
+      ],
+      "relatedTermIds": [
+        "data-masking"
+      ]
+    },
+    {
+      "id": "R16",
+      "from": "N14",
+      "to": "N17",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "user 메시지의 내용",
+      "description": "검사를 통과한 Git 문맥은 고치지 않은 채 요청의 user 메시지 내용이 된다. 초안이 설명할 수 있는 근거는 이 메시지에 담긴 변경뿐이다.",
+      "source": [
+        "b32-repo",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "request-json"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R17",
+      "from": "N16",
+      "to": "N21",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "system 메시지로 실림",
+      "description": "System Prompt는 요청 JSON의 messages 배열에 role이 system인 메시지로 실린다. 모델에 직접 닿는 선이 아니라, 이 JSON이 HTTP 요청으로 외부 AI API에 전달된 뒤 모델이 읽는다. 모델은 이 규칙을 따르려 하지만 반드시 지키지는 않는다.",
+      "source": [
+        "b32-repo",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "prompt",
+        "request-json"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R18",
+      "from": "N17",
+      "to": "N21",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "user 메시지로 실림",
+      "description": "User Prompt(Git 문맥)는 같은 messages 배열에 role이 user인 메시지로 실린다. Git이 외부 AI에 직접 보내는 것이 아니라 Python이 JSON에 옮겨 담아 보낸다.",
+      "source": [
+        "b32-repo",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "request-json"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R19",
+      "from": "N18",
+      "to": "N21",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "보낼 때 dumps, 받을 때 load",
+      "description": "요청은 Python 딕셔너리를 json.dumps로 JSON 글로 바꿔 보내고, 응답은 json.load로 다시 데이터로 읽는다. 응답이 올바른 JSON이 아니면 APIError로 멈춘다.",
+      "source": [
+        "b32-repo",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "request-json",
+        "response-extract"
+      ],
+      "relatedTermIds": [
+        "serialization"
+      ]
+    },
+    {
+      "id": "R20",
+      "from": "N18",
+      "to": "N22",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "POST 요청을 보내고 응답을 받음",
+      "description": "urllib.request로 API 주소에 POST 요청 한 건을 보낸다. 네트워크 대기에는 30초 시간 제한을 두고, 실패해도 다시 보내지 않는다.",
+      "source": [
+        "b32-repo",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "api-request"
+      ],
+      "relatedTermIds": [
+        "http-post"
+      ]
+    },
+    {
+      "id": "R21",
+      "from": "N23",
+      "to": "N22",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "암호화된 연결 위에서 전달",
+      "description": "HTTPS는 TLS로 암호화한 연결을 먼저 맺고 그 위에서 HTTP 요청과 응답을 주고받는다. 주고받는 HTTP의 모양은 같고, 중간에서 내용을 읽거나 바꾸기 어렵게 된다.",
+      "source": [
+        "rfc-https",
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "api-request",
+        "rest-2"
+      ],
+      "relatedTermIds": [
+        "tls-certificate"
+      ],
+      "comparisonNote": {
+        "same": "요청(메서드·주소·헤더·본문)과 응답(상태 코드·헤더·본문)의 모양은 같다.",
+        "different": "HTTPS는 TLS로 암호화한 연결 안에서 HTTP를 주고받는다. 그래서 API 키와 Git 문맥이 중간에서 읽히지 않는다.",
+        "caution": "HTTPS가 서버의 응답 내용이 옳다는 것까지 보장하지는 않는다. 보장하는 것은 연결 상대 확인과 전송 중 보호다."
+      }
+    },
+    {
+      "id": "R22",
+      "from": "N24",
+      "to": "N22",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "Authorization 헤더에 실림",
+      "description": "API 키는 HTTP 요청의 Authorization 헤더에 Bearer 값으로 실린다. 본문(JSON)이나 Git 문맥에는 들어가지 않는다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "api-request"
+      ],
+      "relatedTermIds": [
+        "api-key"
+      ]
+    },
+    {
+      "id": "R23",
+      "from": "N22",
+      "to": "N26",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "API 주소로 요청과 응답",
+      "description": "Python과 외부 AI API 사이의 대화는 HTTP 요청 한 건과 응답 한 건이다. 외부 AI API는 요청을 받아 처리하고 결과를 HTTP 응답으로 돌려준다.",
+      "source": [
+        "rfc-http",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "api-request",
+        "http-response"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R24",
+      "from": "N26",
+      "to": "N21",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "요청·응답 JSON 모양을 정함",
+      "description": "요청 본문과 응답 본문을 어떤 JSON 모양으로 주고받을지는 API가 정한다(요청의 model·messages, 응답의 choices). B3-2는 그 약속에 맞추어 값을 채우고 꺼낸다.",
+      "source": [
+        "b32-repo",
+        "b32-record",
+        "rfc-json"
+      ],
+      "storyScenes": [
+        "request-json",
+        "response-extract"
+      ],
+      "relatedTermIds": [
+        "json-request-response"
+      ]
+    },
+    {
+      "id": "R25",
+      "from": "N26",
+      "to": "N25",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "응답에 처리 결과를 넣음",
+      "description": "상태 코드는 응답을 보낸 서버가 정해 넣는다. 번호의 뜻은 HTTP 표준이 정하지만, 어떤 상황에 어떤 번호를 쓸지는 API를 만든 쪽이 정한다.",
+      "source": [
+        "rfc-http",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "http-response",
+        "rest-4"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R26",
+      "from": "N25",
+      "to": "N19",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "오류 번호면 HTTPError로 잡음",
+      "description": "urllib.request는 오류 상태 코드를 받으면 HTTPError를 일으키고, B3-2는 그 번호를 담은 APIError로 바꾸어 알린다. 응답 자체가 오지 않으면 상태 코드 없이 연결 실패로 잡는다.",
+      "source": [
+        "b32-repo",
+        "python-docs"
+      ],
+      "storyScenes": [
+        "http-response"
+      ],
+      "relatedTermIds": [
+        "network-error"
+      ]
+    },
+    {
+      "id": "R27",
+      "from": "N19",
+      "to": "N11",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "오류를 잡으면 1로 끝냄",
+      "description": "B3-2의 main()은 네 종류의 오류를 잡으면 원인을 stderr에 쓰고 종료 코드 1로 끝난다. 초안을 출력했거나 변경이 없어 안내만 했으면 0이다. 이 값은 B3-2를 실행한 터미널(셸)이 받는다.",
+      "source": [
+        "b32-repo",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "validate-exit"
+      ],
+      "relatedTermIds": [
+        "exit-status-1"
+      ]
+    },
+    {
+      "id": "R28",
+      "from": "N20",
+      "to": "N19",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "형식 위반이면 DraftError",
+      "description": "검증에 실패하면 DraftError가 일어나 예외 처리로 넘어간다. 초안은 버려지고 다시 요청하지 않는다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "validate-exit"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R29",
+      "from": "N20",
+      "to": "N30",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "형식을 검사",
+      "description": "Python 검증기는 생성 초안의 형식(길이·섹션·불릿, PR의 테스트 수행 주장)을 검사하고 앞뒤 공백을 정리한다. PR의 How to Test는 정해진 실행 권장 문장으로 바꾼다. 초안 내용이 실제 변경과 맞는지는 검사하지 않는다.",
+      "source": [
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "validate-exit",
+        "max-tokens"
+      ],
+      "relatedTermIds": [
+        "output-validation"
+      ]
+    },
+    {
+      "id": "R30",
+      "from": "N26",
+      "to": "N27",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "요청을 모델에 넘김",
+      "description": "외부 AI API가 받은 메시지와 파라미터로 모델이 글을 만든다. 서비스 안에서 모델을 어떻게 실행하는지는 B3-2에서 확인할 수 없다(미확인).",
+      "source": [
+        "b32-story"
+      ],
+      "storyScenes": [
+        "temperature"
+      ],
+      "relatedTermIds": [
+        "inference"
+      ]
+    },
+    {
+      "id": "R31",
+      "from": "N27",
+      "to": "N30",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "토큰을 골라 글을 씀",
+      "description": "모델은 다음 조각을 하나씩 골라 이어 붙여 초안을 쓴다. 다 쓴 글은 응답 JSON의 choices[0].message.content에 담겨 돌아온다.",
+      "source": [
+        "b32-story",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "temperature",
+        "response-extract"
+      ],
+      "relatedTermIds": [
+        "llm"
+      ]
+    },
+    {
+      "id": "R32",
+      "from": "N28",
+      "to": "N27",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "고르는 확률을 조정",
+      "description": "temperature는 모델이 후보를 고르는 확률 분포를 모으거나 펴는 값이다. 입력했을 때만 요청에 들어가며, B3-2가 쓴 서비스가 실제로 어떻게 적용하는지는 미확인이다.",
+      "source": [
+        "b32-story",
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "temperature",
+        "params"
+      ],
+      "relatedTermIds": []
+    },
+    {
+      "id": "R33",
+      "from": "N29",
+      "to": "N30",
+      "type": "연관",
+      "scope": "all",
+      "importance": "core",
+      "label": "길이 상한 · 끊길 수 있음",
+      "description": "max_tokens는 초안 길이의 상한이다. 서비스가 적용하면 한도에 닿은 초안이 중간에 끊길 수 있고, 끊긴 초안은 출력 검증에서 걸릴 수 있다(2026-11-28 재현, 실제 AI 호출 없음).",
+      "source": [
+        "b32-story",
+        "b32-record"
+      ],
+      "storyScenes": [
+        "max-tokens"
+      ],
+      "relatedTermIds": [
+        "token-usage-cost"
+      ]
+    },
+    {
+      "id": "R34",
+      "from": "N31",
+      "to": "N30",
+      "type": "역할",
+      "scope": "all",
+      "importance": "core",
+      "label": "diff와 비교해 쓸지 판단",
+      "description": "사람은 검증을 통과한 초안을 실제 변경(diff)과 자기 의도에 비추어 읽고, 그대로 쓸지·고칠지·버릴지 정한다. 커밋·push·PR 등록도 사람이 한다.",
+      "source": [
+        "b32-repo",
+        "b32-record",
+        "b32-story"
+      ],
+      "storyScenes": [
+        "human-judgment"
+      ],
+      "relatedTermIds": [
+        "human-in-the-loop"
+      ]
+    },
+    {
+      "id": "R35",
+      "from": "N01",
+      "to": "N03",
+      "type": "포함",
+      "scope": "all",
+      "importance": "core",
+      "label": "Git의 명령",
+      "description": "git diff는 Git 프로그램이 제공하는 명령이다. B3-2는 이 명령을 운영체제를 거쳐 실행하고, 그 출력(아직 add하지 않은 변경)을 Git 문맥의 Unstaged diff 칸에 담는다.",
+      "source": [
+        "git-docs",
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "git-ask"
+      ],
+      "relatedTermIds": [
+        "git-diff"
+      ]
+    },
+    {
+      "id": "R36",
+      "from": "N01",
+      "to": "N04",
+      "type": "포함",
+      "scope": "all",
+      "importance": "core",
+      "label": "Git의 명령",
+      "description": "git diff --cached도 같은 Git 프로그램의 명령이다. 옵션 하나로 비교하는 두 칸이 바뀐다. B3-2는 그 출력(add한 변경)을 Staged diff 칸에 담는다.",
+      "source": [
+        "git-docs",
+        "b32-repo"
+      ],
+      "storyScenes": [
+        "git-ask"
+      ],
+      "relatedTermIds": []
+    }
+  ],
+  "contrasts": [
+    {
+      "id": "C01",
+      "title": "git diff ≠ git diff --cached",
+      "nodeIds": [
+        "N03",
+        "N04"
+      ],
+      "explanation": "둘 다 줄 단위 변경을 보여 주지만 비교하는 두 칸이 다르다. git diff는 스테이징 영역과 작업 폴더를, git diff --cached는 마지막 커밋(HEAD)과 스테이징 영역을 비교한다. 같은 메모 줄도 add 전에는 앞쪽에, add 뒤에는 뒤쪽에 나타난다. add한 뒤 같은 파일을 다시 고치면 add한 부분은 --cached에, 새로 고친 부분은 git diff에 나뉘어 나타난다. 사용자가 어디까지 add했는지 모르므로 B3-2는 둘 다 모은다.",
+      "noLineReason": "두 명령은 서로를 부르지 않는다. 각자 어느 칸을 비교하는지만 선으로 이었다.",
+      "storyScenes": [
+        "git-ask",
+        "stage-3",
+        "stage-4"
+      ]
+    },
+    {
+      "id": "C02",
+      "title": "출력 통로 ≠ 종료 코드",
+      "nodeIds": [
+        "N10",
+        "N11"
+      ],
+      "explanation": "stdout·stderr는 글자가 흐르는 통로이고, 종료 코드는 성공 여부를 알리는 수다. 둘은 다른 길로 온다. stdout이 비어 있어도(변경 없음) 성공일 수 있고, stderr에 글이 있어도(진행 안내) 성공일 수 있다. 성공은 종료 코드로 판단한다.",
+      "noLineReason": "종료 코드는 출력 통로를 지나지 않는다. 그래서 두 개념을 선으로 잇지 않았다.",
+      "storyScenes": [
+        "git-result"
+      ]
+    },
+    {
+      "id": "C03",
+      "title": "Git의 종료 코드 ≠ B3-2의 종료 코드",
+      "nodeIds": [
+        "N11"
+      ],
+      "explanation": "같은 종료 코드라는 개념이 두 번 쓰인다. Git이 남긴 종료 코드는 Python이 returncode로 읽어 Git 명령의 성공을 판단하는 값이다. B3-2가 남기는 종료 코드는 프로그램 전체의 결과(초안 출력·변경 없음 0, 처리한 오류 1)를 터미널에 알리는 값이다. Git이 성공해도 B3-2는 검증 실패로 1이 될 수 있다.",
+      "noLineReason": "누가 남기고 누가 읽는지가 다르다. 받는 쪽이 다르므로 한 줄의 흐름으로 잇지 않았다.",
+      "storyScenes": [
+        "git-result",
+        "validate-exit"
+      ]
+    },
+    {
+      "id": "C04",
+      "title": "HTTP 상태 코드 ≠ 프로세스 종료 코드",
+      "nodeIds": [
+        "N25",
+        "N11"
+      ],
+      "explanation": "HTTP 상태 코드는 외부 AI API 서버가 응답에 넣는 세 자리 수(200·400 등)이고, 종료 코드는 프로세스가 끝날 때 운영체제에 남기는 수(0·1 등)다. HTTP 200을 받아도 초안이 형식 검증에 실패하면 B3-2는 종료 코드 1로 끝난다. 응답이 아예 오지 않으면 상태 코드는 없지만 종료 코드는 1이다.",
+      "noLineReason": "200을 0으로 바꾸는 식의 직접 변환은 없다. 상태 코드 → 예외 처리 → 종료 코드처럼 Python의 판단을 거친다.",
+      "storyScenes": [
+        "http-response",
+        "validate-exit"
+      ]
+    },
+    {
+      "id": "C05",
+      "title": "API · REST · HTTP는 같은 말이 아니다",
+      "nodeIds": [
+        "N26"
+      ],
+      "explanation": "API는 프로그램끼리 기능을 주고받는 창구라는 개념이고, HTTP는 요청과 응답을 주고받는 통신 규약이다. REST는 자원·표현·상태 없는 요청 같은 제약으로 API 구조를 설계하는 아키텍처 스타일이며, HTTP와 함께 쓰이는 경우가 많다. B3-2는 HTTP로 외부 AI API를 쓰는 클라이언트를 만들었다. 이 API가 REST 원칙을 엄밀히 지키는지는 미확인이다.",
+      "noLineReason": "REST는 B3-2가 직접 쓴 기술이 아니라 API를 설계하는 쪽의 기준이어서 지도에 노드로 두지 않았다. 자세한 비교는 Side Quest B에 있다.",
+      "storyScenes": [
+        "api-request",
+        "rest-2"
+      ]
+    },
+    {
+      "id": "C06",
+      "title": "HTTPS ≠ API 키",
+      "nodeIds": [
+        "N23",
+        "N24"
+      ],
+      "explanation": "HTTPS는 연결을 보호한다. 서버가 맞는 상대인지 확인하고, 오가는 내용을 중간에서 읽거나 바꾸기 어렵게 한다. API 키는 요청을 보낸 쪽의 자격을 서비스에 증명한다. HTTPS만으로는 서비스가 나를 알아보지 못하고, 키만 있고 HTTPS가 없으면 키가 전송 중에 노출될 수 있다. B3-2는 둘 다 요구한다.",
+      "noLineReason": "둘은 서로를 대신하지 않고 각자 HTTP 요청에 붙는다. 그래서 각각 HTTP와만 이었다.",
+      "storyScenes": [
+        "api-request"
+      ]
+    },
+    {
+      "id": "C07",
+      "title": "API의 JSON 구조 ≠ 초안 글의 형식",
+      "nodeIds": [
+        "N21",
+        "N30"
+      ],
+      "explanation": "JSON 구조는 API가 정한 약속이다. 요청은 model·messages를, 응답은 choices[0].message.content 자리를 쓴다. 초안 글의 양식(제목 한 줄, Why·What·How to Test)은 우리가 System Prompt로 부탁한 것이다. 응답 JSON이 올바라도 그 안의 글이 양식을 어길 수 있고, 그것을 잡는 것이 출력 검증이다.",
+      "noLineReason": "그릇(JSON)과 그 안의 글은 다른 층이다. 같은 줄의 관계로 읽히지 않도록 잇지 않았다.",
+      "storyScenes": [
+        "request-json",
+        "response-extract"
+      ]
+    },
+    {
+      "id": "C08",
+      "title": "System Prompt ≠ User Prompt",
+      "nodeIds": [
+        "N16",
+        "N17"
+      ],
+      "explanation": "System Prompt는 \"어떤 글을 어떤 규칙으로 쓸지\", User Prompt는 \"무엇에 대해 쓸지\"다. B3-2에서 앞의 것은 prompts.py에 고정된 미션 규칙이고, 뒤의 것은 실행할 때마다 달라지는 Git 문맥이다. 두 메시지는 같은 요청의 messages에 함께 실린다.",
+      "noLineReason": "둘은 서로를 바꾸지 않고 같은 요청 JSON의 messages에 따로 실린다. 그래서 각각 JSON과만 이었다.",
+      "storyScenes": [
+        "prompt",
+        "request-json"
+      ]
+    },
+    {
+      "id": "C09",
+      "title": "형식 검증 ≠ 사람의 내용 판단",
+      "nodeIds": [
+        "N20",
+        "N31"
+      ],
+      "explanation": "출력 검증은 길이·섹션·불릿 같은 형식을 자동으로 검사한다. 초안이 실제 변경을 정확히 설명하는지, 내 의도와 맞는지는 diff와 대조하는 사람만 판단할 수 있다. 형식을 통과한 초안도 근거 없는 문장을 담을 수 있다.",
+      "noLineReason": "검증은 사람의 판단을 대신하지 않는다. 둘 다 같은 초안을 보지만 보는 것이 달라서 각각 초안과만 이었다.",
+      "storyScenes": [
+        "validate-exit",
+        "human-judgment"
+      ]
+    },
+    {
+      "id": "C10",
+      "title": "Git과 외부 AI 사이에는 선이 없다",
+      "nodeIds": [
+        "N01",
+        "N26"
+      ],
+      "explanation": "Git은 외부 AI에 아무것도 보내지 않고, 외부 AI도 Git 저장소를 읽지 않는다. Git의 결과를 받아 문맥으로 묶고(브랜치·상태·파일 이름·diff), 검사하고, 요청에 실어 보내고, 돌아온 초안을 검증하는 것은 모두 Python이다.",
+      "noLineReason": "두 기술은 직접 통신하지 않는다. 둘 사이는 늘 Python이 잇는다.",
+      "storyScenes": [
+        "intro"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "git",
+      "domain": "common",
+      "label": "Git · 변경 정보",
+      "description": "변경을 세 칸에 나누어 기억하고, 명령을 받으면 그 차이를 보여 주는 기존 도구",
+      "order": 0
+    },
+    {
+      "id": "os",
+      "domain": "common",
+      "label": "운영체제 · Git↔Python",
+      "description": "Git과 Python을 잇는 길: 두 프로그램을 따로 실행하고, 출력 통로와 종료 상태를 전해 주는 층",
+      "order": 1
+    },
+    {
+      "id": "python",
+      "domain": "common",
+      "label": "Python · 흐름 제어",
+      "description": "흐름을 제어하는 프로그램: B3-2에서 직접 작성한 코드(입력·실행·문맥·요청·검증·종료)",
+      "order": 2
+    },
+    {
+      "id": "http",
+      "domain": "common",
+      "label": "HTTP API · Python↔AI",
+      "description": "Python과 외부 AI를 잇는 길: 요청과 응답을 주고받는 규약·형식·인증 정보",
+      "order": 3
+    },
+    {
+      "id": "ai",
+      "domain": "common",
+      "label": "외부 AI · 초안 생성",
+      "description": "초안을 만드는 쪽: 요청을 받아 모델이 글을 만드는 외부 서비스",
+      "order": 4
+    },
+    {
+      "id": "human",
+      "domain": "common",
+      "label": "사람",
+      "description": "명령을 입력하고 최종 판단을 내리는 사용자",
+      "order": 5
+    }
+  ],
+  "views": [
+    {
+      "id": "all",
+      "label": "Git · Python · 외부 AI",
+      "nodeDomains": [
+        "common"
+      ],
+      "relationScopes": [
+        "all"
+      ],
+      "initialImportance": [
+        "core"
+      ],
+      "description": "B3-2에서 만난 기술의 역할과 연결"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "title": "명령 한 줄에서 검토용 초안까지",
+      "order": 1
+    },
+    {
+      "id": "cli-entry",
+      "title": "명령 한 줄이 Python 프로세스가 되기까지",
+      "order": 2
+    },
+    {
+      "id": "git-ask",
+      "title": "Python이 Git에게 묻는 다섯 가지",
+      "order": 3
+    },
+    {
+      "id": "diff-hunk",
+      "title": "Git이 건네는 diff 한 덩어리",
+      "order": 4
+    },
+    {
+      "id": "capture",
+      "title": "화면에 보이는 결과와 Python이 받은 값",
+      "order": 5
+    },
+    {
+      "id": "git-result",
+      "title": "Git 실행 결과: 출력 통로와 종료 상태",
+      "order": 6
+    },
+    {
+      "id": "context",
+      "title": "보내기 전에: Git 문맥과 민감정보",
+      "order": 7
+    },
+    {
+      "id": "prompt",
+      "title": "미션 규칙을 system 프롬프트로",
+      "order": 8
+    },
+    {
+      "id": "request-json",
+      "title": "요청 JSON: API가 정한 구조와 우리가 채운 내용",
+      "order": 9
+    },
+    {
+      "id": "params",
+      "title": "파라미터는 요청의 키가 된다",
+      "order": 10
+    },
+    {
+      "id": "temperature",
+      "title": "Temperature: 다음 표현을 고르는 확률",
+      "order": 11
+    },
+    {
+      "id": "max-tokens",
+      "title": "Max Tokens: 생성 한도와 끊긴 초안",
+      "order": 12
+    },
+    {
+      "id": "api-request",
+      "title": "외부 AI API 요청과 인증",
+      "order": 13
+    },
+    {
+      "id": "http-response",
+      "title": "HTTP 응답과 네트워크 오류",
+      "order": 14
+    },
+    {
+      "id": "response-extract",
+      "title": "응답 JSON에서 초안 꺼내기",
+      "order": 15
+    },
+    {
+      "id": "validate-exit",
+      "title": "검증·후처리와 프로그램의 종료 코드",
+      "order": 16
+    },
+    {
+      "id": "human-judgment",
+      "title": "형식 검증 다음은 사람의 판단",
+      "order": 17
+    },
+    {
+      "id": "stage-1",
+      "title": "add 했더니 diff가 사라졌다",
+      "order": 18
+    },
+    {
+      "id": "stage-2",
+      "title": "Git이 변경을 두는 세 칸",
+      "order": 19
+    },
+    {
+      "id": "stage-3",
+      "title": "두 diff는 어느 칸을 비교할까",
+      "order": 20
+    },
+    {
+      "id": "stage-4",
+      "title": "그래서 B3-2는 두 diff를 모두 모은다",
+      "order": 21
+    },
+    {
+      "id": "rest-1",
+      "title": "목표에는 REST API, 우리가 만든 것은 클라이언트",
+      "order": 22
+    },
+    {
+      "id": "rest-2",
+      "title": "API · REST · HTTP · HTTPS · JSON은 무엇이 다를까",
+      "order": 23
+    },
+    {
+      "id": "rest-3",
+      "title": "자원 주소와 메서드: CRUD 시뮬레이션",
+      "order": 24
+    },
+    {
+      "id": "rest-4",
+      "title": "상태 코드는 표준, 응답 본문은 만드는 사람이 정한다",
+      "order": 25
+    },
+    {
+      "id": "rest-5",
+      "title": "API를 만드는 쪽과 쓰는 쪽: Express · FastAPI · B3-2",
+      "order": 26
+    }
+  ],
+  "sources": [
+    {
+      "id": "b32-repo",
+      "label": "B3-2 미션 수행 저장소 Codyssey_B3-2 be21c49 — main.py와 ai_gitgen 모듈(git_collector · security · prompts · ai_client · validators)",
+      "kind": "repository"
+    },
+    {
+      "id": "b32-story",
+      "label": "B3-2 v0.7 미션 스토리 원고·설계 (정식 공개, PR #54)",
+      "kind": "repository"
+    },
+    {
+      "id": "b32-record",
+      "label": "B3-2 실제 실행 기록(2026-11-25 Owner)·재현 기록(2026-11-28 Claude) — v0.7 원고가 ID로 참조하는 근거 파일",
+      "kind": "repository"
+    },
+    {
+      "id": "python-docs",
+      "label": "Python 공식 문서 — subprocess · urllib.request · json · argparse",
+      "url": "https://docs.python.org/3/library/subprocess.html",
+      "kind": "reference"
+    },
+    {
+      "id": "git-docs",
+      "label": "Git 공식 문서 — git diff",
+      "url": "https://git-scm.com/docs/git-diff",
+      "kind": "reference"
+    },
+    {
+      "id": "rfc-http",
+      "label": "RFC 9110 HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "kind": "reference"
+    },
+    {
+      "id": "rfc-https",
+      "label": "RFC 2818 HTTP Over TLS",
+      "url": "https://www.rfc-editor.org/rfc/rfc2818",
+      "kind": "reference"
+    },
+    {
+      "id": "rfc-json",
+      "label": "RFC 8259 The JSON Data Interchange Format",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259",
+      "kind": "reference"
+    }
+  ],
+  "learningOrder": [
+    {
+      "id": "L1",
+      "first": "출력 통로와 종료 코드",
+      "then": "HTTP 상태 코드와 B3-2의 종료 코드",
+      "firstRefs": [
+        "R03",
+        "R06",
+        "C02"
+      ],
+      "thenRefs": [
+        "C04",
+        "R27"
+      ]
+    },
+    {
+      "id": "L2",
+      "first": "작업 폴더·스테이징 영역·로컬 저장소",
+      "then": "git diff와 git diff --cached",
+      "firstRefs": [
+        "R09",
+        "R11"
+      ],
+      "thenRefs": [
+        "C01"
+      ]
+    },
+    {
+      "id": "L3",
+      "first": "System Prompt와 User Prompt",
+      "then": "요청 JSON 구조와 생성 글의 형식",
+      "firstRefs": [
+        "C08"
+      ],
+      "thenRefs": [
+        "C07",
+        "R24"
+      ]
+    },
+    {
+      "id": "L4",
+      "first": "HTTP 요청과 응답",
+      "then": "HTTPS와 API 키",
+      "firstRefs": [
+        "R20",
+        "R23"
+      ],
+      "thenRefs": [
+        "R21",
+        "R22"
+      ]
+    }
+  ],
+  "linkPolicy": {
+    "doNotAutoLink": [
+      "method"
+    ],
+    "conceptConnection": {
+      "id": ""
+    }
+  },
+  "relationTypes": {
+    "역할": "A가 B에 대해 맡는 일이다. 실행·사용·검사·생성처럼 선의 이름표에 동사로 적었다. 화살표 실선.",
+    "연관": "역할이 아닌 관계다. 전달(값이나 글이 건너감)·제약(범위나 한도를 정함)·비교(무엇을 기준으로 보는가)를 선의 이름표와 설명에 적었다. 점선."
+  },
+  "layout": {
+    "width": 1960,
+    "height": 804,
+    "positions": {
+      "N05": {
+        "x": 40,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N06": {
+        "x": 40,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N07": {
+        "x": 40,
+        "y": 680,
+        "width": 196,
+        "height": 74
+      },
+      "N03": {
+        "x": 296,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N01": {
+        "x": 296,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N04": {
+        "x": 296,
+        "y": 560,
+        "width": 196,
+        "height": 74
+      },
+      "N08": {
+        "x": 566,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N10": {
+        "x": 566,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N09": {
+        "x": 566,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N11": {
+        "x": 566,
+        "y": 680,
+        "width": 196,
+        "height": 74
+      },
+      "N12": {
+        "x": 846,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N15": {
+        "x": 846,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N13": {
+        "x": 846,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N14": {
+        "x": 846,
+        "y": 560,
+        "width": 196,
+        "height": 74
+      },
+      "N16": {
+        "x": 1122,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N17": {
+        "x": 1122,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N18": {
+        "x": 1122,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N19": {
+        "x": 1122,
+        "y": 560,
+        "width": 196,
+        "height": 74
+      },
+      "N20": {
+        "x": 1122,
+        "y": 680,
+        "width": 196,
+        "height": 74
+      },
+      "N21": {
+        "x": 1402,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N23": {
+        "x": 1402,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N22": {
+        "x": 1402,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N24": {
+        "x": 1402,
+        "y": 560,
+        "width": 196,
+        "height": 74
+      },
+      "N25": {
+        "x": 1402,
+        "y": 680,
+        "width": 196,
+        "height": 74
+      },
+      "N28": {
+        "x": 1672,
+        "y": 200,
+        "width": 196,
+        "height": 74
+      },
+      "N27": {
+        "x": 1672,
+        "y": 320,
+        "width": 196,
+        "height": 74
+      },
+      "N26": {
+        "x": 1672,
+        "y": 440,
+        "width": 196,
+        "height": 74
+      },
+      "N29": {
+        "x": 1672,
+        "y": 560,
+        "width": 196,
+        "height": 74
+      },
+      "N30": {
+        "x": 1672,
+        "y": 680,
+        "width": 196,
+        "height": 74
+      },
+      "N31": {
+        "x": 846,
+        "y": 40,
+        "width": 196,
+        "height": 74
+      }
+    },
+    "regions": {
+      "git": {
+        "x": 18,
+        "y": 160,
+        "width": 496,
+        "height": 610
+      },
+      "os": {
+        "x": 544,
+        "y": 160,
+        "width": 240,
+        "height": 610
+      },
+      "python": {
+        "x": 824,
+        "y": 160,
+        "width": 516,
+        "height": 610
+      },
+      "http": {
+        "x": 1380,
+        "y": 160,
+        "width": 240,
+        "height": 610
+      },
+      "ai": {
+        "x": 1650,
+        "y": 160,
+        "width": 240,
+        "height": 610
+      },
+      "human": {
+        "x": 824,
+        "y": 0,
+        "width": 240,
+        "height": 130
+      }
+    },
+    "routes": {
+      "R09": [
+        [
+          286,
+          342
+        ],
+        [
+          270,
+          342
+        ],
+        [
+          270,
+          252
+        ],
+        [
+          246,
+          252
+        ]
+      ],
+      "R08": [
+        [
+          286,
+          374
+        ],
+        [
+          270,
+          374
+        ],
+        [
+          270,
+          462
+        ],
+        [
+          246,
+          462
+        ]
+      ],
+      "R11": [
+        [
+          286,
+          582
+        ],
+        [
+          270,
+          582
+        ],
+        [
+          270,
+          494
+        ],
+        [
+          246,
+          494
+        ]
+      ],
+      "R10": [
+        [
+          286,
+          614
+        ],
+        [
+          270,
+          614
+        ],
+        [
+          270,
+          717
+        ],
+        [
+          246,
+          717
+        ]
+      ],
+      "R35": [
+        [
+          394,
+          430
+        ],
+        [
+          394,
+          404
+        ]
+      ],
+      "R36": [
+        [
+          394,
+          524
+        ],
+        [
+          394,
+          550
+        ]
+      ],
+      "R02": [
+        [
+          556,
+          237
+        ],
+        [
+          516,
+          237
+        ],
+        [
+          516,
+          454
+        ],
+        [
+          502,
+          454
+        ]
+      ],
+      "R03": [
+        [
+          502,
+          477
+        ],
+        [
+          534,
+          477
+        ],
+        [
+          534,
+          357
+        ],
+        [
+          556,
+          357
+        ]
+      ],
+      "R06": [
+        [
+          502,
+          500
+        ],
+        [
+          552,
+          500
+        ],
+        [
+          552,
+          717
+        ],
+        [
+          556,
+          717
+        ]
+      ],
+      "R04": [
+        [
+          664,
+          404
+        ],
+        [
+          664,
+          430
+        ]
+      ],
+      "R05": [
+        [
+          772,
+          477
+        ],
+        [
+          836,
+          477
+        ]
+      ],
+      "R01": [
+        [
+          836,
+          456
+        ],
+        [
+          812,
+          456
+        ],
+        [
+          812,
+          237
+        ],
+        [
+          772,
+          237
+        ]
+      ],
+      "R07": [
+        [
+          772,
+          698
+        ],
+        [
+          812,
+          698
+        ],
+        [
+          812,
+          500
+        ],
+        [
+          836,
+          500
+        ]
+      ],
+      "R27": [
+        [
+          1112,
+          610
+        ],
+        [
+          1098,
+          610
+        ],
+        [
+          1098,
+          736
+        ],
+        [
+          772,
+          736
+        ]
+      ],
+      "R13": [
+        [
+          1016,
+          124
+        ],
+        [
+          1016,
+          190
+        ]
+      ],
+      "R14": [
+        [
+          944,
+          524
+        ],
+        [
+          944,
+          550
+        ]
+      ],
+      "R15": [
+        [
+          1052,
+          357
+        ],
+        [
+          1062,
+          357
+        ],
+        [
+          1062,
+          580
+        ],
+        [
+          1052,
+          580
+        ]
+      ],
+      "R16": [
+        [
+          1052,
+          606
+        ],
+        [
+          1080,
+          606
+        ],
+        [
+          1080,
+          357
+        ],
+        [
+          1112,
+          357
+        ]
+      ],
+      "R28": [
+        [
+          1220,
+          670
+        ],
+        [
+          1220,
+          644
+        ]
+      ],
+      "R17": [
+        [
+          1328,
+          214
+        ],
+        [
+          1392,
+          214
+        ]
+      ],
+      "R18": [
+        [
+          1328,
+          357
+        ],
+        [
+          1340,
+          357
+        ],
+        [
+          1340,
+          237
+        ],
+        [
+          1392,
+          237
+        ]
+      ],
+      "R19": [
+        [
+          1328,
+          460
+        ],
+        [
+          1358,
+          460
+        ],
+        [
+          1358,
+          260
+        ],
+        [
+          1392,
+          260
+        ]
+      ],
+      "R20": [
+        [
+          1328,
+          494
+        ],
+        [
+          1392,
+          494
+        ]
+      ],
+      "R26": [
+        [
+          1392,
+          700
+        ],
+        [
+          1376,
+          700
+        ],
+        [
+          1376,
+          597
+        ],
+        [
+          1328,
+          597
+        ]
+      ],
+      "R29": [
+        [
+          1220,
+          764
+        ],
+        [
+          1220,
+          780
+        ],
+        [
+          1770,
+          780
+        ],
+        [
+          1770,
+          764
+        ]
+      ],
+      "R21": [
+        [
+          1500,
+          404
+        ],
+        [
+          1500,
+          430
+        ]
+      ],
+      "R22": [
+        [
+          1500,
+          550
+        ],
+        [
+          1500,
+          524
+        ]
+      ],
+      "R23": [
+        [
+          1608,
+          477
+        ],
+        [
+          1662,
+          477
+        ]
+      ],
+      "R24": [
+        [
+          1662,
+          454
+        ],
+        [
+          1620,
+          454
+        ],
+        [
+          1620,
+          237
+        ],
+        [
+          1608,
+          237
+        ]
+      ],
+      "R25": [
+        [
+          1662,
+          500
+        ],
+        [
+          1640,
+          500
+        ],
+        [
+          1640,
+          717
+        ],
+        [
+          1608,
+          717
+        ]
+      ],
+      "R30": [
+        [
+          1770,
+          430
+        ],
+        [
+          1770,
+          404
+        ]
+      ],
+      "R32": [
+        [
+          1770,
+          284
+        ],
+        [
+          1770,
+          310
+        ]
+      ],
+      "R31": [
+        [
+          1878,
+          357
+        ],
+        [
+          1890,
+          357
+        ],
+        [
+          1890,
+          700
+        ],
+        [
+          1878,
+          700
+        ]
+      ],
+      "R33": [
+        [
+          1770,
+          644
+        ],
+        [
+          1770,
+          670
+        ]
+      ],
+      "R34": [
+        [
+          1052,
+          77
+        ],
+        [
+          1912,
+          77
+        ],
+        [
+          1912,
+          734
+        ],
+        [
+          1878,
+          734
+        ]
+      ]
+    },
+    "annotations": []
+  }
+}

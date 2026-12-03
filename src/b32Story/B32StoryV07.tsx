@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, parsePath, useLocation, useNavigate } from 'react-router-dom';
+import { storyConceptHref } from '../b32ConceptMap/paths';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import B32HubV07 from './B32HubV07';
@@ -122,7 +123,7 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
   const atEnd = index === route.length - 1;
   return <PresentationSurface>
     <div className="b32-v07 v07-story" data-lens={lens}>
-      <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)}>
+      <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1))}>
         <PresentationThemeSelector/>
       </LearningFocusNav>
       <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} storageKey="b32-v07-learning-index" content={{

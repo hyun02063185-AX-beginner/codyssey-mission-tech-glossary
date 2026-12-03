@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, parsePath, useNavigate } from 'react-router-dom';
+import { storyConceptHref } from '../b32ConceptMap/paths';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import { learning, lensPath, goalTexts, orientation } from './learningV07';
@@ -39,7 +40,7 @@ export default function B32HubV07({ lens, notice, dismiss }: { lens: Lens; notic
   const objectives = new Set(path.order.map(id => unit(id).goal));
   const first = unit(path.order[0]);
   return <PresentationSurface>
-    <LearningFocusNav missionId="main-m06" active="story" storyHref={hubHref(lens)}><PresentationThemeSelector/></LearningFocusNav>
+    <LearningFocusNav missionId="main-m06" active="story" storyHref={hubHref(lens)} conceptHref={storyConceptHref(parsePath(hubHref(lens)).search?.slice(1) ?? '')}><PresentationThemeSelector/></LearningFocusNav>
     <main className="b32-v07 v07-hub" data-lens={lens}>
       <header className="v07-hub-title"><p className="v07-kicker">B3-2 · 본과정 M06</p><h1 tabIndex={-1} ref={title}>{hub.title}</h1><p>{hub.subtitle}</p></header>
       <figure className="v07-hub-graph" aria-label="전체 미션 구조도">
