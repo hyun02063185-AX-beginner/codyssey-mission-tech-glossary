@@ -6,6 +6,7 @@ export type ConceptMapNavigation={
   origin:(value:string|null)=>string|null;scene:(value:string)=>string|null;sceneLabel:(value:string)=>string;
   storyHref:(scene:string,map:string)=>string;conceptHref:(query:string)=>string;mapQuery:(query:string)=>string;
   searchPlaceholder:string;help:string;initialFit?:boolean;missionLegend?:boolean;
+  legendNote?:string;frameRelated?:boolean;labelFallback?:boolean;
   selectionExtras?:(params:URLSearchParams,state:MapState)=>URLSearchParams;
 };
 export const b31Navigation:ConceptMapNavigation={

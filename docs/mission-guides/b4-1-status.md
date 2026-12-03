@@ -8,6 +8,7 @@
 | --- | --- |
 | Updated | 2026-12-03 · **S8 정식 배포 확인·제작 종료** — Pages 배포(`f146015`) 성공, 실제 공개 사이트 56항목 확인 실패 0, `RELEASE_GATE = PASS`(아래 S8). 직전: S7-R 배포 전 회귀 검증 재개(Windows) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
+| 후속 작업 | 미션 개념지도(독립 신규 제작) — [b4-1-concept-map-status.md](b4-1-concept-map-status.md) |
 | Notion | [S0 교육 시나리오 기획 v0.1](https://app.notion.com/p/42962d4e038081dfac41d7b803fea213) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)(2026-12-02, Git 반영은 표준 브랜치 `7f40f2d`) |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `76571114afaa03983cab33016fa9b5d047e1a6e2` (읽기 전용 참조) |
 | 이 저장소 | **공개 기준** `main` `f1460155f9dccbf305526b00d85832df01da4287`(PR #56 병합) · S8 기록 branch `docs/b41-s8-release-record`(base `f146015`) · **제작 당시** branch `docs/b41-pilot-design-guide`(병합 완료) · base `42fa1306854595977d682d3095b00af97b314988`(S2-P3 확대, 시각 설계 승인 리비전) · HEAD = 이 파일을 담은 커밋 · 계보 `content/b41-story-s1-design`(S1) → `feature/b41-visual-first-pilot`(S2-P1) → 이 브랜치(S2-D·S2-P2·표준 v1.2·S2-P3·S2-P4) · 표준 문서 PR용 `docs/mission-standard-v1.2-ui-v1.3`(별도 worktree) |

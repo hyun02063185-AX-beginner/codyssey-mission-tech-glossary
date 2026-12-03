@@ -8,9 +8,13 @@ import type { MapSelection, Position } from './conceptMapTypes';
 export type CanvasControls = { fit: () => void; read: () => void; zoom: (factor: number) => void; region: (id: string) => void };
 type Props = {
   title?:string;initialFit?:boolean;
+  frameRelated?: boolean; labelFallback?: boolean;
   graph: ReturnType<typeof adaptConceptMap>; selection: MapSelection; frameKey: string;
   focusRequest: number; detailOpen: boolean; onNode: (id: string) => void; onRelation: (id: string) => void;
 };
+const RELATED_MIN_SCALE = .62;
+const RELATED_PADDING = 40;
+
 function labelLines(label: string) {
   if (label.length <= 17) return [label];
   const split = label.lastIndexOf(' ', 17);
@@ -18,11 +22,45 @@ function labelLines(label: string) {
   return [label.slice(0, at), label.slice(at).trim()];
 }
 
-const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCanvas({title="B3-1 통합 개념지도",initialFit=false, graph, selection, frameKey, focusRequest, detailOpen, onNode, onRelation }, ref) {
+function keepCardVisible(centered: number, cardStart: number, cardSize: number, viewportSize: number) {
+  if (cardSize > viewportSize) return cardStart + (cardSize - viewportSize) / 2;
+  const inset = Math.min(6, (viewportSize - cardSize) / 2);
+  return Math.min(cardStart - inset, Math.max(cardStart + cardSize + inset - viewportSize, centered));
+}
+
+function shortEdgeLabel(points: [number, number][], label: string, mapWidth: number, cards: Position[]) {
+  const lengths = points.slice(1).map(([x, y], i) => Math.hypot(x - points[i][0], y - points[i][1]));
+  const length = lengths.reduce((sum, segment) => sum + segment, 0);
+  const estimatedWidth = [...label].length * 11 + 12;
+  if (estimatedWidth <= length) return undefined;
+
+  let remaining = length / 2;
+  for (const [i, segment] of lengths.entries()) {
+    if (segment === 0) continue;
+    if (remaining > segment) { remaining -= segment; continue; }
+    const [startX, startY] = points[i], [endX, endY] = points[i + 1];
+    const ratio = remaining / segment;
+    const inset = Math.min(estimatedWidth / 2, mapWidth / 2);
+    const x = Math.max(inset, Math.min(mapWidth - inset, startX + (endX - startX) * ratio));
+    let y = startY + (endY - startY) * ratio - 8;
+    // Short horizontal gaps can be narrower than the label. Clear the card tops.
+    for (const card of cards) {
+      if (x + inset > card.x && x - inset < card.x + card.width && y + 3 > card.y && y - 13 < card.y + card.height) {
+        y = card.y - 6;
+      }
+    }
+    return { x, y: Math.max(14, y) };
+  }
+}
+
+const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCanvas({title="B3-1 통합 개념지도",initialFit=false, frameRelated=false, labelFallback=false, graph, selection, frameKey, focusRequest, detailOpen, onNode, onRelation }, ref) {
   const layout = useMemo(() => layoutConceptMap(graph), [graph]);
+  const relatedEdge = frameRelated && selection?.kind === 'rel'
+    ? graph.edges.find(edge => edge.id === selection.id)
+    : undefined;
   const svgRef = useRef<SVGSVGElement>(null), shellRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ width: 0, height: 0, visibleWidth: 0, safeWidth: 0, safeHeight: 0 });
-  const cameraMode = useRef<'reading' | 'fit' | 'manual'>('reading');
+  const cameraMode = useRef<'reading' | 'fit' | 'manual' | 'related'>('reading');
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
   const drag = useRef<{ id: number; x: number; y: number; cameraX: number; cameraY: number } | null>(null);
   const fitScale = Math.min(box.safeWidth / layout.width, box.safeHeight / layout.height) * .96;
@@ -37,6 +75,21 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
   function focus(position: Position, scale = .875) {
     setCamera({ x: position.x + position.width / 2 - box.safeWidth / scale / 2,
       y: position.y + position.height / 2 - box.safeHeight / scale / 2, scale });
+    if (shellRef.current) shellRef.current.scrollLeft = 0;
+  }
+  function focusRelated(related: Position[], selected?: Position) {
+    const left = Math.min(...related.map(card => card.x)) - RELATED_PADDING;
+    const right = Math.max(...related.map(card => card.x + card.width)) + RELATED_PADDING;
+    const top = Math.min(...related.map(card => card.y)) - RELATED_PADDING;
+    const bottom = Math.max(...related.map(card => card.y + card.height)) + RELATED_PADDING;
+    const scale = Math.max(RELATED_MIN_SCALE, Math.min(.875, box.safeWidth / (right - left), box.safeHeight / (bottom - top)));
+    const width = box.safeWidth / scale, height = box.safeHeight / scale;
+    const x = (left + right - width) / 2, y = (top + bottom - height) / 2;
+    setCamera({
+      x: selected ? keepCardVisible(x, selected.x, selected.width, width) : x,
+      y: selected ? keepCardVisible(y, selected.y, selected.height, height) : y,
+      scale,
+    });
     if (shellRef.current) shellRef.current.scrollLeft = 0;
   }
   function read() {
@@ -55,8 +108,14 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
   }
   useImperativeHandle(ref, () => ({ fit, read, zoom, region: id => { cameraMode.current = 'reading'; const position = layout.layouts.get(id); if (position) focus(position, .875); } }));
   useEffect(() => {
-    if (selection?.kind === 'node' && cameraMode.current === 'fit') cameraMode.current = 'reading';
-  }, [selection?.kind, selection?.id]);
+    if (relatedEdge) {
+      if (cameraMode.current !== 'manual') cameraMode.current = 'related';
+      return;
+    }
+    if (selection?.kind !== 'node') return;
+    if (frameRelated && cameraMode.current !== 'manual') cameraMode.current = 'related';
+    else if (cameraMode.current === 'fit') cameraMode.current = 'reading';
+  }, [selection?.kind, selection?.id, relatedEdge?.id]);
   useEffect(() => {
     const svg = svgRef.current, shell = shellRef.current;
     if (!svg || !shell) return;
@@ -83,23 +142,42 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
     const first = framedKey.current === null;
     if (first || framedKey.current !== frameKey) {
       framedKey.current = frameKey;
+      // A relation frame and user-chosen reading/manual modes have their own camera.
+      if (relatedEdge && cameraMode.current !== 'fit') return;
+      if (selection?.kind === 'node' && cameraMode.current === 'related') return;
       if (selection?.kind === 'node' || (first && !selection && !initialFit)) read(); else fit();
     } else if (cameraMode.current === 'fit') fit();
-    else if (selection?.kind === 'node') {
+    else if (selection?.kind === 'node' && cameraMode.current !== 'related') {
       const position = layout.positions.get(selection.id);
       if (position) focus(position, camera.scale);
     }
   }, [frameKey, box.width, box.height, box.visibleWidth, box.safeWidth, box.safeHeight]);
-  useEffect(() => { if (focusRequest > 0) read(); }, [focusRequest]);
-  // World positions stay fixed. Move the camera only to keep the selected card
-  // readable and outside the detail panel, retaining the user's manual zoom.
+  useEffect(() => {
+    if (focusRequest <= 0) return;
+    if (frameRelated && selection?.kind === 'node' && cameraMode.current !== 'manual') cameraMode.current = 'related';
+    else read();
+  }, [focusRequest]);
+  useEffect(() => {
+    if (!relatedEdge || cameraMode.current !== 'related' || !box.width || !box.height) return;
+    const from = layout.positions.get(relatedEdge.from)!;
+    const to = layout.positions.get(relatedEdge.to)!;
+    const points = layout.routes.get(relatedEdge.id)!.points;
+    focusRelated([from, to, ...points.map(([x, y]) => ({ x, y, width: 0, height: 0 }))]);
+  }, [relatedEdge, layout, frameKey, box.width, box.height, box.safeWidth, box.safeHeight]);
+  // The related frame owns node selection and safe-area changes in that mode.
+  // The legacy path keeps the selected card readable at the user's manual zoom.
   useEffect(() => {
     if (selection?.kind !== 'node' || !box.width || cameraMode.current === 'fit') return;
     const position = layout.positions.get(selection.id);
     if (!position) return;
+    if (cameraMode.current === 'related') {
+      const related = Array.from(graph.highlightedNodes, id => layout.positions.get(id)!);
+      focusRelated([position, ...related], position);
+      return;
+    }
     const left = (position.x - camera.x) * camera.scale, top = (position.y - camera.y) * camera.scale;
     if (camera.scale < .875 || left < 0 || left + position.width * camera.scale > box.safeWidth || top < 0 || top + position.height * camera.scale > box.safeHeight) focus(position, Math.max(.875, camera.scale));
-  }, [selection?.id, layout, box.safeWidth, box.safeHeight]);
+  }, [selection?.id, layout, box.safeWidth, box.safeHeight, frameRelated ? focusRequest : 0]);
 
   function pointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0 || (event.target as Element).closest('[data-map-node], [data-relation-hit]')) return;
@@ -119,6 +197,9 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
     if (drag.current?.id === event.pointerId) { drag.current = null; window.getSelection()?.removeAllRanges(); }
   }
   const orderedEdges = [...graph.edges].sort((a, b) => Number(graph.highlightedEdges.has(a.id)) - Number(graph.highlightedEdges.has(b.id)));
+  const visibleCards = labelFallback && selection?.kind !== 'node'
+    ? graph.nodes.map(node => layout.positions.get(node.id)!).sort((a, b) => b.y - a.y)
+    : [];
   return <div className="map-canvas-shell" ref={shellRef}>
     <svg ref={svgRef} className={`map-canvas ${selection ? 'has-focus' : ''}`} role="group" aria-label={title}
       viewBox={`${camera.x} ${camera.y} ${(box.width || 960) / camera.scale} ${(box.height || 600) / camera.scale}`}
@@ -139,6 +220,9 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
         const rel = edge.relation, route = layout.routes.get(edge.id)!, path = route.path;
         const kind = rel.type === '대응' ? 'cross' : rel.type === '역할' ? 'role' : rel.type === '포함' ? 'contains' : rel.path ? (rel.pathStepIds?.[0]?.startsWith('R') ? 'response' : 'request') : 'associated';
         const highlighted = graph.highlightedEdges.has(edge.id);
+        const showLabel = highlighted && selection?.kind !== 'node';
+        const label = edge.step ? `${edge.step}${edge.omitted?.length ? ' · 경유지 축약' : ''}` : rel.label;
+        const fallback = showLabel && labelFallback ? shortEdgeLabel(route.points, label, layout.width, visibleCards) : undefined;
         const tone = highlighted ? '' : '-muted';
         const arrow = ['role', 'request', 'response'].includes(kind) ? `url(#cm-arrow-${kind}${tone})` : kind === 'cross' ? `url(#cm-diamond${tone})` : undefined;
         return <g key={edge.id} className={`cm-edge-group ${highlighted ? 'is-highlighted' : ''}`} data-relation={rel.id} data-step={edge.step}>
@@ -147,9 +231,9 @@ const ConceptMapCanvas = forwardRef<CanvasControls, Props>(function ConceptMapCa
           <path className="cm-relation-hit" data-relation-hit={rel.id} d={path} onClick={() => onRelation(rel.id)}>
             <title>{`${rel.type} · ${rel.label}: ${rel.description}${edge.omitted?.length ? ' (개요에서는 경유지 축약, 선택하면 전체 경로 표시)' : ''}`}</title>
           </path>
-          {highlighted && selection?.kind !== 'node' && <text className={`cm-edge-label cm-${kind}`}>
-            <textPath href={`#cm-label-${edge.id}`} startOffset="50%" textAnchor="middle">{edge.step ? `${edge.step}${edge.omitted?.length ? ' · 경유지 축약' : ''}` : rel.label}</textPath>
-          </text>}
+          {showLabel && (fallback
+            ? <text className={`cm-edge-label cm-${kind}`} {...fallback} textAnchor="middle">{label}</text>
+            : <text className={`cm-edge-label cm-${kind}`}><textPath href={`#cm-label-${edge.id}`} startOffset="50%" textAnchor="middle">{label}</textPath></text>)}
           <path id={`cm-label-${edge.id}`} d={route.labelPath} fill="none" stroke="none" />
         </g>;
       })}

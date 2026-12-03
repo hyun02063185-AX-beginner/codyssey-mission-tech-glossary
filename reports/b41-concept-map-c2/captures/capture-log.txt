@@ -1,0 +1,16 @@
+01-default-1920 1920x1080 (기본) theme=forest nodes=20 overflowX=0 consoleErrors=0
+01-default-1440 1440x900 (기본) theme=forest nodes=20 overflowX=0 consoleErrors=0
+01-default-1280 1280x720 (기본) theme=forest nodes=20 overflowX=0 consoleErrors=0
+01-default-390 390x844 (기본) theme=forest nodes=20 overflowX=0 consoleErrors=0
+01-default-1440-signal 1440x900 (기본) theme=signal nodes=20 overflowX=0 consoleErrors=0
+02-agent-1440 1440x900 node=N14 theme=forest nodes=21 overflowX=0 consoleErrors=0
+03-monitor-1440 1440x900 node=N15 theme=forest nodes=20 overflowX=0 consoleErrors=0
+04-port-1440 1440x900 node=N02 theme=forest nodes=20 overflowX=0 consoleErrors=0
+05-permission-1440 1440x900 node=N08 theme=forest nodes=21 overflowX=0 consoleErrors=0
+06-log-1440 1440x900 node=N20 theme=forest nodes=20 overflowX=0 consoleErrors=0
+06-cron-1440 1440x900 node=N21 theme=forest nodes=20 overflowX=0 consoleErrors=0
+07-supplementary-1440 1440x900 more=1 theme=forest nodes=23 overflowX=0 consoleErrors=0
+08-mobile-agent-390 390x844 node=N14 theme=forest nodes=21 overflowX=0 consoleErrors=0
+08-mobile-relation-390 390x844 rel=R15 theme=forest nodes=20 overflowX=0 consoleErrors=0
+09-relation-1920 1920x1080 rel=R12 theme=forest nodes=20 overflowX=0 consoleErrors=0
+10-short-relation-1440 1440x900 rel=R08 theme=forest nodes=20 overflowX=0 consoleErrors=0

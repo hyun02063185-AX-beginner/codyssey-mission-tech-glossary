@@ -1,0 +1,24 @@
+/* B4-1 concept map C2 review preview — mission-scoped styles only (same pattern as
+   src/b11ConceptMap/conceptMap.css). The shared engine CSS is not modified. */
+.b41-preview-banner { margin:0; padding:4px 12px; font-size:.75rem; text-align:center; color:#5b3b00; background:#fff3cd; border-bottom:1px solid #e7cf86; }
+.b41-preview-outside { max-width:720px; margin:48px auto; padding:0 20px; line-height:1.6; }
+
+/* Region tints: preparation (blue/green/violet) vs observation (warm) vs automation (grey-teal). */
+.b41-concept-map .cm-domain-linux { --region-bg:#f4f6fa; --region-border:#c2ccda; --region-ink:#374760; }
+.b41-concept-map .map-region rect { stroke-width:1.2; }
+.b41-concept-map .cm-region-access rect { fill:#eef4fb; stroke:#a9bfdc; }
+.b41-concept-map .cm-region-runtime rect { fill:#eef8f1; stroke:#9cc3a8; }
+.b41-concept-map .cm-region-account rect { fill:#f4f1fa; stroke:#b9acd0; }
+.b41-concept-map .cm-region-monitor rect { fill:#fdf6ea; stroke:#d6bb86; }
+.b41-concept-map .cm-region-automation rect { fill:#f1f5f5; stroke:#a9bdbd; }
+.b41-concept-map .map-region text { font-size:15px; font-weight:750; fill:#3c4a5c; }
+.b41-concept-map .map-node.cm-domain-linux { --cm-card-border:#8f9fb3; }
+
+/* Two centres: observed (Agent) and observer (monitor.sh). Thicker frame, same card shape. */
+.b41-concept-map .map-node[data-map-node="N14"]:not(.is-selected) rect { stroke:#2f7a52; stroke-width:3; fill:#f6fcf8; }
+.b41-concept-map .map-node[data-map-node="N15"]:not(.is-selected) rect { stroke:#a86a12; stroke-width:3; fill:#fffaf1; }
+.b41-concept-map .cm-annotation text { font:750 13px var(--font-body); fill:#44515f; }
+
+/* Keep unrelated items legible while a selection is active (engine default .32 / .24). */
+.b41-concept-map .map-canvas.has-focus .map-node:not(.is-highlighted):not(.is-selected):not(.is-contrast) { opacity:.45; }
+.b41-concept-map .map-canvas.has-focus .map-edge:not(.is-highlighted) { opacity:.3; }
