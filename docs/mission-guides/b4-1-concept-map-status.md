@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-03 · **C3 정식 웹 구현** (C2 Owner 승인) |
+| Updated | 2026-12-03 · **C4 정식 배포 준비** (C3 GPT 검토·Owner 화면 검수 완료) |
 | 미션 | B4-1 — 컴퓨터가 알아서 자기 상태를 점검하게 만들기 · 저장소 ID `main-m07` |
-| Notion | 미션 카드 [B4-1](https://app.notion.com/p/3d462d4e03808133b4ebc6d921d56d7e) 하위 "B4-1 개념지도 C1"·"C2"·"C3" 페이지(사람이 읽는 검토본) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
-| 이 저장소 | branch `content/b41-concept-map-plan` · base `main` `bfcac4efc8e1c6c6471933b816f244c80f7dc19b` · C3 기준 HEAD `3a849c8` · HEAD = 이 파일을 담은 커밋 |
+| Notion | 미션 카드 [B4-1](https://app.notion.com/p/3d462d4e03808133b4ebc6d921d56d7e) 하위 "B4-1 개념지도 C1"·"C2"·"C3" 페이지(사람이 읽는 검토본, C4 기록은 C3 페이지) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
+| 이 저장소 | branch `content/b41-concept-map-plan` · base `main` `bfcac4efc8e1c6c6471933b816f244c80f7dc19b` · C4 기준 HEAD `e2116ea`(원격 push 확인) · HEAD = 이 파일을 담은 커밋 |
 | 미션 저장소 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `76571114` (읽기 전용 참조) |
-| 단계 | C1·C2 승인 · **C3 구현 완료 · Claude 독립 검수 완료 → GPT 검토 → Owner 확인 대기** |
-| 게이트 | `START_GATE = PASS` · C1 승인 · **`CONTENT_GATE = PASS`·`VISUAL_DESIGN_GATE = PASS`(Owner, 2026-12-03, GPT 보완사항 반영 조건)** · `VISUAL_QA_GATE` 1차(Claude, 구현 담당 Codex 이외) PASS · GPT·Owner 확인 대기 · **`READY_FOR_B41_CONCEPT_MAP_IMPLEMENTATION_REVIEW`** |
-| Push / 병합 / 공개 | C1·C2·C3 커밋 Owner push 대기 · main 병합·Pages 공개 금지(지시) |
+| 단계 | C1·C2·C3 승인 · **C4 배포 준비 완료 → Owner PR 생성·병합·Pages 공개 대기** |
+| 게이트 | `START_GATE = PASS` · C1 승인 · `CONTENT_GATE = PASS` · `VISUAL_DESIGN_GATE = PASS` · **`VISUAL_QA_GATE = PASS`(Claude 1차 → GPT 구현 검토 → Owner 실제 화면 검수, 2026-12-03)** · `RELEASE_GATE` 대기 · **`READY_FOR_B41_CONCEPT_MAP_RELEASE`** |
+| Push / 병합 / 공개 | C1~C3 push 완료(`origin/content/b41-concept-map-plan` = `e2116ea`) · C4 커밋 push 대기 · main 병합·Pages 공개는 Owner(Claude·Codex 금지) |
 | Owner 확인 | 저장소 루트 `npx vite --port 5190 --strictPort` → `http://localhost:5190/#/missions/main-M07/story/concepts` |
 
 ### C2 승인 기록 (2026-12-03)
@@ -93,18 +93,39 @@ Owner가 C2 원고(`concept-map-c2-draft.json`·화면 원고 v0.1)와 시각 �
 
 | # | 내용 | 판단 |
 | --- | --- | --- |
-| P1 | 390·360 전체 보기는 지도 전체 맞춤이라 카드 글자가 작다(약 3px) | 엔진 공통 동작(다른 지도와 같음). "읽기 크기"로 .875 전환 확인. 바꾸려면 엔진 변경 = Owner Gate |
-| P2 | 관련 개념이 많은 노드(monitor.sh)는 1280·모바일에서 관련 카드 일부만 보임 | GPT 지시("억지로 축소하지 않음")에 따른 하한 .62. 패널 연결 관계 목록에서 모두 선택 가능 |
+| P1 | 390·360 전체 보기는 지도 전체 맞춤이라 카드 글자가 작다(약 3px) | 엔진 공통 동작(다른 지도와 같음). "읽기 크기"로 .875 전환 확인. 바꾸려면 엔진 변경 = Owner Gate → **C4: 공통 개념지도 유지보수 후보 MAP-MAINT-1** |
+| P2 | 관련 개념이 많은 노드(monitor.sh)는 1280·모바일에서 관련 카드 일부만 보임 | GPT 지시("억지로 축소하지 않음")에 따른 하한 .62. 패널 연결 관계 목록에서 모두 선택 가능 → **C4: 공통 개념지도 유지보수 후보 MAP-MAINT-2** |
 | P3 | 스토리 장면 → 지도 직접 링크 없음, 스토리 `학습자료` 메뉴의 지도 링크는 출발 장면을 넘기지 않음 | C1 결정(장면별 링크는 후속 유지보수) · 스토리 보호 |
 | P4 | D-8 `linux`·`ubuntu` 용어 안내 링크 미배치 | 도움말은 링크를 넣을 수 없음. 용어사전 보강과 함께 후속 |
-| P5 | B4-1에서는 사용자가 직접 확대·이동한 뒤 관계를 고르면 카메라를 옮기지 않는다(기존 지도는 전체 맞춤) | 수동 조작 존중. GPT·Owner 확인 대상 |
+| P5 | B4-1에서는 사용자가 직접 확대·이동한 뒤 관계를 고르면 카메라를 옮기지 않는다(기존 지도는 전체 맞춤) | 수동 조작 존중. `VISUAL_QA_GATE = PASS`(C4)에서 현행 동작 유지 |
 | P6 | 화면 원고 Markdown 재생성 안 함 | 문장 변경 10곳은 이 문서 표와 `promote-data.mjs`에 기록 |
-| P7 | 위 Playwright 실행이 기존 증빙 이미지·지표(`reports/b11-web`·`b3-1-map-first`·`b61-concept-map`·`mission-learning-entry-ux` 137개 내용 변경 + `b3-1-stable-layout` 8개 줄 끝만 변경)를 작업 트리에서 다시 썼다 | **C3 커밋에 넣지 않았다.** Owner가 `git checkout -- reports/b11-web reports/b3-1-map-first reports/b3-1-stable-layout reports/b61-concept-map reports/mission-learning-entry-ux`로 되돌리면 된다(자동 되돌리기는 권한 확인에서 막힘) |
+| P7 | C3 Playwright 실행이 기존 증빙 이미지·지표(`reports/` 5개 폴더 185 항목)를 작업 트리에서 다시 썼다 | C3 커밋에는 넣지 않았고 **C4에서 `git restore`로 해결**(아래 C4 절) |
 
 ### START_GATE 판정 (C1, 2026-12-03)
 
 PASS — 미션 ID(`main-m07` ↔ B4-1), 실제 미션 수행(필수 13항목 PASS, `76571114`), 승인·공개된 Story(화면 원고 r4 `addfc85`, 공개 `f146015`), Notion 미션 카드·표준 v1.3, 현행 정책(학습 운영 정책·UI 기준 v1.3 Map-first·workflow)이 연결됨. Owner 지시가 범위(교육·관계 설계만)를 정함.
 남은 제약 — 공식 미션 원문 전문 미보관 · Owner 학습 체크포인트 없음(지도에 지어 넣지 않음) · 제공 Agent 내부 소스 미확인.
+
+## C4 정식 배포 준비 (2026-12-03)
+
+**Owner 최종 승인:** GPT 구현 검토와 Owner 실제 화면 검수가 끝나 `VISUAL_QA_GATE = PASS`로 확정했다. C4는 기록·정리·빌드 확인만 하며 Codex를 추가로 부르지 않았다. 개념지도·미션 스토리·공통 엔진·용어사전은 C3 승인 상태 그대로다.
+
+| 항목 | 확인 결과 |
+| --- | --- |
+| main 대비 | `git fetch` 후 `origin/main...HEAD` = 뒤처짐 **0** · 앞섬 4(C1 `9cf3aea` · C2 `3a849c8` · C3 `d708056`·`e2116ea`) + 이 C4 커밋 → **충돌 없이 fast-forward 병합 가능**. 원격 브랜치 = `e2116ea` |
+| 병합 범위 | `origin/main...e2116ea` 83 파일 · +6130 −21 — 개념지도 문서·데이터·화면·엔진 추가형 변경·증빙. 다른 미션 콘텐츠·용어사전 변경 없음 |
+| 테스트 부산물 복원 | C3 Playwright 실행(2026-12-03 07:49~07:53)이 다시 쓴 `reports/b11-web` 80 · `b61-concept-map` 18 · `b3-1-map-first` 15 · `b3-1-stable-layout` 8 · `mission-learning-entry-ux` 64 = **185 항목**(내용 변경 137 + 줄 끝만 48)을 `git restore`로 HEAD 상태로 되돌렸다. 수정 시각이 모두 그 실행 구간 안이었고, 다섯 폴더 밖의 변경·미추적 파일은 **0**이어서 Owner 작업은 없었다. 복원 후 작업 트리 깨끗함 |
+| 정식 빌드 | `npm run build` **통과** — B2-1 무결성 PASS · data:build(용어 523·오류 0·경고 0) · `validate_mission_concept_map` PASS · `validate_b11_concept_map` PASS · `tsc -b` · `vite build`(846 모듈) · B2-1 빌드 검사 PASS. 빌드 뒤 추적 파일 변경 0. `dist/`에 `B41ConceptMap`·`B41LearningReturn` 청크 포함 |
+| 검증 재사용 | C3 결과(vitest 175 · 브라우저 검수 62/62 · 엔진·회귀 Playwright 신규 실패 0)를 그대로 쓴다. C3 이후 코드 변경이 없어 전체 회귀·시각 QA는 다시 돌리지 않았다 |
+
+### 공통 개념지도 유지보수 후보 (B4-1 배포와 분리)
+
+| ID | 후보 | 근거 | 범위 |
+| --- | --- | --- | --- |
+| MAP-MAINT-1 | 모바일 전체 보기 가독성 — 390·360에서 지도 전체 맞춤 배율 .18·.17, 카드 제목 약 3px | C3 P1 · 캡처 `01-default-390/360` | 공통 엔진 첫 화면 배율·모바일 전용 요약 보기. B1-1·B3-1도 같은 동작이므로 지도 전체 공통 과제 · Owner Gate |
+| MAP-MAINT-2 | 작은 화면 관계 탐색 — 관련 개념이 많은 노드는 배율 하한 .62에서 일부만 보임(1280 monitor.sh 4/8, 390 Agent 1/5), 모바일 패널이 화면 아래 43dvh 차지 | C3 P2 · 캡처 `04-monitor-1280`·`09-mobile-*` | 관련 카드 순회·미니맵·패널 높이 조정 등. 엔진 변경 · Owner Gate |
+
+두 후보 모두 B4-1 공개를 막지 않는다(읽기 크기 전환·패널의 관계 목록으로 탐색 가능). 기존 테스트 유지보수 과제(MAINT-TEST-1~4)와 섞지 않는다.
 
 ## 산출물
 
@@ -128,17 +149,20 @@ PASS — 미션 ID(`main-m07` ↔ B4-1), 실제 미션 수행(필수 13항목 PA
 
 | 순서 | 담당 | 작업 | 게이트 |
 | --- | --- | --- | --- |
-| 1 | Owner | C1·C2·C3 커밋 push(`git push origin content/b41-concept-map-plan`) | — |
-| 2 | GPT | C3 구현 검토 — 문장 보정 10곳, 엔진 추가 기능 2개의 기본값 불변, 캡처·`qa-log.txt`, 남은 문제 P1~P5 | 구현 검토 |
-| 3 | Owner | 로컬 주소에서 직접 확인(위 표) | `VISUAL_QA_GATE` 최종 · PR·병합 결정 |
-| 4 | — | main 병합·Pages 공개는 Owner 별도 지시 후 | `RELEASE_GATE` |
+| 1 | Owner | C4 커밋 push — `git push origin content/b41-concept-map-plan` | — |
+| 2 | Owner | PR 생성 `content/b41-concept-map-plan` → `main` (아래 주소) · 검토 후 병합 | `RELEASE_GATE` |
+| 3 | Owner | 병합 뒤 GitHub Pages 배포 확인 — 공개 주소 `https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M07/story/concepts` | `RELEASE_GATE = PASS` |
+| 4 | 별도 작업 | MAP-MAINT-1·2(공통 개념지도 유지보수) · P3·P4 후속 | Owner Gate |
+
+PR 생성: https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/compare/main...content/b41-concept-map-plan?expand=1 (base `main` ← compare `content/b41-concept-map-plan`)
 
 ## 재개 방법
 
 1. Notion 표준 v1.3 → B4-1 미션 카드 → "B4-1 개념지도 C3" 페이지.
 2. `git fetch origin` 후 `content/b41-concept-map-plan` 확인(원격에 없으면 Owner push 전). 이 파일의 HEAD·게이트와 Notion 검토 결과를 대조.
 3. 화면 문장 수정은 `data/mission-story-maps/main-m07/concept-map.json`에서 하고 `npx vitest run src/b41ConceptMap`·`qa.mjs`로 다시 확인한다. 공통 엔진 구조 변경·용어 데이터 변경이 필요해지면 먼저 Owner Gate.
-4. Herdr: Codex 세션 `codex-b41c3`(pane `w1:p7`)이 살아 있으면 재사용한다(`herdr agent list`).
+4. Herdr: Codex 세션 `codex-b41c3`(pane `w1:p7`)이 살아 있으면 재사용한다(`herdr agent list`). C4는 Codex 호출 없음.
+5. 병합·공개 뒤에는 스토리 문서와 같이 S8형 공개 기록(`RELEASE_GATE`)을 이 파일에 남긴다.
 
 ## 작업 기록
 
@@ -178,4 +202,16 @@ REUSED_BASELINE: C2 승인 데이터·시안·캡처(3a849c8, Owner 승인) · �
 QA_RUN: tsc -b · vitest 9파일 175 · vite build · qa.mjs 62/62 · Playwright 엔진·대표 회귀(신규 실패 0, 기존 실패 2건은 3a849c8 worktree에서 재현) · git diff --check
 NOTION: 미션 카드 하위 "B4-1 개념지도 C3" 페이지 · 미션 카드 현재 상태 줄
 USAGE: 미측정 · TOKEN_WASTE_OBSERVED: Playwright 회귀 실행이 기존 reports/ 증빙 137개를 다시 써서 커밋 범위를 경로 지정으로 제한함
+```
+
+```txt
+# C4 정식 배포 준비
+WORK_LEVEL: L2 · LEAD_AGENT: Claude Code (Opus 5.5) · IMPLEMENT_AGENT: 없음(지시: Codex 추가 호출 없음) · 기준 HEAD e2116ea
+GATE: VISUAL_QA_GATE = PASS 확정(GPT 구현 검토 + Owner 실제 화면 검수, Owner 지시) → READY_FOR_B41_CONCEPT_MAP_RELEASE
+SCOPE: touched = 이 파일만(+ 작업 트리의 테스트 부산물 복원) · protected = 개념지도 데이터·화면·공통 엔진·용어사전·미션 스토리·기존 테스트 · main 병합·배포 없음
+MERGE_CHECK: git fetch → origin/main...HEAD 0/4 (+C4) · fast-forward 가능 · 원격 브랜치 e2116ea
+RESTORE: reports/ 5개 폴더 185 항목(수정 시각 12-03 07:49~07:53 = C3 Playwright 실행 구간, 그 밖 변경 0) → git restore · 작업 트리 깨끗
+QA_RUN: npm run build 통과(B2-1 무결성·data:build·두 지도 검증기·tsc·vite·B2-1 빌드 검사) · 빌드 뒤 추적 파일 변경 0 · C3 검증 재사용(전체 회귀·시각 QA 미반복)
+MAINT: MAP-MAINT-1 모바일 전체 보기 가독성 · MAP-MAINT-2 작은 화면 관계 탐색 — 공통 개념지도 유지보수 후보로 분리
+NOTION: "B4-1 개념지도 C3" 페이지에 C4 절 · 미션 카드 현재 상태 줄
 ```
