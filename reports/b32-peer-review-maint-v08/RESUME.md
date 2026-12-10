@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-10 · S1 Owner 승인 + 추가 지시 → S2 빌드 원고 · 구현 지시 (Claude, Windows) |
+| 갱신 | 2026-12-10 · S2 웹 구현(Codex) + 독립 VISUAL_QA PASS(Claude) · 로컬 커밋, push는 Owner |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 저장소 · 브랜치 | `codyssey-mission-tech-glossary` / `content/b32-peer-review-maint-v08` |
 | 기준 (Base) | main `9620db0417f175d78ea6523942c077ac3aeb525d` (PR #60 개념지도 병합. v0.7 PR #54 포함) |
@@ -21,8 +21,9 @@
 | START | **PASS** (Owner 2026-12-10) | Notion 표준·카드, Git AGENTS·RESUME, 실제 환경·HEAD 확인. 기준 SHA D0 `194a96c` 승인 |
 | STORY | **PASS** (Owner 2026-12-10) | 이야기 원고 [story-v0.8-s0.md](../../content/mission-stories/main-m06/story-v0.8-s0.md) r3 승인본. 독립 검토 4회(Codex) 후 Owner가 D0~D5와 Main 13장 승인. 기록은 원고 §6 · §7 |
 | VISUAL_DESIGN | **PASS** (Owner 2026-12-10) | 화면 원고 [screen-v0.8-s1.md](../../content/mission-stories/main-m06/screen-v0.8-s1.md) r1 + 대표 시안 A~E. Owner가 S1 승인과 함께 추가 지시 5개를 주고 “추가 시안 승인 단계 없이” 구현하도록 함 — [owner-instruction-s1-review.md](owner-instruction-s1-review.md) |
-| CONTENT | **PARTIAL** | 추가 지시 반영 빌드 원고 [learning-v0.8.md](../../content/mission-stories/main-m06/learning-v0.8.md)(장면 13개: 시각화 위 ≤ 3문장 · `~한다` 문체 · 세부는 P · 발표자 노트). 판정은 S2 독립 QA(화면 정보량 · 교과서 문체 · 시뮬레이션 보존, 지시 5)에서 |
-| VISUAL_QA · RELEASE | 미진행 | S2 구현 중 — [codex-brief-s2.md](codex-brief-s2.md) |
+| CONTENT | **PASS** (Claude S2 QA, 2026-12-10) | 지시 5의 세 항목 — 시각화 위 13장 모두 3문장(2,455자, S1 r1 대비 −34%) · 장면 · P 본문 존댓말 0건 · v0.7 시뮬레이션 보존(temperature · max-tokens 그대로, 사례형 보존 · 통합). [qa-s2-report.md](qa-s2-report.md) §2. Owner 최종 확인 별도 |
+| VISUAL_QA | **PASS** (Claude, 구현 외 담당, 2026-12-10) | 실제 브라우저 6뷰포트 × Dark/Light, P 패널, 관점 경로, 별칭 · deep link, 개념지도 왕복. 결함 D1(P 패널 비교 그림 겹침) 2회 수정 후 재검 PASS — [qa-s2-report.md](qa-s2-report.md) |
+| RELEASE | 미진행 | push · PR · 병합 · 배포 확인은 Owner. 배포 전 공개 완료 주장 안 함 |
 
 ## 환경 (2026-12-10 실측)
 
@@ -64,23 +65,32 @@
 - 추가: `reports/b32-peer-review-maint-v08/codex-brief-s2.md` — Codex 구현 작업지시(형식 변경, 빌드 검사 B1~B6, 화면 · P · 흐름 띠, 시안 이식, 주소 · 개념지도, 테스트, 결과 보고 형식)
 - 수정: `screen-v0.8-s1.md` 머리 — S1 승인, 화면 문구는 빌드 원고가 대신함
 
+## 변경 파일 (S2 구현 · QA, 2026-12-10)
+
+- 구현(Codex, Claude가 검토 · 실행): `src/b32Story/` v0.8 모듈 신규(`parseLearningV08` · `learningV08` · `routeV08` · `B32StoryV08` · `B32FlowStripV08` · `B32HubV08` · `B32LabV08` · `B32LearningReturnV08` · `B32Visuals*V08` · `visualCasesV08` · `visualEvidenceV08` · `b32V08.css`, 테스트 2), `reviewMode.ts`(production · development = v0.8, `b32-v08` 모드, `b32-v07` = v0.7 보존판), `App.tsx` · `missionLearning.ts` · `vite.config.ts`(v0.8 원고 검사), 개념지도 연결(`b32ConceptMap/navigation.ts` 별칭 정규화, 공유 `missionConceptMap`에 선택 훅 2개 `sceneTitle` · `sceneTargets` — 다른 미션 동작 불변), V07 파일은 기본값이 v0.7인 선택 prop만(`B32WhereV07` · `B32VisualsV07` · `B32VisualPartsV07` · `B32VisualAiV07` · `B32Figure` · `B32LearningReturn`)
+- 테스트: `playwright/b32-story-v08.spec.ts` 신규, concept-map · public-release 스펙 갱신, `playwright.config.ts` · `package.json`(`B32_V08=1`, 포트 4175 — 이 PC는 4180~4279가 Windows 예약 범위)
+- QA: `qa-s2-report.md` · `qa-s2.mjs` · `qa-s2-compare.mjs` · `qa-s2-captures/`(대표 캡처 38장 + 로그 2)
+- 개념지도 데이터 · 관계 · Python 검증기, 다른 미션, canonical, v0.2~v0.7 원고 · 빌드 변경 없음
+
 ## 다음 단계
 
-1. **Codex (Herdr, workspace-write): S2 구현** — `codex-brief-s2.md`. 원고 · 시안 기준, 커밋 없음.
-2. **Claude: 빌드 · vitest · Playwright 실행** (Windows 샌드박스 밖) → 실패를 Codex에 돌려줌.
-3. **Claude: 구현 외 담당 VISUAL_QA** — 6뷰포트 · Dark/Light, 화면 정보량 · 교과서 문체 · 시뮬레이션 보존(지시 5), Q8, deep link · 개념지도 회귀.
-4. Claude 로컬 커밋(구현) → Owner push · PR · 병합 · 배포 확인.
+1. **Owner: push** — `git push origin content/b32-peer-review-maint-v08` → PR(main) · 리뷰 · 병합.
+2. **Owner: 실제 배포 확인** — 공개 주소에서 v0.8 장면 · 개념지도 왕복 확인 후 RELEASE 판정. 그 전에는 공개 완료를 말하지 않는다.
+3. 확인 필요: S2 중 Codex 세션이 Full Access로 바뀐 기록(qa-s2-report §6)의 전환 주체.
+4. 선택: 시각화 위 문단 폭(시안보다 좁음), v0.7부터의 장면 13 불릿 표시(qa-s2-report §5).
+5. Notion 카드 동기화는 마일스톤(병합 · 배포) 때.
 
 ## 최소 기록 (표준 §5-A)
 
 ```txt
 WORK_LEVEL: L2
-LEAD_AGENT: Claude Code (Opus 5.5)
-REVIEW_AGENT: Codex b32-story-review (gpt-6.2-sol high, read-only) — S0 4 rounds (PASS) · S1 4 rounds (PASS)
-SCOPE: story-v0.8-s0.md (승인 반영), screen-v0.8-s1.md r1, mockup-v0.8-s1/, RESUME.md / protected: 위 보호 영역
-REUSED_BASELINE: 9620db0 (v0.7 + concept map), v0.7 QA 기록
-QA_RUN: 시안 캡처 확인만(1920×1080 · 1280×720 · 390×844 Dark, A Light 1장). VISUAL_QA 아님
-CONTEXT_HANDOFF: 이 문서 + 브랜치 content/b32-peer-review-maint-v08
+LEAD_AGENT: Claude Code (Opus 5.5) — S2 빌드 원고 · 구현 지시 · 테스트 실행 · 독립 VISUAL_QA
+IMPLEMENT_AGENT: Codex codex-b32v08 (gpt-6.2-sol high, Herdr, workspace-write · on-request; 13:40 UTC부터 약 15분 Full Access — qa-s2-report §6, 이후 재개해 workspace-write 확인)
+REVIEW_AGENT: Codex b32-story-review (read-only) — S0 4 rounds · S1 4 rounds (PASS)
+SCOPE: learning-v0.8.md, src/b32Story v0.8 모듈 · 연결, playwright v0.8, QA 기록 / protected: 위 보호 영역
+REUSED_BASELINE: 9620db0 (v0.7 + concept map), v0.7 temperature · max-tokens 시뮬레이션 그대로
+QA_RUN: build PASS · vitest B3-2 197 PASS(전체 6 FAIL은 B3-2 밖 Windows 환경) · Playwright v0.8 37 · v0.7 26 · public 7 PASS · 브라우저 QA 216 + 18 PASS
+CONTEXT_HANDOFF: 이 문서 + qa-s2-report.md + 브랜치 content/b32-peer-review-maint-v08
 USAGE: not measured
-TOKEN_WASTE_OBSERVED: none
+TOKEN_WASTE_OBSERVED: v0.8 스펙 자체 오류 9건 1회 왕복, 비교 그림 수정 2회 왕복
 ```

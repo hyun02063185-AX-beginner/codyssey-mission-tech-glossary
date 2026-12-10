@@ -1,0 +1,246 @@
+PASS scene 1 intro: lead 3 sentences / 241ch (≤3)
+PASS scene 1 intro: progress 1 / 13 = 1 / 13
+PASS scene 1 intro: visual flow:overview starts in first screen (top 385 < 1080)
+PASS scene 1 intro: no horizontal overflow (0)
+PASS scene 1 intro: 존댓말 endings in scene/P text = 0
+PASS scene 1 intro: 발표자 노트 closed by default (false)
+PASS scene 1 intro: console errors 0
+PASS scene 2 git-ask: lead 3 sentences / 231ch (≤3)
+PASS scene 2 git-ask: progress 2 / 13 = 2 / 13
+PASS scene 2 git-ask: visual figure:git-ask-order starts in first screen (top 387 < 1080)
+PASS scene 2 git-ask: no horizontal overflow (0)
+PASS scene 2 git-ask: 존댓말 endings in scene/P text = 0
+PASS scene 2 git-ask: 발표자 노트 closed by default (false)
+PASS scene 2 git-ask: console errors 0
+PASS scene 3 git-result: lead 3 sentences / 195ch (≤3)
+PASS scene 3 git-result: progress 3 / 13 = 3 / 13
+PASS scene 3 git-result: visual sim:git-result starts in first screen (top 360 < 1080)
+PASS scene 3 git-result: no horizontal overflow (0)
+PASS scene 3 git-result: 존댓말 endings in scene/P text = 0
+PASS scene 3 git-result: 발표자 노트 closed by default (false)
+PASS scene 3 git-result: console errors 0
+PASS scene 4 context: lead 3 sentences / 217ch (≤3)
+PASS scene 4 context: progress 4 / 13 = 4 / 13
+PASS scene 4 context: visual sim:context-check starts in first screen (top 384 < 1080)
+PASS scene 4 context: no horizontal overflow (0)
+PASS scene 4 context: 존댓말 endings in scene/P text = 0
+PASS scene 4 context: 발표자 노트 closed by default (false)
+PASS scene 4 context: console errors 0
+PASS scene 5 prompt: lead 3 sentences / 168ch (≤3)
+PASS scene 5 prompt: progress 5 / 13 = 5 / 13
+PASS scene 5 prompt: visual sim:prompt-rules-check starts in first screen (top 360 < 1080)
+PASS scene 5 prompt: no horizontal overflow (0)
+PASS scene 5 prompt: 존댓말 endings in scene/P text = 0
+PASS scene 5 prompt: 발표자 노트 closed by default (false)
+PASS scene 5 prompt: console errors 0
+PASS scene 6 request-json: lead 3 sentences / 229ch (≤3)
+PASS scene 6 request-json: progress 6 / 13 = 6 / 13
+PASS scene 6 request-json: visual sim:request-json starts in first screen (top 386 < 1080)
+PASS scene 6 request-json: no horizontal overflow (0)
+PASS scene 6 request-json: 존댓말 endings in scene/P text = 0
+PASS scene 6 request-json: 발표자 노트 closed by default (false)
+PASS scene 6 request-json: console errors 0
+PASS scene 7 api-request: lead 3 sentences / 159ch (≤3)
+PASS scene 7 api-request: progress 7 / 13 = 7 / 13
+PASS scene 7 api-request: visual figure:api-request-v08 starts in first screen (top 360 < 1080)
+PASS scene 7 api-request: no horizontal overflow (0)
+PASS scene 7 api-request: 존댓말 endings in scene/P text = 0
+PASS scene 7 api-request: 발표자 노트 closed by default (false)
+PASS scene 7 api-request: console errors 0
+PASS scene 8 temperature: lead 3 sentences / 187ch (≤3)
+PASS scene 8 temperature: progress 8 / 13 = 8 / 13
+PASS scene 8 temperature: visual sim:temperature starts in first screen (top 358 < 1080)
+PASS scene 8 temperature: no horizontal overflow (0)
+PASS scene 8 temperature: 존댓말 endings in scene/P text = 0
+PASS scene 8 temperature: 발표자 노트 closed by default (false)
+PASS scene 8 temperature: console errors 0
+PASS scene 9 max-tokens: lead 3 sentences / 180ch (≤3)
+PASS scene 9 max-tokens: progress 9 / 13 = 9 / 13
+PASS scene 9 max-tokens: visual sim:max-tokens starts in first screen (top 358 < 1080)
+PASS scene 9 max-tokens: no horizontal overflow (0)
+PASS scene 9 max-tokens: 존댓말 endings in scene/P text = 0
+PASS scene 9 max-tokens: 발표자 노트 closed by default (false)
+PASS scene 9 max-tokens: console errors 0
+PASS scene 10 http-response: lead 3 sentences / 196ch (≤3)
+PASS scene 10 http-response: progress 10 / 13 = 10 / 13
+PASS scene 10 http-response: visual sim:http-response starts in first screen (top 360 < 1080)
+PASS scene 10 http-response: no horizontal overflow (0)
+PASS scene 10 http-response: 존댓말 endings in scene/P text = 0
+PASS scene 10 http-response: 발표자 노트 closed by default (false)
+PASS scene 10 http-response: console errors 0
+PASS scene 11 response-extract: lead 3 sentences / 116ch (≤3)
+PASS scene 11 response-extract: progress 11 / 13 = 11 / 13
+PASS scene 11 response-extract: visual figure:response-path-v08 starts in first screen (top 334 < 1080)
+PASS scene 11 response-extract: no horizontal overflow (0)
+PASS scene 11 response-extract: 존댓말 endings in scene/P text = 0
+PASS scene 11 response-extract: 발표자 노트 closed by default (false)
+PASS scene 11 response-extract: console errors 0
+PASS scene 12 validate-exit: lead 3 sentences / 146ch (≤3)
+PASS scene 12 validate-exit: progress 12 / 13 = 12 / 13
+PASS scene 12 validate-exit: visual sim:output-check starts in first screen (top 358 < 1080)
+PASS scene 12 validate-exit: no horizontal overflow (0)
+PASS scene 12 validate-exit: 존댓말 endings in scene/P text = 0
+PASS scene 12 validate-exit: 발표자 노트 closed by default (false)
+PASS scene 12 validate-exit: console errors 0
+PASS scene 13 human-judgment: lead 3 sentences / 190ch (≤3)
+PASS scene 13 human-judgment: progress 13 / 13 = 13 / 13
+PASS scene 13 human-judgment: visual figure:draft-vs-diff starts in first screen (top 358 < 1080)
+PASS scene 13 human-judgment: no horizontal overflow (0)
+PASS scene 13 human-judgment: 존댓말 endings in scene/P text = 0
+PASS scene 13 human-judgment: 발표자 노트 closed by default (false)
+PASS scene 13 human-judgment: console errors 0
+NOTE lead text total (13 scenes) 2455ch
+PASS 1920x1080 dark intro: overflowX 0, flow 77px, visual top 385/1080, theme=dark, errors 0
+PASS 1920x1080 dark context: overflowX 0, flow 77px, visual top 384/1080, theme=dark, errors 0
+PASS 1920x1080 dark request-json: overflowX 0, flow 79px, visual top 386/1080, theme=dark, errors 0
+PASS 1920x1080 dark temperature: overflowX 0, flow 77px, visual top 358/1080, theme=dark, errors 0
+PASS 1920x1080 dark http-response: overflowX 0, flow 79px, visual top 360/1080, theme=dark, errors 0
+PASS 1920x1080 dark validate-exit: overflowX 0, flow 77px, visual top 358/1080, theme=dark, errors 0
+PASS 1920x1080 dark human-judgment: overflowX 0, flow 77px, visual top 358/1080, theme=dark, errors 0
+PASS 1920x1080 light intro: overflowX 0, flow 77px, visual top 385/1080, theme=light, errors 0
+PASS 1920x1080 light request-json: overflowX 0, flow 79px, visual top 386/1080, theme=light, errors 0
+PASS 1920x1080 light http-response: overflowX 0, flow 79px, visual top 360/1080, theme=light, errors 0
+PASS 1440x900 dark intro: overflowX 0, flow 77px, visual top 385/900, theme=dark, errors 0
+PASS 1440x900 dark context: overflowX 0, flow 77px, visual top 384/900, theme=dark, errors 0
+PASS 1440x900 dark request-json: overflowX 0, flow 79px, visual top 386/900, theme=dark, errors 0
+PASS 1440x900 dark temperature: overflowX 0, flow 77px, visual top 358/900, theme=dark, errors 0
+PASS 1440x900 dark http-response: overflowX 0, flow 79px, visual top 360/900, theme=dark, errors 0
+PASS 1440x900 dark validate-exit: overflowX 0, flow 77px, visual top 358/900, theme=dark, errors 0
+PASS 1440x900 dark human-judgment: overflowX 0, flow 77px, visual top 358/900, theme=dark, errors 0
+PASS 1440x900 light intro: overflowX 0, flow 77px, visual top 385/900, theme=light, errors 0
+PASS 1440x900 light request-json: overflowX 0, flow 79px, visual top 386/900, theme=light, errors 0
+PASS 1440x900 light http-response: overflowX 0, flow 79px, visual top 360/900, theme=light, errors 0
+PASS 1280x720 dark intro: overflowX 0, flow 55px, visual top 364/720, theme=dark, errors 0
+PASS 1280x720 dark context: overflowX 0, flow 55px, visual top 363/720, theme=dark, errors 0
+PASS 1280x720 dark request-json: overflowX 0, flow 74px, visual top 381/720, theme=dark, errors 0
+PASS 1280x720 dark temperature: overflowX 0, flow 52px, visual top 333/720, theme=dark, errors 0
+PASS 1280x720 dark http-response: overflowX 0, flow 74px, visual top 355/720, theme=dark, errors 0
+PASS 1280x720 dark validate-exit: overflowX 0, flow 55px, visual top 337/720, theme=dark, errors 0
+PASS 1280x720 dark human-judgment: overflowX 0, flow 55px, visual top 337/720, theme=dark, errors 0
+PASS 1280x720 light intro: overflowX 0, flow 55px, visual top 364/720, theme=light, errors 0
+PASS 1280x720 light request-json: overflowX 0, flow 74px, visual top 381/720, theme=light, errors 0
+PASS 1280x720 light http-response: overflowX 0, flow 74px, visual top 355/720, theme=light, errors 0
+PASS 1000x720 dark intro: overflowX 0, flow 55px, visual top 354/720, theme=dark, errors 0
+PASS 1000x720 dark context: overflowX 0, flow 55px, visual top 353/720, theme=dark, errors 0
+PASS 1000x720 dark request-json: overflowX 0, flow 74px, visual top 372/720, theme=dark, errors 0
+PASS 1000x720 dark temperature: overflowX 0, flow 52px, visual top 324/720, theme=dark, errors 0
+PASS 1000x720 dark http-response: overflowX 0, flow 74px, visual top 346/720, theme=dark, errors 0
+PASS 1000x720 dark validate-exit: overflowX 0, flow 55px, visual top 327/720, theme=dark, errors 0
+PASS 1000x720 dark human-judgment: overflowX 0, flow 55px, visual top 327/720, theme=dark, errors 0
+PASS 1000x720 light intro: overflowX 0, flow 55px, visual top 354/720, theme=light, errors 0
+PASS 1000x720 light request-json: overflowX 0, flow 74px, visual top 372/720, theme=light, errors 0
+PASS 1000x720 light http-response: overflowX 0, flow 74px, visual top 346/720, theme=light, errors 0
+PASS 390x844 dark intro: overflowX 0, flow 41px, visual top 456/844, theme=dark, errors 0
+PASS 390x844 dark context: overflowX 0, flow 41px, visual top 428/844, theme=dark, errors 0
+PASS 390x844 dark request-json: overflowX 0, flow 41px, visual top 456/844, theme=dark, errors 0
+PASS 390x844 dark temperature: overflowX 0, flow 41px, visual top 431/844, theme=dark, errors 0
+PASS 390x844 dark http-response: overflowX 0, flow 41px, visual top 403/844, theme=dark, errors 0
+PASS 390x844 dark validate-exit: overflowX 0, flow 41px, visual top 378/844, theme=dark, errors 0
+PASS 390x844 dark human-judgment: overflowX 0, flow 41px, visual top 403/844, theme=dark, errors 0
+PASS 390x844 light intro: overflowX 0, flow 41px, visual top 456/844, theme=light, errors 0
+PASS 390x844 light request-json: overflowX 0, flow 41px, visual top 456/844, theme=light, errors 0
+PASS 390x844 light http-response: overflowX 0, flow 41px, visual top 403/844, theme=light, errors 0
+PASS 360x800 dark intro: overflowX 0, flow 41px, visual top 509/800, theme=dark, errors 0
+PASS 360x800 dark context: overflowX 0, flow 41px, visual top 428/800, theme=dark, errors 0
+PASS 360x800 dark request-json: overflowX 0, flow 41px, visual top 481/800, theme=dark, errors 0
+PASS 360x800 dark temperature: overflowX 0, flow 41px, visual top 431/800, theme=dark, errors 0
+PASS 360x800 dark http-response: overflowX 0, flow 41px, visual top 428/800, theme=dark, errors 0
+PASS 360x800 dark validate-exit: overflowX 0, flow 41px, visual top 406/800, theme=dark, errors 0
+PASS 360x800 dark human-judgment: overflowX 0, flow 41px, visual top 431/800, theme=dark, errors 0
+PASS 360x800 light intro: overflowX 0, flow 41px, visual top 509/800, theme=light, errors 0
+PASS 360x800 light request-json: overflowX 0, flow 41px, visual top 481/800, theme=light, errors 0
+PASS 360x800 light http-response: overflowX 0, flow 41px, visual top 428/800, theme=light, errors 0
+PASS P panel git-result 1920x1080 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 1920x1080 dark: Escape closes
+PASS P panel git-result 1920x1080 light: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 1920x1080 light: Escape closes
+PASS P panel http-response 1920x1080 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 1920x1080 dark: Escape closes
+PASS P panel http-response 1920x1080 light: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 1920x1080 light: Escape closes
+PASS P panel human-judgment 1920x1080 dark: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 1920x1080 dark: Escape closes
+PASS P panel human-judgment 1920x1080 light: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 1920x1080 light: Escape closes
+PASS P panel git-result 1280x720 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 1280x720 dark: Escape closes
+PASS P panel git-result 1280x720 light: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 1280x720 light: Escape closes
+PASS P panel http-response 1280x720 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 1280x720 dark: Escape closes
+PASS P panel http-response 1280x720 light: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 1280x720 light: Escape closes
+PASS P panel human-judgment 1280x720 dark: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 1280x720 dark: Escape closes
+PASS P panel human-judgment 1280x720 light: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 1280x720 light: Escape closes
+PASS P panel git-result 390x844 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 390x844 dark: Escape closes
+PASS P panel git-result 390x844 light: open true, overflowX 0, compare figure true, table true
+PASS P panel git-result 390x844 light: Escape closes
+PASS P panel http-response 390x844 dark: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 390x844 dark: Escape closes
+PASS P panel http-response 390x844 light: open true, overflowX 0, compare figure true, table true
+PASS P panel http-response 390x844 light: Escape closes
+PASS P panel human-judgment 390x844 dark: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 390x844 dark: Escape closes
+PASS P panel human-judgment 390x844 light: open true, overflowX 0, compare figure false, table true
+PASS P panel human-judgment 390x844 light: Escape closes
+PASS hub 1920x1080 dark: overflowX 0, concept-map link true, errors 0
+PASS hub 1920x1080 light: overflowX 0, concept-map link true, errors 0
+PASS hub 390x844 dark: overflowX 0, concept-map link true, errors 0
+PASS hub 390x844 light: overflowX 0, concept-map link true, errors 0
+NOTE sim git-result→git-result: v0.7 sim:process-channels 4 controls (4 change state) | v0.8 sim:git-result 4 controls (3 change state)
+NOTE   v0.7: button:button ① 변경 없음 · button:button ② 변경 있음 · button:button ③ stderr에 진행 정보 · button:button ④ 실패
+NOTE   v0.8: button:button ① 변경 있음(이번 실습) · button:button ② 변경 없음 · button:button ③ stderr에 진행 정보 · button:button ④ 실패(저장소 밖)
+PASS sim git-result: interactive in v0.8 (3 state-changing controls ≥ 1)
+NOTE sim context→context: v0.7 sim:context-build 1 controls (1 change state) | v0.8 sim:context-check 3 controls (2 change state)
+NOTE   v0.7: button:button 가림 예시 보기
+NOTE   v0.8: button:button ① 실제 README 한 줄 · button:button ② 가상 .env 변경 · button:button ③ 가상 이메일이 섞인 줄
+PASS sim context: interactive in v0.8 (2 state-changing controls ≥ 1)
+NOTE sim prompt→prompt: v0.7 sim:prompt-rules 7 controls (1 change state) | v0.8 sim:prompt-rules-check 7 controls (1 change state)
+NOTE   v0.7: button:button 커밋 · button:button PR · button:button PR 제목 한 줄, 최대 80자 · button:button Why · What · How to Test 필수 · button:button 각 섹션에 불릿 하나 이상 · button:button 변경 내용에 근거한 요약 · button:button 테스트 실행 주장 금지
+NOTE   v0.8: button:button 커밋 · button:button PR · button:button PR 제목 한 줄, 최대 80자 · button:button Why · What · How to Test 필수 · button:button 각 섹션에 불릿 하나 이상 · button:button 변경 내용에 근거한 요약 · button:button 테스트 실행 주장 금지
+PASS sim prompt: interactive in v0.8 (1 state-changing controls ≥ 1)
+NOTE sim params→request-json: v0.7 sim:params-keys 3 controls (2 change state) | v0.8 sim:request-json 3 controls (2 change state)
+NOTE   v0.7: button:button 옵션 없음 · button:button --temperature 0.2 --max-tokens 500 · button:button --temperature 3
+NOTE   v0.8: button:button ① 지정 안 함 · button:button ② temperature 0.2 · max_tokens 500 지정 · button:button ③ temperature 3 지정
+PASS sim request-json: interactive in v0.8 (2 state-changing controls ≥ 1)
+NOTE sim request-json→request-json: v0.7 figure:request-layers 0 controls (0 change state) | v0.8 sim:request-json 3 controls (2 change state)
+NOTE   v0.7: 
+NOTE   v0.8: button:button ① 지정 안 함 · button:button ② temperature 0.2 · max_tokens 500 지정 · button:button ③ temperature 3 지정
+PASS sim request-json: interactive in v0.8 (2 state-changing controls ≥ 1)
+NOTE sim temperature→temperature: v0.7 sim:temperature 5 controls (5 change state) | v0.8 sim:temperature 5 controls (5 change state)
+NOTE   v0.7: input:range temperature · button:button 0에 가까워지면 · button:button 0.2 · button:button 1.0 · button:button 2.0
+NOTE   v0.8: input:range temperature · button:button 0에 가까워지면 · button:button 0.2 · button:button 1.0 · button:button 2.0
+PASS sim temperature: interactive in v0.8 (5 state-changing controls ≥ 1)
+NOTE sim max-tokens→max-tokens: v0.7 sim:max-tokens 6 controls (6 change state) | v0.8 sim:max-tokens 6 controls (6 change state)
+NOTE   v0.7: input:range 생성 한도 · button:button 20 · button:button 48 · button:button 52 · button:button 80 · button:button 생성 시작
+NOTE   v0.8: input:range 생성 한도 · button:button 20 · button:button 48 · button:button 52 · button:button 80 · button:button 생성 시작
+PASS sim max-tokens: interactive in v0.8 (6 state-changing controls ≥ 1)
+NOTE sim http-response→http-response: v0.7 sim:http-outcomes 4 controls (3 change state) | v0.8 sim:http-response 4 controls (3 change state)
+NOTE   v0.7: button:button 200 응답 · button:button 400 오류 · button:button 401·403 인증·권한 · button:button 연결 실패·시간 초과
+NOTE   v0.8: button:button ① 200 정상 · button:button ② 400 오류 응답 · button:button ③ 401 · 403 · button:button ④ 응답 없음
+PASS sim http-response: interactive in v0.8 (3 state-changing controls ≥ 1)
+NOTE sim validate-exit→validate-exit: v0.7 sim:verdict 4 controls (4 change state) | v0.8 sim:output-check 4 controls (3 change state)
+NOTE   v0.7: button:button ① 200·통과 · button:button ② 200·검증 실패 · button:button ③ 400 · button:button ④ 응답 없음
+NOTE   v0.8: button:button ① 실제 PR 초안 · button:button ② How to Test 없음 · button:button ③ “테스트를 통과했습니다” · button:button ④ “검증을 마쳤습니다”
+PASS sim validate-exit: interactive in v0.8 (3 state-changing controls ≥ 1)
+PASS lens all: ArrowRight walks 13 scenes ending "13 / 13" (expect 13) → intro · git-ask · git-result · context · prompt · request-json · api-request · temperature · max-tokens · http-response · response-extract · validate-exit · human-judgment
+PASS lens all: ArrowLeft goes back to 12 / 13
+PASS lens python: ArrowRight walks 9 scenes ending "9 / 9" (expect 9) → cli-entry · capture · git-result · context · request-json · api-request · http-response · response-extract · validate-exit
+PASS lens python: ArrowLeft goes back to 8 / 9
+PASS lens ai: ArrowRight walks 8 scenes ending "8 / 8" (expect 8) → prompt · request-json · api-request · temperature · max-tokens · http-response · response-extract · human-judgment
+PASS lens ai: ArrowLeft goes back to 7 / 8
+PASS lens git: ArrowRight walks 6 scenes ending "6 / 6" (expect 6) → git-ask · diff-hunk · git-result · context · request-json · human-judgment
+PASS lens git: ArrowLeft goes back to 5 / 6
+PASS alias params → #/missions/main-M06/story?unit=request-json&lens=python · notice "이전 화면 ‘파라미터는 요청의 키가 된다’는 ‘요청 JSON’ 장면으로 합쳐졌습니다. 안내 닫기"
+PASS deep link ?unit=params → unit=request-json · errors 0
+PASS deep link ?unit=temperature&lens=ai → unit=temperature&lens=ai · errors 0
+PASS deep link ?unit=diff-hunk&lens=git → unit=diff-hunk&lens=git · errors 0
+PASS deep link ?side=stage-areas → (hub) · errors 0
+PASS deep link ?unit=nope → (hub) · errors 0
+PASS map from story: #/missions/main-M06/story/concepts?story=unit%3Drequest-json%26lens%3Dpython · N27 related scenes Main · 요청 JSON: 규칙 · 문맥 · 생성 설정 → | Main · Temperature: 다음 표현을 고르는 확률 →
+PASS map → story returns to #/missions/main-M06/story?unit=request-json&lens=python · errors 0
+
+0 failure(s)
