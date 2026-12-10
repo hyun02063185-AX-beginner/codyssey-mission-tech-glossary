@@ -1,6 +1,8 @@
 # B3-2 v0.8 화면 원고 (S1) r1 — 확정 장면 13
 
-> Claude Code 원고 · 본과정 M06 / B3-2 · **v0.8 유지보수 S1 · 화면 원고 r1** · 2026-12-10 · 상태 **CONTENT_GATE · VISUAL_DESIGN_GATE PARTIAL (GPT · Owner 검토 대기)**
+> Claude Code 원고 · 본과정 M06 / B3-2 · **v0.8 유지보수 S1 · 화면 원고 r1** · 2026-12-10 · 상태 **S1 Owner 승인(2026-12-10) · 추가 지시 반영은 빌드 원고로**
+>
+> **S1 승인 뒤 변경 (2026-12-10):** Owner가 대표 시안을 승인하며 추가 지시 5개를 주었다([owner-instruction-s1-review.md](../../../reports/b32-peer-review-maint-v08/owner-instruction-s1-review.md)). 그에 따라 §4 장면 13개의 **화면 문구(질문 · 설명 · 보충 · 다음 단계)와 §2-3 관점별 문장은 빌드 원고 [learning-v0.8.md](learning-v0.8.md)가 대신한다** — 시각화 위 문장 최대 3문장, `~한다 · ~이다` 문체, 옮긴 세부는 P 해설 · 발표자 노트. 이 파일의 §1 처리 흐름 띠 · §2-1 · §2-2 · §2-4 · §3 · §4의 시각화 라벨 · 사례 표 · 상호작용 · 사실 구분 · §5 시안은 그대로 구현 기준이다.
 >
 > 이야기 원고: [story-v0.8-s0.md](story-v0.8-s0.md) r3 승인본(STORY_GATE PASS 2026-12-10). 기준: 용어사전 `9620db0`, 미션 구현 `Codyssey_B3-2` main `194a96c`(D0). 대표 시안: [mockup-v0.8-s1/](mockup-v0.8-s1/index.html) (§5). 재개 기록: [RESUME](../../../reports/b32-peer-review-maint-v08/RESUME.md).
 >

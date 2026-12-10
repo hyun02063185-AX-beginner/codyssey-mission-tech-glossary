@@ -6,7 +6,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-10 · S0 승인 반영 + S1 r1 (Claude) |
+| 갱신 | 2026-12-10 · S1 Owner 승인 + 추가 지시 → S2 빌드 원고 · 구현 지시 (Claude, Windows) |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 저장소 · 브랜치 | `codyssey-mission-tech-glossary` / `content/b32-peer-review-maint-v08` |
 | 기준 (Base) | main `9620db0417f175d78ea6523942c077ac3aeb525d` (PR #60 개념지도 병합. v0.7 PR #54 포함) |
@@ -20,11 +20,13 @@
 | --- | --- | --- |
 | START | **PASS** (Owner 2026-12-10) | Notion 표준·카드, Git AGENTS·RESUME, 실제 환경·HEAD 확인. 기준 SHA D0 `194a96c` 승인 |
 | STORY | **PASS** (Owner 2026-12-10) | 이야기 원고 [story-v0.8-s0.md](../../content/mission-stories/main-m06/story-v0.8-s0.md) r3 승인본. 독립 검토 4회(Codex) 후 Owner가 D0~D5와 Main 13장 승인. 기록은 원고 §6 · §7 |
-| VISUAL_DESIGN | **PARTIAL** | 화면 원고 [screen-v0.8-s1.md](../../content/mission-stories/main-m06/screen-v0.8-s1.md) r1 + 대표 시안 A~E(실제 배치 HTML, 1920×1080 · 1280×720 · 390×844 캡처 31장). Codex 독립 검토 4회 → 4차 PASS(원고 §8). 남은 것: GPT 교육 검토 · Owner 시안 승인 |
-| CONTENT | **PARTIAL** | S1 원고 r1 작성. Owner 승인 전 |
-| VISUAL_QA · RELEASE | 미진행 | 웹 구현 전 |
+| VISUAL_DESIGN | **PASS** (Owner 2026-12-10) | 화면 원고 [screen-v0.8-s1.md](../../content/mission-stories/main-m06/screen-v0.8-s1.md) r1 + 대표 시안 A~E. Owner가 S1 승인과 함께 추가 지시 5개를 주고 “추가 시안 승인 단계 없이” 구현하도록 함 — [owner-instruction-s1-review.md](owner-instruction-s1-review.md) |
+| CONTENT | **PARTIAL** | 추가 지시 반영 빌드 원고 [learning-v0.8.md](../../content/mission-stories/main-m06/learning-v0.8.md)(장면 13개: 시각화 위 ≤ 3문장 · `~한다` 문체 · 세부는 P · 발표자 노트). 판정은 S2 독립 QA(화면 정보량 · 교과서 문체 · 시뮬레이션 보존, 지시 5)에서 |
+| VISUAL_QA · RELEASE | 미진행 | S2 구현 중 — [codex-brief-s2.md](codex-brief-s2.md) |
 
 ## 환경 (2026-12-10 실측)
+
+- **S2 (같은 날, 집 Windows PC):** Windows 11 Pro, Git Bash + PowerShell 7, Herdr 0.9.5(Lead `w1:p1`), Codex CLI 0.175.0, Node v24.16.0. `core.autocrlf=true` — `?raw` 원고의 작업 사본 CRLF는 LF로만 맞추고(내용 같음, 스테이징 금지) 빌드 · 테스트한다. 아래 macOS 기록은 S0 · S1 환경이다.
 
 - macOS (Darwin 24.6.0), zsh. Herdr 0.9.5 (server 0.9.5, 호환). Codex CLI 0.175.0. `gh` 미로그인(원격 PR 조회 불가, `git` HTTPS clone은 가능).
 - Lead: Claude Code Opus 5.5, Herdr pane `w1:p1`.
@@ -55,11 +57,19 @@
 - 시안은 대표 장면 6개(1 · 3 · 4 · 6 · 10 · 12)와 흐름 띠 · 비교 시트뿐. 나머지 장면(2 · 5 · 7 · 8 · 9 · 11 · 13) 시안은 승인 후 확장(가이드 §8-1)
 - 1000×720 · 1440×900 · 360×800 캡처와 Light 전 장면 캡처는 VISUAL_QA 단계에서
 
+## 변경 파일 (S2 원고, 2026-12-10)
+
+- 추가: `reports/b32-peer-review-maint-v08/owner-instruction-s1-review.md` — Owner 지시 원문과 해석 O1~O7(문체 `~한다`는 Owner 선택)
+- 추가: `content/mission-stories/main-m06/learning-v0.8.md` — 빌드 원고. 장면 13개를 이어받기 1 + 설명 1~2문장(최대 3), 보충 ≤ 2문장, 다음 단계 1문장으로 줄이고 `~한다` 문체로 통일. 세부는 P 해설, 짚을 곳은 발표자 노트. 관점별 이어받기 · 다음 단계 열, 처리 흐름 표, `단위 별칭`(params → request-json). 관점 전용 3단위 · Side Quest · Practice는 v0.7 문장 그대로(흐름 필드와 Lab 06의 params만 정리)
+- 추가: `reports/b32-peer-review-maint-v08/codex-brief-s2.md` — Codex 구현 작업지시(형식 변경, 빌드 검사 B1~B6, 화면 · P · 흐름 띠, 시안 이식, 주소 · 개념지도, 테스트, 결과 보고 형식)
+- 수정: `screen-v0.8-s1.md` 머리 — S1 승인, 화면 문구는 빌드 원고가 대신함
+
 ## 다음 단계
 
-1. **GPT + Owner: S1 검토** — `screen-v0.8-s1.md` r1과 `mockup-v0.8-s1/index.html`(캡처 `captures/`). Owner 승인 시 VISUAL_DESIGN_GATE · CONTENT_GATE 판정.
-2. 승인 뒤: 나머지 장면 시안 확장 → 웹 구현(라우트 별칭 · 관점 경로 · 허브 문구 · 장면 데이터) → 구현 외 담당 VISUAL_QA.
-3. S1 승인 전 웹 구현 · main 병합 · 배포 금지.
+1. **Codex (Herdr, workspace-write): S2 구현** — `codex-brief-s2.md`. 원고 · 시안 기준, 커밋 없음.
+2. **Claude: 빌드 · vitest · Playwright 실행** (Windows 샌드박스 밖) → 실패를 Codex에 돌려줌.
+3. **Claude: 구현 외 담당 VISUAL_QA** — 6뷰포트 · Dark/Light, 화면 정보량 · 교과서 문체 · 시뮬레이션 보존(지시 5), Q8, deep link · 개념지도 회귀.
+4. Claude 로컬 커밋(구현) → Owner push · PR · 병합 · 배포 확인.
 
 ## 최소 기록 (표준 §5-A)
 
