@@ -6,7 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-10 · S2 웹 구현(Codex) + 독립 VISUAL_QA PASS(Claude) · 로컬 커밋, push는 Owner |
+| 갱신 | 2026-12-11 · **추가 유지보수**(README 실습 통합 · REST Side Quest 개편) Phase A 완료 · Phase B 원고 r1 · 대표 시안. 아래 “추가 유지보수” 절이 최신 |
+| 이전 갱신 | 2026-12-10 · S2 웹 구현(Codex) + 독립 VISUAL_QA PASS(Claude). Owner가 `876b8cf`까지 push |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 저장소 · 브랜치 | `codyssey-mission-tech-glossary` / `content/b32-peer-review-maint-v08` |
 | 기준 (Base) | main `9620db0417f175d78ea6523942c077ac3aeb525d` (PR #60 개념지도 병합. v0.7 PR #54 포함) |
@@ -72,9 +73,50 @@
 - QA: `qa-s2-report.md` · `qa-s2.mjs` · `qa-s2-compare.mjs` · `qa-s2-captures/`(대표 캡처 38장 + 로그 2)
 - 개념지도 데이터 · 관계 · Python 검증기, 다른 미션, canonical, v0.2~v0.7 원고 · 빌드 변경 없음
 
-## 다음 단계
+## 추가 유지보수 (2026-12-11) — README 실습 통합 · REST Side Quest 개편
 
-1. **Owner: push** — `git push origin content/b32-peer-review-maint-v08` → PR(main) · 리뷰 · 병합.
+작업지시: Owner 붙여넣기 “B3-2 v0.8 추가 유지보수” §1~§10(2026-12-11). 이번 범위는 Phase A(미션 구현 저장소 README 통합)와 Phase B(REST Side Quest 이야기 원고 · 대표 시안)다. Phase C(Practice Lab 메뉴 · 목록 · 관점 경로 제거, 구 Lab 주소 호환, 개념지도 Lab 참조 처리 제안)는 README 확인과 Owner 승인 뒤다. 두 결과를 각각 커밋 · push하라는 작업지시에 따라 Claude가 작업 브랜치에 push한다(AGENTS.md “Push는 사용자” 규칙의 작업지시 예외). main 병합 · 배포는 하지 않는다.
+
+### Phase A — `Codyssey_B3-2` README (완료, Owner 확인 대기)
+
+| 항목 | 값 |
+| --- | --- |
+| 브랜치 | `docs/b32-readme-practice-consolidation` (기준 main `194a96c`) |
+| 커밋 · push | `b9d54b9` — 원격 같은 SHA 확인 |
+| 변경 | `README.md`(따라 하기 1~9단계 + 중복 정리), `docs/peer-review.md`(키 직접 대입 예시 → 숨김 입력, 링크 2곳, 전송 시도 문구), `reports/stages/08.md`(실행 기록). Python 소스 · 테스트 변경 없음 |
+| 분량(LF) | 602 → 508줄(−15.6%) · 24,023 → 24,241자(+0.9%) · 42,375 → 39,870바이트(−5.9%) · 소제목 51 → 31 |
+| 검증 | README 비-API 블록 원문을 새 연습 clone에서 Git Bash · PowerShell 5.1 · 7로 실행, 문서와 같은 결과. 실제 AI API 0회 |
+| 독립 검토 | Codex read-only 3회(PASS_WITH_FIXES → 반영). 미반영 2건(복제본 절대 경로 비교, 9단계 출력 파일 이름 고유화)은 근거와 함께 `reports/stages/08.md`에 기록 |
+
+### Phase B — REST Side Quest 원고 r1 · 대표 시안 (Owner 검토 대기)
+
+- 원고: [side-rest-v0.8-r1.md](../../content/mission-stories/main-m06/side-rest-v0.8-r1.md) — 이야기 원고(장면 5) · 화면 원고(리드 3문장 · 질문 1 · 시각화 명세 · 이해 확인 · 깊이 보기 · 발표자 노트) · 시뮬레이션 명세(§3) · Owner 결정 D-R1~D-R5(§4) · 검토 기록(§6)
+- 대표 시안: [mockup-v0.8-rest/](../../content/mission-stories/main-m06/mockup-v0.8-rest/index.html) 장면 1~5 · `captures/` 42장 · 캡처 스크립트 [rest-mockup-capture.mjs](rest-mockup-capture.mjs) · 로그 [rest-mockup-capture-log.txt](rest-mockup-capture-log.txt)(4뷰포트 46건 PASS, 가로 넘침 0, 외부 요청 0)
+- 독립 검토: Codex `codex-b32rest` read-only — 1차 PASS_WITH_FIXES(M1~M6 · S1~S3) → 2차 PASS_WITH_FIXES(새 지적 5) → 3차 확인 PASS_WITH_FIXES · 새 지적 없음(남은 1건 = 장면 2 · 5 비교를 웹에서 실제 `<table>`로 — 웹 통합 QA 항목). 지적과 처리는 원고 §6. `runCrud` 사본 동일성 220개 조합 · 기준표 11행 재현 확인
+- 장면 4 시안의 상태 전이는 `restCrudV06.ts` `runCrud`의 사본. 웹 구현은 TS 원본을 import하고 화면 층(주소 해석 · 처리 단계 · 전후 비교)만 새로 만든다
+- 빌드 원고 `learning-v0.8.md`와 웹 화면은 Owner 승인 전까지 바꾸지 않는다
+
+| 게이트 (REST Side Quest) | 상태 |
+| --- | --- |
+| STORY | Owner 검토 대기 (원고 §1) |
+| VISUAL_DESIGN | Owner 검토 대기 (대표 시안 5장면) |
+| CONTENT · VISUAL_QA · RELEASE | 미진행 (웹 구현 뒤, 구현 외 담당이 실제 화면 검수) |
+
+### 환경 (2026-12-11, 집 Windows PC)
+
+- `Codyssey_B3-2`를 `C:\Users\user\Codyssey_B3-2`로 clone(Codex 폴더 신뢰 미등록이라 검토 세션은 glossary 저장소에서 열고 절대 경로로 읽게 함)
+- Herdr pane `w1:p9`: README 검토 `codex-b32review`, REST 검토 `codex-b32rest` — 모두 Codex `gpt-6.2-sol` high `-s read-only -a on-request`. rollout 기록에서 sandbox `read-only`만 확인(Full Access 전환 없음)
+- zsh 없음(README의 zsh 명령은 정적 검토). Windows PowerShell 5.1은 BOM 없는 `.ps1`을 cp949로 읽으므로 한글 스크립트 시험은 BOM을 붙여 실행
+
+### 다음 단계 (추가 유지보수)
+
+1. **Owner: README 확인** — `Codyssey_B3-2` 브랜치 `docs/b32-readme-practice-consolidation`. PR · 병합은 Owner.
+2. **Owner: REST 원고 r1 · 시안 검토** — 원고 §4 결정 D-R1~D-R5 포함. 승인되면 `learning-v0.8.md`의 `### rest`를 원고대로 바꾸고 웹 구현(Codex) → 구현 외 담당 VISUAL_QA.
+3. README 확인 뒤 Phase C(작업지시 §6) — Practice Lab 메뉴 · 목록 · 관점 경로 정리, 구 Lab 주소 → README 안내, 원고 · 증거 보존, 개념지도 Lab 참조는 링크 처리안만 제안.
+
+## 다음 단계 (S2까지)
+
+1. ~~**Owner: push**~~ (완료 · 원격 `876b8cf`) — `git push origin content/b32-peer-review-maint-v08` → PR(main) · 리뷰 · 병합.
 2. **Owner: 실제 배포 확인** — 공개 주소에서 v0.8 장면 · 개념지도 왕복 확인 후 RELEASE 판정. 그 전에는 공개 완료를 말하지 않는다.
 3. 확인 필요: S2 중 Codex 세션이 Full Access로 바뀐 기록(qa-s2-report §6)의 전환 주체.
 4. 선택: 시각화 위 문단 폭(시안보다 좁음), v0.7부터의 장면 13 불릿 표시(qa-s2-report §5).

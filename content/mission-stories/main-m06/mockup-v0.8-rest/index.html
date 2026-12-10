@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3-2 v0.8 Side Quest B r1 대표 시안 — 검토 목차</title>
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<style>
+  .sheet { padding: 1.2rem clamp(1rem, 2.2vw, 2.5rem) 2rem; max-width: 1400px; }
+  .sheet h1 { margin: 0 0 .4rem; font-size: 1.6rem; }
+  .sheet p { color: var(--muted); max-width: 100ch; }
+  .sheet table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .95rem; }
+  .sheet th, .sheet td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sheet a { color: var(--accent); }
+  .sheet code { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><strong>B3-2 v0.8 · Side Quest B r1 대표 시안 (검토용)</strong><span class="grow"></span><button class="navbtn" id="theme" type="button">Light</button></header>
+<main class="sheet">
+  <h1>Side Quest B — REST API와 CRUD · 다섯 장면</h1>
+  <p>원고 <code>side-rest-v0.8-r1.md</code>의 다섯 장면을 실제 배치로 옮긴 검토용 시안이다. 공개 서비스와 분리된 독립 HTML이며 외부 요청이 없다. 다크가 기본이고 오른쪽 위 버튼으로 Light를 볼 수 있다. 장면 3·4는 주소 뒤 <code>#case=n</code>으로 예시를 고르고, 장면 4는 <code>#run=3,8</code>처럼 예시들을 차례로 보낸 상태로 열 수 있다. 캡처는 <code>captures/</code>에 있다.</p>
+  <table>
+    <thead><tr><th>장면</th><th>파일</th><th>시각화 · 무엇을 보나</th></tr></thead>
+    <tbody>
+      <tr><td>1 · 클라이언트와 서버</td><td><a href="r1-client-server.html">r1-client-server.html</a></td><td><code>figure:client-server</code> · 클라이언트 ↔ 요청·응답 ↔ 서버 ↔ 메모 저장소, 자원과 표현</td></tr>
+      <tr><td>2 · 자원 주소와 REST</td><td><a href="r2-resource-address.html">r2-resource-address.html</a></td><td><code>figure:resource-address</code> · 기능 이름 주소 vs 자원 주소 + 메서드, REST의 위치</td></tr>
+      <tr><td>3 · CRUD · 메서드 · 주소</td><td><a href="r3-crud-map.html">r3-crud-map.html</a></td><td><code>figure:crud-map</code> · 세 층 대응표(행 선택), 일대일이 아닌 예, REST ≠ CRUD</td></tr>
+      <tr><td>4 · REST 시뮬레이션</td><td><a href="r4-rest-sim.html">r4-rest-sim.html</a></td><td><code>sim:rest</code> · 요청 → 서버 처리 → 저장소 요청 전·후 → 응답. 상태 전이는 기존 <code>runCrud</code></td></tr>
+      <tr><td>5 · 같은 POST, 다른 일</td><td><a href="r5-post-compare.html">r5-post-compare.html</a></td><td><code>figure:post-compare</code> · <code>POST /memos</code> vs <code>POST /v1/chat/completions</code></td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side Quest B r1 · 장면 1 — 클라이언트와 서버</title>
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<link rel="stylesheet" href="rest.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<script src="rest.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="scene">
+  <p class="kicker">메모 서비스로 보는 클라이언트와 서버</p>
+  <h1 class="question">메모 앱이 “메모 1을 보여 줘”라고 할 때, 무엇이 무엇에게 무엇을 보내고 받을까?</h1>
+  <ul class="lead">
+    <li>클라이언트가 서버에 <strong>요청</strong>을 보내면, 서버는 저장소에서 <strong>자원</strong>을 찾아 그 표현을 <strong>응답</strong>에 담아 돌려준다.</li>
+    <li>응답에 실려 오는 JSON 글은 자원 그 자체가 아니라 자원의 <strong>표현</strong>이다.</li>
+    <li>클라이언트는 저장소를 직접 열지 못하고, 요청과 응답으로만 자원을 다룬다.</li>
+  </ul>
+  <section class="visual" aria-label="클라이언트와 서버 그림">
+    <div class="cs">
+      <div class="box t-client"><h3>클라이언트 · 메모 앱</h3><p class="d">사용자 화면. 서버에 요청을 보내고 응답을 받아 보여 준다.</p></div>
+      <div class="wire">
+        <div class="ln req"><div class="dir">요청</div><code class="k"><span class="m-get">GET</span> /memos/1</code><p class="d" style="margin:.2rem 0 0;font-size:.82rem;color:var(--muted)">메모 1의 표현을 보내 달라</p></div>
+        <div class="ln res"><div class="dir">응답</div><code class="k">200 OK</code>
+          <div><span class="badge rep">표현</span><span style="font-size:.8rem;color:var(--muted)">메모 1을 JSON으로 적은 글</span></div>
+          <pre class="json same-memo">{"id": 1, "text": "실습 메모: AI가 작성한 초안은 사람이 검토한다.", "done": false}</pre></div>
+      </div>
+      <div class="box t-server"><h3>서버 · 메모 API</h3><p class="d">요청을 받아 주소가 가리키는 자원을 찾고, 응답을 만든다.</p></div>
+      <div class="box t-store"><h3>메모 저장소</h3><p class="d">서버 안쪽. 서버만 열 수 있고, 클라이언트는 볼 수 없다.</p>
+        <div class="memo hit same-memo"><span class="badge res">자원</span><b>메모 1</b> · 실습 메모: AI가 작성한 초안은 사람이 검토한다. · done 아님</div>
+        <div class="memo"><b>메모 2</b> · 커밋 전에 git diff 확인 · done 아님</div>
+        <p class="d">메모 모음(<code>/memos</code>)도 하나의 자원이다.</p></div>
+    </div>
+    <div class="twin"><span class="badge res">자원</span>메모 1 ↔ <span class="badge rep">표현</span>응답의 JSON · 점선으로 묶은 같은 메모의 두 모습
+      <span class="grow" style="flex:1"></span><span class="noaccess">클라이언트 → 저장소 직접 접근 없음</span></div>
+    <p class="src"><span class="lbl-ex">교육용 예시</span> 가상 메모 서비스 · 실제 서버 없음</p>
+  </section>
+  <details class="fold check"><summary>클라이언트가 받은 {"id": 1, …}를 지우면 서버의 메모 1도 사라질까?</summary>
+    <p>사라지지 않는다. 받은 것은 메모 1의 표현(복사된 글)이다. 서버의 메모를 지우려면 서버에 지우는 요청(<code>DELETE /memos/1</code>)을 보내야 한다.</p></details>
+  <details class="fold deep"><summary>왜 “표현”이라고 부를까</summary>
+    <p>서버는 메모를 데이터베이스의 행이나 파일 등 어떤 형태로든 저장할 수 있다. 클라이언트는 그 형태를 알 필요가 없고, 서버가 약속한 형식(여기서는 JSON)으로 만든 표현만 받는다.</p>
+    <p>요청에는 메서드 · 주소 · 헤더 · (필요하면) 본문이, 응답에는 상태 코드 · 헤더 · (필요하면) 본문이 들어간다. 장면 4에서 모두 직접 본다.</p></details>
+  <details class="fold notes"><summary>발표 모드에서만 보임</summary><p>메모 앱을 예로 든 이유를 먼저 말한다. AI API는 서버 안을 볼 수 없지만, 메모 서비스는 저장소까지 다 보이게 만들 수 있다. “표현”은 이 탐구에서 처음 나오는 말이므로 “같은 메모의 두 모습” 점선을 짚어 준다. B3-2 이야기는 마지막 장면에서 한다고 예고한다.</p></details>
+  <div id="bottom"></div>
+</main>
+<script>sideFrame(1, '요청은 자원을 어떻게 가리킬까? 같은 기능을 주소로 적는 방법이 둘 있다.');</script>
+</body>
+</html>
