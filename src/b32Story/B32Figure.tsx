@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { b32IntegratedReview, b32Review, b32V07 } from './reviewMode';
+import { b32IntegratedReview, b32Review, b32V07, b32V08 } from './reviewMode';
 
-const assets = b32V07 ? import.meta.glob<string>(
+const assets = (b32V07 || b32V08) ? import.meta.glob<string>(
   '../../content/mission-stories/main-m06/assets/f{3-diff,5-result,8-drafts}-v03-*.svg',
   { query: '?raw', import: 'default', eager: true },
 ) : import.meta.glob<string>([
   '../../content/mission-stories/main-m06/assets/*.svg',
   '!../../content/mission-stories/main-m06/assets/*-v03-*.svg',
 ], { query: '?raw', import: 'default', eager: true });
-const reviewAssets = !b32V07 && (b32Review || b32IntegratedReview)
+const reviewAssets = !b32V07 && !b32V08 && (b32Review || b32IntegratedReview)
   ? import.meta.glob('../../content/mission-stories/main-m06/assets/*-v03-*.svg', {
     query: '?raw', import: 'default', eager: true,
   }) as Record<string, string>

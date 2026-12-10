@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import Markdown from './B32MarkdownV04';
 
-export function VisualFrame({ visual, title, caption, image = false, children }: {
-  visual: string; title: string; caption: ReactNode; image?: boolean; children: ReactNode;
+export function VisualFrame({ visual, title, caption, image = false, children, captionAtEnd = false }: {
+  visual: string; title: string; caption: ReactNode; image?: boolean; children: ReactNode; captionAtEnd?: boolean;
 }) {
   return <figure className="v07-visual" data-v07-visual={visual} data-svg={image || undefined} aria-label={title + ' · 핵심 시각화'}>
-    <figcaption>{caption}</figcaption>{children}
+    {!captionAtEnd && <figcaption>{caption}</figcaption>}{children}{captionAtEnd && <figcaption>{caption}</figcaption>}
   </figure>;
 }
 

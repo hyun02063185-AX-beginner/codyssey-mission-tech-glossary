@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { learning } from '../b32Story/learningV07';
+import { learning } from '../b32Story/learningV08';
 import { storyPath } from '../b32Story/storyAddress';
 import glossary from '../data/generated/glossary.json';
 import { conceptHref, data, lensFor, mapQuery, navigation, origin, readMapReturn } from './navigation';
@@ -47,14 +47,15 @@ describe('B3-2 concept map data', () => {
     for (const id of linkedTerms) expect(glossaryIds.has(id), id).toBe(true);
   });
 
-  it('resolves scene references to the v0.7 Main units and both Side Quests', () => {
+  it('resolves scene references to the v0.8 Main units and both Side Quests', () => {
     const mapIds = new Set(scenes.map(scene => scene.id));
     for (const item of [...nodes, ...relations, ...contrasts]) {
       for (const id of item.storyScenes) expect(mapIds.has(id), `${item.id}: ${id}`).toBe(true);
     }
     for (const { id } of scenes) {
-      expect(learning.units.has(id) || learning.steps.has(id), id).toBe(true);
-      const step = learning.steps.get(id);
+      const target = navigation.scene(id);
+      expect(target && (learning.units.has(target) || learning.steps.has(target)), id).toBe(true);
+      const step = target && learning.steps.get(target);
       if (step) {
         const quest = id.startsWith('stage-') ? 'stage' : 'rest';
         expect(id).toMatch(/^(stage|rest)-\d+$/);
@@ -108,6 +109,26 @@ describe('B3-2 concept map navigation', () => {
     expect(lensFor('rest-3', 'python')).toBe('python');
     expect(navigation.storyHref('capture', storyParam(gitOrigin))).toBe(`${storyPath}?unit=capture&lens=python`);
     expect(navigation.storyHref(navigation.defaultScene, 'node=N13')).toBe(storyPath);
+  });
+
+  it('normalizes an old Story origin and the N27 scene links', () => {
+    const alias = 'unit=params&lens=python&ret=context&from-lab=06';
+    const canonical = alias.replace('params', 'request-json');
+    expect(origin(alias)).toBe(canonical);
+    const query = 'node=N27&' + storyParam(alias);
+    const canonicalMap = 'node=N27&' + storyParam(canonical);
+    expect(mapQuery(query)).toBe(canonicalMap);
+    expect(navigation.storyHref(origin(alias)!, query)).toBe(storyPath + '?' + canonical);
+    expect(readMapReturn(termPath, returnSearch(canonicalMap))?.origin).toBe(storyPath + '?' + canonical);
+    expect(readMapReturn(termPath, returnSearch(query))).toEqual({
+      canonical: conceptPath + '?' + canonicalMap, origin: storyPath + '?' + canonical,
+    });
+    const n27 = nodes.find(node => node.id === 'N27')!;
+    const targets = navigation.sceneTargets!([...n27.storyScenes, 'request-json', 'params']);
+    expect(targets.filter(id => id === 'request-json')).toHaveLength(1);
+    expect(targets).not.toContain('params');
+    expect(navigation.storyHref(navigation.scene('params')!, query)).toBe(storyPath + '?unit=request-json&lens=python');
+    expect(navigation.sceneTitle!('request-json')).toBe(learning.units.get('request-json')?.title);
   });
 
   it('drops invalid selections and retains cards only on their own nodes', () => {

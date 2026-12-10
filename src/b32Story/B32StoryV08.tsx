@@ -1,0 +1,252 @@
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Link, parsePath, useLocation, useNavigate } from 'react-router-dom';
+import { storyConceptHref } from '../b32ConceptMap/paths';
+import LearningFocusNav from '../missionUI/LearningFocusNav';
+import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
+import B32HubV08 from './B32HubV08';
+import B32WhereV07 from './B32WhereV07';
+import B32VisualsV08, { ChannelComparison } from './B32VisualsV08';
+import B32FlowStripV08 from './B32FlowStripV08';
+import { LearningIndexLayout, LearningIndexTrigger } from './B32LearningIndex';
+import type { LearningScene } from './learningIndexV05';
+import { activeSlides, allowsMain, learning, lensPath } from './learningV08';
+import { followStory, hubHref, labHrefV08, readStoryV08, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV08';
+import Markdown from './B32MarkdownV04';
+import { Inline, Sample } from './B32VisualPartsV07';
+import { prompts } from './storyEvidence';
+import { storyPath } from './storyAddress';
+import './b32V07.css';
+import './b32V08.css';
+
+const interactive = 'button,a,select,input,textarea,summary,[contenteditable],[tabindex="0"]';
+const titleFor = (id: string) => (learning.units.get(id) ?? learning.steps.get(id))!.title;
+
+function indexScenes(current: StoryContext): LearningScene[] {
+  const path = lensPath(current.lens);
+  const active = learning.steps.get(current.id)?.quest;
+  const side = active && !path.side.includes(active) ? [...path.side, active] : path.side;
+  function scene(id: string, title: string, ids: string[]): LearningScene {
+    return { id, title, question: '', goal: '', perspective: title, concepts: [],
+      screens: ids.map(target => ({ id: target, title: titleFor(target), scene: id, href: followStory(target, current) })) };
+  }
+  return [scene('Main', 'Main Quest', path.order), ...side.map(id => {
+    const quest = learning.quests.get(id)!;
+    return scene(id, quest.title + (path.side.includes(id) ? '' : ' · 직접 연 탐구'), quest.steps.map(step => step.id));
+  })];
+}
+
+const mainOrder = lensPath('all').order;
+const mainSceneHref = (number: number) => storyHref({ lens: 'all', id: mainOrder[number - 1] });
+
+function SceneCopy({ text }: { text: string }) {
+  const links = text.replace(/(전체 관점 장면 (\d+))(?:(\s*[~·]\s*)(\d+))?(?=\s*(?:·\s*)?참고|\s*\(참고)/g,
+    (match, label: string, first: string, separator?: string, last?: string) => {
+      if (!mainOrder[Number(first) - 1] || (last && !mainOrder[Number(last) - 1])) return match;
+      const link = (display: string, number: string) => '[' + display + '](' + mainSceneHref(Number(number)) + ')';
+      return link(label, first) + (last ? separator + link(last, last) : '');
+    });
+  return <Markdown components={{
+    p: ({ children }) => <>{children}</>,
+    a: ({ href, children }) => href ? <Link to={href}>{children}</Link> : <>{children}</>,
+  }}>{links}</Markdown>;
+}
+
+function Slide({ current, notice, dismiss }: { current: StoryContext; notice: string; dismiss: () => void }) {
+  const { id, lens, ret, fromLab } = current;
+  const path = lensPath(lens);
+  const route = activeSlides(lens, id);
+  const index = route.findIndex(item => item.id === id);
+  const slide = route[index];
+  const step = learning.steps.get(id);
+  const quest = step ? learning.quests.get(step.quest)! : undefined;
+  const unit = learning.units.get(id);
+  const copy = unit?.copy;
+  const selectedQuestion = unit?.questions.get(lens);
+  const question = selectedQuestion?.question ?? step!.question;
+  const relatedLabs = slide.labs.filter(lab => path.labs.includes(lab));
+  const relatedSide = slide.quests.filter(questId => path.side.includes(questId));
+  const navigate = useNavigate();
+  const [openKey, setOpenKey] = useState<string>();
+  const screenKey = lens + ':' + id;
+  const open = openKey === screenKey;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const explanation = useRef<HTMLHeadingElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const positionText = quest ? `${quest.title.split(' — ')[0]} · 탐구 ${index + 1} / ${route.length} · ${step!.stage}`
+    : `Main ${index + 1} / ${route.length}`;
+  const scenes = indexScenes(current);
+  const scene = scenes.find(item => item.id === (quest?.id ?? 'Main'))!;
+  const indexPosition = { id, scene, withinScene: index + 1, overall: index + 1, total: route.length };
+
+  useLayoutEffect(() => {
+    setOpenKey(undefined);
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [screenKey]);
+  useEffect(() => {
+    document.title = `${slide.title} · B3-2`;
+    return () => { document.title = '코디세이 기술용어 사전'; };
+  }, [slide.title]);
+  useLayoutEffect(() => {
+    if (open) explanation.current?.focus({ preventScroll: !window.matchMedia('(width < 1240px)').matches });
+  }, [open]);
+
+  function closePanel() {
+    setOpenKey(undefined);
+    trigger.current?.focus({ preventScroll: !window.matchMedia('(width < 1240px)').matches });
+  }
+  function togglePanel() {
+    if (open) closePanel();
+    else setOpenKey(screenKey);
+  }
+  useEffect(() => {
+    function shortcuts(event: globalThis.KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest('dialog[open]')) return;
+      if (event.key === 'Escape' && open) {
+        event.preventDefault();
+        closePanel();
+      }
+      if (event.key.toLowerCase() !== 'p' ||
+        event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable]')) return;
+      event.preventDefault();
+      if (open) closePanel();
+      else setOpenKey(screenKey);
+    }
+    window.addEventListener('keydown', shortcuts);
+    return () => window.removeEventListener('keydown', shortcuts);
+  }, [open, screenKey]);
+
+  function move(offset: number) {
+    const { pathname, search } = parsePath(window.location.hash.slice(1));
+    if (pathname?.toLowerCase() !== storyPath.toLowerCase()) return;
+    const latest = readStoryV08(search ?? '');
+    if (latest.kind !== 'slide') return;
+    const slides = activeSlides(latest.lens, latest.id);
+    const next = slides[slides.findIndex(item => item.id === latest.id) + offset];
+    if (next) navigate(followStory(next.id, latest));
+  }
+
+  function onKeys(event: KeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing ||
+        (event.target instanceof HTMLElement && event.target.closest(interactive))) return;
+    if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+      event.preventDefault(); move(-1);
+    } else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+      event.preventDefault(); move(1);
+    }
+  }
+
+  const back = ret && <Link to={storyHref({ lens, id: ret })}>← {titleFor(ret)} 화면으로 돌아가기</Link>;
+  const sideLink = (questId: string) => followStory(learning.quests.get(questId)!.steps[0].id, current);
+  const atEnd = index === route.length - 1;
+  return <PresentationSurface>
+    <div className="b32-v07 b32-v08 v07-story" data-lens={lens}>
+      <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1))}>
+        <PresentationThemeSelector/>
+      </LearningFocusNav>
+      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} storageKey="b32-v08-learning-index" content={{
+        groupDetails: false, groupLabel: item => item.title,
+        screenLabel: (title, ordinal) => `${ordinal} · ${title}`,
+        railLabel: item => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', ''),
+        summary: <p>관점: {path.name} · {positionText}</p>,
+        footer: <div className="v07-index-footer">
+          <h3>Practice Lab</h3><ul>{path.labs.map(lab => <li key={lab}><Link to={storyLabHref(lab, current)}>Lab {lab}</Link></li>)}</ul>
+          <Link to={hubHref(lens)}>학습 허브로</Link><Link to={hubHref(lens)}>관점 바꾸기</Link>
+        </div>,
+      }}>
+        <div className="v07-deck" data-slide={id} data-path={quest ? 'side' : 'main'}>
+          <main className="v07-slide" onKeyDown={onKeys}>
+            <header className="v07-slide-head">
+              <LearningIndexTrigger/><span className="v07-chip" data-tone={lens}>관점: {path.name}</span>
+              <strong data-v07-progress>{positionText}</strong><Link to={hubHref(lens)}>학습 허브</Link>
+            </header>
+            {unit ? <B32FlowStripV08 position={unit.flow} scene={index + 1} total={route.length}/>
+              : <B32WhereV07 location={slide.location} related structure={learning}/>}
+            <p className="v07-slide-title">{slide.title}{quest && !path.side.includes(quest.id) && <small> · 직접 연 탐구</small>}</p>
+            <h1 ref={heading} tabIndex={-1}><Inline>{question}</Inline></h1>
+            {copy && <p className="v08-lead"><SceneCopy text={[selectedQuestion?.carry ?? copy.carry, copy.description].filter(Boolean).join(' ')}/></p>}
+            <B32VisualsV08 key={screenKey} slide={slide} lens={lens} caption={copy?.caption}
+              restHref={relatedSide.includes('rest') ? sideLink('rest') : undefined}/>
+            <div className={copy ? 'v08-followup' : 'v07-message'}>
+              {!copy && <p><strong><Inline>{slide.message}</Inline></strong></p>}
+              {selectedQuestion?.note && <p>{path.name} 관점 · <SceneCopy text={selectedQuestion.note}/></p>}
+              {copy?.supplement && <p><SceneCopy text={copy.supplement}/></p>}
+            </div>
+            {copy && <p className="v08-next"><strong>다음 →</strong> <SceneCopy text={selectedQuestion?.next ?? copy.next}/></p>}
+            {copy?.goalReview && <section className="v08-goals" aria-labelledby="v08-goals-title">
+              <h2 id="v08-goals-title">목표 되짚기</h2>
+              <ol>{copy.goalReview.map(goal => <li key={goal.title}>
+                <Inline>{goal.title}</Inline> — 장면 {goal.scenes.map((number, i) => <span key={number}>
+                  {i > 0 && ' · '}<Link to={mainSceneHref(number)}>{number}</Link>
+                </span>)} — <Inline>{goal.text}</Inline>
+              </li>)}</ol>
+            </section>}
+            <nav className="v07-slide-nav" aria-label="슬라이드 탐색">
+              <button type="button" disabled={index === 0} onClick={() => move(-1)}>← 이전{index > 0 && `: ${route[index - 1].title}`}</button>
+              <span>{index + 1} / {route.length}</span>
+              <button type="button" disabled={atEnd} onClick={() => move(1)}>다음{!atEnd && `: ${route[index + 1].title}`} →</button>
+              <button ref={trigger} type="button" aria-expanded={open} aria-controls="v07-explanation"
+                aria-keyshortcuts="P" onClick={togglePanel}>{open ? '설명 닫기' : '설명 보기'} (P)</button>
+            </nav>
+            {(atEnd || back) && <nav className="v07-actions" aria-label="관련 경로와 복귀">
+              {back}
+              {atEnd && <>
+                <Link to={hubHref(lens)}>학습 허브로</Link>
+                {quest ? allowsMain(lens, quest.connection) && <Link to={followStory(quest.connection, current)}>미션 연결 단위로</Link> : <>
+                  {path.side[0] && <Link to={sideLink(path.side[0])}>{learning.quests.get(path.side[0])!.title}</Link>}
+                  {path.labs[0] && <Link to={storyLabHref(path.labs[0], current)}>Practice · Lab {path.labs[0]}</Link>}
+                </>}
+              </>}
+            </nav>}
+            {notice && <p className="v07-notice" role="status">{notice} <button type="button" onClick={dismiss}>안내 닫기</button></p>}
+            {fromLab && <p className="v07-notice" role="status">Lab {fromLab}에서 돌아왔습니다. <button type="button"
+              onClick={() => navigate(storyHref({ id, lens, ret }), { replace: true })}>복귀 안내 닫기</button></p>}
+          </main>
+          <section className="v07-explanation" id="v07-explanation" aria-labelledby="v07-explanation-title" hidden={!open}>
+            <header><h2 id="v07-explanation-title" ref={explanation} tabIndex={-1}>{slide.title}</h2>
+              <button type="button" onClick={closePanel}>닫기</button></header>
+            <div key={screenKey} className="v07-explanation-body" tabIndex={0}>
+              <Markdown>{slide.explanation}</Markdown>
+              {slide.table && <>
+                {copy && <h3>비교 표</h3>}
+                {(id === 'git-result' || id === 'http-response') && <ChannelComparison/>}
+                <Markdown>{slide.table}</Markdown>
+              </>}
+              {id === 'request-json' && <details><summary>커밋 작성 규칙 전문</summary>
+                <Sample>{prompts.commit.trim()}</Sample></details>}
+              {slide.code.map(({ lang, value }, i) => <pre className="v07-sample" tabIndex={0} key={i}><code className={`language-${lang}`}>{value}</code></pre>)}
+              {slide.crud && <><h3>예제 요청과 결과 표</h3><Markdown>{slide.crud.table}</Markdown><Markdown>{slide.crud.rules}</Markdown></>}
+              <details><summary>이해 확인</summary><Markdown>{slide.check.question}</Markdown>
+                <details><summary>답 보기</summary><Markdown>{slide.check.answer}</Markdown></details>
+              </details>
+              <h3>근거</h3><ul>{slide.evidence.map(item => <li key={item}><Inline>{item}</Inline></li>)}</ul>
+              {(relatedLabs.length > 0 || relatedSide.length > 0) && <><h3>관련 실습·탐구</h3><ul>
+                {relatedLabs.map(lab => <li key={lab}><Link to={storyLabHref(lab, current)}>Lab {lab}</Link></li>)}
+                {relatedSide.map(id => <li key={id}><Link to={sideLink(id)}>{learning.quests.get(id)!.title}</Link></li>)}
+              </ul></>}
+              <h3>용어</h3><ul>{slide.terms.map(term => <li key={term}><Link to={termStoryHref(term, current)}>{term}</Link></li>)}</ul>
+              {copy && <details><summary>발표자 노트</summary><Markdown>{copy.speakerNotes}</Markdown></details>}
+            </div>
+          </section>
+        </div>
+      </LearningIndexLayout>
+    </div>
+  </PresentationSurface>;
+}
+
+export default function B32StoryV08() {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const state = readStoryV08(search);
+  const [notice, setNotice] = useState<{ location: string; text: string }>();
+  useEffect(() => {
+    if (state.notice) setNotice({ location: state.canonical, text: state.notice });
+    else setNotice(previous => previous?.location === state.canonical ? previous : undefined);
+    if (pathname + search !== state.canonical) navigate(state.canonical, { replace: true });
+  }, [navigate, pathname, search, state.canonical, state.notice]);
+  const message = state.notice || (notice?.location === state.canonical ? notice.text : '');
+  const dismiss = () => setNotice(undefined);
+  return state.kind === 'hub' ? <B32HubV08 lens={state.lens} notice={message} dismiss={dismiss}/>
+    : <Slide current={state} notice={message} dismiss={dismiss}/>;
+}

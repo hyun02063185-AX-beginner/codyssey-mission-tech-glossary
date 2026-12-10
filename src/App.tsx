@@ -1,4 +1,4 @@
-import { b32Integrated, b32Review, b32V05, b32V06, b32V07, labPath } from './b32Story/reviewMode';
+import { b32Integrated, b32Review, b32V05, b32V06, b32V07, b32V08, labPath } from './b32Story/reviewMode';
 import B32LearningReturn from './b32Story/B32LearningReturn';
 import { conceptPath as b32ConceptPath } from './b32ConceptMap/paths';
 import B11LearningReturn from './b11Story/B11LearningReturn';
@@ -54,13 +54,14 @@ function Term(){const {termId=''}=useParams();const [query]=useSearchParams();co
 function Empty({text}:{text:string}){return <section><h1>안내</h1><p className="notice">{text}</p><Link to="/terms">용어 찾기로 이동</Link></section>}
 function Openbook(){const[q,setQ]=useState('');const[checks,setChecks]=useState<string[]>(JSON.parse(localStorage.getItem('m01-openbook-checks')||'[]'));const rows=openbook.requirements.filter(r=>!q||r.title.toLowerCase().includes(q.toLowerCase())||r.term_refs.some(id=>terms.find(t=>t.id===id)?.termKo.toLowerCase().includes(q.toLowerCase())));const toggle=(id:string)=>{const n=checks.includes(id)?checks.filter(x=>x!==id):[...checks,id];setChecks(n);localStorage.setItem('m01-openbook-checks',JSON.stringify(n))};return <><p className="eyebrow">본과정 {officialMissionId('main-m01')} · 동료평가 오픈북</p><h1>나를 소개하는 웹페이지 처음부터 만들기</h1><p>홈페이지를 직접 보면서 요구사항·기술용어·확인 포인트를 빠르게 참고하세요.</p><input aria-label="B1-1 용어 검색" value={q} onChange={e=>setQ(e.target.value)} placeholder="빠른 용어 찾기"/><button onClick={()=>{setChecks([]);localStorage.removeItem('m01-openbook-checks')}}>평가 체크 초기화</button>{rows.map(r=><section className="card" key={r.id}><label><input type="checkbox" checked={checks.includes(r.id)} onChange={()=>toggle(r.id)}/> 확인함</label><h2>{r.title}</h2><p>{r.requirement_summary}</p><b>10초 확인</b><p>{r.quick_check}</p><b>동료평가 질문</b><p>{r.peer_questions[0]}</p><p>{r.term_refs.map(id=><Link key={id} to={`/terms/${id}`}>#{terms.find(t=>t.id===id)?.termKo} </Link>)}</p></section>)}</>}
 function LegacyM01Map(){const[params]=useSearchParams();const term=params.get('term');return <Navigate replace to={`/maps/frontend?mission=main-m01${term?`&term=${encodeURIComponent(term)}`:''}`}/>}
-const B32Story = b32V07 ? lazy(() => import('./b32Story/B32StoryV07'))
+const B32Story = b32V08 ? lazy(() => import('./b32Story/B32StoryV08'))
+  : b32V07 ? lazy(() => import('./b32Story/B32StoryV07'))
   : b32V06 ? lazy(() => import('./b32Story/B32StoryV06'))
   : b32V05 ? lazy(() => import('./b32Story/B32StoryV05'))
   : b32Integrated ? lazy(() => import('./b32Story/B32IntegratedStory'))
   : b32Review ? lazy(() => import('./b32Story/B32ReviewStory'))
   : lazy(() => import('./b32Story/B32Story'));
-const B32Lab=b32V07 ? lazy(()=>import('./b32Story/B32LabV07')) : b32V06 ? lazy(()=>import('./b32Story/B32LabV06')) : b32V05 ? lazy(()=>import('./b32Story/B32LabV05')) : b32Integrated ? lazy(()=>import('./b32Story/B32IntegratedLab')) : b32Review ? lazy(()=>import('./b32Story/B32Lab')) : null;
+const B32Lab=b32V08 ? lazy(()=>import('./b32Story/B32LabV08')) : b32V07 ? lazy(()=>import('./b32Story/B32LabV07')) : b32V06 ? lazy(()=>import('./b32Story/B32LabV06')) : b32V05 ? lazy(()=>import('./b32Story/B32LabV05')) : b32Integrated ? lazy(()=>import('./b32Story/B32IntegratedLab')) : b32Review ? lazy(()=>import('./b32Story/B32Lab')) : null;
 const B32ConceptMap=lazy(()=>import('./b32ConceptMap/B32ConceptMap'));
 const B32MapReturn=lazy(()=>import('./b32ConceptMap/B32MapReturn'));
 const B32FlowPreview = import.meta.env.DEV
@@ -73,7 +74,7 @@ const B11Story=lazy(()=>import('./b11Story/B11Story'));
 const B11ConceptMap=lazy(()=>import('./b11ConceptMap/B11ConceptMap'));
 function B32MapReturnGate() {
   const { pathname, search } = useLocation();
-  if (!b32V07 || !pathname.startsWith('/terms/') || !new URLSearchParams(search).has('b32-map')) return null;
+  if (!b32V08 || !pathname.startsWith('/terms/') || !new URLSearchParams(search).has('b32-map')) return null;
   return <Suspense fallback={null}><B32MapReturn/></Suspense>;
 }
 function B41LearningReturn() {
@@ -91,7 +92,7 @@ export default function App({b21Returns=true}: {b21Returns?:boolean} = {}) {
       }/>
     )}
     {B32Lab && <Route path={`${labPath}/:labId?`} element={<Suspense fallback={<p>B3-2 실습을 불러옵니다.</p>}><B32Lab/></Suspense>}/>}
-    {b32V07 && <Route path={b32ConceptPath} element={<Suspense fallback={<p>B3-2 개념지도를 불러옵니다.</p>}><B32ConceptMap/></Suspense>}/>}
+    {b32V08 && <Route path={b32ConceptPath} element={<Suspense fallback={<p>B3-2 개념지도를 불러옵니다.</p>}><B32ConceptMap/></Suspense>}/>}
     <Route path="/missions/main-M06/story" element={<Suspense fallback={<p>B3-2 스토리를 불러옵니다.</p>}>
       <B32Story/>
     </Suspense>}/>

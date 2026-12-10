@@ -27,7 +27,7 @@ test.beforeEach(async ({ page, context, baseURL }) => {
 
 test.afterEach(({ page }) => { expect(errors.get(page)).toEqual([]); });
 
-test('공개 미션 목록과 상세의 기존 링크가 Pages 경로에서 v0.7로 연결된다', async ({ page }) => {
+test('공개 미션 목록과 상세의 기존 링크가 Pages 경로에서 v0.8로 연결된다', async ({ page }) => {
   await page.goto(address('/missions'));
   const script = page.locator('script[type="module"][src]');
   const src = await script.evaluate((node: HTMLScriptElement) => new URL(node.src).pathname);
@@ -39,9 +39,9 @@ test('공개 미션 목록과 상세의 기존 링크가 Pages 경로에서 v0.7
   const storyLink = page.locator('[data-material="story"] a');
   await expect(storyLink).toHaveAttribute('href', '#' + story);
   await storyLink.click();
-  await expect(page.locator('.v07-hub')).toBeVisible();
+  await expect(page.locator('.b32-v08.v07-hub')).toBeVisible();
   await page.reload();
-  await expect(page.locator('.v07-hub')).toBeVisible();
+  await expect(page.locator('.b32-v08.v07-hub')).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(mount);
   await page.goBack();
   await expect(storyLink).toBeVisible();
@@ -49,7 +49,7 @@ test('공개 미션 목록과 상세의 기존 링크가 Pages 경로에서 v0.7
   await expect(page.getByText('존재하지 않는 페이지입니다.')).toBeVisible();
 });
 
-test('기존 주소가 v0.7 위치로 정규화되고 HashRouter가 북마크와 복귀를 유지한다', async ({ page }) => {
+test('기존 주소가 v0.8 위치로 정규화되고 HashRouter가 북마크와 복귀를 유지한다', async ({ page }) => {
   for (const [from, to] of [
     ['?scene=1&screen=2', '?unit=intro'],
     ['?scene=3', '?unit=cli-entry&lens=python'],
@@ -89,14 +89,14 @@ test('Practice 목차 및 Lab 9개 직접 진입과 결과 SVG·앵커 동작', 
   }
 });
 
-test('v0.7에 필요한 데스크톱·모바일 SVG가 공개 빌드에서 표시된다', async ({ page }) => {
+test('v0.8 처리 흐름과 보존된 데스크톱·모바일 diff SVG가 공개 빌드에서 표시된다', async ({ page }) => {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const layout = width === 1280 ? 'desktop' : 'mobile';
-    for (const [route, filename] of [['?unit=intro', 'f8-drafts'], ['?unit=diff-hunk&lens=git', 'f3-diff']]) {
-      await page.goto(address(story + route));
-      await expect(page.locator(`[data-figure="${filename}-v03-${layout}.svg"] svg`)).toBeVisible();
-    }
+    await page.goto(address(story + '?unit=intro'));
+    await expect(page.locator('[data-v07-visual="flow:overview"] .bigflow')).toBeVisible();
+    await page.goto(address(story + '?unit=diff-hunk&lens=git'));
+    await expect(page.locator('[data-figure="f3-diff-v03-' + layout + '.svg"] svg')).toBeVisible();
   }
 });
 
@@ -113,7 +113,7 @@ test('다른 미션과 개념지도는 공개 진입과 화면을 유지한다',
     await expect(link).toHaveAttribute('href', `#${detail}/${route}`);
     await link.click();
     await expect(page.locator(content)).toBeVisible();
-    await expect(page.locator('.v07-hub')).toHaveCount(0);
+    await expect(page.locator('.b32-v08.v07-hub')).toHaveCount(0);
   }
   await page.goto(address('/missions/main-M03/story/concepts'));
   await expect(page.locator('.b21ce-svg')).toBeVisible();

@@ -3,7 +3,8 @@ import {conceptHref,mapQuery,sceneLabel,storyHref,storyScene} from '../b31StoryN
 import type {MapState} from './conceptMapTypes';
 export type ConceptMapNavigation={
   missionId:string;title:string;originKey:string;defaultScene:string;returnKey:string;
-  origin:(value:string|null)=>string|null;scene:(value:string)=>string|null;sceneLabel:(value:string)=>string;
+  origin:(value:string|null)=>string|null;scene:(value:string)=>string|null;sceneLabel:(value:string)=>string;sceneTitle?:(value:string)=>string|undefined;
+  sceneTargets?:(ids: readonly string[])=>string[];
   storyHref:(scene:string,map:string)=>string;conceptHref:(query:string)=>string;mapQuery:(query:string)=>string;
   searchPlaceholder:string;help:string;initialFit?:boolean;missionLegend?:boolean;
   legendNote?:string;frameRelated?:boolean;labelFallback?:boolean;

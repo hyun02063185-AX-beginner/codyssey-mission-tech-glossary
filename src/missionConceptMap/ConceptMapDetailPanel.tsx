@@ -16,10 +16,12 @@ type Props = { data: ConceptMapData; selection: NonNullable<MapSelection>; view:
 function Scenes({ data, ids }: { data: ConceptMapData; ids: string[] }) {
   const [params] = useSearchParams();
   const nav=useConceptMapNavigation();
-  return <div className="cm-scenes"><h3>관련 Scene</h3>{ids.map(id => {
-    const scene = data.scenes.find(item => item.id === id);
+  const targets = nav.sceneTargets?.(ids) ?? ids;
+  return <div className="cm-scenes"><h3>관련 Scene</h3>{targets.map(id => {
     const target = nav.scene(id);
-    return target && <span key={id}><Link to={nav.storyHref(target, params.toString())}>{nav.sceneLabel(target)} · {scene?.title} →</Link></span>;
+    if (!target) return null;
+    const title = nav.sceneTitle?.(target) ?? data.scenes.find(item => item.id === id)?.title;
+    return <span key={id}><Link to={nav.storyHref(target, params.toString())}>{nav.sceneLabel(target)} · {title} →</Link></span>;
   })}</div>;
 }
 function Terms({ ids }: { ids: string[] }) {
