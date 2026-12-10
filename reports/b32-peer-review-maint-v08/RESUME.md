@@ -6,21 +6,23 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-10 · S0 r3 (Claude) |
+| 갱신 | 2026-12-10 · S0 승인 반영 + S1 r1 (Claude) |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 저장소 · 브랜치 | `codyssey-mission-tech-glossary` / `content/b32-peer-review-maint-v08` |
 | 기준 (Base) | main `9620db0417f175d78ea6523942c077ac3aeb525d` (PR #60 개념지도 병합. v0.7 PR #54 포함) |
 | 미션 구현 저장소 | `Codyssey_B3-2` main `194a96c` (PR #2 문서 병합. `.py`는 `c8df57c` · `be21c49`와 동일, 변경 금지). r2까지는 `c8df57c` 기준 |
 | WORK_LEVEL | L2 (장면 순서 변경 → STORY_GATE부터. 라우팅·광범위 재설계가 필요해지면 L3 재판정) |
-| Push · 병합 | r2 `56c2756`는 원격 작업 브랜치에 있음(Claude는 push하지 않음). r3은 Owner 작업지시(2026-12-10)에 따라 Claude가 작업 브랜치에 push. main 병합은 Owner |
+| Push · 병합 | r2 `56c2756`는 원격 작업 브랜치에 있음(Claude는 push하지 않음). r3 `65b8d41`과 S1은 Owner 작업지시(2026-12-10)에 따라 Claude가 작업 브랜치에 push(AGENTS.md “Push는 사용자” 규칙의 작업지시 예외). main 병합 · 배포는 Owner |
 
 ## 게이트
 
 | 게이트 | 상태 | 근거 |
 | --- | --- | --- |
-| START | **PARTIAL → PASS 후보** | Notion 표준·카드, Git AGENTS·RESUME(v0.7·개념지도), 실제 환경·HEAD 확인(아래). 남은 것: Owner의 기준 SHA 승인 확인 |
-| STORY | **PARTIAL** (PASS 후보) | 이야기 원고 [story-v0.8-s0.md](../../content/mission-stories/main-m06/story-v0.8-s0.md) r3. 독립 검토 4회(Codex read-only): 1차 22건 → r1, 2차 해소 17 · 부분 6 · 새 높음 3 → r2, 3차(r3 정규식 보강) PASS WITH REVISIONS 3건 → 반영, 4차 PASS. 검토 기록은 원고 §7 한 곳. 남은 것: Owner 결정 D0~D5와 STORY_GATE 판정 승인 |
-| VISUAL_DESIGN · CONTENT · VISUAL_QA · RELEASE | 미진행 | — |
+| START | **PASS** (Owner 2026-12-10) | Notion 표준·카드, Git AGENTS·RESUME, 실제 환경·HEAD 확인. 기준 SHA D0 `194a96c` 승인 |
+| STORY | **PASS** (Owner 2026-12-10) | 이야기 원고 [story-v0.8-s0.md](../../content/mission-stories/main-m06/story-v0.8-s0.md) r3 승인본. 독립 검토 4회(Codex) 후 Owner가 D0~D5와 Main 13장 승인. 기록은 원고 §6 · §7 |
+| VISUAL_DESIGN | **PARTIAL** | 화면 원고 [screen-v0.8-s1.md](../../content/mission-stories/main-m06/screen-v0.8-s1.md) r1 + 대표 시안 A~E(실제 배치 HTML, 1920×1080 · 1280×720 · 390×844 캡처 31장). Codex 독립 검토 4회 → 4차 PASS(원고 §8). 남은 것: GPT 교육 검토 · Owner 시안 승인 |
+| CONTENT | **PARTIAL** | S1 원고 r1 작성. Owner 승인 전 |
+| VISUAL_QA · RELEASE | 미진행 | 웹 구현 전 |
 
 ## 환경 (2026-12-10 실측)
 
@@ -33,28 +35,41 @@
 
 - 추가: `content/mission-stories/main-m06/story-v0.8-s0.md` r2 (이야기 원고 STEP 9 · 세부 13 · 목표 대응표 · 미션 카드 요구 12+보너스 3 대응 · 환경/사실 구분 · 장면 후보 13 · 정정표 F1~F9 · 결정 D0~D5 · 독립 검토 기록)
 - 추가: `reports/b32-peer-review-maint-v08/RESUME.md`
-- r3 (2026-12-10): 원고 STEP-CONTEXT(정규식 = 모양을 찾는 규칙, 멈춤 vs 가림, 가상 .env · student@example.com, 한계) · STEP-VALIDATE(commit은 일반 검사, pr은 구조 · 테스트 주장 표현 · 불릿 정규식 + 제목 글자 수 일반 검사, 실패 종료 1, How to Test 교체, 사실성 미보장) 보강. §2 공식 평가문항 확보 한 줄, §3 사실 종류, §5 F10 · F11, §6 D0 참고, §7 3 · 4차 검토. STEP · 장면 후보 · D0~D5 변경 없음
+- r3 (2026-12-10, `65b8d41`): 원고 STEP-CONTEXT(정규식 = 모양을 찾는 규칙, 멈춤 vs 가림, 가상 .env · student@example.com, 한계) · STEP-VALIDATE(commit은 일반 검사, pr은 구조 · 테스트 주장 표현 · 불릿 정규식 + 제목 글자 수 일반 검사, 실패 종료 1, How to Test 교체, 사실성 미보장) 보강. §2 공식 평가문항 확보 한 줄, §3 사실 종류, §5 F10 · F11, §6 D0 참고, §7 3 · 4차 검토. STEP · 장면 후보 · D0~D5 변경 없음
 - 코드·v0.7 원고·개념지도·다른 미션 변경 0. 실제 AI API 호출 0.
+
+## 변경 파일 (S0 승인 반영 · S1, 2026-12-10)
+
+- 수정: `story-v0.8-s0.md` — 머리말 STORY_GATE PASS · §4 확정 장면 13 · §6 Owner 결정 D0~D5(결정됨, 반영 위치) · §7 승인 행. 장면 · 내용 변경 없음
+- 추가: `content/mission-stories/main-m06/screen-v0.8-s1.md` r1 — §0 정보 세 층 · 근거 표시 · 조작 UI, §1 처리 흐름 띠, §2 관점 경로(D3) · `params` 주소 호환과 왕복 사례(D1) · 관점별 이어받기 문장 · 허브 문구(D4), §3 장면 표, §4 장면 13개(질문 · 핵심 · 화면 문구 · 시각화 · 상호작용 · 연결 · P · 발표자 노트 · 용어 · 지도 노드 · 사실 구분), §5 시안 · 캡처, §7 V1~V5, §8 검토 기록
+- 추가: `content/mission-stories/main-m06/mockup-v0.8-s1/` — 독립 검토용 HTML(빌드 · 공개 서비스와 무관, 외부 요청 없음). `index.html` 목차 · A `a-intro.html` · `a-flow-strip.html` · B `b-git-result.html` · `b-http-response.html` · `b-compare.html`(+`b-channels.js/.css`) · C `c-context.html` · D `d-request-json.html` · E `e-validate-exit.html` · 공용 `shared.css/.js` · `captures/` 31장. `#case=n` · `#theme=light`로 상태 지정
+- 캡처 재생성: Chrome headless `--screenshot`(390×844는 390px iframe 안에서 캡처 후 잘라냄 — 창 최소 폭 제약)
 
 ## 보호 영역
 
 미션 구현 저장소 소스, canonical/Atlas, 다른 미션, 공유 UI, 개념지도 관계·데이터, 기존 라우트·deep link, v0.2~v0.7 원고·빌드, `assets/evidence/*`.
 
+## 미해결 (S1 원고 §7)
+
+- V1 위치 줄을 처리 흐름 띠로 교체(Owner 시안 검토) · V2 용어사전에 정규식 항목 없음(canonical 변경 안 함, 별도 후보) · V3 개념지도 `params` 참조는 데이터 변경 없이 링크 해석으로(웹 구현) · V4 단위 하나에 목표 둘(빌드 검사 조정, 웹 구현) · V5 v0.7 QA 재사용 범위(장면 8 · 9만)
+- 시안은 대표 장면 6개(1 · 3 · 4 · 6 · 10 · 12)와 흐름 띠 · 비교 시트뿐. 나머지 장면(2 · 5 · 7 · 8 · 9 · 11 · 13) 시안은 승인 후 확장(가이드 §8-1)
+- 1000×720 · 1440×900 · 360×800 캡처와 Light 전 장면 캡처는 VISUAL_QA 단계에서
+
 ## 다음 단계
 
-1. Owner: 결정 D0~D5 + STORY_GATE 판정 승인 (원고 §6).
-2. 승인 결과 반영 → STORY_GATE PASS 기록 · 장면 목록 확정.
-3. S1: 화면 원고 r1 + 대표 시안(전체 흐름 · `git-result`↔`http-response` · `request-json` 통합) → GPT 독립 교육 검토 → Owner 승인.
+1. **GPT + Owner: S1 검토** — `screen-v0.8-s1.md` r1과 `mockup-v0.8-s1/index.html`(캡처 `captures/`). Owner 승인 시 VISUAL_DESIGN_GATE · CONTENT_GATE 판정.
+2. 승인 뒤: 나머지 장면 시안 확장 → 웹 구현(라우트 별칭 · 관점 경로 · 허브 문구 · 장면 데이터) → 구현 외 담당 VISUAL_QA.
+3. S1 승인 전 웹 구현 · main 병합 · 배포 금지.
 
 ## 최소 기록 (표준 §5-A)
 
 ```txt
 WORK_LEVEL: L2
 LEAD_AGENT: Claude Code (Opus 5.5)
-REVIEW_AGENT: Codex b32-story-review (gpt-6.2-sol high, read-only) — 4 rounds done (r3: PASS)
-SCOPE: story-v0.8-s0.md (r3), RESUME.md / protected: 위 보호 영역
+REVIEW_AGENT: Codex b32-story-review (gpt-6.2-sol high, read-only) — S0 4 rounds (PASS) · S1 4 rounds (PASS)
+SCOPE: story-v0.8-s0.md (승인 반영), screen-v0.8-s1.md r1, mockup-v0.8-s1/, RESUME.md / protected: 위 보호 영역
 REUSED_BASELINE: 9620db0 (v0.7 + concept map), v0.7 QA 기록
-QA_RUN: not run — S0 원고 단계
+QA_RUN: 시안 캡처 확인만(1920×1080 · 1280×720 · 390×844 Dark, A Light 1장). VISUAL_QA 아님
 CONTEXT_HANDOFF: 이 문서 + 브랜치 content/b32-peer-review-maint-v08
 USAGE: not measured
 TOKEN_WASTE_OBSERVED: none

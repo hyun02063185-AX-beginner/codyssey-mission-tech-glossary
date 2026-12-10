@@ -1,0 +1,130 @@
+/* B3-2 v0.8 S1 대표 시안 — 검토용 독립 파일. 공개 빌드에 포함되지 않음.
+   색 값은 src/missionUI/presentationTheme.css(--presentation-*)와 src/b32Story/b32V07.css(기술 색)를 그대로 옮김. */
+:root, [data-theme="dark"] {
+  --bg: #111827; --panel: #1d2736; --ink: #eef2f7; --muted: #bdc8d7; --faint: #9cabbf; --line: #64748b;
+  --chip: #293549; --accent: #ffad86; --accent-soft: #4b2c26;
+  --python: #9cc8ff; --python-soft: #203957; --user: #86dfb0; --user-soft: #183f32;
+  --git: #edcf8e; --git-soft: #403622; --ai: #d6b7ff; --ai-soft: #382956;
+  --ok: #86dfb0; --ok-soft: #183f32; --stop: #ff9b9b; --stop-soft: #4a2027; --mask: #ffad86; --mask-soft: #4b2c26;
+  --code-bg: #0b1220;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #fbfaf7; --panel: #ffffff; --ink: #14161a; --muted: #5e626b; --faint: #62666f; --line: #d9d7d0;
+  --chip: #eeece6; --accent: #b83d0b; --accent-soft: #fdebe1;
+  --python: #1f5fbf; --python-soft: #e3ecfa; --user: #0b7a55; --user-soft: #ddf2e9;
+  --git: #6b4e16; --git-soft: #f6eedc; --ai: #6838a2; --ai-soft: #f0e8fb;
+  --ok: #0b7a55; --ok-soft: #ddf2e9; --stop: #b42318; --stop-soft: #fde8e6; --mask: #b83d0b; --mask-soft: #fdebe1;
+  --code-bg: #f3f1ec;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(14px, 0.62vw + 8px, 20px); }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere;
+}
+code, .mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ── 상단 줄 ─────────────────────────────── */
+.topbar {
+  display: flex; align-items: center; gap: .8rem; padding: .55rem clamp(1rem, 2.2vw, 2.5rem);
+  border-bottom: 1px solid var(--line); font-size: .9rem; color: var(--muted);
+}
+.topbar .grow { flex: 1; }
+.topbar .navbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: .3rem .7rem; min-height: 44px; display: inline-flex; align-items: center; }
+.badge-lens { color: var(--accent); font-weight: 700; }
+.mock-flag { font-size: .78rem; border: 1px dashed var(--line); border-radius: 6px; padding: .1rem .5rem; color: var(--faint); }
+
+/* ── 처리 흐름 띠 (위치 줄) ──────────────── */
+.flow { padding: .55rem clamp(1rem, 2.2vw, 2.5rem) .6rem; border-bottom: 1px solid var(--line); }
+.flow ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: .25rem; }
+.flow li { flex: 1 1 auto; display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.flow li:has(.now) { flex-grow: 1.6; }
+.flow .st {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  padding: .3rem .55rem; border-radius: 8px; border: 1px solid transparent; color: var(--faint);
+}
+.flow .st .nm { font-weight: 650; font-size: .95rem; white-space: nowrap; }
+.flow .st .sub { font-size: .72rem; display: flex; gap: .35rem; flex-wrap: wrap; }
+.flow .st .sub span { opacity: .7; }
+.flow .st .sub span.on { opacity: 1; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+.flow .done { color: var(--muted); }
+.flow .done .nm::before { content: "● "; font-size: .7em; }
+.flow .now { color: var(--ink); background: var(--tone-soft, var(--chip)); border: 2px solid var(--tone, var(--accent)); }
+.flow .now .nm::after { content: " · 지금"; font-weight: 800; color: var(--tone, var(--accent)); }
+.flow .arrow { color: var(--line); font-size: .9rem; flex: 0 0 auto; }
+.flow li.ai-gap { flex: 0 0 auto; }
+.flow .aiseg { padding: .25rem .45rem; border: 1px dashed var(--ai); border-radius: 8px; color: var(--ai); font-size: .74rem; white-space: nowrap; opacity: .55; }
+.flow .aiseg.now { opacity: 1; background: var(--ai-soft); border-style: solid; border-width: 2px; font-weight: 750; }
+.flow .count { flex: 0 0 auto; margin-left: .6rem; font-weight: 700; color: var(--muted); white-space: nowrap; align-self: center; font-size: .9rem; }
+.flow .mobile-line { display: none; }
+[data-tone="user"] { --tone: var(--user); --tone-soft: var(--user-soft); }
+[data-tone="git"] { --tone: var(--git); --tone-soft: var(--git-soft); }
+[data-tone="python"] { --tone: var(--python); --tone-soft: var(--python-soft); }
+[data-tone="ai"] { --tone: var(--ai); --tone-soft: var(--ai-soft); }
+
+@media (max-width: 1300px) { .flow .st { padding: .25rem .4rem; } .flow .st .nm { font-size: .82rem; } .flow .st:not(.now) .sub { display: none; } .flow .aiseg { font-size: .68rem; } .flow .aiseg:not(.now) { max-width: 5.5rem; white-space: normal; line-height: 1.2; } }
+
+/* ── 장면 본문 ───────────────────────────── */
+.scene { padding: 1rem clamp(1rem, 2.2vw, 2.5rem) 2rem; max-width: 1840px; margin: 0 auto; }
+.kicker { margin: 0; color: var(--accent); font-weight: 750; font-size: .95rem; }
+.scene h1 { margin: .15rem 0 .45rem; font-size: clamp(1.45rem, 1.5vw + .6rem, 2.35rem); line-height: 1.3; }
+.lead { margin: 0 0 .8rem; font-size: 1.05rem; max-width: 92ch; color: var(--ink); }
+.lead strong { color: var(--ink); }
+.visual { border-top: 1px solid var(--line); padding-top: .75rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .8rem; }
+.controls .lbl { color: var(--muted); font-size: .9rem; margin-right: .2rem; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: .35rem; }
+.seg button {
+  min-height: 44px; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--panel); cursor: pointer; font-size: .92rem;
+}
+.seg button[aria-checked="true"] { border: 2px solid var(--accent); background: var(--accent-soft); font-weight: 750; }
+.source { margin: .7rem 0 0; color: var(--faint); font-size: .82rem; }
+.supp { margin: 1rem 0 0; color: var(--muted); max-width: 100ch; font-size: .98rem; }
+.next { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.next .why { flex: 1 1 32rem; margin: 0; }
+.next .why::before { content: "다음으로 · "; color: var(--accent); font-weight: 750; }
+.next nav { display: flex; gap: .5rem; align-items: center; color: var(--muted); }
+.next nav span.nb { border: 1px solid var(--line); border-radius: 8px; padding: .35rem .8rem; min-height: 44px; display: inline-flex; align-items: center; background: var(--panel); color: var(--ink); }
+details.evidence { margin-top: .8rem; color: var(--muted); font-size: .88rem; }
+
+/* ── 공통 시각 요소 ─────────────────────── */
+.node { border-radius: 12px; padding: .6rem .8rem; background: var(--tone-soft, var(--panel)); border: 2px solid var(--tone, var(--line)); }
+.node .t { font-weight: 800; color: var(--tone, var(--ink)); }
+.node .d { font-size: .85rem; color: var(--muted); }
+.tag { display: inline-block; font-size: .74rem; padding: .05rem .45rem; border-radius: 6px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.tag.regex { background: var(--python-soft); color: var(--python); }
+.tag.len { background: var(--git-soft); color: var(--git); }
+.tag.virtual { background: transparent; border: 1px dashed var(--accent); color: var(--accent); }
+.tag.real { background: var(--user-soft); color: var(--user); }
+.state { display: inline-flex; align-items: center; gap: .3rem; font-weight: 800; border-radius: 8px; padding: .15rem .55rem; }
+.state.ok { color: var(--ok); background: var(--ok-soft); }
+.state.stop { color: var(--stop); background: var(--stop-soft); }
+.state.mask { color: var(--mask); background: var(--mask-soft); }
+.state.idle { color: var(--faint); background: var(--chip); }
+.term { font-family: "SF Mono", Menlo, monospace; font-size: .82rem; background: var(--code-bg); border-radius: 10px; padding: .6rem .75rem; white-space: pre-wrap; line-height: 1.5; }
+.term .err { color: var(--stop); }
+.term .dim { color: var(--faint); }
+.hl-stop { background: var(--stop-soft); color: var(--stop); border-bottom: 2px solid var(--stop); border-radius: 3px; padding: 0 .1em; }
+.hl-mask { background: var(--mask-soft); color: var(--mask); border-bottom: 2px solid var(--mask); border-radius: 3px; padding: 0 .1em; }
+.hl-ok { background: var(--ok-soft); color: var(--ok); border-radius: 3px; padding: 0 .1em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.arrow-r, .arrow-l { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.6rem; }
+
+/* ── 모바일 ─────────────────────────────── */
+@media (max-width: 760px) {
+  .topbar .hide-sm { display: none; }
+  .flow ol, .flow .count { display: none; }
+  .flow .mobile-line { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+  .flow .dots { display: inline-flex; gap: .3rem; }
+  .flow .dots i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--line); display: inline-block; }
+  .flow .dots i.done { background: var(--muted); }
+  .flow .dots i.now { background: var(--accent); width: 1.4rem; border-radius: 4px; }
+  .lead { font-size: 1rem; }
+  .next nav { width: 100%; justify-content: space-between; }
+}

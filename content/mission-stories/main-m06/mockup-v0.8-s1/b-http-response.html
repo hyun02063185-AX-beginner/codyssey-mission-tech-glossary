@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 B · 장면 10 http-response — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="b-channels.css">
+<script src="shared.js"></script>
+<script src="b-channels.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 B · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">HTTP 응답: 내용과 성공 여부</p>
+  <h1>응답은 어떤 모양으로 돌아오는가?</h1>
+  <p class="lead">Python이 요청을 보내고 응답을 기다리고 있습니다. 서비스가 요청을 처리하면 성공을 뜻하는 <strong>HTTP 상태 코드</strong>(예: 200)와 <strong>응답 본문</strong>이 한 응답에 담겨 오고, Python은 이어서 본문을 읽습니다. 서버가 오류 상태 코드로 응답하면 Python은 401 · 403인지 비교해 인증 · 권한 오류와 그 밖의 HTTP 오류를 나눠 알리고, 연결 실패나 대기 시간 초과로 응답 자체를 받지 못하면 상태 코드도 없이 ‘네트워크 연결에 실패’로 알립니다. 오류 갈래는 정상 경로 뒤에 또 일어나는 일이 아니라 대신 일어나는 일이며, 어느 갈래든 다시 보내지 않고 종료 코드 1로 끝납니다.</p>
+  <section class="visual" aria-label="HTTP 응답 시뮬레이션">
+    <div class="controls"><span class="lbl">사례</span><div class="seg" id="seg">
+      <button type="button" data-v="0">① 200 정상</button><button type="button" data-v="1">② 400 오류 응답</button><button type="button" data-v="2">③ 401 · 403</button><button type="button" data-v="3">④ 응답 없음</button>
+    </div><span class="tag">시뮬레이션</span></div>
+    <div id="fig"></div>
+  </section>
+  <p class="supp">장면 3의 Git과 같은 틀입니다. 두 경우 모두 ‘성공 여부를 알리는 값’과 ‘내용’을 따로 읽고 값을 먼저 봅니다. 다른 점은 값을 만드는 쪽(운영체제가 전달하는 종료 코드 · 서버가 응답에 넣는 상태 코드), 값이 오는 길(Git은 내용과 다른 길 · HTTP는 같은 응답 안), 그리고 HTTP에서는 결과 자체가 오지 않을 수 있다는 것입니다.</p>
+  <div class="next">
+    <p class="why">성공 응답의 본문은 아직 글자의 묶음입니다. 그 안의 어디에 초안이 있는지 찾아 꺼내야 합니다.</p>
+    <nav aria-label="장면 이동"><span class="nb">← Max Tokens</span><span>10 / 13</span><span class="nb">응답 JSON에서 초안 꺼내기 →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>실측 2026-11-25 — 첫 main.py 실행의 HTTP 400 오류 문장 · 별도 진단 요청의 HTML 본문 · “안녕하세요” 최소 연결 요청의 200(초안 요청과 다른 요청, 서로 합치지 않음) · 회귀 기록 tests (401 · 연결 실패) · 해석 ai_client.py (403 · 30초 대기 초과, 194a96c) · 미확인: 400의 원인, 초안 요청의 상태 코드 원시 기록.</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'response', tick: '← 판정', scene: 10 });
+bindSeg(document.getElementById('seg'), v => renderHttp(document.getElementById('fig'), v));
+</script>
+</body>
+</html>

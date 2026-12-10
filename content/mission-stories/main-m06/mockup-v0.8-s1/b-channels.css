@@ -1,0 +1,58 @@
+/* 시안 B 공용 그림 */
+.chan { display: grid; gap: 1rem; align-items: stretch; }
+.chan.git { grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) minmax(14rem, 22rem); }
+.chan.http { grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr) minmax(10rem, 14rem); }
+.chan .src { display: flex; flex-direction: column; justify-content: center; gap: .3rem; }
+.chan .src .t { font-size: 1.15rem; }
+.lanes { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); grid-auto-rows: minmax(3.1rem, auto); column-gap: .8rem; align-items: center; position: relative; }
+.lanes .rowlbl { font-size: .85rem; font-weight: 750; color: var(--muted); grid-column: 1; }
+.chan.git .lanes .rowlbl.r1 { grid-row: 1; }
+.chan.git .lanes .rowlbl.r2 { grid-row: 3 / span 2; }
+.chan.git .lane { grid-column: 2; display: flex; align-items: center; gap: .6rem; position: relative; min-height: 3.1rem; }
+.chan.git .lane.exit { grid-row: 1; background: var(--chip); border-radius: 10px; padding: .35rem .6rem; }
+.chan.git .sep { grid-column: 2; grid-row: 2; font-size: .75rem; color: var(--faint); text-align: center; border-top: 1px dotted var(--line); padding-top: .15rem; min-height: 0; }
+.lane .os { font-size: .78rem; font-weight: 750; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: .05rem .4rem; white-space: nowrap; }
+.lane .pname { font-size: .85rem; color: var(--muted); white-space: nowrap; width: 6.5rem; }
+.lane .line { flex: 1; height: 0; border-top: 3px solid var(--muted); min-width: 1.5rem; }
+.lane .line.dashed { border-top: 3px dashed var(--muted); }
+.chan.git .lane .line::after { content: "▶"; position: relative; top: -.85rem; float: right; color: var(--muted); font-size: .8rem; }
+.pill { font-family: "SF Mono", Menlo, monospace; font-size: .85rem; border-radius: 8px; padding: .2rem .55rem; background: var(--code-bg); border: 1px solid var(--line); white-space: nowrap; max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
+.pill.ok { color: var(--ok); border-color: var(--ok); font-weight: 800; }
+.pill.stop { color: var(--stop); border-color: var(--stop); font-weight: 800; }
+.lane .cap, .cell .cap, .broken .cap { font-size: .76rem; color: var(--faint); }
+.judge { border-radius: 12px; background: var(--python-soft); border: 2px solid var(--python); padding: .6rem .7rem; display: flex; flex-direction: column; gap: .35rem; }
+.judge .jt { font-weight: 800; color: var(--python); }
+.judge .rule { font-size: .86rem; color: var(--faint); border-radius: 8px; padding: .25rem .45rem; border: 1px solid transparent; }
+.judge .rule.on { color: var(--ink); font-weight: 750; border-width: 2px; }
+.judge .rule.on.ok { border-color: var(--ok); background: var(--ok-soft); }
+.judge .rule.on.stop { border-color: var(--stop); background: var(--stop-soft); }
+.judge .rule.on::before { content: "→ "; }
+/* HTTP: 한 응답 안의 두 칸 */
+.chan.http .lanes .rowlbl.r1 { grid-row: 1; }
+.chan.http .lanes .rowlbl.r2 { grid-row: 2; }
+.envwrap { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: .5rem; }
+.envelope { position: relative; flex: 1; border: 2px solid var(--ai); border-radius: 12px; padding: 1.1rem .6rem .5rem; display: grid; grid-template-rows: auto auto; gap: .45rem; background: var(--ai-soft); }
+.envelope .envlbl { position: absolute; top: -.75rem; left: .8rem; background: var(--bg); padding: 0 .4rem; font-size: .8rem; font-weight: 750; color: var(--ai); }
+.envelope .cell { display: flex; align-items: center; gap: .6rem; min-height: 2.3rem; }
+.envelope .cell .k { font-size: .82rem; color: var(--muted); width: 5rem; }
+.flowarrow { color: var(--ai); font-size: 1.1rem; white-space: nowrap; order: -1; }
+.broken { flex: 1; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.broken .line { flex: 1; border-top: 3px dashed var(--stop); min-width: 3rem; }
+.broken .x { color: var(--stop); font-weight: 900; font-size: 1.4rem; }
+.broken .cap { flex-basis: 100%; text-align: center; color: var(--stop); font-weight: 700; font-size: .86rem; }
+.result { margin: .9rem 0 0; padding: .5rem .75rem; border-radius: 10px; font-size: .98rem; }
+.result.ok { background: var(--ok-soft); }
+.result.stop { background: var(--stop-soft); }
+@media (max-width: 1100px) {
+  .chan.git, .chan.http { grid-template-columns: 1fr; }
+  .chan.http .judge { order: 3; }
+  .chan.http .src { order: 1; }
+  .chan.http .lanes { order: 2; }
+  .lanes { grid-template-columns: 1fr; }
+  .lanes .rowlbl { grid-column: 1 !important; }
+  .chan.git .lanes .rowlbl.r1 { grid-row: 1; } .chan.git .lane.exit { grid-row: 2; grid-column: 1; }
+  .chan.git .sep { grid-row: 3; grid-column: 1; } .chan.git .lanes .rowlbl.r2 { grid-row: 4; }
+  .chan.git .lane { grid-column: 1; }
+  .envwrap { grid-column: 1; grid-row: 3; }
+  .lane .cap { display: none; }
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3-2 v0.8 S1 대표 시안 — 검토 목차</title>
+<link rel="stylesheet" href="shared.css">
+<script src="shared.js"></script>
+<style>
+  .sheet { padding: 1.2rem clamp(1rem, 2.2vw, 2.5rem) 2rem; max-width: 1400px; }
+  .sheet h1 { margin: 0 0 .4rem; font-size: 1.6rem; }
+  .sheet p { color: var(--muted); max-width: 100ch; }
+  .sheet table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .95rem; }
+  .sheet th, .sheet td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sheet a { color: var(--accent); }
+  .sheet code { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><strong>B3-2 v0.8 · S1 대표 시안 (검토용)</strong><span class="grow"></span><button class="navbtn" id="theme" type="button">Light</button></header>
+<main class="sheet">
+  <h1>대표 시안 A~E</h1>
+  <p>화면 원고 <code>screen-v0.8-s1.md</code> r1의 대표 장면을 실제 배치로 옮긴 검토용 시안입니다. 공개 서비스와 분리된 독립 HTML이며 외부 요청이 없습니다. 다크 모드가 기본이고, 오른쪽 위 버튼으로 Light를 볼 수 있습니다. 주소 뒤에 <code>#case=1</code>처럼 붙이면 그 사례로 열리고, <code>#theme=light</code>는 Light로 엽니다. 캡처는 <code>captures/</code>에 있습니다.</p>
+  <table>
+    <thead><tr><th>시안</th><th>파일</th><th>무엇을 보나</th></tr></thead>
+    <tbody>
+      <tr><td>A · 전체 처리 흐름</td><td><a href="a-intro.html">a-intro.html</a> · <a href="a-flow-strip.html">a-flow-strip.html</a></td><td>장면 1의 일곱 단계 순서도와 실측 출력 · 장면 13개의 위치 줄(흐름 띠) 상태</td></tr>
+      <tr><td>B · git-result ↔ http-response</td><td><a href="b-git-result.html">b-git-result.html</a> · <a href="b-http-response.html">b-http-response.html</a> · <a href="b-compare.html">b-compare.html</a></td><td>같은 틀(위: 성공 여부 값 · 아래: 내용 · 판정 칸)과 다른 모양(별도 길 vs 한 응답 안 · 응답 없음)</td></tr>
+      <tr><td>C · context · Safe Mode</td><td><a href="c-context.html">c-context.html</a></td><td>실제 README 줄 · 가상 .env · 가상 이메일 세 경우의 입력 → 검사 → 결과</td></tr>
+      <tr><td>D · request-json</td><td><a href="d-request-json.html">d-request-json.html</a></td><td>준비 확인 · API 구조와 우리가 채운 값 · 필수/선택 칸 · 세 조건</td></tr>
+      <tr><td>E · validate-exit</td><td><a href="e-validate-exit.html">e-validate-exit.html</a></td><td>실제 PR 초안과 검사 네 가지 · 실패 종료 · How to Test 교체 · 형식 ≠ 사실</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

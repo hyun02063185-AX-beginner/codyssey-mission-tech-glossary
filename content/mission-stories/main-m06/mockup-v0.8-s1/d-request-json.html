@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 D · 장면 6 request-json — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="d-request-json.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 D · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">요청 JSON: 규칙 · 문맥 · 생성 설정</p>
+  <h1>규칙 · 문맥 · 생성 설정은 요청 어디에 담기는가?</h1>
+  <p class="lead">앞 장면의 규칙(system)과 Git 문맥(user)을 외부 AI 서비스가 받는 하나의 본문으로 묶을 차례입니다. 그 전에 Python은 API 주소가 HTTPS 형식인지, 모델 이름과 API 키가 입력돼 있는지, 생성 설정을 지정했다면 프로그램이 정한 범위 안인지 확인하고, 하나라도 어긋나면 보내기 전에 멈춥니다. 통과하면 본문을 <strong>JSON</strong>(이름과 값을 짝지어 적는 데이터 형식)으로 만듭니다. 이름과 구조는 API가 정한 약속이고 그 안의 값은 우리가 채우며, model과 messages는 <strong>반드시</strong> 들어가고 temperature와 max_tokens는 <strong>지정했을 때만</strong> 들어갑니다.</p>
+  <section class="visual" aria-label="요청 JSON 시뮬레이션">
+    <div class="controls"><span class="lbl">생성 설정</span><div class="seg" id="seg">
+      <button type="button" data-v="0">① 지정 안 함</button><button type="button" data-v="1">② temperature 0.2 · max_tokens 500 지정</button><button type="button" data-v="2">③ temperature 3 지정</button>
+    </div><span class="tag">시뮬레이션</span></div>
+    <div class="rq">
+      <div class="col prep">
+        <h3>보내기 전 준비 확인</h3>
+        <ol class="gates" id="gates"></ol>
+        <p class="gnote">형식과 입력 여부만 봄 · 키가 유효한지는 보내 봐야 앎</p>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col body" id="bodycol">
+        <div class="layer-legend"><span class="lg api">테두리 · 키 이름 = API가 정한 이름과 구조</span><span class="lg ours">면 = 우리가 채운 값</span></div>
+        <div class="json" id="json">
+          <div class="jrow"><span class="key">"model"</span><span class="slot">gpt-5-mini</span><span class="req must">필수</span><span class="why">환경변수 또는 명령 옵션 · 기본값 없음</span></div>
+          <div class="jrow"><span class="key">"messages"</span><span class="req must">필수</span><span class="why">메시지 두 개</span></div>
+          <div class="msgs">
+            <div class="jrow sub"><span class="key">"role": "system", "content"</span><span class="slot">원하는 글의 규칙</span><span class="from">← 장면 5 규칙</span></div>
+            <div class="jrow sub"><span class="key">"role": "user", "content"</span><span class="slot">Git 문맥 535자</span><span class="from">← 장면 4 문맥</span></div>
+          </div>
+          <div class="jrow" id="rowT"><span class="key">"temperature"</span><span class="slot" id="slotT"></span><span class="req opt">선택</span><span class="why">0~2 · 지정했을 때만</span></div>
+          <div class="jrow" id="rowM"><span class="key">"max_tokens"</span><span class="slot" id="slotM"></span><span class="req opt">선택</span><span class="why">1~8192 · 지정했을 때만</span></div>
+          <div class="nobody" id="nobody">본문을 만들지 않음</div>
+        </div>
+        <p class="keynote">여기서 “키”는 값의 이름표입니다. 인증에 쓰는 API 키(비밀값)와 다르며, API 키는 본문에 들어가지 않습니다(장면 7). 두 설정의 원리는 장면 8 · 9.</p>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col out">
+        <h3>결과</h3>
+        <div id="state"></div>
+        <div class="term" id="outterm"></div>
+        <p class="outnote" id="outnote"></p>
+      </div>
+    </div>
+    <p class="source" id="src"></p>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </section>
+  <p class="supp">0~2와 1~8192는 B3-2 프로그램이 정한 범위이며, 코디세이 서비스가 두 설정을 지원하는지는 확인하지 않았습니다. 준비 확인은 형식과 입력 여부만 보므로, 키가 유효한지와 모델을 지원하는지는 보내 봐야 압니다. 여기서 JSON의 “키”는 값의 이름표이며 인증에 쓰는 API 키와 다릅니다.</p>
+  <div class="next">
+    <p class="why">완성된 본문을 실제로 외부 서비스에 전달해야 합니다. 주소와 전달 방식, 그리고 누가 보냈는지 서비스가 확인할 방법이 필요합니다.</p>
+    <nav aria-label="장면 이동"><span class="nb">← 미션 규칙을 system 프롬프트로</span><span>6 / 13</span><span class="nb">외부 AI API 요청과 인증 →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>구조 · 범위 · 준비 확인: 해석 ai_client.py:12~31 · main.py:34~41 (194a96c) · ①② 키 목록: 시험 입력 R8 · ③ 오류: 시험 입력 R4 (둘 다 Claude 2026-11-28, repro-v0.4) · 선택값 포함 · 생략: 회귀 기록 · 535자 · gpt-5-mini: 실측 2026-11-25 · 서비스의 두 설정 지원: 미확인. JSON 933자(Lab 06, 보내지 않음)는 P 패널.</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'request', tick: '본문', scene: 6 });
+const GATES = ['API 주소: HTTPS · 사용자 정보 · 쿼리 없음', '모델 이름 입력됨', 'API 키 입력됨 · 값은 보지 않음', '생성 설정이 범위 안 · 지정했을 때만'];
+const CASES = [
+  { g: ['ok', 'ok', 'ok', 'na'], t: null, m: null, stop: false,
+    state: '<span class="state ok">✓ 본문 완성</span>', term: '아직 보내지 않음\nAI API 요청: 0', note: '선택 키 없이 model · messages만 · 다음 장면에서 보냄',
+    src: '출처 · 키 목록: 시험 입력 R8(전송 없음) · 구조: 해석 ai_client.py · 값: 실측 2026-11-25(gpt-5-mini · 535자)', live: '① 지정 안 함. temperature와 max_tokens 키를 넣지 않음. 본문 완성.' },
+  { g: ['ok', 'ok', 'ok', 'ok'], t: '0.2', m: '500', stop: false,
+    state: '<span class="state ok">✓ 본문 완성</span>', term: '아직 보내지 않음\nAI API 요청: 0', note: '선택 키 두 개가 함께 들어감 · 다음 장면에서 보냄',
+    src: '출처 · 키 목록: 시험 입력 R8(0.2 · 500은 시험 입력 값, 전송 없음) · 지원 여부: 미확인', live: '② 지정함. temperature 0.2, max_tokens 500이 본문에 들어감.' },
+  { g: ['ok', 'ok', 'ok', 'stop'], gnote: '입력값 temperature 3', t: '—', m: '—', stop: true,
+    state: '<span class="state stop">■ 멈춤</span>', term: '<span class="err">오류: temperature는 0~2 범위여야 합니다.</span>\nAI API 요청 횟수: 0', note: '종료 코드 1 · 본문을 만들기 전에 멈춤',
+    src: '출처 · 시험 입력 R4(범위 검사, 전송 없음) · 해석 ai_client.py:18~19', live: '③ 범위 밖. 본문을 만들지 않고 멈춤. 요청 0.' },
+];
+function show(i) {
+  const c = CASES[i];
+  const L = { ok: '✓ 통과', na: '– 지정 안 함', stop: '✕ 범위 밖' };
+  document.getElementById('gates').innerHTML = GATES.map((g, j) => `<li class="gate ${c.g[j]}"><span>${g}${j === 3 && c.gnote ? '<small class="gnote">' + c.gnote + '</small>' : ''}</span><b>${L[c.g[j]]}</b></li>`).join('');
+  const slot = (id, rowId, v) => {
+    const s = document.getElementById(id), r = document.getElementById(rowId);
+    if (v === null) { s.textContent = '넣지 않음 · 서비스 기본 동작'; r.classList.add('absent'); }
+    else { s.textContent = v; r.classList.remove('absent'); }
+  };
+  slot('slotT', 'rowT', c.t); slot('slotM', 'rowM', c.m);
+  document.getElementById('json').classList.toggle('stopped', c.stop);
+  document.getElementById('state').innerHTML = c.state;
+  document.getElementById('outterm').innerHTML = c.term;
+  document.getElementById('outnote').textContent = c.note;
+  document.getElementById('src').textContent = c.src;
+  document.getElementById('live').textContent = c.live;
+}
+bindSeg(document.getElementById('seg'), show);
+</script>
+</body>
+</html>
