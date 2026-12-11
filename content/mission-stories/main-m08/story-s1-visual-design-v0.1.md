@@ -1,6 +1,7 @@
 # B4-2 미션 스토리 S1 — 시각화·시뮬레이션 상세 설계 v0.1
 
 > **상태:** S1 r1 — Codex 독립 검토 R1–R5 반영, R5 PASS(재생·비활성·시간 원점·한도선·스케줄 구간 등). 텍스트 설계서다. **D3 실제 시안(HTML·SVG)은 이번에 만들지 않았으므로 `VISUAL_DESIGN_GATE`는 최대 PARTIAL**(가이드 §8-1). 구현·시뮬레이션 코드는 S2.
+> **S1-D3 (2026-12-11):** §6 대표 시안 4개(3-3 · 4-4 · 5-2 · 6-2)를 실제 렌더링 시안으로 만들고 Claude 독립 검토 R2 PASS — 결과·프리뷰·게이트는 [D3 시안 기록](story-s1-d3-prototype-v0.1.md). 이 설계서의 본문은 바꾸지 않았다(SIM-1 이전 선 구분은 시안에서 선 모양 + 끝점 라벨로 구체화). `VISUAL_DESIGN_GATE`는 D5 GPT · D6 Owner 대기로 PARTIAL.
 > **짝 문서:** 화면 원고 [story-s1-content-v0.1.md](story-s1-content-v0.1.md) · 대응표·증거·검토·인수인계 [story-s1-review-v0.1.md](story-s1-review-v0.1.md)
 > **기준:** [공통 제작 가이드 v1.1](../../../docs/mission-guides/mission-story-production-guide.md) §0 Visual First · §2 시각 디자인 · §3 시각자료 선택 · §4 시뮬레이션 · §5 PC·모바일 · §8-1 · [UI 기준](../../../docs/mission-guides/mission-ui-standard.md)
 

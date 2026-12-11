@@ -1,6 +1,7 @@
 # B4-2 미션 스토리 S1 — 대응표 · 증거 · 독립 검토 · S2 인수인계 v0.1
 
 > **상태:** S1 r1 — Codex 독립 검토 R1–R5 반영(R5 PASS · 남은 BLOCKER·MAJOR 0), 결과는 §7. 게이트 상태는 §8. **S2 구현에 착수하지 않는다**(B4-2 `START_GATE = PARTIAL`, `VISUAL_DESIGN_GATE` D3 시안 없음).
+> **S1-D3 갱신 (2026-12-11):** 게이트 최신 상태·START_GATE 재확인·S2 인수인계 보충은 [D3 시안 기록](story-s1-d3-prototype-v0.1.md) §6–§8이 이 문서 §2·§8·§9보다 우선한다(START_GATE · MC4 PARTIAL 유지, D3·D4 완료, S2_READY NO).
 > **짝 문서:** 화면 원고 [story-s1-content-v0.1.md](story-s1-content-v0.1.md) · 시각 설계 [story-s1-visual-design-v0.1.md](story-s1-visual-design-v0.1.md) · S0 [story-s0-plan-v0.1.md](story-s0-plan-v0.1.md)(보존, 수정하지 않음)
 > **근거 고정:** 미션 저장소 [Codyssey_B4-2](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2) `6659f45`(2026-12-11 확인 시 main과 같음) · Notion [B4-2 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b)(2026-12-11 08:02 UTC 편집본)
 
