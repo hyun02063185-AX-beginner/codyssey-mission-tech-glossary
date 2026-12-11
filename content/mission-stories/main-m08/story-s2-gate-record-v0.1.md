@@ -55,3 +55,11 @@
 | MC4 (CPU 급상승 관측) | **PARTIAL 유지** | 정리본·Owner 지시 동일 | 변경 없음 |
 | `S1_GATE` | **PASS** | 위 넷 PASS | Owner 승인 |
 | `S2_READY` | **YES** | 검토 문서 §9 착수 조건 ①–④ 충족 | Owner 승인 |
+
+## 5. S2 구현 결과 (2026-12-11)
+
+- **구현:** 메인 21 + Side Quest 3 + 인트로, 라우트 `/missions/main-M08/story`(`?screen=1-1` … `SQ-3`). 코드 `src/b42Story/**`, 공용 변경은 `src/App.tsx`(라우트 1줄)·`src/missionLearning.ts`(`main-m08` story 항목 1개)뿐. 시안 전용 진입점 `prototypes/b42-s1-d3/`·`src/b42Story/main.tsx` 제거. 추출 스크립트 `scripts/extract_b42_story_data.py`(원본값 대조 검사 내장).
+- **역할:** Codex(gpt-6.2-sol high, workspace-write) 구현 → Claude 독립 검토 R1 REVISE(MAJOR 5 · MINOR 5) → R2 PASS. 기록: `reports/b42-s2/codex-brief.md` · `codex-progress.md` · `claude-review.md`.
+- **QA:** 7뷰포트 × 25화면(+Light 3뷰포트) 캡처·배치 검사 이상 0, Dark 대비 검사 0, 기능 시험 `playwright/b42-story.spec.ts` 11/11, 회귀(B4-1 등) 통과, `npm run build` 성공. 세부는 `reports/b42-s2/claude-review.md` R2.
+- **변하지 않은 것:** MC4 PARTIAL(5-2·5-3 화면에 표시), 미션 수행 검증·제출 상태. 스토리 구현은 미션 요구사항 검증 완료가 아니다.
+- **대기:** GPT 최종 검수 · Owner 승인(`S2_GATE` · `VISUAL_QA_GATE`). main 병합·배포 없음.

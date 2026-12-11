@@ -1,0 +1,142 @@
+[
+ {
+  "screen": "intro",
+  "viewport": "1920x1080",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1666,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "1920x1080",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1666,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1666,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "1280x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1662,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "1280x720",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1662,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "1000x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1799,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "768x1024",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 2043,
+   "h1Lines": 2,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "390x844",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 3215,
+   "h1Lines": 3,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "390x844",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 3215,
+   "h1Lines": 3,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ },
+ {
+  "screen": "intro",
+  "viewport": "360x800",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 3327,
+   "h1Lines": 3,
+   "locbarHeight": null,
+   "visualTop": null
+  },
+  "end": null,
+  "errors": []
+ }
+]

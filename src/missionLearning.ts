@@ -8,6 +8,8 @@ import routing from './data/generated/mission-map-routing.json';
 import { b31ConceptPath, b31StoryPath } from './b31StoryNavigation';
 import { b21StoryPath, b21ConceptPath } from './b21Learning/paths';
 import { b41StoryPath } from './b41Pilot/paths';
+import { b42StoryPath } from './b42Story/paths';
+import { introCopy as b42Intro } from './b42Story/introCopy';
 import { M03_MAC_ASSET_ROUTE } from './M03LearningStory';
 
 export type LearningMaterial = { kind: 'story' | 'concepts' | 'guide' | 'interactive'; title: string; description: string; href: string; action: string };
@@ -40,6 +42,9 @@ const definitions: Record<string, { intro: string; question?: string; materials:
   'main-m07': { intro: '이 미션에서는 과제가 제공한 Agent 프로그램을 Linux 서버에서 안전하게 실행하고, 관리자가 계속 지켜보지 않아도 서버가 스스로 상태를 점검하고 기록하도록 구성합니다.', question: '관리자가 계속 지켜보지 않아도, Linux 서버는 어떻게 안전하게 실행되고 스스로 상태를 점검해 기록할까?', materials: [
     { kind: 'story', title: 'Linux 서버 운영 환경 구축과 자동 점검', description: 'Linux 서버 운영 환경 구축 → 제공 프로그램 실행 → 모니터링 프로그램 개발 → 서버 운영 자동화', href: b41StoryPath, action: '미션 스토리 시작하기 →' },
     { kind: 'concepts', title: '서버 운영 기술의 역할과 관계', description: '개념 23개와 관계 28개로 Agent 실행 준비와 monitor.sh의 점검·판정·기록이 어떻게 이어지는지 탐색합니다.', href: `${b41StoryPath}/concepts`, action: '개념지도 탐색하기 →' },
+  ] },
+  'main-m08': { intro: b42Intro.lead, question: b42Intro.question, materials: [
+    { kind: 'story', title: b42Intro.title, description: '문제 인식 → 실행 자원과 관제 → 메모리 누수·CPU 과점유·교착상태 → 증거 비교와 원인 분석 · Side Quest 스케줄링', href: b42StoryPath, action: '미션 스토리 시작하기 →' },
   ] },
   'main-m11': { intro: '내가 만든 SQL 데이터베이스의 구조와 원리를 이해하고, 내 프로젝트의 근거를 찾아 설명합니다.', question: '데이터베이스는 어떤 구조로 데이터를 나누어 담고, 어떤 규칙으로 지킬까?', materials: [{ kind: 'story', title: '흩어진 데이터가 하나의 답이 되는 과정', description: '설계도 보기 → 나누고 잇기 → 다시 모아 답 찾기 → 구조를 아는 이유', href: '/missions/main-M11/story', action: '미션 스토리 시작하기 →' }, {kind:'concepts',title:'데이터베이스 핵심 개념과 관계',description:'11개 개념과 12개 관계를 한눈에 보고, 연결된 개념을 살펴봅니다.',href:'/missions/main-M11/story/concepts',action:'개념지도 탐색하기 →'}, guide('main-m11')] },
   'preliminary-m03': { intro: 'MAC 계산이 입력의 위치마다 어떤 결과를 만드는지 직접 움직이며 확인합니다.', question: 'MAC을 어디에 쓰는 걸까?', materials: [{ kind: 'interactive', title: 'MAC을 움직여서 이해하기', description: '필터를 한 칸씩 옮기며 위치마다 쌓이는 계산 결과를 확인합니다.', href: M03_MAC_ASSET_ROUTE, action: '움직여서 이해하기 →' }] },

@@ -2,6 +2,7 @@
 
 > **상태:** S1 r1 — Codex 독립 검토 R1–R5 반영(R5 PASS · 남은 BLOCKER·MAJOR 0), 결과는 §7. 게이트 상태는 §8. **S2 구현에 착수하지 않는다**(B4-2 `START_GATE = PARTIAL`, `VISUAL_DESIGN_GATE` D3 시안 없음).
 > **S1-D3 갱신 (2026-12-11):** 게이트 최신 상태·START_GATE 재확인·S2 인수인계 보충은 [D3 시안 기록](story-s1-d3-prototype-v0.1.md) §6–§8이 이 문서 §2·§8·§9보다 우선한다(START_GATE · MC4 PARTIAL 유지, D3·D4 완료, S2_READY NO).
+> **S2 갱신 (2026-12-11):** 게이트는 [S2 착수 게이트 기록](story-s2-gate-record-v0.1.md)이 우선한다(START·STORY·CONTENT·VISUAL_DESIGN·S1 PASS, S2_READY YES, MC4 PARTIAL 유지). §3 `E-OOM-128/200/256`·`E-CPU-300`의 실행 구간 행 범위를 `6659f45` 원본과 다시 대조해 고쳤다(2행씩 어긋나 있었음, 구간 안의 개별 행 번호는 맞음).
 > **짝 문서:** 화면 원고 [story-s1-content-v0.1.md](story-s1-content-v0.1.md) · 시각 설계 [story-s1-visual-design-v0.1.md](story-s1-visual-design-v0.1.md) · S0 [story-s0-plan-v0.1.md](story-s0-plan-v0.1.md)(보존, 수정하지 않음)
 > **근거 고정:** 미션 저장소 [Codyssey_B4-2](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2) `6659f45`(2026-12-11 확인 시 main과 같음) · Notion [B4-2 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b)(2026-12-11 08:02 UTC 편집본)
 
@@ -83,10 +84,10 @@ AGENTS.md: "`START_GATE`가 PASS가 아니면 구현·스토리 제작을 완료
 | `E-SELFTEST` | 자체 시험 145/145 · 합성 바쁜 루프 proc 최대 100.61, sys 최대 17.11(M1.1)·17.06(M1.2), ncpu 6 | `docs/mission/evidence.md` 25–28 · `docs/evidence/m1.1-monitor-selftest.txt` 67–68 · `docs/evidence/m1.2-monitor-selftest.txt` 67–68 · `docs/monitoring.md` §9 | 3-2 · 5-1 |
 | `E-MON-5` | CPU 두 기준(프로세스 100 = 코어 1개, 여러 스레드면 100 초과 가능 / 시스템 100 = 전체) | `docs/monitoring.md` 119–132 | 2-2 · 5-1 |
 | `E-MON-6` | RSS와 앱 내부 값은 같다고 가정하지 않음 | `docs/monitoring.md` 133–138 | 2-1 · 4-2 |
-| `E-OOM-128` | `128/80/false` 생존 17,467 ms · 부모 KILL · `150MB >= 128MB` · worker 첫 표본 18,348 KiB | `ev/oom-memoryguard.txt` 3–90(30 · 33 · 61–62 · 첫 표본 68) | 1-2 · 4-1 · 4-3 · 4-4 |
-| `E-OOM-200` | `200/80/false` 생존 23,480 ms · `200MB >= 200MB` · 첫 표본 18,456 KiB | `ev/oom-memoryguard.txt` 91–185(118 · 121 · 151–152 · 첫 표본 158) | 4-3 · 4-4 |
-| `E-OOM-256` | `256/80/false` 생존 32,709 ms · `ru_maxrss` 299,860 · `275MB >= 256MB` · worker PID 42496 · 첫 표본 18,424 · 마지막 표본 32.01 s 274,464 KiB | `ev/oom-memoryguard.txt` 186–293(213 · 216 · 220 · 249–250 · `TARGET_GONE` 253 · 첫 표본 256 · 마지막 표본 288) | 1-2 · 3-3 · 4-2 · 4-4 · 7-2 |
-| `E-CPU-300` | `300/80/false` → CPU 시나리오, 위반 51.92%, 생존 24,051 ms, 부모 TERM | `ev/oom-memoryguard.txt` 294–386(321 · 324 · 355) | 4-4 · 5-3 |
+| `E-OOM-128` | `128/80/false` 생존 17,467 ms · 부모 KILL · `150MB >= 128MB` · worker 첫 표본 18,348 KiB | `ev/oom-memoryguard.txt` 1–88(30 · 33 · 61–62 · 첫 표본 68) | 1-2 · 4-1 · 4-3 · 4-4 |
+| `E-OOM-200` | `200/80/false` 생존 23,480 ms · `200MB >= 200MB` · 첫 표본 18,456 KiB | `ev/oom-memoryguard.txt` 89–183(118 · 121 · 151–152 · 첫 표본 158) | 4-3 · 4-4 |
+| `E-OOM-256` | `256/80/false` 생존 32,709 ms · `ru_maxrss` 299,860 · `275MB >= 256MB` · worker PID 42496 · 첫 표본 18,424 · 마지막 표본 `watch` 기준 32.01 s(부모 시작 기준 +32.218 s) 274,464 KiB | `ev/oom-memoryguard.txt` 184–291(213 · 216 · 220 · 249–250 · `TARGET_GONE` 253 · 첫 표본 256 · 마지막 표본 288) | 1-2 · 3-3 · 4-2 · 4-4 · 7-2 |
+| `E-CPU-300` | `300/80/false` → CPU 시나리오, 위반 51.92%, 생존 24,051 ms, 부모 TERM | `ev/oom-memoryguard.txt` 292–386(321 · 324 · 355) | 4-4 · 5-3 |
 | `E-KERN` | 실행 전후 `oom_kill` 0 → 0, `dmesg` OOM 없음, 래퍼 신호 없음 | `ev/wrapper-and-kernel-checks.txt` 1–4, 58–72(128·200), 13–18(256) · `RESUME.md` 96 | 4-3 · 7-2 |
 | `E-FLUSH` | 정상 시나리오 `Memory Usage Reached Limit (525MB)` → `Memory Cache Flushed`, RSS 530,856 → 18,776 · 529,684 → 68,848 KiB | `ev/cpu-threshold.txt` 335–336, 384–385, 462–469, 528–535 | 4-1 |
 | `E-CPU-100` | `512/100/false` Load 5 → 50.61%, 위반 12:10:52.876, worker `proc_cpu_pct` 최대 4.01, 생존 24,046 ms, 부모 TERM, 래퍼 신호 없음 | `ev/cpu-threshold.txt` 113–207(142 · 143 · 145 · 175–176) | 5-2 · 5-3 |
