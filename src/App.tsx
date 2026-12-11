@@ -31,6 +31,7 @@ const B21ServiceConcepts=lazy(()=>import('./b21ConceptExplorer/B21ServiceConcept
 import B21ReturnGate from './b21Learning/B21ReturnGate';
 import { b21StoryPath, b21ConceptPath } from './b21Learning/paths';
 import { b41StoryPath } from './b41Pilot/paths';
+import { b42StoryPath } from './b42Story/paths';
 import { MacLearningAssetLink } from './M03LearningStory';
 import { TermRichContent } from './TermRichContent';
 const EncyclopediaHome=lazy(()=>import('./EncyclopediaHome')); const TermEncyclopediaLinks=lazy(()=>import('./TermEncyclopediaLinks'));
@@ -68,6 +69,7 @@ const B32FlowPreview = import.meta.env.DEV
   ? lazy(() => import('./b32Story/B32FlowPreview'))
   : null;
 const B41Story=lazy(()=>import('./b41Pilot/B41Story'));
+const B42Story=lazy(()=>import('./b42Story/B42Story'));
 const B41ConceptMap=lazy(()=>import('./b41ConceptMap/B41ConceptMap'));
 const B41ReturnLinks=lazy(()=>import('./b41ConceptMap/B41LearningReturn'));
 const B11Story=lazy(()=>import('./b11Story/B11Story'));
@@ -98,6 +100,7 @@ export default function App({b21Returns=true}: {b21Returns?:boolean} = {}) {
     </Suspense>}/>
     <Route path={b41StoryPath} element={<Suspense fallback={<p>B4-1 미션 스토리를 불러옵니다.</p>}><B41Story/></Suspense>}/>
     <Route path={`${b41StoryPath}/concepts`} element={<Suspense fallback={<p>B4-1 개념지도를 불러옵니다.</p>}><B41ConceptMap/></Suspense>}/>
+    <Route path={b42StoryPath} element={<Suspense fallback={<p>B4-2 미션 스토리를 불러옵니다.</p>}><B42Story/></Suspense>}/>
     <Route path="/missions/main-M01/story" element={<Suspense fallback={<p>B1-1 스토리를 불러옵니다.</p>}><B11Story/></Suspense>}/>
     <Route path="/missions/main-M01/story/concepts" element={<Suspense fallback={<p>B1-1 개념지도를 불러옵니다.</p>}><B11ConceptMap/></Suspense>}/>
     <Route path="/missions/main-M11/story/concepts" element={<Suspense fallback={<p>개념지도를 불러옵니다.</p>}><B61ConceptMap/></Suspense>}/>

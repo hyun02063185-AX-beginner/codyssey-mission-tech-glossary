@@ -1,0 +1,680 @@
+[
+ {
+  "screen": "3-3",
+  "viewport": "1920x1080",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 224,
+   "visualBottom": 682
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 224,
+   "visualBottom": 701
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "1920x1080",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 227,
+   "visualBottom": 792
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1081,
+   "visualTop": 227,
+   "visualBottom": 842
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "1920x1080",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1174,
+   "visualTop": 224,
+   "visualBottom": 935
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1174,
+   "visualTop": 224,
+   "visualBottom": 935
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "1920x1080",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 222,
+   "visualBottom": 704
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 222,
+   "visualBottom": 741
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "1920x1080",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 224,
+   "visualBottom": 682
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 224,
+   "visualBottom": 701
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "1920x1080",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 227,
+   "visualBottom": 792
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1081,
+   "visualTop": 227,
+   "visualBottom": 842
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "1920x1080",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1174,
+   "visualTop": 224,
+   "visualBottom": 935
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1174,
+   "visualTop": 224,
+   "visualBottom": 935
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "1920x1080",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 222,
+   "visualBottom": 704
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1080,
+   "visualTop": 222,
+   "visualBottom": 741
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 900,
+   "visualTop": 217,
+   "visualBottom": 651
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 900,
+   "visualTop": 217,
+   "visualBottom": 665
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 933,
+   "visualTop": 195,
+   "visualBottom": 722
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 976,
+   "visualTop": 195,
+   "visualBottom": 765
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 984,
+   "visualTop": 193,
+   "visualBottom": 773
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 984,
+   "visualTop": 193,
+   "visualBottom": 773
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 900,
+   "visualTop": 192,
+   "visualBottom": 631
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 900,
+   "visualTop": 192,
+   "visualBottom": 677
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "1280x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 833,
+   "visualTop": 204,
+   "visualBottom": 632
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 847,
+   "visualTop": 204,
+   "visualBottom": 646
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "1280x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 904,
+   "visualTop": 183,
+   "visualBottom": 703
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 947,
+   "visualTop": 183,
+   "visualBottom": 745
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "1280x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 956,
+   "visualTop": 182,
+   "visualBottom": 755
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 956,
+   "visualTop": 182,
+   "visualBottom": 755
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "1280x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 805,
+   "visualTop": 182,
+   "visualBottom": 629
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 834,
+   "visualTop": 182,
+   "visualBottom": 659
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "1000x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 822,
+   "visualTop": 188,
+   "visualBottom": 609
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 835,
+   "visualTop": 188,
+   "visualBottom": 623
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "1000x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 940,
+   "visualTop": 190,
+   "visualBottom": 750
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 983,
+   "visualTop": 190,
+   "visualBottom": 792
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "1000x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 946,
+   "visualTop": 190,
+   "visualBottom": 755
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 946,
+   "visualTop": 190,
+   "visualBottom": 755
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "1000x720",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 790,
+   "visualTop": 167,
+   "visualBottom": 603
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 822,
+   "visualTop": 167,
+   "visualBottom": 635
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "768x1024",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1024,
+   "visualTop": 215,
+   "visualBottom": 635
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1140,
+   "visualTop": 215,
+   "visualBottom": 927
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "768x1024",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1233,
+   "visualTop": 216,
+   "visualBottom": 1042
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1333,
+   "visualTop": 216,
+   "visualBottom": 1142
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "768x1024",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1083,
+   "visualTop": 266,
+   "visualBottom": 849
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1083,
+   "visualTop": 266,
+   "visualBottom": 849
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "768x1024",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1165,
+   "visualTop": 265,
+   "visualBottom": 977
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1231,
+   "visualTop": 265,
+   "visualBottom": 1042
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "390x844",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1177,
+   "visualTop": 376,
+   "visualBottom": 836
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1491,
+   "visualTop": 376,
+   "visualBottom": 1150
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "390x844",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1542,
+   "visualTop": 357,
+   "visualBottom": 1242
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1726,
+   "visualTop": 357,
+   "visualBottom": 1426
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "390x844",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1392,
+   "visualTop": 408,
+   "visualBottom": 1049
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1392,
+   "visualTop": 408,
+   "visualBottom": 1049
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "390x844",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1452,
+   "visualTop": 406,
+   "visualBottom": 1156
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1517,
+   "visualTop": 406,
+   "visualBottom": 1221
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "390x844",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1177,
+   "visualTop": 376,
+   "visualBottom": 836
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1491,
+   "visualTop": 376,
+   "visualBottom": 1150
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "390x844",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1542,
+   "visualTop": 357,
+   "visualBottom": 1242
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1726,
+   "visualTop": 357,
+   "visualBottom": 1426
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "390x844",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1392,
+   "visualTop": 408,
+   "visualBottom": 1049
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1392,
+   "visualTop": 408,
+   "visualBottom": 1049
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "390x844",
+  "theme": "light",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1452,
+   "visualTop": 406,
+   "visualBottom": 1156
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1517,
+   "visualTop": 406,
+   "visualBottom": 1221
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "viewport": "360x800",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1312,
+   "visualTop": 426,
+   "visualBottom": 909
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1625,
+   "visualTop": 426,
+   "visualBottom": 1221
+  },
+  "errors": []
+ },
+ {
+  "screen": "4-4",
+  "viewport": "360x800",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1634,
+   "visualTop": 407,
+   "visualBottom": 1292
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1818,
+   "visualTop": 407,
+   "visualBottom": 1476
+  },
+  "errors": []
+ },
+ {
+  "screen": "5-2",
+  "viewport": "360x800",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1531,
+   "visualTop": 460,
+   "visualBottom": 1168
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1531,
+   "visualTop": 460,
+   "visualBottom": 1168
+  },
+  "errors": []
+ },
+ {
+  "screen": "6-2",
+  "viewport": "360x800",
+  "theme": "dark",
+  "initial": {
+   "issues": [],
+   "pageHeight": 1492,
+   "visualTop": 406,
+   "visualBottom": 1175
+  },
+  "end": {
+   "issues": [],
+   "pageHeight": 1577,
+   "visualTop": 406,
+   "visualBottom": 1260
+  },
+  "errors": []
+ },
+ {
+  "screen": "3-3",
+  "check": "reduced-motion play disabled",
+  "pass": true
+ },
+ {
+  "screen": "3-3",
+  "check": "reduced-motion step enabled",
+  "pass": true
+ },
+ {
+  "screen": "4-4",
+  "check": "reduced-motion play disabled",
+  "pass": true
+ },
+ {
+  "screen": "4-4",
+  "check": "reduced-motion step enabled",
+  "pass": true
+ },
+ {
+  "screen": "6-2",
+  "check": "reduced-motion play disabled",
+  "pass": true
+ },
+ {
+  "screen": "6-2",
+  "check": "reduced-motion step enabled",
+  "pass": true
+ }
+]

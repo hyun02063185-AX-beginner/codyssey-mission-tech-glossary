@@ -1,0 +1,606 @@
+import type { ReactNode } from 'react';
+import { b42Evidence } from './evidenceData';
+import { numberLabel, durationLabel } from './figures';
+import { cpuLog, deadlockLog, memoryLog } from './logExcerpts';
+import type { ScreenId as StoryScreenId } from './navigation';
+
+type ScreenCopy = {
+  part: string;
+  short: string;
+  question: string;
+  message: string;
+  intro: ReactNode;
+  source: ReactNode;
+  supplement: readonly ReactNode[];
+  next: ReactNode;
+  notes: string;
+  detail: ReactNode;
+  evidence: ReactNode;
+  terms: readonly string[];
+};
+
+export function Tag({ children }: { children: ReactNode }) {
+  return <span className="b42-tag">{children}</span>;
+}
+
+const { firstRun, commit, evidenceDir, repo } = b42Evidence;
+const sourceRoot = 'https://github.com/' + repo + '/blob/' + commit + '/';
+
+function Reference({ file, start, end, children }: { file: string; start?: number; end?: number; children?: ReactNode }) {
+  const path = file.startsWith('ev/') ? evidenceDir + file.slice(3) : file;
+  const fragment = start === undefined ? '' : '#L' + start + (end === undefined ? '' : '-L' + end);
+  const location = start === undefined ? path : path + ' ' + (end === undefined ? start : start + '–' + end) + '행';
+  return <a href={sourceRoot + path + fragment}>{children ?? location}</a>;
+}
+
+type ReferenceEntry = readonly [key: string, file: string, start?: number, end?: number];
+
+function References({ entries }: { entries: readonly ReferenceEntry[] }) {
+  return <ul>{entries.map(([key, file, start, end]) =>
+    <li key={key + file + start}><b>{key}</b> · <Reference file={file} start={start} end={end} /></li>)}</ul>;
+}
+
+export const screenGroups: readonly { title: string; ids: readonly StoryScreenId[] }[] = [
+  { title: "1 문제 인식", ids: ["1-1", "1-2"] },
+  { title: "2 운영체제와 실행 자원", ids: ["2-1", "2-2"] },
+  { title: "3 장애 관제 시스템", ids: ["3-1", "3-2", "3-3"] },
+  { title: "4 Memory Leak과 OOM", ids: ["4-1", "4-2", "4-3", "4-4"] },
+  { title: "5 CPU Spike", ids: ["5-1", "5-2", "5-3"] },
+  { title: "6 Deadlock", ids: ["6-1", "6-2", "6-3", "6-4"] },
+  { title: "7 세 장애 비교와 원인 분석", ids: ["7-1", "7-2", "7-3"] },
+  { title: "Side Quest · 스케줄링 추론", ids: ["SQ-1", "SQ-2", "SQ-3"] },
+];
+
+export const termTitles: Record<string, string> = {
+  "memory-leak": "Memory Leak",
+  "cpu-spike": "CPU Spike",
+  "deadlock": "Deadlock",
+  "observability": "Observability",
+  "process-id": "PID",
+  "process": "Process",
+  "cpu-usage": "CPU",
+  "memory-usage": "MEM",
+  "kernel": "커널",
+  "thread": "Thread",
+  "stack": "Stack",
+  "heap-memory": "Heap Memory",
+  "concurrency": "Concurrency",
+  "ps-l": "ps -L",
+  "top-h": "top -H",
+  "environment-variable": "환경 변수",
+  "docker": "Docker",
+  "ps": "ps",
+  "top": "top",
+  "out-of-memory": "OOM",
+  "resource-exhaustion": "Resource Exhaustion",
+  "workaround": "Workaround",
+  "before-after-experiment": "Before/After Experiment",
+  "root-cause-analysis": "Root Cause Analysis",
+  "scheduler": "Scheduler",
+  "watchdog": "Watchdog",
+  "verification": "Verification",
+  "lock": "Lock",
+  "mutex": "Mutex",
+  "race-condition": "Race Condition",
+  "github-issue": "Issue",
+  "round-robin-scheduling": "Round-Robin",
+  "first-come-first-served": "FCFS",
+  "priority-scheduling": "Priority",
+};
+
+export const screens: Record<StoryScreenId, ScreenCopy> = {
+  '1-1': {
+    part: "1 문제 인식",
+    short: "재부팅 대신 관찰",
+    question: "재부팅 뒤에도 왜 원인을 찾아야 할까?",
+    message: "재부팅으로 다시 움직여도 같은 조건이 되면 장애가 돌아올 수 있습니다.",
+    intro: <>{"제공 프로그램 "}<code>{"agent-leak-app"}</code>{"에서 세 가지 장애를 일으켜, 서로 다른 겉모습을 숫자와 기록으로 설명합니다. "}<Tag>{"공식"}</Tag></>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념"}</Tag>{" · "}<Tag>{"공식"}</Tag>{" 공식 목적"}</>}</>,
+    supplement: [
+      <>{"제공 프로그램은 소스 코드가 없으며 디컴파일·리버스 엔지니어링이 금지되어 있습니다. "}<Tag>{"공식"}</Tag></>,
+      "밖에서 관찰한 사실과 그 사실에서 끌어낸 추론을 나누어 기록합니다.",
+    ],
+    next: "관찰 도구는 처음부터 만들지 않습니다. 이전 미션 B4-1에서 만든 점검 스크립트로 무엇을 볼 수 있는지부터 확인합니다.",
+    notes: "\"재부팅으로 해결된 것처럼 보였던 경험이 있나요?\"로 열되, 학습자의 답을 기록하거나 사례로 지어내지 않는다. 세 장애의 원인은 이 화면에서 말하지 않는다. `?` 칸이 마지막 장면(7-1)에서 채워진다는 것만 예고한다.",
+    detail: <p>{<>{"서버가 갑자기 느려지거나 멈추면 재부팅으로 당장 다시 움직이게 할 수 있습니다. 그러나 재부팅은 상태를 처음으로 되돌릴 뿐 무엇이 문제였는지는 남기지 않으므로, 같은 조건이 되면 같은 장애가 다시 일어납니다. 이 미션은 제공 프로그램 "}<code>{"agent-leak-app"}</code>{"으로 세 가지 장애를 일부러 일으키고, 각 장애를 숫자와 기록으로 설명합니다 "}<Tag>{"공식"}</Tag>{". 세 장애는 겉으로 드러나는 모습부터 다릅니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-README-WHY", "README.md", 17, 26],
+    ]} /></>,
+    terms: ["memory-leak", "cpu-spike", "deadlock", "observability"],
+  },
+  '1-2': {
+    part: "1 문제 인식",
+    short: "B4-1 관제에서 B4-2 분석으로",
+    question: "매분 점검으로 어디까지 알 수 있을까?",
+    message: "B4-1 점검은 서버 전체의 이상 징후를 찾고, B4-2 관측은 특정 프로세스의 변화를 따라갑니다.",
+    intro: <>{"B4-1의 "}<code>{"monitor.sh health"}</code>{"는 프로세스와 포트의 생존 여부, 서버 전체 CPU·메모리·디스크 경고를 한 시점에 판정합니다. B4-2에서는 특정 프로세스를 1초마다 기록합니다."}</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" · "}<Tag>{"실측"}</Tag>{" 누수 실험 종료 시각"}</>}</>,
+    supplement: [
+      <><code>{"cron"}</code>{"으로 매분 쌓은 기록은 이상 징후를 찾는 데 씁니다."}</>,
+      <>기록이 보존된 메모리 누수 실험 3회는 모두 1분이 되기 전, 17.5–32.7초 만에 끝났습니다 <Tag>실측</Tag>.</>,
+      <>{"B4-1의 "}<code>{"health"}</code>{"는 그대로 사용하고 "}<Tag>{"공식"}</Tag>{", 초 단위 관측은 3-2에서 추가합니다 "}<Tag>{"설계"}</Tag>{"."}</>,
+    ],
+    next: "특정 프로세스를 1초마다 본다면, 그 프로세스에서 무엇을 재야 할까요?",
+    notes: "B4-1 장면 9(경고 판정)·장면 11(cron)을 가리키되 그림을 다시 쓰지 않는다(가이드 §1-4). 확인 질문: \"매분 기록으로 30초 만에 끝난 장애를 볼 수 있을까요?\"",
+    detail: <p>보존된 메모리 누수 실험 {b42Evidence.sim1.length}회는 {b42Evidence.sim1.map(run => (run.durationMs / 1000).toFixed(1)).join(' · ')}초 만에 끝났습니다. 매분 점검 사이에 모두 종료될 수 있는 길이입니다.</p>,
+    evidence: <><References entries={[
+      ["E-README-B41", "README.md", 27, 50],
+      ["E-OOM-128/200/256", "ev/oom-memoryguard.txt", 3, 293],
+    ]} /></>,
+    terms: ["observability", "process-id"],
+  },
+  '2-1': {
+    part: "2 운영체제와 실행 자원",
+    short: "프로그램과 프로세스, 그리고 잴 수 있는 값",
+    question: "실행 중인 프로그램에서 무엇을 잴까?",
+    message: "운영체제가 프로세스에 나눠 주는 CPU 시간과 메모리 공간이 관측 항목이 됩니다.",
+    intro: "프로그램은 컴퓨터가 수행할 명령과 데이터를 담으며 보통 실행 파일로 저장됩니다. 실행되어 동작하는 상태를 프로세스라 하고 운영체제는 PID로 구별합니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" · E-MON-6"}</>}</>,
+    supplement: [
+      "RSS(Resident Set Size)는 프로세스의 메모리 중 지금 물리 메모리에 올라와 있는 양으로, 실제로 올라온 메모리가 어떻게 변하는지 볼 때 씁니다.",
+      "프로세스의 CPU 사용률과 RSS를 잴 수 있으며, RSS와 앱이 기록한 메모리 값의 차이는 4-2에서 봅니다.",
+    ],
+    next: "한 프로세스 안에서도 여러 일이 동시에 진행될 수 있습니다. 그 실행 단위가 무엇을 함께 쓰고 무엇을 따로 가지는지 봅니다.",
+    notes: "운영체제 전반(스케줄러·가상 메모리)을 강의하지 않는다. 이 화면의 목표는 \"잴 값\" 두 개(CPU 사용률·RSS)를 얻는 것. 확인 질문: \"실행 파일과 프로세스는 무엇이 다른가요?\"",
+    detail: <p>{<>{"앞에서 특정 프로세스를 1초마다 봐야 한다고 정했습니다. "}<strong>{"프로그램"}</strong>{"은 컴퓨터가 수행할 명령과 데이터를 담은 것으로, 이 미션의 "}<code>{"agent-leak-app"}</code>{"처럼 보통 디스크에 실행 파일로 저장되어 있습니다. 그 프로그램이 실행되어 메모리에 올라가 동작하는 상태를 "}<strong>{"프로세스"}</strong>{"라 합니다. 운영체제는 프로세스마다 번호 "}<strong>{"PID"}</strong>{"를 붙여 구별하고, 여러 프로세스가 컴퓨터를 함께 쓰도록 "}<strong>{"CPU를 쓰는 시간"}</strong>{"과 "}<strong>{"메모리 공간"}</strong>{"을 나눠 줍니다. 그래서 프로세스마다 CPU를 얼마나 썼는지(CPU 사용률)와 물리 메모리에 실제로 올라와 있는 양("}<strong>{"RSS"}</strong>{")을 잴 수 있습니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-MON-6", "docs/monitoring.md", 133, 138],
+    ]} /></>,
+    terms: ["process", "process-id", "cpu-usage", "memory-usage", "kernel"],
+  },
+  '2-2': {
+    part: "2 운영체제와 실행 자원",
+    short: "프로세스와 스레드",
+    question: "스레드는 무엇을 함께 쓰고 따로 가질까?",
+    message: "스레드는 주소 공간을 공유하고 스택·실행 위치·상태는 각각 가집니다.",
+    intro: "스레드는 한 프로세스 안의 실행 단위입니다. 운영체제는 스레드마다 논리 CPU에서 실행할 차례를 줍니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" · E-MON-5 · E-DL1의 스레드 수를 사용한 예시"}</>}</>,
+    supplement: [
+      "같은 프로세스의 스레드는 코드·데이터·Heap을 함께 씁니다. 함수 호출을 기록하는 스택과 실행·대기 상태는 각각 볼 수 있습니다.",
+      <>{"스레드들의 CPU 시간을 합쳐 흐른 시간으로 나눈 값이 프로세스 CPU 사용률이며, 동시에 실행하면 논리 CPU 1개 기준 100을 넘을 수 있습니다. "}<Tag>{"개념"}</Tag></>,
+    ],
+    next: "잴 값이 정해졌습니다 — PID, CPU 사용률, RSS, 스레드 상태. 이제 이 값을 만들어 낼 프로그램을 실제로 실행해야 합니다.",
+    notes: "스택·Heap·가상 메모리의 상세는 용어사전으로. 확인 질문: \"두 스레드가 같은 데이터를 동시에 고치면 무슨 일이 생길까요?\" — 답은 6-1에서 다룬다고만 말한다.",
+    detail: <p>{<>{"앞에서 프로세스 단위로 CPU와 메모리를 잴 수 있다는 것을 봤습니다. 한 프로세스 안에서 동시에 진행되는 실행 단위를 "}<strong>{"스레드"}</strong>{"라 합니다. 같은 프로세스의 스레드들은 코드·데이터·Heap 같은 "}<strong>{"주소 공간을 함께 쓰지만"}</strong>{", 함수 호출을 기록하는 "}<strong>{"스택"}</strong>{"과 지금 실행 중인 위치, 실행·대기 같은 "}<strong>{"상태는 스레드마다 따로"}</strong>{" 가집니다. 운영체제가 CPU 코어에 올려 실행하는 단위는 프로세스 전체가 아니라 이 스레드입니다. 그래서 프로세스 전체의 값과 함께, 스레드마다 지금 실행 중인지 무엇을 기다리는지도 볼 수 있습니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-MON-5", "docs/monitoring.md", 119, 132],
+      ["E-DL1", "ev/deadlock.txt", 1, 170],
+    ]} /></>,
+    terms: ["thread", "stack", "heap-memory", "concurrency", "ps-l", "top-h"],
+  },
+  '3-1': {
+    part: "3 장애 관제 시스템",
+    short: "실행 조건과 장애를 고르는 환경변수",
+    question: "세 장애를 하나씩 일으키려면 뭘 바꿀까?",
+    message: "환경변수 8개 가운데 세 값에 따라 앱이 진행하는 장애 시나리오가 달라졌습니다.",
+    intro: <>과제가 정한 조건은 일반 사용자 계정, 환경변수 8개, 지정 키 파일, 비어 있는 TCP 15034 포트, 쓸 수 있는 로그 디렉터리입니다. 앱은 시작할 때 이 조건을 스스로 여섯 단계로 점검합니다 <Tag>공식</Tag>.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-RUNS의 시험 조합 · "}<Tag>{"미확인"}</Tag>{" 미시험 조합"}</>}</>,
+    supplement: [
+      <>기록이 남은 14회 모두 여섯 단계를 통과했습니다 <Tag>실측</Tag>.</>,
+      <>{"앱의 "}<code>{"[OK]"}</code>{"는 앱의 실행 조건 점검 결과입니다. 포트의 외부 노출 여부는 재실습 가이드 §0의 안전 절차로 따로 확인합니다."}</>,
+      <>시험하지 않은 조합(예: <code>MEMORY_LIMIT</code> 256과 300 사이)에서 어떤 시나리오가 시작되는지는 확인하지 않았습니다.</>,
+      <>실습은 macOS의 OrbStack에 만든 Ubuntu 머신에서 했습니다 <Tag>실습 환경</Tag>.</>,
+    ],
+    next: "장애를 고를 수 있게 되었지만, 실행되는 동안의 변화를 1초마다 같은 방식으로 남기는 도구가 아직 없습니다.",
+    notes: "환경변수 8개 전체 표와 설정 명령은 미션 README·재실습 가이드로 보낸다(가이드 §1-5). OrbStack 설치를 설명하지 않는다(B4-1 회고). 앱 시작 배너의 `Recommend Over 256MB`·`Recommend Under 50%` 경고는 같은 방향을 알려 준 관측이라는 점만 말한다.",
+    detail: <p>{"제공 프로그램은 일반 사용자 계정, 환경변수, 지정 키 파일, 비어 있는 포트와 쓰기 가능한 로그 디렉터리 등 요구 조건을 점검한 뒤 시작합니다. 세 환경변수의 시험 조합에 따라 앱이 진행한 장애 시나리오가 달랐습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-BOOT", "ev/first-run.txt", 50, 82],
+      ["E-RUNS", "docs/mission/RESUME.md", 80, 97],
+      ["E-BANNER", "docs/hands-on-guide.md", 177, 178],
+      ["E-GUIDE-0", "docs/hands-on-guide.md", 10, 80],
+    ]} /></>,
+    terms: ["environment-variable", "process", "docker"],
+  },
+  '3-2': {
+    part: "3 장애 관제 시스템",
+    short: "실행·관찰·기록의 역할 나누기",
+    question: "누가 실행하고, 누가 기록을 남길까?",
+    message: "앱 로그·관제 데이터·실험 기록은 쓰는 주체가 다릅니다.",
+    intro: <>실행 래퍼(wrapper)는 실험마다 앱을 실행하고 <code>watch</code>를 붙이고 시간 제한이 되면 앱을 끝내는 도구입니다 <Tag>설계</Tag>. 기록은 앱이 쓰는 앱 로그, <code>watch</code>가 남기는 관제 데이터, 래퍼가 남기는 실험 기록 세 종류입니다.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" · "}<Tag>{"설계"}</Tag>{" E-README-ARCH · E-SELFTEST"}</>}</>,
+    supplement: [
+      <>{"앱은 "}<code>{"Current Heap"}</code>{"·"}<code>{"Current Load"}</code>{"를 쓰고, "}<code>{"watch"}</code>{"는 운영체제의 "}<code>{"/proc"}</code>{" 값을 1초마다 남깁니다. "}<Tag>{"설계"}</Tag></>,
+      "래퍼는 시작·종료 시각과 종료 방식, 신호를 보냈는지 기록하며 시간 제한도 처리합니다.",
+      "관제 도구의 자체 시험은 도구의 동작을 확인합니다. 장애를 분석할 때는 실제 앱의 기록을 사용합니다.",
+    ],
+    next: "이제 첫 실험을 실행합니다.",
+    notes: "파일 경로·CSV 열 이름·PID 재사용 방지 같은 세부는 관제 설계(`monitoring.md`)와 lab-guide로. 확인 질문: \"`Current Heap`과 RSS는 누가 쓴 값인가요?\"",
+    detail: <p>{<>{"앞에서 정한 값을 1초마다 남기려면 관찰 도구가 필요합니다. B4-1 "}<code>{"monitor.sh"}</code>{"에 특정 프로세스 하나를 1초마다 계속 기록하는 "}<code>{"watch"}</code>{" 기능을 더했고, 실험 한 번마다 앱을 실행하고 "}<code>{"watch"}</code>{"를 붙이고 시간 제한이 되면 앱을 끝내는 "}<strong>{"실행 래퍼"}</strong>{"를 만들었습니다 "}<Tag>{"설계"}</Tag>{". 그 결과 기록은 세 종류가 됩니다. 앱이 자기 판단으로 쓰는 "}<strong>{"앱 로그"}</strong>{", 운영체제가 잰 값을 "}<code>{"watch"}</code>{"가 남기는 "}<strong>{"관제 데이터"}</strong>{", 그리고 래퍼가 실행마다 남기는 "}<strong>{"실험 기록"}</strong>{"(시작·종료 시각, 종료 방식, 래퍼가 신호를 보냈는지)입니다. 셋은 쓰는 주체가 다르므로 같은 시간축에 나란히 놓고 비교만 합니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-README-ARCH", "README.md", 69, 122],
+      ["E-SELFTEST", "docs/mission/evidence.md", 25, 28],
+    ]} /></>,
+    terms: ["observability", "ps", "top"],
+  },
+  '3-3': {
+    part: "3 장애 관제 시스템",
+    short: "첫 실행: 부모만 본 관측",
+    question: "관제 기록에 왜 장애가 나타나지 않았을까?",
+    message: "관찰 대상을 잘못 고르면 장애가 있어도 기록에 나타나지 않습니다.",
+    intro: <>첫 실험(<code>256 / 80 / false</code>)에서 <code>watch</code>가 기록한 RSS는 약 2,200 KiB에서 변하지 않았고, 래퍼가 받은 최대 RSS 기록(<code>ru_maxrss</code>)은 299,884 KiB였습니다 <Tag>실측</Tag>. 두 기록이 어긋난 이유를 따라가 봅니다.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" 첫 실행 요약과 재실행 표본"}</>}</>,
+    supplement: [
+      <>부모 프로세스는 자식 프로세스를 만든 쪽입니다 <Tag>개념</Tag>. 이 앱은 부모가 만든 자식 프로세스(worker) 하나에서 실제 작업을 했습니다.</>,
+      <><code>{"ru_maxrss"}</code>{"에는 부모가 거둔 자식의 최대값도 반영될 수 있습니다."}</>,
+      <>첫 실행 기록은 worker 기록이 없어 지우고 같은 조건으로 다시 실행했으며, 생존 시간은 32.8초와 32.7초로 비슷했습니다. 그래서 실행은 15회, 기록이 남은 실행은 14회입니다 <Tag>실측</Tag>.</>,
+      <>같은 조건으로 다시 실행하자 worker RSS는 18,424 KiB에서 274,464 KiB까지 늘었습니다 <Tag>실측</Tag>. 초기 부모 RSS 선은 표본 없이 고정값으로 그렸습니다.</>,
+    ],
+    next: "worker의 메모리는 한 방향으로만 늘다가 프로세스가 끝났습니다. 늘어난 메모리가 무엇이고, 왜 끝났는지 분석합니다.",
+    notes: "\"기록이 평평하면 장애가 없는 걸까요?\"로 시작해 단계 4(불일치)에서 멈추고 학습자가 이유를 추측하게 한 뒤 단계 5로 넘긴다. 래퍼가 자식을 찾는 방법(시작 후 15초 동안 첫 자식을 찾아 두 번째 `watch`를 붙임)은 근거 접힘의 README 설계 4로 보낸다. 이 실수를 **Owner가 저질렀다**고 쓰지 않는다 — 수행 기록의 결함과 수정으로만 말한다.",
+    detail: <p>첫 누수 실험에서는 <code>watch</code>가 부모만 관찰했습니다. 같은 조건으로 다시 실행해 worker에 관찰을 붙이자 RSS가 {numberLabel(b42Evidence.worker256.samples[0][1])} KiB에서 {numberLabel(b42Evidence.worker256.samples.at(-1)![1])} KiB까지 늘었습니다. 두 실행의 생존 시간은 각각 {firstRun.durationS}초와 {durationLabel(b42Evidence.sim1.find(run => run.limit === 256)!.durationMs)}초였습니다.</p>,
+    evidence: <><References entries={[
+      ["E-FIRST", "docs/mission/RESUME.md", 84, 114],
+      ["E-README-ARCH", "README.md", 99, 111],
+      ["E-OOM-256", "ev/oom-memoryguard.txt", 186, 293],
+      ["E-RUNS", "docs/mission/RESUME.md", 80, 97],
+    ]} /><p>{firstRun.source}</p></>,
+    terms: ["process", "process-id", "ps"],
+  },
+  '4-1': {
+    part: "4 Memory Leak과 OOM",
+    short: "할당과 해제, 그리고 누수",
+    question: "메모리를 돌려주지 않으면 무엇이 쌓일까?",
+    message: "해제하면 메모리가 줄어들 수 있고, 누수가 계속되면 할당한 메모리가 쌓입니다.",
+    intro: "프로그램은 필요한 메모리를 할당받아 쓰고 다 쓰면 해제합니다. worker RSS를 보면 한 실행에서는 계속 늘고, 다른 실행에서는 늘다가 크게 줄기를 반복했습니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" 할당·해제 · "}<Tag>{"실측"}</Tag>{" E-OOM-128 · E-FLUSH"}</>}</>,
+    supplement: [
+      <>{"두 실행은 환경변수 값이 다릅니다. 시나리오의 모양을 비교했으며 앱 내부의 해제 방식은 확인하지 않았습니다. "}<Tag>{"미확인"}</Tag></>,
+      <>{"누수는 메모리를 돌려주지 않는 원인입니다. 누수가 계속되면 다른 프로세스가 쓸 메모리까지 줄어 시스템 전체가 메모리 부족 상태가 될 수 있습니다. "}<Tag>{"개념"}</Tag></>,
+      <>{"이번 실험에서는 앱이 먼저 끝났으며 커널의 OOM 처리 기록은 없었습니다 (4-3). "}<Tag>{"실측"}</Tag></>,
+    ],
+    next: "누수 쪽 곡선을 자세히 봅니다. 앱이 말한 메모리와 운영체제가 잰 메모리는 같을까요?",
+    notes: "정상 시나리오의 Heap이 525 MB에서 정리되었는데 `MEMORY_LIMIT` 512를 넘었다는 점을 학습자가 물으면 \"그 판정 기준은 확인하지 않았다\"고 답한다(S0 §2-1 관찰 1). 정상 곡선에 한도 선을 그리지 않는 이유다.",
+    detail: <p>{<>{"두 시나리오의 worker RSS 모양을 비교합니다. 한쪽은 계속 올랐고, 다른 쪽은 "}<code>{"Memory Cache Flushed"}</code>{" 기록과 함께 사용량이 크게 떨어지기를 반복했습니다. 해제 여부만 바꿔 비교한 실험은 아니므로 내부 구현은 판정하지 않습니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-OOM-128", "ev/oom-memoryguard.txt", 3, 90],
+      ["E-FLUSH", "ev/cpu-threshold.txt", 208, 560],
+      ["E-KERN", "ev/wrapper-and-kernel-checks.txt", 1, 4],
+    ]} /></>,
+    terms: ["memory-leak", "out-of-memory", "heap-memory", "resource-exhaustion"],
+  },
+  '4-2': {
+    part: "4 Memory Leak과 OOM",
+    short: "Heap 로그와 RSS 관측",
+    question: "Heap 로그와 RSS는 어떻게 다를까?",
+    message: "앱이 기록한 Heap과 운영체제가 잰 RSS는 다른 지표입니다.",
+    intro: <><code>MEMORY_LIMIT=256</code> 실험에서 worker RSS는 약 3초마다 약 25 MiB씩, 줄지 않고 늘었습니다 <Tag>실측</Tag>. 같은 시간 앱 로그의 <code>Current Heap</code>도 약 3초마다 25 MB씩 늘었습니다 <Tag>실측</Tag>.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-OOM-256 · 앱 로그와 worker 표본 · E-MON-6"}</>}</>,
+    supplement: [
+      <>Heap은 실행 중 프로그램이 할당받아 쓰는 메모리 영역입니다. 앱이 <code>Current Heap</code>을 무엇으로 어떻게 재는지는 확인할 수 없습니다 <Tag>미확인</Tag>.</>,
+      <>{"할당했지만 쓰지 않은 공간은 RSS에 바로 나타나지 않을 수 있습니다. 계속 증가한 RSS는 누수를 추론하는 증거입니다. "}<Tag>{"개념"}</Tag></>,
+    ],
+    next: <>{"기록의 끝에는 "}<code>{"MemoryGuard"}</code>{"가 남긴 종료 메시지가 있습니다. 이 프로세스를 끝낸 것은 누구일까요?"}</>,
+    notes: "MB와 MiB의 차이는 단위의 차이일 뿐 이 화면의 핵심이 아니다. \"두 값이 같은 속도로 늘었으니 같은 것 아닌가요?\"에는 \"쓰는 주체가 다르다(→ 3-2)\"로 답한다.",
+    detail: <p>{<>{"256 실행에서 앱 로그의 Heap과 운영체제가 잰 RSS가 모두 늘었습니다. "}<code>{"Current Heap"}</code>{"의 단위는 MB이고 RSS 표본은 KiB입니다. 두 값은 가까운 속도로 늘었지만 재는 대상과 기준이 다릅니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-OOM-256", "ev/oom-memoryguard.txt", 186, 293],
+      ["E-MON-6", "docs/monitoring.md", 133, 138],
+    ]} /><pre><code>{b42Evidence.guard256.map(({ clock, text }) => clock + ' [MemoryGuard] ' + text).join('\n')}</code></pre></>,
+    terms: ["heap-memory", "memory-usage", "memory-leak"],
+  },
+  '4-3': {
+    part: "4 Memory Leak과 OOM",
+    short: "MemoryGuard와 OOM Killer",
+    question: "누가 프로세스를 끝냈을까?",
+    message: "앱 로그·부모 종료 상태·커널 기록을 교차해 종료 주체를 판단합니다.",
+    intro: "앱의 MemoryGuard는 한도 초과로 자체 종료한다는 로그를 남겼습니다. 커널의 OOM Killer는 시스템 전체 메모리가 부족할 때 프로세스를 골라 강제로 끝낼 수 있습니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-OOM-256 · E-KERN · "}<Tag>{"개념"}</Tag>{" 커널 OOM Killer"}</>}</>,
+    supplement: [
+      <>커널의 OOM 종료 횟수는 실행 전후 모두 0이었으며 커널 로그에도 OOM 기록이 없었습니다 <Tag>실측</Tag>.</>,
+      <>세 기록을 교차해 종료 주체를 앱의 MemoryGuard로 판단합니다 <Tag>해석</Tag>.</>,
+      <>{"SIGTERM은 정리하고 끝내라는 요청이고, SIGKILL은 무시할 수 없는 강제 종료 신호입니다. "}<Tag>{"개념"}</Tag></>,
+      <>{"래퍼의 종료 기록은 부모의 상태입니다. worker의 종료 신호와 MemoryGuard 내부 동작은 확인하지 못했습니다. "}<Tag>{"미확인"}</Tag></>,
+    ],
+    next: "종료 주체가 앱의 보호 정책이라면, 그 한도를 바꾸면 무엇이 달라질까요?",
+    notes: "신호 목록 전체는 다루지 않는다(용어사전). \"부모가 SIGKILL로 끝났으니 커널이 죽인 것 아닌가요?\"에 대해 — 커널의 OOM 기록이 없고, 부모 종료 상태는 worker의 종료 신호와 같지 않을 수 있다는 점을 짚는다.",
+    detail: <p>{"앱 로그는 worker를 가리키는 자체 종료 메시지를 남겼습니다. 래퍼 기록에는 부모의 종료 상태가 남고, 커널 쪽 OOM 종료 횟수와 커널 로그에는 변화가 없었습니다. 이 세 기록을 함께 보고 종료 주체를 판단했습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-OOM-256", "ev/oom-memoryguard.txt", 249, 253],
+      ["E-KERN", "ev/wrapper-and-kernel-checks.txt", 13, 18],
+      ["E-ISSUE-1", "docs/reports/issue-1-oom-memoryguard.md"],
+    ]} /><pre><code>{b42Evidence.guard256.map(({ clock, text }) => clock + ' [MemoryGuard] ' + text).join('\n')}</code></pre></>,
+    terms: ["out-of-memory", "kernel", "memory-leak"],
+  },
+  '4-4': {
+    part: "4 Memory Leak과 OOM",
+    short: "MEMORY_LIMIT 변경 전후",
+    question: "메모리 한도를 높이면 누수가 해결될까?",
+    message: "보호 한도는 메모리가 늘어나는 기울기보다 끝나는 시점을 바꿉니다.",
+    intro: <>다른 값(<code>CPU_MAX_OCCUPY=80</code>, <code>MULTI_THREAD_ENABLE=false</code>)을 그대로 두고 <code>MEMORY_LIMIT</code>만 128·200·256으로 바꿔 각각 한 번씩 실행했습니다. worker RSS 선의 기울기와 부모의 종료 시점을 비교합니다.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-OOM-128/200/256 · E-CPU-300"}</>}</>,
+    supplement: [
+      <>생존 시간은 17.5초, 23.5초, 32.7초로 한도가 클수록 길어졌습니다 <Tag>실측</Tag>.</>,
+      <>한도별로 한 번씩, 128–256 구간에서만 측정했습니다. 256과 300 사이는 시험하지 않았습니다 <Tag>미확인</Tag>.</>,
+      <>{"같은 조건에서 300·512는 CPU 부하 시나리오를 시작했습니다. "}<Tag>{"실측"}</Tag></>,
+      <>한도를 높인 것은 끝나는 시점을 늦춘 임시 조치입니다 <Tag>해석</Tag>. 메모리를 해제하지 않는 코드의 수정 효과는 제공 앱에서 시험하지 않았습니다.</>,
+    ],
+    next: "한도를 올린 것이 장애를 없앤 것이 아니라 앱이 다른 장애로 넘어간 것입니다. 이번에는 CPU를 봅니다.",
+    notes: "세 곡선을 차례로 재생해 기울기가 같다는 것을 먼저 보게 한 뒤 질문: \"한도를 1,000으로 올리면요?\" — 시험하지 않았다고 답한다. 관측한 사실은 같은 조건(`80 / false`)에서 300·512를 주자 CPU 부하 시나리오가 시작되었다는 것뿐이다. 공식 허용 범위는 50~512이며 〔공식〕, 512를 넘는 값은 실행 래퍼의 검증 규칙이 거부하고, 앱 자체가 그 값을 어떻게 다루는지는 확인하지 않았다.",
+    detail: <p>보존된 세 실행의 생존 시간은 {b42Evidence.sim1.map(run => durationLabel(run.durationMs)).join(' · ')}초입니다. worker의 메모리가 늘어나는 속도는 비슷했고, 보호 한도에 따라 프로세스가 끝나는 시점이 달랐습니다.</p>,
+    evidence: <><References entries={[
+      ["E-OOM-128", "ev/oom-memoryguard.txt", 3, 90],
+      ["E-OOM-200", "ev/oom-memoryguard.txt", 91, 185],
+      ["E-OOM-256", "ev/oom-memoryguard.txt", 186, 293],
+      ["E-CPU-300", "ev/oom-memoryguard.txt", 294, 386],
+    ]} /><pre><code>{memoryLog}</code></pre></>,
+    terms: ["workaround", "before-after-experiment", "root-cause-analysis", "memory-leak"],
+  },
+  '5-1': {
+    part: "5 CPU Spike",
+    short: "CPU 코어와 실행 시간 나누기",
+    question: "CPU 사용률 100은 무엇을 기준으로 할까?",
+    message: "논리 CPU 하나는 한 번에 스레드 하나를 실행하므로 차례를 기다리는 작업이 생깁니다.",
+    intro: "프로세스 CPU 사용률은 논리 CPU 1개를 그 시간 내내 쓰면 100이고, 시스템 전체 CPU 사용률은 모든 논리 CPU가 그 시간 내내 바쁘면 100입니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" · "}<Tag>{"계산"}</Tag>{" · E-MON-5 · E-SELFTEST"}</>}</>,
+    supplement: [
+      <>관제 도구 자체 시험에서 바쁜 반복문 하나를 돌린 합성 프로세스는 논리 CPU 6개 머신에서 프로세스 기준 최대 100.61, 시스템 기준 최대 17.11이었습니다 <Tag>시험 입력</Tag>.</>,
+      "같은 부하가 기준에 따라 100도 되고 17도 되므로, 기준을 섞어 쓰면 결론이 틀립니다.",
+      "이 그림은 일반적인 운영체제 동작의 개념 모델입니다. 실제 커널은 우선순위 등에 따라 다르게 나눌 수 있습니다.",
+    ],
+    next: "이제 기준을 알고 실제 앱의 CPU 기록을 봅니다. 여기에 세 번째 숫자, 앱이 스스로 계산한 부하가 더해집니다.",
+    notes: "문맥 교환·스케줄링 알고리즘의 상세는 용어사전과 Side Quest로. 확인 질문: \"논리 CPU 6개 머신에서 프로세스 CPU가 100이면 시스템 CPU는 대략 얼마일까요?\"(조건: 다른 작업이 CPU를 쓰지 않을 때). 물리 코어와 하드웨어 스레드의 차이는 용어사전으로.",
+    detail: <p>{<>{"앞의 실험에서 앱은 CPU 부하 시나리오로 넘어갔습니다. 운영체제가 보는 CPU 하나("}<strong>{"논리 CPU"}</strong>{" — 코어 하나, 또는 코어가 동시에 돌리는 실행 흐름 하나)는 한 순간에 스레드 하나만 실행합니다. 운영체제는 실행할 준비가 된 스레드들에게 CPU를 짧게 번갈아 나눠 주고, 실행할 준비가 된 스레드가 논리 CPU보다 많으면 일부는 차례를 "}<strong>{"기다립니다"}</strong>{". CPU 사용률은 일정 시간 동안 CPU가 실행에 쓰인 시간의 비율인데, 기준이 둘입니다. "}<strong>{"프로세스 CPU 사용률"}</strong>{"은 논리 CPU 1개를 그 시간 내내 쓰면 100이고, "}<strong>{"시스템 전체 CPU 사용률"}</strong>{"은 모든 논리 CPU가 그 시간 내내 바쁘면 100입니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-MON-5", "docs/monitoring.md", 119, 132],
+      ["E-SELFTEST", "docs/evidence/m1.1-monitor-selftest.txt", 67, 68],
+      ["E-SELFTEST", "docs/evidence/m1.2-monitor-selftest.txt", 67, 68],
+    ]} /></>,
+    terms: ["cpu-usage", "scheduler", "thread", "cpu-spike"],
+  },
+  '5-2': {
+    part: "5 CPU Spike",
+    short: "앱이 기록한 부하와 운영체제가 잰 CPU",
+    question: "앱의 부하와 OS CPU 사용률은 왜 다를까?",
+    message: "앱의 부하와 운영체제가 잰 CPU는 다른 지표입니다. 이번 실행에서 OS 측정 CPU 급상승은 관측하지 못했습니다.",
+    intro: <><code>512 / 100 / false</code> 실행에서 앱 로그의 <code>Current Load</code>는 5%에서 약 3초마다 올라 50.61%에 이르렀고, 약 0.1초 뒤 <code>CPU Threshold Violated!</code>를 남긴 직후 프로세스가 끝났습니다 <Tag>실측</Tag>. 같은 시간 운영체제가 잰 worker의 CPU 사용률은 1초 표본 최대 4.01(코어 1개 = 100 기준)이었습니다 <Tag>실측</Tag>.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-CPU-100 · E-CPU-ALL · E-INDEX"}</>}</>,
+    supplement: [
+      <>감시 로직(Watchdog 역할)은 작업의 자원 사용이나 응답을 살펴 멈추거나 다시 시작합니다 <Tag>개념</Tag>. 이 앱의 종료는 자체 부하 지표의 기준 위반으로 보입니다 <Tag>해석</Tag>.</>,
+      <><code>Current Load</code> 계산 방식은 확인하지 못했습니다 <Tag>미확인</Tag>. 로그에 <code>Watchdog</code> 명칭이 없으므로 이를 과제의 Watchdog 종료 로그로 볼지는 확인이 필요합니다 <Tag>확인 필요</Tag>.</>,
+      <>부모 프로세스가 <code>SIGTERM</code>(→ 4-3)으로 끝났고, 래퍼는 신호를 보내지 않았습니다.</>,
+    ],
+    next: <>{"그렇다면 "}<code>{"CPU_MAX_OCCUPY"}</code>{"를 바꾸면 무엇이 달라지고, 그 비교로 무엇을 말할 수 있을까요?"}</>,
+    notes: "\"왜 다를까?\"의 답을 확정하지 않는다 — 관측된 사실(두 지표의 차이)과 미확인(앱 지표의 계산 방식)만 말한다. \"80과 100 모두 약 50%에서 위반했다\"는 관찰에서 위반 기준이 50% 근처로 보인다는 해석은 근거 접힘에만 둔다(`[해석]`, 두 값에서의 해석).",
+    detail: <p>앱 부하 로그는 {b42Evidence.cpu.load[0][1]}%에서 {b42Evidence.cpu.load.at(-1)![1]}%까지 올라간 뒤 위반을 기록했습니다. 같은 실행에서 운영체제의 worker CPU 표본은 최대 {Math.max(...b42Evidence.cpu.workerCpu.map(([, value]) => value ?? 0))}이었으며, 부모가 종료됐습니다.</p>,
+    evidence: <><References entries={[
+      ["E-CPU-100", "ev/cpu-threshold.txt", 113, 207],
+      ["E-CPU-ALL", "docs/reports/issue-2-cpu-threshold.md", 12, 56],
+      ["E-LIVE", "ev/live-samples.txt", 1, 69],
+      ["E-INDEX", "docs/mission/evidence.md", 7, 20],
+    ]} /><pre><code>{cpuLog}</code></pre></>,
+    terms: ["cpu-spike", "cpu-usage", "watchdog", "top", "top-h", "ps-l", "verification"],
+  },
+  '5-3': {
+    part: "5 CPU Spike",
+    short: "CPU_MAX_OCCUPY 변경 전후",
+    question: "CPU 한도를 낮추면 무엇이 달라질까?",
+    message: "전후 비교에서 달라진 것은 앱의 부하 곡선과 종료 여부, 생존 시간입니다.",
+    intro: <><code>MEMORY_LIMIT=512</code>와 <code>MULTI_THREAD_ENABLE=false</code>를 고정하고 <code>CPU_MAX_OCCUPY</code>만 비교했습니다. 80·100에서는 24.0–36.5초 뒤 위반 로그와 함께 끝났고(5회), 30·10에서는 부하가 그 값 근처에서 멈춘 뒤 내려가기를 반복하며 150초 시간 제한까지 끝나지 않았습니다(2회) <Tag>실측</Tag>.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-CPU-100 · E-CPU-ALL · E-CPU-LOW"}</>}</>,
+    supplement: [
+      <>150초 이후에도 끝나지 않는지는 확인하지 않았습니다 <Tag>미확인</Tag>. <code>300 / 80 / false</code> 실행 1회도 같은 방식으로 위반해 끝났습니다(모두 6회) <Tag>실측</Tag>.</>,
+      <>운영체제 측정 CPU는 두 경우 모두 낮았습니다. 공식 요구 “특정 프로세스의 CPU 급상승을 관제 도구로 확인”은 <strong>PARTIAL</strong>로 남습니다.</>,
+      <>값을 낮춘 것은 임시 조치입니다 <Tag>해석</Tag>. 근본 수정 방향은 속도 조절이나 작업 분할이며 제공 앱에서 시험하지 않았습니다 <Tag>개념 · 미시험</Tag>.</>,
+    ],
+    next: "지금까지의 두 장애는 결국 프로세스가 끝났습니다. 남은 장애는 프로세스가 끝나지 않는데 아무 일도 하지 않는 경우입니다.",
+    notes: "리포트 issue-2의 임시 조치 문장(\"`CPU_MAX_OCCUPY`를 권장값 아래로 둔다\")을 그대로 쓰되, 근본 수정 효과는 시험하지 않았다는 점을 덧붙인다.",
+    detail: <p>{"높은 값에서는 앱의 부하 지표가 위반을 기록하고 종료했습니다. 낮은 값에서는 부하가 설정값 근처에서 내려가기를 반복했고 래퍼의 시간 제한까지 진행했습니다. 추가 실행 비교는 근거에 연결했습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-CPU-100", "ev/cpu-threshold.txt", 113, 207],
+      ["E-CPU-LOW", "ev/cpu-threshold.txt", 208, 930],
+      ["E-CPU-ALL", "docs/reports/issue-2-cpu-threshold.md", 12, 72],
+    ]} /></>,
+    terms: ["before-after-experiment", "workaround", "verification", "cpu-spike"],
+  },
+  '6-1': {
+    part: "6 Deadlock",
+    short: "공유 자원과 락",
+    question: "공유 자원을 쓸 때 왜 락을 잡을까?",
+    message: "락은 공유 자원을 한 번에 한 스레드만 쓰도록 합니다.",
+    intro: "같은 자원을 동시에 고치면 내용이 엉킬 수 있습니다. 스레드는 락을 획득해 쓰는 동안 점유하고, 다 쓰면 해제합니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" 락 획득·대기·해제"}</>}</>,
+    supplement: [
+      <>{"다른 스레드가 점유한 락이 필요하면 해제될 때까지 기다립니다. "}<Tag>{"개념"}</Tag></>,
+      "락을 기다리는 스레드는 보통 잠든 상태로 차례를 기다립니다. 동시에 고쳐서 생기는 경쟁 조건과 Mutex는 용어사전에서 살펴봅니다.",
+    ],
+    next: "이 기다림이 끝나지 않으면 어떻게 될까요? 이 앱의 Deadlock 시나리오 로그로 확인합니다.",
+    notes: "화장실 열쇠 같은 비유는 용어를 설명한 **뒤** 보조로만(가이드 §1-9). 확인 질문: \"기다리는 스레드는 CPU를 쓸까요?\"",
+    detail: <p>{<>{"앞의 두 장애에서는 프로세스가 끝났지만, 마지막 장애는 끝나지 않습니다. 여기에는 스레드가 등장합니다. 같은 프로세스의 스레드들은 메모리 같은 자원을 함께 씁니다(→ 2-2). 두 스레드가 같은 자원을 동시에 고치면 내용이 엉킬 수 있으므로, 한 번에 한 스레드만 자원을 쓰도록 "}<strong>{"락(lock)"}</strong>{"을 둡니다. 스레드는 락을 "}<strong>{"획득"}</strong>{"해 자원을 쓰고, 쓰는 동안 "}<strong>{"점유"}</strong>{"하며, 다 쓰면 "}<strong>{"해제"}</strong>{"합니다. 다른 스레드가 점유한 락이 필요하면 해제될 때까지 기다립니다."}</>}</p>,
+    evidence: <p>공유 자원과 락의 개념은 위 용어사전에서 이어서 읽을 수 있습니다.</p>,
+    terms: ["lock", "mutex", "race-condition", "concurrency", "thread"],
+  },
+  '6-2': {
+    part: "6 Deadlock",
+    short: "순환 대기",
+    question: "두 스레드는 왜 서로를 기다리며 멈출까?",
+    message: "두 스레드가 반대 순서로 자원을 잡으면 대기 화살표가 원을 이룰 수 있습니다.",
+    intro: "각자 자원을 하나씩 쥐고 상대가 가진 자원을 기다려 둘 다 진행하지 못하는 상태를 교착상태(Deadlock)라 합니다. 실측 로그의 순서와 같은 순서로 잡는 개념도를 비교합니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-DL1 · E-DL2 · "}<Tag>{"개념도"}</Tag>{" 같은 순서로 락 잡기"}</>}</>,
+    supplement: [
+      <>{"교착상태의 네 조건은 상호 배제, 점유 대기, 비선점, 순환 대기입니다. "}<Tag>{"개념"}</Tag></>,
+      <>식사하는 철학자들 문제에서 다섯 철학자는 양옆 포크 두 개를 모두 쥐어야 먹을 수 있으며, 모두 왼쪽부터 쥐면 서로의 오른쪽 포크를 기다리며 멈출 수 있습니다 <Tag>개념</Tag>.</>,
+      <><code>MULTI_THREAD_ENABLE=true</code>(<code>512 / 30 / true</code>)로 실행하자 시작 약 7초 뒤 작업 스레드 두 개가 생겼습니다. 자원을 하나씩 획득하고 약 2초 뒤 각자 상대가 가진 자원을 기다린다는 <code>BLOCKED</code> 로그를 남겼습니다 <Tag>실측</Tag>.</>,
+      <>{"앱 내부의 실제 락 구현은 확인하지 못했고, 같은 순서로 잡는 해결책은 제공 앱에서 시험하지 않았습니다. "}<Tag>{"미확인"}</Tag></>,
+    ],
+    next: "로그는 멈췄지만 프로세스는 살아 있었습니다. 이것이 정상이 아니라는 것을 무엇으로 증명할까요?",
+    notes: "네 조건의 예방·회피·탐지 알고리즘은 용어사전으로. 두 번째 실행(60초 제한)도 같은 순서·같은 결과였음을 근거 접힘에서 가리킨다.",
+    detail: <p>{<>{"작업 스레드는 "}<code>{"Shared_Memory_A"}</code>{"와 "}<code>{"Socket_Pool_B"}</code>{"를 하나씩 획득했습니다. 이후 각자 상대가 가진 자원을 요청했으며 마지막 "}<code>{"BLOCKED"}</code>{" 로그 뒤 추가 출력이 없었습니다. 반대 순서의 순환 대기는 로그에서 끌어낸 해석입니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-DL1", "ev/deadlock.txt", 59, 68],
+      ["E-DL2", "ev/deadlock.txt", 171, 310],
+      ["E-README-DL", "README.md", 431, 497],
+    ]} /><pre><code>{deadlockLog}</code></pre></>,
+    terms: ["deadlock", "lock", "mutex", "thread"],
+  },
+  '6-3': {
+    part: "6 Deadlock",
+    short: "살아 있지만 멈춘 프로세스",
+    question: "PID가 살아 있는데 왜 정상이 아닐까?",
+    message: "종료와 무응답을 구별하려면 PID와 함께 로그·CPU·RSS·스레드 대기를 봅니다.",
+    intro: <>마지막 <code>BLOCKED</code> 로그 뒤에도 프로세스는 래퍼의 시간 제한(90초·60초)까지 살아 있었고, 스스로 끝나지 않아 시간 제한으로만 끝났습니다 <Tag>실측</Tag>. 작업 스레드가 생긴 뒤의 표본에서 worker CPU 사용률은 0이었고 RSS는 늘지 않았습니다 <Tag>실측</Tag>.</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-DL1 · E-DL2 · E-DL-NORMAL"}</>}</>,
+    supplement: [
+      <>{"작업 스레드가 표본 대부분에서 "}<code>{"futex_wait"}</code>{"에 있었습니다. Linux에서 사용자 공간의 락을 기다리는 스레드가 흔히 머무는 지점입니다. "}<Tag>{"실측"}</Tag>{" "}<Tag>{"개념"}</Tag></>,
+      <>{"주 스레드의 "}<code>{"futex_wait"}</code>{"와 문맥 교환 횟수 고정은 정상 실행에서도 보여 이 장애의 판별 근거에서 제외했습니다."}</>,
+      <>{"락을 기다리는 동안 CPU·메모리 값으로는 장애가 드러나지 않았습니다. 대기 지점과 로그 정지를 함께 봅니다. "}<Tag>{"해석"}</Tag></>,
+    ],
+    next: "그렇다면 환경변수를 바꿔 교착을 피할 수 있을까요? 그리고 근본 해결은 무엇일까요?",
+    notes: "대기 지점은 실행 전체의 표본을 지점별로 센 값이라 \"언제부터\"는 말하지 않는다. 두 번째 실행(51/53)은 근거 접힘에. 확인 질문: \"CPU·메모리 경보만 있는 관제로 이 장애를 찾을 수 있을까요?\"",
+    detail: <p>{"첫 실행과 두 번째 실행은 모두 시간 제한으로 끝났습니다. 로그 정지, worker CPU와 RSS, 작업 스레드의 대기 지점을 대조합니다. 두 번째 실행과 정상 실행의 로그·표본은 아래 근거에서 확인할 수 있습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-DL1", "ev/deadlock.txt", 1, 170],
+      ["E-DL2", "ev/deadlock.txt", 171, 310],
+      ["E-DL-NORMAL", "ev/cpu-threshold.txt", 550, 560],
+      ["E-ISSUE-3", "docs/reports/issue-3-deadlock.md"],
+    ]} /><pre><code>{deadlockLog}</code></pre></>,
+    terms: ["deadlock", "process-id", "ps-l", "top-h"],
+  },
+  '6-4': {
+    part: "6 Deadlock",
+    short: "MULTI_THREAD_ENABLE 변경 전후와 근본 해결",
+    question: "스레드 설정을 바꾸면 교착을 피할까?",
+    message: "false는 이 조건에서 교착 시나리오를 피하는 임시 조치였습니다.",
+    intro: <><code>{"512 / 30"}</code>{"을 유지한 채 "}<code>{"MULTI_THREAD_ENABLE"}</code>{"을 "}<code>{"false"}</code>{"로 바꾸면 정상 시나리오로 진행했습니다. 근본 해결 방향은 모든 스레드의 락 획득 순서를 맞추는 것입니다 (6-2)."}</>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-DL1 · E-DL-NORMAL · "}<Tag>{"개념"}</Tag>{" 해결 방향"}</>}</>,
+    supplement: [
+      <>이때도 worker에는 스레드가 세 개 있었지만 작업 스레드는 <code>do_select</code>에서 시간을 재며 기다렸고, 로그는 150초 동안 계속 늘었습니다 <Tag>실측</Tag>.</>,
+      <>{"필요한 자원을 한 번에 얻거나 대기 제한 뒤 쥔 것을 놓는 방법도 있습니다. "}<Tag>{"개념"}</Tag></>,
+      <>{"설정이 내부에서 무엇을 바꾸는지 확인하지 않았으며, 근본 해결은 제공 앱에서 시험하지 않았습니다. "}<Tag>{"미확인"}</Tag></>,
+    ],
+    next: "세 장애를 각각 설명했습니다. 이제 셋을 같은 기준으로 나란히 놓습니다.",
+    notes: "\"그럼 멀티스레드를 끄면 되는 것 아닌가요?\"에 — 실제 서비스에서 동시 처리를 끄는 것은 성능을 포기하는 임시 조치이며, 이 앱에서 무엇이 꺼졌는지도 확인하지 않았다는 점을 짚는다.",
+    detail: <p>{<><code>{"512 / 30"}</code>{"을 고정하고 "}<code>{"MULTI_THREAD_ENABLE"}</code>{"만 "}<code>{"false"}</code>{"로 바꾸자, 교착 시나리오가 선택되지 않고 정상 시나리오로 진행했습니다. 이때도 worker에는 스레드가 세 개 있었지만 작업 스레드는 "}<code>{"do_select"}</code>{"에서 시간을 재며 기다렸고, 로그는 150초 동안 계속 늘었습니다 "}<code>{"[실측]"}</code>{". 그러므로 "}<code>{"false"}</code>{"가 스레드를 모두 없앤 것이 아니라 "}<strong>{"교착이 일어나는 시나리오를 피한 것"}</strong>{"이며, 이것은 임시 조치입니다 "}<code>{"[해석]"}</code>{". 근본 해결 방향은 모든 스레드가 같은 순서로 락을 잡도록 하는 것입니다(→ 6-2 오른쪽 그림) "}<code>{"[개념]"}</code>{"."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-DL1", "ev/deadlock.txt", 1, 170],
+      ["E-DL2", "ev/deadlock.txt", 171, 310],
+      ["E-DL-NORMAL", "ev/cpu-threshold.txt", 550, 560],
+      ["E-DL-NORMAL", "ev/cpu-threshold.txt", 925, 930],
+      ["E-ISSUE-3", "docs/reports/issue-3-deadlock.md"],
+    ]} /></>,
+    terms: ["workaround", "before-after-experiment", "deadlock", "lock"],
+  },
+  '7-1': {
+    part: "7 세 장애 비교와 원인 분석",
+    short: "세 장애 비교",
+    question: "세 장애는 어떤 관찰 기준으로 구별할까?",
+    message: "프로세스가 살아 있는지, 무엇이 변했는지, 누가 끝냈는지에서 세 장애가 갈라집니다.",
+    intro: "1-1의 빈칸을 같은 기준으로 채워 봅니다. 앱 로그와 관제 데이터는 같은 시각의 기록을 함께 읽습니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-README-CMP · "}<Tag>{"해석"}</Tag>{" 종료 주체 · "}<Tag>{"개념"}</Tag>{" 근본 해결"}</>}</>,
+    supplement: [
+      "앱 로그만 보면 CPU 장애는 “부하 50%”로 보이고, 관제 데이터만 보면 Deadlock은 “조용한 정상”으로 보입니다.",
+      <>{"종료 주체는 앱 로그, 부모 종료 상태, 커널 기록을 교차한 판단입니다. "}<Tag>{"해석"}</Tag></>,
+      <>{"근본 해결은 방향을 설명하며 제공 앱에서 시험하지 않았습니다. "}<Tag>{"개념"}</Tag></>,
+    ],
+    next: "이제 이 비교를 다른 사람이 다시 확인할 수 있도록 남기는 방법을 봅니다.",
+    notes: "표를 읽어 주지 않는다. 두 오판 사례(앱 로그만 / 관제 데이터만)를 먼저 묻는다: \"관제 데이터만 봤다면 Deadlock을 무엇으로 판단했을까요?\"",
+    detail: <p>{"세 장애마다 관측 사실, 추론, 환경변수를 바꾼 전후 비교가 있습니다. 앱 로그와 관제 데이터는 같은 시각을 기준으로 나란히 읽습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-README-CMP", "README.md", 498, 512],
+      ["E-OOM-256", "ev/oom-memoryguard.txt", 186, 293],
+      ["E-CPU-100", "ev/cpu-threshold.txt", 113, 207],
+      ["E-DL1", "ev/deadlock.txt", 1, 170],
+    ]} /></>,
+    terms: ["observability", "root-cause-analysis", "workaround", "verification"],
+  },
+  '7-2': {
+    part: "7 세 장애 비교와 원인 분석",
+    short: "증거 기반 기술 리포트",
+    question: "다시 확인할 수 있는 리포트는 어떻게 쓸까?",
+    message: "리포트는 다른 사람이 같은 증거로 결론을 다시 확인할 수 있게 씁니다.",
+    intro: <>{"장애마다 GitHub Issue 리포트에 실행 조건·명령을 담은 재현 경로와 임시 조치의 Before & After를 기록합니다. "}<Tag>{"공식"}</Tag></>,
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"공식"}</Tag>{" 리포트 요구 · "}<Tag>{"실측"}</Tag>{" E-OOM-256 · E-KERN · E-INDEX"}</>}</>,
+    supplement: [
+      "육하원칙은 리포트 전체를 점검하는 기준입니다. 문장마다 관측 사실, 추론, 미확인을 근거와 함께 구분합니다.",
+      "세 리포트는 작성되어 검토 대기 중입니다. 실제 Issue 등록·제출·동료평가는 진행하지 않았습니다.",
+      "임시 조치가 근본 수정과 어떻게 다른지 검증 절에 기록합니다.",
+    ],
+    next: "처음 질문으로 돌아갑니다.",
+    notes: "협업 커뮤니케이션 관점 — 리포트를 읽는 사람(동료·리뷰어)이 같은 명령으로 같은 증거를 다시 얻을 수 있는지가 기준이다. 리포트 원문은 미션 저장소 링크로.",
+    detail: <p>{<>{"분석은 다른 사람이 같은 증거로 같은 결론에 이를 수 있어야 끝납니다. 과제는 장애마다 GitHub Issue 형식의 리포트를 요구하며, 네 절로 씁니다. 현상(Description), 증거와 로그(Evidence & Logs), 근본 원인 분석(Root Cause Analysis), 임시 조치와 검증(Workaround & Verification)입니다. 증거에는 다른 사람이 같은 장애를 다시 일으킬 수 있는 "}<strong>{"재현 경로"}</strong>{"(실행 조건과 명령)를, 임시 조치에는 "}<strong>{"Before & After 비교"}</strong>{"를 담습니다 "}<Tag>{"공식"}</Tag>{". 리포트 전체가 언제·어디서·누가·무엇을·어떻게·왜의 여섯 물음에 답하는지 점검하고, 문장마다 그것이 "}<strong>{"관측한 사실"}</strong>{"인지, 사실에서 끌어낸 "}<strong>{"추론"}</strong>{"인지, "}<strong>{"확인하지 못한 것"}</strong>{"인지를 나누어 근거와 함께 적습니다. 특히 \"왜\"는 추론입니다."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-ISSUE-1", "docs/reports/issue-1-oom-memoryguard.md"],
+      ["E-ISSUE-2", "docs/reports/issue-2-cpu-threshold.md"],
+      ["E-ISSUE-3", "docs/reports/issue-3-deadlock.md"],
+      ["E-INDEX", "docs/mission/evidence.md", 7, 20],
+    ]} /></>,
+    terms: ["github-issue", "root-cause-analysis", "workaround", "verification", "before-after-experiment"],
+  },
+  '7-3': {
+    part: "7 세 장애 비교와 원인 분석",
+    short: "처음 질문에 답하기",
+    question: "느려지거나 멈추면 무엇부터 관찰할까?",
+    message: "처음 질문에 답하려면 실제 작업 프로세스를 확인하고 관찰의 순서를 설명합니다.",
+    intro: "이 미션에서 자료를 모으고 판단한 순서를 따라가 봅니다. 화면 번호로 돌아가 각 단계의 근거를 다시 확인할 수 있습니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {"앞 화면의 관찰 순서 요약"}</>,
+    supplement: [
+      "재부팅 대신 무엇을 기록해야 하나요? 관찰 대상이 맞는지 어떻게 확인하나요?",
+      "세 장애를 어떤 지표로 구별하나요? 환경변수 변경은 무엇을 증명하고 무엇을 고치지 못하나요?",
+    ],
+    next: "관찰 순서를 다시 짚거나 Side Quest에서 앱 로그의 실행 순서를 따라갑니다.",
+    notes: "자기 설명 질문 네 개에 대한 학습자 답을 지어내지 않는다. 정답 문장을 화면에 두지 않는다(가이드 §1-8).",
+    detail: <p>{"이 화면에는 새 사실이 없습니다. 이 미션에서 관찰한 순서를 따라가면 처음 질문에 스스로 답할 수 있습니다. 각 단계 옆의 화면 번호로 돌아가 근거를 다시 확인할 수 있습니다."}</p>,
+    evidence: <p>앞 화면의 근거를 참조합니다.</p>,
+    terms: ["observability", "root-cause-analysis"],
+  },
+  'SQ-1': {
+    part: "Side Quest · 스케줄링 추론",
+    short: "실제 로그의 실행 순서",
+    question: "로그에서 작업 실행 순서를 어떻게 읽을까?",
+    message: "로그 시각과 순서에서 앱 내부 스케줄러의 차례와 한 번의 실행 몫을 읽습니다.",
+    intro: "스케줄링은 여러 작업이 실행 기회를 나눠 쓰는 순서를 정하는 방법입니다. 정상 시나리오의 앱 로그에는 Thread-A·B·C가 번갈아 실행한 기록이 있습니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"실측"}</Tag>{" E-SCHED · "}<Tag>{"해석"}</Tag>{" 같은 차례 안의 실행 구간"}</>}</>,
+    supplement: [
+      <>로그 줄은 A → B → C 순서로 돌아가며, 각 작업이 한 차례에 최대 두 단계(약 100 ms)를 기록하고 <code>Preempted. Progress saved</code>를 남긴 뒤 다음 차례에 이어 갔습니다. 마지막 차례에는 남은 한 단계만 기록하고 끝났고, 정상 실행 3회 모두 같은 순서였습니다 <Tag>실측</Tag>.</>,
+      <>{"로그 사건 사이를 실행 구간으로 보는 것은 해석입니다. 이 앱 로그로 Linux 커널의 스케줄링 방식은 판단할 수 없습니다. "}<Tag>{"해석"}</Tag>{" "}<Tag>{"미확인"}</Tag></>,
+    ],
+    next: "이 실행 순서는 대표적인 세 스케줄링 방식 가운데 어느 것과 맞을까요?",
+    notes: "앱이 시작할 때 남긴 `nice=10`은 커널에 대한 우선순위 힌트이며 앱 내부 작업 스케줄링과 별개라는 점을 근거 접힘에만.",
+    detail: <p>{"정상 실행 기록에서 세 작업이 같은 순서를 반복했고, 한 차례의 진행률과 중단 뒤 이어 가는 시각이 앱 로그에 남았습니다. 단계 로그와 로그 사이의 해석 구간을 나누어 읽습니다."}</p>,
+    evidence: <><References entries={[
+      ["E-SCHED", "ev/scheduler-bonus.txt", 4, 28],
+      ["E-SCHED 반복 기록", "ev/scheduler-bonus.txt", 1, 80],
+      ["E-BONUS", "docs/reports/bonus-scheduling.md"],
+    ]} /><pre><code>{b42Evidence.scheduler.events.map(({ clock, who, text }) => clock + ' [' + who + '] ' + text).join('\n')}</code></pre></>,
+    terms: ["scheduler", "round-robin-scheduling"],
+  },
+  'SQ-2': {
+    part: "Side Quest · 스케줄링 추론",
+    short: "FCFS · Round-Robin · Priority 비교",
+    question: "스케줄링 세 방식의 시간축은 어떻게 다를까?",
+    message: "같은 세 작업의 실행 순서와 한 차례의 몫을 비교하면 방식별 차이가 보입니다.",
+    intro: "FCFS는 먼저 도착한 작업을 끝까지 실행합니다. Round-Robin은 고정된 몫만큼 번갈아 실행하고 Priority는 우선순위가 높은 작업을 먼저 실행합니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념도"}</Tag>{" 실행 규칙 비교 · "}<Tag>{"계산"}</Tag>{" 시간 결과 · E-SCHED"}</>}</>,
+    supplement: [
+      <>{"로그에서 A가 끝나기 전에 B가 시작됐고, 작업마다 같은 몫을 받았습니다. 고정된 몫과 순환 순서는 Round-Robin과 가장 잘 맞습니다. "}<Tag>{"해석"}</Tag></>,
+      <>{"Priority의 그림은 C > B > A라는 가정의 예입니다. 같은 우선순위에서 Round-Robin을 쓰는 혼합 방식은 로그로 배제할 수 없습니다. "}<Tag>{"해석"}</Tag></>,
+    ],
+    next: "Round-Robin은 어떤 서비스에 어울리고, 다른 방식은 언제 쓰일까요?",
+    notes: "Priority 가정(C > B > A)은 비교를 위한 연출 가정이며 앱의 실제 우선순위가 아님을 강조한다.",
+    detail: <p>{<><strong>{"FCFS(First-Come, First-Served)"}</strong>{"는 먼저 도착한 작업을 끝까지 실행한 뒤 다음 작업을 실행합니다. "}<strong>{"Round-Robin"}</strong>{"은 작업마다 정해진 시간 몫만큼 돌아가며 실행하고, 끝나지 않은 작업은 다음 차례에 이어서 실행합니다. "}<strong>{"Priority Scheduling"}</strong>{"은 우선순위가 높은 작업을 먼저 실행합니다 "}<code>{"[개념]"}</code>{". 같은 세 작업을 세 방식으로 그린 시간축을 SQ-1의 실제 로그와 "}<strong>{"순서와 한 차례의 몫"}</strong>{"으로 비교하면, 고정된 몫과 순환 순서가 보이는 Round-Robin과 가장 잘 맞습니다 "}<code>{"[해석]"}</code>{"."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-SCHED", "ev/scheduler-bonus.txt", 4, 28],
+      ["E-BONUS", "docs/reports/bonus-scheduling.md"],
+    ]} /></>,
+    terms: ["first-come-first-served", "round-robin-scheduling", "priority-scheduling", "scheduler"],
+  },
+  'SQ-3': {
+    part: "Side Quest · 스케줄링 추론",
+    short: "장단점과 어울리는 서비스",
+    question: "각 스케줄링 방식은 어떤 서비스에 어울릴까?",
+    message: "응답성·처리량·중요도 가운데 서비스가 우선하는 요구에 맞춰 방식을 고릅니다.",
+    intro: "세 방식은 작업에 차례를 주는 기준이 다릅니다. 그 차이가 응답 시간, 작업 전환, 오래 밀리는 작업에 영향을 줍니다.",
+    source: <>출처 · Codyssey_B4-2@{commit} · {<><Tag>{"개념"}</Tag>{" E-BONUS의 장단점과 서비스 예"}</>}</>,
+    supplement: [
+      <>{"짧은 응답이 필요한 대화형·시분할 서비스에는 Round-Robin을 쓸 수 있습니다. "}<Tag>{"개념"}</Tag></>,
+      <>{"순서가 중요한 배치 처리에는 FCFS를, 중요한 작업의 지연을 줄여야 하는 실시간·제어에는 Priority를 쓸 수 있습니다. "}<Tag>{"개념"}</Tag></>,
+    ],
+    next: "Main 흐름으로 돌아갑니다.",
+    notes: "공식 보너스 요구(장단점·적합 서비스)에 대응하는 화면. 기아·우선순위 역전·aging은 용어 링크로만.",
+    detail: <p>{<>{"Round-Robin은 모든 작업이 짧은 간격으로 차례를 받아 응답 시간이 고르지만, 작업을 자주 바꾸는 비용이 들고 긴 작업은 늦게 끝납니다. FCFS는 단순하고 작업 전환이 적지만, 긴 작업 하나가 뒤의 짧은 작업을 모두 붙잡을 수 있습니다. Priority는 중요한 작업을 먼저 처리하지만, 우선순위가 낮은 작업이 계속 밀리는 기아 문제가 생길 수 있습니다 "}<code>{"[개념]"}</code>{"."}</>}</p>,
+    evidence: <><References entries={[
+      ["E-BONUS", "docs/reports/bonus-scheduling.md"],
+    ]} /></>,
+    terms: ["round-robin-scheduling", "first-come-first-served", "priority-scheduling", "scheduler"],
+  },
+};

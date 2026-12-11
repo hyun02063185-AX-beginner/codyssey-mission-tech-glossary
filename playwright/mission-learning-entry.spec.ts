@@ -65,9 +65,10 @@ test('mission hub preserves 3+13 cards, real recommendations and existing top-le
   await page.getByRole('link', { name: '미션으로 학습 시작하기 →' }).click();
   await expect(page.getByRole('heading', { name: '미션 학습', exact: true })).toBeVisible();
   await expect(page.locator('.mission-course .mission-card')).toHaveCount(16);
-  // 자료가 있는 미션 수: main 기준 6(B3-2 추가 후 기대값 5가 갱신되지 않았던 기존 불일치) + B4-1 = 7
-  await expect(page.locator('.mission-recommendations a')).toHaveCount(7);
+  // 자료가 있는 미션 수: main 기준 6(B3-2 추가 후 기대값 5가 갱신되지 않았던 기존 불일치) + B4-1 + B4-2 = 8
+  await expect(page.locator('.mission-recommendations a')).toHaveCount(8);
   await expect(page.locator('.mission-recommendations a[href="#/missions/main-M07"]')).toHaveCount(1);
+  await expect(page.locator('.mission-recommendations a[href="#/missions/main-M08"]')).toHaveCount(1);
   await expect(page.locator('[data-mission="main-m02"] .mission-material-badges span')).toHaveCount(0);
   await expect(page.locator('[data-mission="main-m05"] .mission-material-badges')).toContainText('개념지도');
   for (const [name, href] of [['미션 학습','#/missions'],['학습 지도','#/encyclopedia'],['용어 찾기','#/terms'],['기술 지도','#/maps'],['개념 연결','#/connections'],['웹툰','#/webtoons']]) await expect(page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
