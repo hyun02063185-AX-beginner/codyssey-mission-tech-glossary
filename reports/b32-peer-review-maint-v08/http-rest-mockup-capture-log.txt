@@ -1,0 +1,94 @@
+PASS runCrud copy identical (rest-sim.js vs idem-sim.js, 3052 chars)
+PASS 1920x1080 hub overflow=0
+PASS 1920x1080 index overflow=0
+PASS 1920x1080 s1-http overflow=0
+PASS 1920x1080 s2-message overflow=0
+PASS 1920x1080 s2-message status overflow=0
+PASS 1920x1080 s3-methods overflow=0
+PASS 1920x1080 s3-methods connect overflow=0
+PASS 1920x1080 s3-methods trace overflow=0
+PASS 1920x1080 s3-methods head overflow=0
+PASS 1920x1080 s3-methods options overflow=0
+PASS 1920x1080 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 1920x1080 s4-safe-idempotent repeated overflow=0 | 다름 · 1번 보냈을 때보다 메모가 2개 더 있다 · 응답은 서로 다름 · 3번째 응답 201 Created | 같음 · 3번 보내도 1번 보낸 효과와 같다 · 응답은 매번 같음 · 3번째 응답 200 OK | 같음 · 2번 보내도 1번 보낸 효과와 같다 · 응답은 서로 다름 · 2번째 응답 404 Not Found | 같음 · 2번 보내도 1번 보낸 효과와 같다 · 응답은 매번 같음 · 2번째 응답 200 OK
+PASS 1920x1080 s5-rest overflow=0
+PASS 1920x1080 s6-rest-crud overflow=0
+PASS 1920x1080 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1920x1080 s7-rest-sim post201 overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 1920x1080 s7-rest-sim delete-twice overflow=0 | DELETE /memos/2 → 404 Not Found · 저장소 변화 없음
+PASS 1920x1080 s8-mission overflow=0
+PASS s4 click DELETE×2 → 1번 → 204 No Content · 본문 없음2번 → 404 Not Found · not_found | 같음 · 2번 보내도 1번 보낸 효과와 같다 · 응답은 서로 다름 · 2번째 응답 404 Not Found
+PASS s4 click POST×2 → 상태 판정 · 응답 판정 따로 확인 · 메모 4개 · 다름 · 1번 보냈을 때보다 메모가 1개 더 있다 · 응답은 서로 다름 · 2번째 응답 201 Created
+PASS s4 reset → 메모 2개
+PASS s4 first send announces latest response → 1번째 응답 200 OK · 한 번 더 보내면 1회 뒤 상태와 비교한다
+PASS s8 #from=http-response → 복귀 버튼 ../mockup-v0.8-s1/b-http-response.html
+PASS s8 #from=api-request → 버튼 “S1 시안 목차로 돌아가기 ▶” · 다음 문장 목적지 일치
+PASS s3 arrow keys GET→POST→PUT
+PASS s7 send POST /memos → POST /memos → 201 Created · 메모 3 새로 생김
+PASS external requests 1920x1080: 0 · page errors: 0
+PASS 1440x900 hub overflow=0
+PASS 1440x900 index overflow=0
+PASS 1440x900 s1-http overflow=0
+PASS 1440x900 s2-message overflow=0
+PASS 1440x900 s3-methods overflow=0
+PASS 1440x900 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 1440x900 s5-rest overflow=0
+PASS 1440x900 s6-rest-crud overflow=0
+PASS 1440x900 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1440x900 s8-mission overflow=0
+PASS external requests 1440x900: 0 · page errors: 0
+PASS 1280x720 hub overflow=0
+PASS 1280x720 index overflow=0
+PASS 1280x720 s1-http overflow=0
+PASS 1280x720 s2-message overflow=0
+PASS 1280x720 s3-methods overflow=0
+PASS 1280x720 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 1280x720 s5-rest overflow=0
+PASS 1280x720 s6-rest-crud overflow=0
+PASS 1280x720 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1280x720 s8-mission overflow=0
+PASS external requests 1280x720: 0 · page errors: 0
+PASS 1000x720 hub overflow=0
+PASS 1000x720 index overflow=0
+PASS 1000x720 s1-http overflow=0
+PASS 1000x720 s2-message overflow=0
+PASS 1000x720 s3-methods overflow=0
+PASS 1000x720 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 1000x720 s5-rest overflow=0
+PASS 1000x720 s6-rest-crud overflow=0
+PASS 1000x720 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1000x720 s8-mission overflow=0
+PASS external requests 1000x720: 0 · page errors: 0
+PASS 390x844 hub overflow=0
+PASS 390x844 index overflow=0
+PASS 390x844 s1-http overflow=0
+PASS 390x844 s2-message overflow=0
+PASS 390x844 s2-message status overflow=0
+PASS 390x844 s3-methods overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s3-methods connect overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s3-methods trace overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s3-methods head overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s3-methods options overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 390x844 s4-safe-idempotent repeated overflow=0 | 다름 · 1번 보냈을 때보다 메모가 2개 더 있다 · 응답은 서로 다름 · 3번째 응답 201 Created | 같음 · 3번 보내도 1번 보낸 효과와 같다 · 응답은 매번 같음 · 3번째 응답 200 OK | 같음 · 2번 보내도 1번 보낸 효과와 같다 · 응답은 서로 다름 · 2번째 응답 404 Not Found | 같음 · 2번 보내도 1번 보낸 효과와 같다 · 응답은 매번 같음 · 2번째 응답 200 OK
+PASS 390x844 s5-rest overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 390x844 s6-rest-crud overflow=0
+PASS 390x844 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 390x844 s7-rest-sim post201 overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 390x844 s7-rest-sim delete-twice overflow=0 | DELETE /memos/2 → 404 Not Found · 저장소 변화 없음
+PASS 390x844 s8-mission overflow=0
+PASS 390x844 s3 deep table open · visible columns 5/5 · page overflow 0
+PASS external requests 390x844: 0 · page errors: 0
+PASS 360x800 hub overflow=0
+PASS 360x800 index overflow=0
+PASS 360x800 s1-http overflow=0
+PASS 360x800 s2-message overflow=0
+PASS 360x800 s3-methods overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 360x800 s4-safe-idempotent overflow=0 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음 | 아직 보내지 않음
+PASS 360x800 s5-rest overflow=0 TABLE.mtab,THEAD.,TR.
+PASS 360x800 s6-rest-crud overflow=0
+PASS 360x800 s7-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 360x800 s8-mission overflow=0
+PASS 360x800 s3 deep table open · visible columns 5/5 · page overflow 0
+PASS external requests 360x800: 0 · page errors: 0
+TOTAL 93 · FAIL 0

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>HTTP와 REST r2 · 장면 3 — 대표 메서드 9개의 기능</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<link rel="stylesheet" href="../mockup-v0.8-rest/rest.css">
+<link rel="stylesheet" href="hr.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<script src="hr.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="scene">
+  <p class="kicker">HTTP 메서드 · 대표 메서드 9개의 본래 기능</p>
+  <h1 class="question">요청의 첫 단어 GET · POST · DELETE …는 각각 서버에게 무엇을 부탁하는 말일까?</h1>
+  <ul class="lead">
+    <li><strong>HTTP 메서드</strong>는 요청이 대상 자원에게 무엇을 원하는지 나타내는 이름이다.</li>
+    <li>자주 쓰는 다섯과 특별한 목적의 넷이 HTTP 표준에서 본래 무슨 일을 하는지 본다.</li>
+    <li>메서드는 이 아홉 개로 끝나지 않으며, 필요하면 새로 정의해 등록할 수 있다.</li>
+  </ul>
+  <section class="visual" aria-label="HTTP 메서드 아홉 개">
+    <div class="m9" id="m9" aria-label="메서드 고르기"></div>
+    <div class="mdetail" id="mdetail" aria-live="polite"></div>
+    <div class="notes4">
+      <div class="nt warn"><b>POST는 ‘만들기’ 전용이 아니다</b>표준은 POST의 예로 입력 양식 데이터 처리 · 게시판에 글 올리기 · 새 자원 만들기 · 기존 자원에 데이터 덧붙이기를 든다. B3-2의 AI 요청도 POST다(장면 8).</div>
+      <div class="nt"><b>HTML form은 GET과 POST만</b><code>&lt;form method&gt;</code>에 쓸 수 있는 값은 <code>get</code> · <code>post</code> · <code>dialog</code>뿐이다. <code>dialog</code>는 대화 상자를 닫을 뿐 요청을 보내지 않는다. PUT · DELETE는 form만으로 보낼 수 없다.</div>
+      <div class="nt"><b>JavaScript Fetch API는 더 넓다</b><code>fetch()</code>는 PUT · PATCH · DELETE · OPTIONS도 보낼 수 있다. 단 CONNECT · TRACE · TRACK은 금지 메서드라 보낼 수 없다. 다른 출처로 보낼 때 GET · HEAD · POST 밖의 메서드이거나 특정 헤더 · 본문 형식을 쓰면, 브라우저가 먼저 OPTIONS로 허락을 묻는다(그 답은 잠시 재사용할 수 있다).</div>
+      <div class="nt"><b>WebSocket은 메서드가 아니다</b>WebSocket은 HTTP와 별개의 통신 프로토콜이다. HTTP/1.1에서는 처음 연결할 때 HTTP 요청(Upgrade)을 빌려 시작하고, 그 뒤에는 양쪽이 아무 때나 메시지를 보내는 독립된 통신이 된다.</div>
+    </div>
+    <div class="band">메서드는 확장할 수 있다 · IANA HTTP 메서드 등록부에는 40개 이름이 있다(2026-12-11 확인) — 예: 파일 관리용 WebDAV의 <code>PROPFIND</code> · <code>MKCOL</code> · <code>COPY</code> · <code>MOVE</code></div>
+    <p class="src"><span class="lbl-fact">사실</span> 메서드 정의 · 안전 · 멱등 RFC 9110 §9 · PATCH RFC 5789 · IANA 등록부 · HTML 표준(form method) · Fetch 표준(금지 · CORS 허용 메서드) · WebSocket RFC 6455 <span class="lbl-ex">교육용 예시</span> 그림 속 메모 서비스 · 프록시 · 응답 값</p>
+  </section>
+  <details class="fold check"><summary>검색 조건이 너무 길어 검색 요청을 POST로 보냈다. 메서드를 잘못 쓴 것일까?</summary>
+    <p>잘못 쓴 것이 아니다. POST는 “보낸 내용을 대상 자원이 정한 방식대로 처리해 달라”는 뜻이라 검색 처리에도 쓸 수 있다. 다만 POST는 안전하지도 멱등하지도 않은 메서드로 정의되어 있어, 같은 요청을 다시 보내도 되는지는 서버의 설명을 보고 판단해야 한다(장면 4).</p></details>
+  <details class="fold deep"><summary>아홉 메서드 한눈에 · 정의의 출처</summary>
+    <div class="tblwrap" tabindex="0" role="region" aria-label="가로로 스크롤되는 표"><table class="mtab"><thead><tr><th>메서드</th><th>본래 기능(표준의 뜻을 풀어 씀)</th><th>안전</th><th>멱등</th><th>정의</th></tr></thead><tbody id="mtable"></tbody></table></div>
+    <p>안전 · 멱등 값은 RFC 9110과 IANA 등록부의 표기를 따랐다. 등록부의 나머지 이름(<code>LOCK</code> · <code>SEARCH</code> · <code>QUERY</code> 등)은 이 과정에서 다루지 않는다.</p>
+    <p>브라우저가 다른 출처의 서버에 요청을 보내기 전에 OPTIONS로 먼저 허락을 묻는 것을 <strong>CORS 사전 요청</strong>이라 한다. 메서드뿐 아니라 헤더 · 본문 형식에 따라서도 일어나며, 받은 허락은 정해진 시간 동안 재사용할 수 있다. B3-2는 브라우저가 아니라 Python 프로그램이라 이 단계가 없다.</p></details>
+  <details class="fold notes"><summary>발표 모드에서만 보임</summary><p>표준이 정한 “본래 뜻”과 각 서비스가 정한 “쓰임”을 나눠 말한다. 다섯 개는 장면 6에서 CRUD와 짝짓는다는 것만 예고하고, 여기서는 HEAD · OPTIONS · CONNECT · TRACE의 그림을 하나씩 눌러 보여 준다. POST 카드를 마지막에 열어 ‘만들기 전용 아님’을 강조한다.</p></details>
+  <div id="bottom"></div>
+</main>
+<script>
+hrFrame(3, '같은 요청을 실수로 두 번 보내면 어떻게 될까? 메서드마다 반복 요청의 결과를 비교한다.');
+(function () {
+  const C = (cls, t) => '<span class="node ' + cls + '">' + t + '</span>';
+  const W = (dir, t, extra) => '<span class="wire2 ' + dir + (extra ? ' ' + extra : '') + '">' + t + '</span>';
+  const row = (...cells) => '<div class="dg-row">' + cells.join('') + '</div>';
+  const row4 = (...cells) => '<div class="dg-row four">' + cells.join('') + '</div>';
+  const M = [
+    { m: 'GET', g: 0, cls: 'm-get', s: 1, i: 1, short: '현재 표현을 보내 달라', fn: '대상 자원의 현재 표현을 보내 달라고 한다.', src: 'RFC 9110 §9.3.1',
+      dg: row(C('c', '메모 앱'), W('r', 'GET /memos/1'), C('s', '메모 API')) + row(C('c', '메모 앱'), W('l', '200 · {"id": 1, …}'), C('s', '메모 API')),
+      cap: '읽기만 하고 자원을 바꾸지 않으려는 요청이다.' },
+    { m: 'POST', g: 0, cls: 'm-post', s: 0, i: 0, short: '보낸 내용을 처리해 달라', fn: '보낸 내용을 대상 자원이 정한 방식대로 처리해 달라고 한다. 무엇을 할지는 그 자원이 정한다.', src: 'RFC 9110 §9.3.3',
+      dg: row(C('c', '메모 앱'), W('r', 'POST /memos {"text": …}'), C('s', '메모 모음')) + row(C('c', '메모 앱'), W('l', '201 · Location: /memos/3'), C('s', '메모 모음')) + row(C('c', 'B3-2'), W('r', 'POST /v1/chat/completions'), C('s', 'AI API')) + row(C('c', 'B3-2'), W('l', '200 · 생성한 글'), C('s', 'AI API')),
+      cap: '같은 POST라도 메모 서비스는 새 메모를 만들고, AI API는 글을 생성해 돌려준다(장면 8).' },
+    { m: 'PUT', g: 0, cls: 'm-put', s: 0, i: 1, short: '통째로 이 내용으로', fn: '대상 자원의 상태를 보낸 내용으로 통째로 바꿔 달라고 한다. 없으면 그 주소에 새로 만들 수도 있다.', src: 'RFC 9110 §9.3.4',
+      dg: row(C('c', '메모 앱'), W('r', 'PUT /memos/1 {"text": …, "done": true}'), C('s', '메모 1')) + row(C('c', '메모 앱'), W('l', '200 · 바뀐 메모 1'), C('s', '메모 1')),
+      cap: '보낸 내용이 곧 새 상태다. 이 메모 서비스는 text나 done이 빠진 PUT을 400으로 거부한다(장면 7).' },
+    { m: 'PATCH', g: 0, cls: 'm-patch', s: 0, i: 0, short: '일부만 바꿔 달라', fn: '보낸 변경 사항을 대상 자원에 부분적으로 적용해 달라고 한다.', src: 'RFC 5789',
+      dg: row(C('c', '메모 앱'), W('r', 'PATCH /memos/1 {"done": true}'), C('s', '메모 1')) + row(C('c', '메모 앱'), W('l', '200 · done만 바뀐 메모 1'), C('s', '메모 1')),
+      cap: '변경 사항을 적는 방식은 서비스마다 정한다. 표준은 PATCH를 멱등으로 정하지 않는다.' },
+    { m: 'DELETE', g: 0, cls: 'm-del', s: 0, i: 1, short: '없애 달라', fn: '대상 자원을 없애 달라고 한다. 서버는 그 주소와 자원의 연결을 끊는다.', src: 'RFC 9110 §9.3.5',
+      dg: row(C('c', '메모 앱'), W('r', 'DELETE /memos/2'), C('s', '메모 2')) + row(C('c', '메모 앱'), W('l', '204 · 본문 없음'), C('s', '(메모 2 없음)')),
+      cap: '실제로 저장 공간에서 지울지, 숨기기만 할지는 서버가 정한다.' },
+    { m: 'HEAD', g: 1, cls: 'm-get', s: 1, i: 1, short: 'GET과 같되 본문 없이', fn: 'GET과 똑같이 처리하되, 응답에 본문을 싣지 않고 헤더만 돌려 달라고 한다.', src: 'RFC 9110 §9.3.2',
+      dg: row(C('c', 'GET'), W('l', '200 · 헤더 + 본문 {"id": 1, …}'), C('s', '메모 1')) + row(C('c', 'HEAD'), W('l', '200 · 헤더만 (본문 없음)'), C('s', '메모 1')),
+      cap: '본문을 받지 않고 크기 · 형식 · 수정 시각 같은 정보만 확인할 때 쓴다.' },
+    { m: 'OPTIONS', g: 1, cls: 'm-get', s: 1, i: 1, short: '무엇을 할 수 있나', fn: '대상 자원과 어떤 방식으로 통신할 수 있는지 알려 달라고 한다.', src: 'RFC 9110 §9.3.7',
+      dg: row(C('c', '클라이언트'), W('r', 'OPTIONS /memos'), C('s', '메모 모음')) + row(C('c', '클라이언트'), W('l', '204 · Allow: GET, POST, OPTIONS'), C('s', '메모 모음')),
+      cap: '브라우저는 다른 출처에 PUT · DELETE 등을 보내기 전에 OPTIONS로 먼저 묻는다(CORS 사전 요청). 장면 7 시뮬레이션은 OPTIONS를 다루지 않는다.' },
+    { m: 'CONNECT', g: 1, cls: 'm-post', s: 0, i: 0, short: '터널을 열어 달라', fn: '중간의 프록시에게 목적지 서버까지 터널(그대로 통과하는 통로)을 열어 달라고 한다.', src: 'RFC 9110 §9.3.6',
+      dg: row4(C('c', '① 클라이언트'), W('r', 'CONNECT memo.example:443'), C('p', '프록시'), W('r', '연결'), C('s', '메모 서버')) + row4(C('c', '② 클라이언트'), W('l', '200 · 터널 열림'), C('p', '프록시'), '<span></span>', '<span></span>') + row4(C('c', '③ 클라이언트'), W('', '🔒 TLS 시작 · 암호화된 데이터', 'tun'), C('p', '그대로 통과'), W('', '🔒 암호화된 데이터', 'tun'), C('s', '메모 서버')),
+      cap: '① 터널을 요청하고 ② 프록시가 성공을 알리면 ③ 그 통로 위에서 클라이언트와 서버가 TLS 암호화를 시작한다. 회사 · 학교 네트워크처럼 프록시를 거쳐야 할 때 HTTPS 연결을 이렇게 연다.' },
+    { m: 'TRACE', g: 1, cls: 'm-get', s: 1, i: 1, short: '받은 요청을 되돌려 달라', fn: '요청이 목적지까지 가는 동안 어떻게 바뀌었는지 보도록, 받은 요청 메시지를 되돌려 달라고 한다(루프백 진단). 민감할 수 있는 필드는 되돌려 보내지 않아야 한다.', src: 'RFC 9110 §9.3.8',
+      dg: row4(C('c', '클라이언트'), W('r', 'TRACE /'), C('p', '프록시'), W('r', '+ Via: 프록시'), C('s', '서버')) + row4(C('c', '클라이언트'), W('l', '200 · 서버가 받은 요청(민감한 필드 제외)'), C('p', '프록시'), W('l', ''), C('s', '서버')),
+      cap: '표준은 TRACE 요청에 민감한 정보를 넣지 말라고 한다. 브라우저의 fetch()는 TRACE를 보낼 수 없다.' },
+  ];
+  const grid = document.getElementById('m9');
+  grid.innerHTML = '<span class="grp">자주 쓰는 다섯</span>' + M.filter(x => x.g === 0).map(btn).join('') + '<span class="grp">특별한 목적의 넷</span>' + M.filter(x => x.g === 1).map(btn).join('');
+  function btn(x) { return '<button type="button" data-v="' + M.indexOf(x) + '"><span class="mn ' + x.cls + '">' + x.m + '</span><span class="md">' + x.short + '</span></button>'; }
+  const yes = (on, t) => '<span class="prop ' + (on ? 'y' : 'n') + '">' + t + (on ? ' ✓' : ' ✕') + '</span>';
+  document.getElementById('mtable').innerHTML = M.map(x => '<tr><td class="' + x.cls + '">' + x.m + '</td><td>' + x.fn + '</td><td>' + (x.s ? '예' : '아니오') + '</td><td>' + (x.i ? '예' : '아니오') + '</td><td>' + x.src + '</td></tr>').join('');
+  bindSeg(grid, i => {
+    const x = M[i];
+    document.getElementById('mdetail').innerHTML = '<div><h3 class="' + x.cls + '">' + x.m + '</h3><p class="fn">' + x.fn + '</p><div class="props">' + yes(x.s, '안전') + yes(x.i, '멱등') + '</div><p class="src2">정의 · ' + x.src + ' · 안전 · 멱등은 장면 4</p></div><div class="diag" aria-label="' + x.m + ' 동작 그림">' + x.dg + '<p class="dg-cap">' + x.cap + '</p></div>';
+  });
+})();
+</script>
+</body>
+</html>

@@ -6,7 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-11 · **추가 유지보수**(README 실습 통합 · REST Side Quest 개편) Phase A 완료 · Phase B 원고 r1 · 대표 시안. 아래 “추가 유지보수” 절이 최신 |
+| 갱신 | 2026-12-11 · **HTTP·REST 사전 필수 학습 보강**: Side Quest B를 「HTTP와 REST의 이해」(장면 8)로 확장한 원고 r2 · 대표 시안 · 허브 변경 시안. 아래 “HTTP·REST 사전 필수 학습” 절이 최신 |
+| 이전 갱신 (오전) | 2026-12-11 · 추가 유지보수(README 실습 통합 · REST Side Quest 개편) Phase A 완료 · Phase B 원고 r1 · 대표 시안 (`22cdafd`) |
 | 이전 갱신 | 2026-12-10 · S2 웹 구현(Codex) + 독립 VISUAL_QA PASS(Claude). Owner가 `876b8cf`까지 push |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
 | 저장소 · 브랜치 | `codyssey-mission-tech-glossary` / `content/b32-peer-review-maint-v08` |
@@ -113,6 +114,76 @@
 1. **Owner: README 확인** — `Codyssey_B3-2` 브랜치 `docs/b32-readme-practice-consolidation`. PR · 병합은 Owner.
 2. **Owner: REST 원고 r1 · 시안 검토** — 원고 §4 결정 D-R1~D-R5 포함. 승인되면 `learning-v0.8.md`의 `### rest`를 원고대로 바꾸고 웹 구현(Codex) → 구현 외 담당 VISUAL_QA.
 3. README 확인 뒤 Phase C(작업지시 §6) — Practice Lab 메뉴 · 목록 · 관점 경로 정리, 구 Lab 주소 → README 안내, 원고 · 증거 보존, 개념지도 Lab 참조는 링크 처리안만 제안.
+
+## HTTP·REST 사전 필수 학습 보강 (2026-12-11 오후) — 최신
+
+작업지시: Owner 붙여넣기 “B3-2 v0.8 HTTP·REST 사전 필수 학습 콘텐츠 보강” §1~§9. 기준은 `22cdafd`이다. 범위는 개정 원고 · HTML 시안 · 허브 변경 시안과 Owner 검수까지이다. 실제 웹 통합, Practice Lab 메뉴 제거, main 병합 · 배포는 Owner 검수 뒤에 한다. 작업지시 §9 “작업 브랜치 커밋 및 푸시”에 따라 Claude가 작업 브랜치에 push한다(AGENTS.md “Push는 사용자” 규칙의 작업지시 예외).
+
+### Owner 결정 (2026-12-11)
+
+- REST Side Quest를 **HTTP와 REST의 이해**로 확장하고, **사전 필수 학습**(Main Story보다 먼저)으로 정의한다.
+- 순서는 HTTP 기초 → HTTP 메서드 → REST → CRUD이다.
+- 기존 REST CRUD 시뮬레이션과 Main Story 13장면은 유지한다.
+- Practice Lab은 README로 통합하는 방침을 유지한다.
+
+### 산출물
+
+- 원고: [side-http-rest-v0.8-r2.md](../../content/mission-stories/main-m06/side-http-rest-v0.8-r2.md)
+  - §0 결정 반영 · r1 대비
+  - §1 이야기 원고 R1~R8
+  - §2 화면 원고(질문 1 · 리드 2~3 · 시각화 명세 · 이해 확인 · 깊이 보기 · 발표자 노트 · 근거 · 용어)
+  - §3 시뮬레이션(R4 `sim:repeat` 새로 만듦 · R7 `sim:rest` 보존)
+  - §4 허브 · README 연결 · Practice Lab 정리 범위
+  - §5 장면 ID · 별칭 · 웹 통합 명세
+  - §6 기술 근거
+  - §7 Main Story 정규식 설명 검증
+  - §8 결정 D-H1~D-H8
+- 대표 시안: [mockup-v0.8-http-rest/](../../content/mission-stories/main-m06/mockup-v0.8-http-rest/index.html) — 장면 8 + `hub.html`, `captures/` 50장
+  - R7은 r1 시뮬레이션 영역과 같은 HTML이며, 같은 `rest-sim.js`를 불러 쓴다.
+  - R4 `idem-sim.js`의 `runCrud` 사본은 r1과 글자 단위로 같다(캡처 스크립트가 매번 비교).
+  - r1 시안 `mockup-v0.8-rest/`는 그대로 둔다.
+- 캡처 · 검사: [http-rest-mockup-capture.mjs](http-rest-mockup-capture.mjs) → [로그](http-rest-mockup-capture-log.txt)
+  - 6뷰포트(1920 · 1440 · 1280 · 1000 · 390 · 360)에서 93건 PASS · FAIL 0, 외부 요청 0, 페이지 오류 0이다.
+  - macOS의 설치된 Chrome과 `playwright-core`로 실행했다. 실행 명령은 스크립트 머리에 있다.
+- 독립 검토: [http-rest-review-r2.md](http-rest-review-r2.md) — Codex read-only 4차례, 최종 **PASS**(1차 21건 · 2차 7건 · 3차 3건 모두 반영)
+
+### 게이트 (사전 필수 학습)
+
+| 게이트 | 상태 |
+| --- | --- |
+| STORY | Owner 검수 대기 (원고 §1 · §0 결정 반영) |
+| VISUAL_DESIGN | Owner 검수 대기 (대표 시안 8장면 + 허브) |
+| CONTENT · VISUAL_QA · RELEASE | 미진행 (웹 통합 뒤, 구현 외 담당이 실제 화면 검수) |
+
+### 확인 결과 · 남은 것
+
+- Main Story 정규식 설명(원고 §7): `security.py` · `validators.py` · `main.py`(`194a96c`)와 의미가 일치한다. 표현 보완 2곳(불릿 · commit 코드 블록)은 고치지 않고 D-H6에 제안했다.
+- 증빙 정밀화(D-H8): 현재 웹 `rest-4`와 r1의 “B3-2가 받은 400 본문은 HTML”은 첫 실행과 별도 진단 요청을 섞은 문장이다. 웹 통합 때 R2 문장으로 바꾼다.
+- 웹 통합(Owner 검수 뒤): 원고 §5-3의 파서 · 주소 · 개념지도 · 테스트 명세, §4-4 Practice Lab 정리를 따른다. README 링크는 README 통합 브랜치 병합 뒤에 연결한다.
+- 환경: macOS(Darwin 24.6.0) · Herdr 0.9.5 · Codex `b32-story-review`(`w1:p4`, read-only) · Node v24.23.0. 이 Mac에는 저장소 `node_modules`가 없어 캡처는 스크래치 폴더의 `playwright-core`로 실행했다. 저장소 파일은 바꾸지 않았다.
+
+### 시안 확인 명령 (macOS)
+
+```bash
+cd ~/codyssey-mission-tech-glossary
+git fetch origin && git switch content/b32-peer-review-maint-v08 && git pull --ff-only
+open content/mission-stories/main-m06/mockup-v0.8-http-rest/index.html
+open content/mission-stories/main-m06/mockup-v0.8-http-rest/hub.html
+open 'content/mission-stories/main-m06/mockup-v0.8-http-rest/s4-safe-idempotent.html#run=post:3,put:3,delete:2,get:2'
+```
+
+`open`에 `#…` 상태를 붙여도 브라우저가 무시하는 경우가 있다. 그때는 목차에서 연 뒤 주소창 끝에 `#run=…`이나 `#theme=light`를 붙인다. 검사를 다시 하려면 아래를 실행한다.
+
+```bash
+mkdir -p /tmp/pw && (cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core@1)
+PW_CORE=/tmp/pw/node_modules/playwright-core/index.mjs node reports/b32-peer-review-maint-v08/http-rest-mockup-capture.mjs
+```
+
+### 다음 단계
+
+1. **GPT + Owner 검수:** 원고 r2와 시안(장면 8 + 허브)을 검수한다. 결정 D-H1~D-H8을 확인한다.
+2. 승인 뒤 웹 통합(Codex 구현): `learning-v0.8.md`의 `### rest` · 별칭 · 이전 주소, 파서 · 주소 · 개념지도 · 테스트(원고 §5-3), 허브 · Practice Lab 정리(§4). 그다음 구현 외 담당이 VISUAL_QA를 한다.
+3. README 통합 브랜치(`Codyssey_B3-2` `docs/b32-readme-practice-consolidation` `b9d54b9`)는 Owner가 확인 · 병합한다.
 
 ## 다음 단계 (S2까지)
 

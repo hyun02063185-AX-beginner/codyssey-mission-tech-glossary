@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3-2 v0.8 사전 필수 학습 「HTTP와 REST의 이해」 r2 대표 시안 — 검토 목차</title>
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<style>
+  .sheet { padding: 1.2rem clamp(1rem, 2.2vw, 2.5rem) 2rem; max-width: 1400px; }
+  .sheet h1 { margin: 0 0 .4rem; font-size: 1.6rem; }
+  .sheet p { color: var(--muted); max-width: 110ch; }
+  .sheet table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .95rem; }
+  .sheet th, .sheet td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .sheet a { color: var(--accent); }
+  .sheet code { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="topbar"><strong>B3-2 v0.8 · 사전 필수 학습 「HTTP와 REST의 이해」 r2 대표 시안 (검토용)</strong><span class="grow"></span><button class="navbtn" id="theme" type="button">Light</button></header>
+<main class="sheet">
+  <h1>HTTP와 REST의 이해 · 5단계 이름 · 장면 8개 + 학습 허브 변경</h1>
+  <p>원고 <code>side-http-rest-v0.8-r2.md</code>를 실제 배치로 옮긴 검토용 시안이다. 공개 서비스 · 빌드와 분리된 독립 HTML이며 외부 요청이 없다. 다크가 기본이고 오른쪽 위 버튼 또는 주소 뒤 <code>#theme=light</code>로 Light를 본다. 장면 2 · 3 · 6은 <code>#case=</code>, 장면 4는 <code>#run=post:3,put:3,delete:2,get:2</code>, 장면 7은 r1과 같은 <code>#run=3,8</code>로 상태를 지정한다. 장면 8의 마지막 버튼은 Main Story 장면 1로 가며, <code>#from=api-request</code> 또는 <code>#from=http-response</code>로 열면 Main Story 장면으로 돌아가는 동작을 본다. 캡처는 <code>captures/</code>.</p>
+  <table>
+    <thead><tr><th>장면</th><th>파일</th><th>시각화 · 무엇을 보나</th><th>r1에서</th></tr></thead>
+    <tbody>
+      <tr><td>허브</td><td><a href="hub.html">hub.html</a></td><td>학습 순서 ① 사전 필수 학습 → ② Main Story · Practice Lab 열 → README 연결 카드</td><td>새로</td></tr>
+      <tr><td>1 · HTTP 기초</td><td><a href="s1-http.html">s1-http.html</a></td><td><code>figure:client-server</code> · 메모 서비스의 요청 · 응답 + HTTP와 HTTPS 띠</td><td>r1 장면 1 + HTTPS</td></tr>
+      <tr><td>2 · HTTP 기초</td><td><a href="s2-message.html">s2-message.html</a></td><td><code>figure:http-message</code> · 실제 요청 · 응답 글을 부분별로 강조(메서드 · 대상 주소 · 헤더 · 본문 · 상태 코드)</td><td>새로 · 상태 코드 깊이 보기는 r1 장면 4에서</td></tr>
+      <tr><td>3 · HTTP 메서드</td><td><a href="s3-methods.html">s3-methods.html</a></td><td><code>figure:http-methods</code> · 메서드 9개 고르기 → 기능 · 안전 · 멱등 · 동작 그림. form · Fetch · WebSocket · 확장</td><td>새로</td></tr>
+      <tr><td>4 · HTTP 메서드</td><td><a href="s4-safe-idempotent.html">s4-safe-idempotent.html</a></td><td><code>sim:repeat</code> · POST · PUT · DELETE · GET을 반복해 보내고 1회 뒤 상태 · 응답 비교</td><td>새 시뮬레이션 · 상태 전이는 승인본 <code>runCrud</code></td></tr>
+      <tr><td>5 · REST</td><td><a href="s5-rest.html">s5-rest.html</a></td><td><code>figure:resource-address</code> · 기능 중심 vs 자원 중심 · 일관된 인터페이스 · 무상태 · REST의 위치</td><td>r1 장면 2 보강</td></tr>
+      <tr><td>6 · REST</td><td><a href="s6-rest-crud.html">s6-rest-crud.html</a></td><td><code>figure:crud-map</code> · CRUD · 메서드 · REST 세 개념 + 대응표 · 일대일이 아닌 예</td><td>r1 장면 3 보강</td></tr>
+      <tr><td>7 · 동작 이해</td><td><a href="s7-rest-sim.html">s7-rest-sim.html</a></td><td><code>sim:rest</code> · 승인된 REST CRUD 시뮬레이션. 시뮬레이션 영역과 스크립트(<code>../mockup-v0.8-rest/rest-sim.js</code>)는 r1과 같은 파일</td><td>r1 장면 4 그대로</td></tr>
+      <tr><td>8 · 미션 연결</td><td><a href="s8-mission.html">s8-mission.html</a></td><td><code>figure:post-compare</code> · <code>POST /memos</code> vs <code>POST /v1/chat/completions</code></td><td>r1 장면 5 보강</td></tr>
+    </tbody>
+  </table>
+  <p>r1 시안(<a href="../mockup-v0.8-rest/index.html">mockup-v0.8-rest/</a>)은 비교와 시뮬레이션 원본 보존을 위해 그대로 둔다.</p>
+</main>
+</body>
+</html>

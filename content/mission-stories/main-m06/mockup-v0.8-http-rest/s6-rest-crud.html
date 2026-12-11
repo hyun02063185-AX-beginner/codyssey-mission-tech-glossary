@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>HTTP와 REST r2 · 장면 6 — REST와 CRUD</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<link rel="stylesheet" href="../mockup-v0.8-rest/rest.css">
+<link rel="stylesheet" href="hr.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<script src="hr.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="scene">
+  <p class="kicker">REST · REST와 CRUD의 관계</p>
+  <h1 class="question">“메모 고치기”에서 CRUD 작업과 HTTP 메서드는 어떻게 연결될까?</h1>
+  <ul class="lead">
+    <li><strong>CRUD</strong>는 데이터에 하는 작업, <strong>HTTP 메서드</strong>는 통신 요청의 의미, <strong>REST</strong>는 API를 설계하는 방식으로, 서로 다른 층의 개념이다.</li>
+    <li>메모 서비스에서는 네 작업이 메서드 다섯 개와 짝지어지지만, 이 짝은 흔한 관례일 뿐 반드시 일대일은 아니다.</li>
+  </ul>
+  <section class="visual" aria-label="CRUD · HTTP 메서드 · REST의 관계">
+    <div class="three">
+      <div class="cpt crud"><span class="kind">데이터에 하는 작업</span><h3>CRUD</h3><p class="q">데이터에 <b>무엇을</b> 하나?</p><p class="ex">만들기 · 읽기 · 고치기 · 지우기</p></div>
+      <div class="lnk"><b>⇢</b>요청으로 보낼 때 메서드를 고른다</div>
+      <div class="cpt meth"><span class="kind">통신 요청의 의미</span><h3>HTTP 메서드</h3><p class="q">이 요청이 <b>무엇을 원하나</b>?</p><p class="ex">GET · POST · PUT · PATCH · DELETE …</p></div>
+      <div class="lnk"><b>⇢</b>메서드의 뜻을 살려 API 전체를 설계</div>
+      <div class="cpt rst"><span class="kind">API의 설계 방식</span><h3>REST</h3><p class="q">API를 <b>어떤 원칙으로</b> 만드나?</p><p class="ex">자원 주소 · 일관된 인터페이스 · 무상태 …</p></div>
+    </div>
+    <div class="map">
+      <table class="layers3">
+        <thead><tr><th>CRUD<small>데이터 작업</small></th><th>HTTP 메서드<small>요청의 의미</small></th><th>자원 주소<small>대상</small></th><th>메모 서비스에서<small>&nbsp;</small></th></tr></thead>
+        <tbody id="rows">
+          <tr data-v="0"><td>Create 만들기</td><td class="m-post">POST</td><td><code>/memos</code> (모음)</td><td>모음에 새 메모 추가</td></tr>
+          <tr data-v="1"><td>Read 읽기</td><td class="m-get">GET</td><td><code>/memos/1</code> · <code>/memos</code></td><td>바꾸지 않고 표현을 받음</td></tr>
+          <tr data-v="2"><td>Update 고치기</td><td class="m-put">PUT</td><td><code>/memos/1</code></td><td>메모 전체를 보낸 내용으로 교체</td></tr>
+          <tr data-v="3"><td>Update 고치기</td><td class="m-patch">PATCH</td><td><code>/memos/1</code></td><td>보낸 필드만 변경</td></tr>
+          <tr data-v="4"><td>Delete 지우기</td><td class="m-del">DELETE</td><td><code>/memos/1</code></td><td>메모 삭제</td></tr>
+        </tbody>
+      </table>
+      <div class="example"><h3>요청 한 줄로 쓰면</h3><fieldset class="pickrow" id="pick"><legend>표의 행 고르기</legend></fieldset><div aria-live="polite"><div class="rq" id="rq"></div><pre class="json" id="body"></pre><p class="d" id="note" style="color:var(--muted);margin:.4rem 0 0"></p></div></div>
+    </div>
+    <p class="sub-h" style="margin:.8rem 0 .3rem">일대일이 아닌 예 · 다른 API 설계에서 볼 수 있는 요청(장면 7의 가상 서버는 앞의 둘을 지원하지 않는다)</p>
+    <div class="chips" aria-label="일대일이 아닌 예">
+      <span class="c"><b>PUT /memos/7</b> · 클라이언트가 정한 주소에 새로 만들기(Create)</span>
+      <span class="c"><b>POST /memos/search</b> · 조건이 길어 읽기(Read)를 POST로 보내기</span>
+      <span class="c"><b>HEAD · OPTIONS</b> · CRUD 어디에도 딱 맞지 않는 메서드(장면 3)</span>
+      <span class="c"><b>POST /v1/chat/completions</b> · 저장된 자원의 CRUD로 나누기 어려운 생성 요청 → 장면 8</span>
+    </div>
+    <div class="band">REST ≠ CRUD · CRUD는 데이터 작업의 분류, HTTP 메서드는 요청의 의미, REST는 자원과 표현을 다루는 설계 방식</div>
+    <p class="src"><span class="lbl-ex">교육용 예시</span> 메모 서비스 · 일대일이 아닌 예 <span class="lbl-fact">사실</span> 메서드 의미 RFC 9110 · PATCH RFC 5789</p>
+  </section>
+  <details class="fold check"><summary>메모 1의 done만 true로 바꾸려면 PUT과 PATCH 중 무엇이 알맞을까?</summary>
+    <p><code>PATCH /memos/1</code>에 <code>{"done": true}</code>를 보낸다. 이 메모 서비스의 <code>PUT</code>은 자원 전체를 교체하므로 <code>text</code>와 <code>done</code>을 모두 보내야 한다(시뮬레이션 규칙). 둘 다 CRUD로는 “고치기”다. 장면 7에서 직접 보내 결과를 비교할 수 있다.</p></details>
+  <details class="fold deep"><summary>왜 “REST API = CRUD”라는 말이 생겼을까</summary>
+    <p>자원 중심 API를 만들면 데이터 저장소의 기본 작업이 메서드와 깔끔하게 짝지어지는 경우가 많아, 두 말이 함께 쓰인다. 하지만 REST는 작업의 종류를 정하는 규칙이 아니고, CRUD로 나눌 수 없는 요청(검색 · 계산 · 글 생성)도 자원과 표현으로 설계할 수 있다. 반대로 CRUD 작업을 기능 중심 주소(<code>/deleteMemo</code>)로 만들 수도 있다.</p></details>
+  <details class="fold notes"><summary>발표 모드에서만 보임</summary><p>위의 세 상자에서 각 개념이 답하는 질문을 먼저 읽는다. 표의 Update가 두 줄인 것을 짚어 “작업 하나에 메서드 둘”로 일대일이 아님을 보이고, 칩 네 개로 반대 방향의 예도 보인다. 마지막 칩은 장면 8의 예고다.</p></details>
+  <div id="bottom"></div>
+</main>
+<script>
+hrFrame(6, '이 대응이 실제 요청과 응답에서 어떻게 드러나는지 가상 서버에 직접 보내 본다.');
+(function () {
+  const EX = [
+    ['<span class="m-post">POST</span> /memos', '{"text": "PR 전에 How to Test 확인"}', '모음에 보내면 서버가 새 메모의 번호(3)를 정한다.'],
+    ['<span class="m-get">GET</span> /memos/1', '(본문 없음)', '읽기는 본문을 보내지 않는다. 저장소는 바뀌지 않는다.'],
+    ['<span class="m-put">PUT</span> /memos/1', '{"text": "실습 메모 (수정)", "done": true}', '전체 교체라 text와 done을 모두 보낸다.'],
+    ['<span class="m-patch">PATCH</span> /memos/1', '{"done": true}', '보낸 필드(done)만 바뀌고 text는 그대로다.'],
+    ['<span class="m-del">DELETE</span> /memos/1', '(본문 없음)', '지운 뒤 같은 주소에 GET을 보내면 404다.'],
+  ];
+  const rows = [...document.querySelectorAll('#rows tr')];
+  const NAMES = ['Create · POST', 'Read · GET', 'Update · PUT', 'Update · PATCH', 'Delete · DELETE'];
+  document.getElementById('pick').insertAdjacentHTML('beforeend', NAMES.map((n, i) => '<label><input type="radio" name="row" value="' + i + '">' + n + '</label>').join(''));
+  const radios = [...document.querySelectorAll('#pick input')];
+  const pick = i => {
+    rows.forEach((r, j) => r.classList.toggle('sel', i === j));
+    radios[i].checked = true;
+    document.getElementById('rq').innerHTML = EX[i][0];
+    document.getElementById('body').textContent = EX[i][1];
+    document.getElementById('note').textContent = EX[i][2];
+  };
+  radios.forEach((r, i) => r.addEventListener('change', () => pick(i)));
+  rows.forEach((r, i) => r.addEventListener('click', () => pick(i)));
+  const c = MOCK.hash.has('case') ? Number(MOCK.hash.get('case')) : 3;
+  pick(Number.isInteger(c) && c >= 0 && c < 5 ? c : 3);
+})();
+</script>
+</body>
+</html>

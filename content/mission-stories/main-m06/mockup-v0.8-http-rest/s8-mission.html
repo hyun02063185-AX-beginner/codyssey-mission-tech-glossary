@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>HTTP와 REST r2 · 장면 8 — B3-2의 AI API 요청</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<link rel="stylesheet" href="../mockup-v0.8-rest/rest.css">
+<link rel="stylesheet" href="hr.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<script src="hr.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="scene">
+  <p class="kicker">미션 연결 · B3-2의 AI API 요청</p>
+  <h1 class="question">메모를 만드는 <code>POST</code>와 B3-2의 <code>POST</code>는 같은 일을 할까?</h1>
+  <ul class="lead">
+    <li><code>POST /memos</code>는 메모 모음에 새 자원을 추가하고, <code>POST /v1/chat/completions</code>는 메시지를 보내 AI가 생성한 글을 받는다.</li>
+    <li>같은 POST라도 서버가 수행하는 처리는 다를 수 있다.</li>
+    <li>B3-2 프로그램은 API를 호출하는 <strong>클라이언트</strong>이며, 외부 AI 서비스가 REST를 모두 지키는지는 확인하지 않았다.</li>
+  </ul>
+  <section class="visual" aria-label="두 POST 요청 비교">
+    <div class="pc" role="table" aria-label="교육용 메모 API와 B3-2의 실제 요청 비교">
+      <div role="row" class="rr"><span role="columnheader" class="hd corner"></span><span role="columnheader" class="hd memo">교육용 메모 API<small>장면 2 · 7의 가상 서버</small></span><span role="columnheader" class="hd b32">B3-2의 실제 요청<small>주소 · 모델: 실측 2026-11-25 · 헤더 · 본문 구조: 소스 ai_client.py 기반 예시</small></span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">요청 줄</span><span role="cell" class="v memo same"><code><span class="m-post">POST</span> /memos</code></span><span role="cell" class="v b32 same"><code><span class="m-post">POST</span> https://copa.codyssey.kr/v1/chat/completions</code></span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">헤더</span><span role="cell" class="v memo same"><code>Content-Type: application/json</code></span><span role="cell" class="v b32 same"><code>Content-Type: application/json</code><br><code>Authorization: Bearer ••••</code></span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">요청 본문</span><span role="cell" class="v memo diff"><code>{"text": "PR 전에 How to Test 확인"}</code></span><span role="cell" class="v b32 diff"><code>{"model": "gpt-5-mini", "messages": [{"role": "system", "content": "…작성 규칙…"}, {"role": "user", "content": "…Git 문맥…"}]}</code><small style="display:block;color:var(--faint)">소스 구조에 맞춘 예시 · 글 내용은 줄임</small></span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">서버가 하는 일</span><span role="cell" class="v memo diff">모음에 메모 3 추가</span><span role="cell" class="v b32 diff">메시지를 바탕으로 글 생성 <span class="unk">· 내부 처리 미확인</span></span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">성공 응답</span><span role="cell" class="v memo diff"><code>201 Created</code> · <code>Location: /memos/3</code> · 메모 3의 표현</span><span role="cell" class="v b32 diff">성공 응답 본문의 <code>choices[0].message.content</code> = 초안</span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">CRUD로 읽으면</span><span role="cell" class="v memo">만들기(Create)</span><span role="cell" class="v b32">저장된 자원을 다루는 CRUD로 나누기 어려움</span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">다시 보내면</span><span role="cell" class="v memo">메모가 하나 더 생김(장면 4 · POST는 멱등 아님)</span><span role="cell" class="v b32">전송 단계까지 가면 시도가 1회 늘고, 성공하면 초안을 다시 받음(글은 달라질 수 있음) · B3-2 코드는 실패한 POST를 다시 보내지 않음</span></div>
+      <div role="row" class="rr"><span class="rl" role="rowheader">서버를 만든 쪽</span><span role="cell" class="v memo">(가정) 메모 서비스 개발자</span><span role="cell" class="v b32">코디세이 <span class="unk">· 프레임워크와 REST 제약 충족 미확인</span></span></div>
+    </div>
+    <div class="legend2"><span class="ls">두 요청이 같은 칸</span><span class="ld">두 요청이 다른 칸</span><span>키는 가린 표시만 사용</span></div>
+    <div class="band" style="background:var(--client-soft);border-color:var(--client)">B3-2 = API 클라이언트 · 요청을 구성하고 응답을 해석하는 쪽 · API 서버 개발은 이 미션의 범위 밖</div>
+    <p class="src"><span class="lbl-ex">교육용 예시</span> 메모 API <span class="lbl-fact">사실</span> B3-2 소스(ai_client.py) · 실제 2026-11-25(주소·모델) <span class="lbl-unk">미확인</span> 코디세이 서버 내부와 REST 제약 충족 <span class="lbl-ex">해석</span> 다시 보낼 때의 결과</p>
+  </section>
+  <details class="fold check"><summary>B3-2 학습자는 “REST API를 만들었다”고 말할 수 있을까?</summary>
+    <p>말할 수 없다. B3-2는 HTTPS로 JSON을 주고받는 <strong>외부 AI API를 사용하는 클라이언트</strong>를 만들었고, 요청을 받아 처리하는 서버는 만들지 않았다. 공식 목표의 “REST API 요청 구성”은 HTTP와 JSON으로 API에 요청하는 일을 넓게 가리키는 용어로 읽을 수 있다 <span class="lbl-ex">추정</span>. 코디세이 API가 REST 제약을 모두 지키는지는 확인하지 않았다 <span class="lbl-unk">미확인</span>.</p></details>
+  <details class="fold deep"><summary>B3-2 요청의 세부</summary>
+    <p>주소와 모델은 실행 설정(환경변수 또는 <code>--api-url</code> · <code>--model</code>)에서 읽는다. <code>temperature</code> · <code>max_tokens</code>는 지정한 경우에만 본문에 넣는다. 키는 본문이 아니라 <code>Authorization</code> 헤더에 담는다. 설정한 주소가 <code>https://</code>가 아니면 보내기 전에 멈춘다(요청 0회). 응답 본문에서 <code>choices[0].message.content</code>를 꺼내며, 프로그램 코드는 실패한 <code>POST</code>를 다시 보내지 않는다. 요청 횟수는 전송을 시도한 횟수다. <span class="lbl-fact">사실</span> 소스 ai_client.py · main.py</p></details>
+  <details class="fold deep"><summary>API를 만드는 쪽의 기술: Node.js · Express · FastAPI · Uvicorn</summary>
+    <ul><li><strong>Node.js</strong>는 JavaScript를 브라우저 밖에서 실행하는 환경이고, <strong>Express</strong>는 주소와 메서드별 처리를 연결하는 웹 프레임워크다. Express 앱은 <code>app.listen()</code>으로 서버를 연다.</li>
+      <li><strong>FastAPI</strong>는 Python 웹 프레임워크이고, <strong>Uvicorn</strong>은 그 앱을 실행해 요청을 받는 ASGI 서버다.</li>
+      <li>현재 웹 rest-5의 코드 비교 세 개(Express 서버 · FastAPI 서버 · <code>urllib.request</code> 클라이언트)를 문체만 바꿔 이 깊이 보기로 옮긴다. 모두 실행하지 않은 교육용 예시다.</li></ul></details>
+  <details class="fold notes"><summary>발표 모드에서만 보임</summary><p>장면 6의 마지막 칩에서 예고한 비교다. 장면 2의 메시지 칸(요청 줄 · 헤더 · 본문 · 응답)을 그대로 따라 읽는다. 두 카드의 같은 행을 가로로 읽게 한다. “B3-2는 REST API를 만들었나?”에 답한 뒤, 사전 학습을 마치고 Main Story 장면 1로 넘어간다. Main Story의 <code>api-request</code> 장면에서 이 탐구를 열었다면 그 장면으로 돌아간다. 프레임워크 이야기는 관심 있는 학습자에게 깊이 보기로 넘긴다.</p></details>
+  <div id="bottom"></div>
+</main>
+<script>hrFrame(8, '사전 학습을 마쳤다. 이제 Main Story에서 B3-2가 이 POST 요청을 어떻게 만들고, 돌아온 응답을 어떻게 읽는지 처음부터 따라간다.', true);</script>
+</body>
+</html>
