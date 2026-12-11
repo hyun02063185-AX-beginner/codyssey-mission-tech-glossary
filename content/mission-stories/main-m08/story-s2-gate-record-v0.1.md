@@ -1,6 +1,6 @@
 # B4-2 미션 스토리 S2 착수 게이트 기록 v0.1
 
-> **상태:** 공식 요구사항 정리본 보관·대조 완료. **`START_GATE`는 PASS 조건을 갖췄다고 판단하지만, PASS 기록은 Owner 확인 뒤에 한다** (Owner 지시 "정리본만 확보했다는 이유로 임의로 PASS 처리하지 않는다"). S2 구현은 확인 전까지 시작하지 않는다.
+> **상태:** 공식 요구사항 정리본 보관·대조 완료. **2026-12-11 Owner 승인(GPT 검토 포함)으로 §6 예외 조항 적용 — `START_GATE` · `STORY_GATE` · `CONTENT_GATE` · `VISUAL_DESIGN_GATE` · `S1_GATE` PASS, `S2_READY` YES.** 축자 전문 확보·원본 PDF 직접 대조는 하지 않았다. 미션 수행 검증 상태(MC4 PARTIAL, 미검증 항목, 제출 상태)는 별개로 기존 기록 유지.
 > **짝 문서:** [S1 대응표·검토](story-s1-review-v0.1.md) · [D3 시안 기록](story-s1-d3-prototype-v0.1.md) · [화면 원고](story-s1-content-v0.1.md)(r1.2)
 > **날짜:** 2026-12-11 · 브랜치 `content/b42-story-s0-plan` · 기준 `2d4899b` · 미션 근거 `Codyssey_B4-2@6659f45`
 
@@ -11,7 +11,8 @@
 | 받은 것 | Owner가 GPT 대화에서 제공한 공식 미션 전문을 GPT가 요구사항·학습 목표 중심으로 추출한 **정리본**(2026-12-11 Owner 작업 지시로 전달) |
 | 보관 위치 | 비공개 Notion 페이지 "B4-2 공식 요구사항 정리본 (Owner 제공 · 비공개 보관)" — B4-2 미션 카드 하위, 공유하지 않음 (`43362d4e038081549625f4e042c96c13`). 받은 그대로 옮김 |
 | 한계 | 축자 전문이 아님. 공식 원본 PDF와 직접 대조하지 않음. `secret.key` 지정 값은 정리본에 없음(Git에 적지 않음) |
-| 미션 카드 "공식 원문 출처"·미션 저장소 `START.md` 위치 기록 | **Owner 확인 대기** — 두 곳의 기록 변경은 게이트 판정과 함께 하도록 보류 |
+| 미션 카드 "공식 원문 출처"·"현재 게이트" | 2026-12-11 기록(Owner 승인 후) |
+| 미션 저장소 `START.md` | 브랜치 `docs/b42-start-gate-source` 커밋 `be94a60`(push, 병합은 Owner) — 보관 위치·대조 요지·START_GATE PASS(§6 예외) |
 
 ## 2. 정리본 ↔ 기존 미션 카드 · S1 대응표 대조
 
@@ -43,13 +44,14 @@
 | G4 | 7-2 ③ | 네 절 안에 재현 경로(실행 조건·명령)와 Before & After 비교가 들어감을 명시 | 〔공식〕 |
 | G5 | 4-4 발표자 노트 | "공식 허용 범위는 50~512이며, 512를 넘는 값은 실행 래퍼가 거부" | 〔공식〕 |
 
-## 4. 게이트 판단
+## 4. 게이트 판정 (2026-12-11 Owner 승인)
 
 | 게이트 | 판단 | 근거 | 기록 |
 | --- | --- | --- | --- |
-| `START_GATE` | **PASS 조건 충족(판단)** | 운영 표준 시작 게이트 §6 단서 — "공식 원문이 없어도 출처가 확인된 요구사항이 착수에 충분하면 그 출처를 적고 PASS할 수 있다". 출처(Owner 제공 전문 → GPT 정리본 → Owner 전달)와 보관 위치가 있고, 대조 결과 대응 없는 요구 0건. 한계: 축자 전문·원본 PDF 미대조 | **Owner 확인 뒤** 미션 카드 · `START.md`에 PASS 기록 |
-| `STORY_GATE` | START_GATE 확정 시 PASS | S0 이야기 원고·대응표, GPT S0 검토, 원문 대조(§2) 완료 | 같음 |
-| `CONTENT_GATE` | START_GATE 확정 시 PASS | GPT S1 콘텐츠 검수 완료 · Owner 승인(2026-12-11 S2 작업 지시). r1.2 보강 4건은 정리본 대조에서 나온 문장 추가뿐이며 Lead가 확인 | 같음 |
-| `VISUAL_DESIGN_GATE` | **D1–D6 충족** | D3 시안 4/4 · D4 Claude R2 PASS · **D5 GPT 대표 시안 검수 완료** · **D6 Owner 시안 확인·진행 승인 — 기준 커밋 `2d4899b`, 경로 `content/mission-stories/main-m08/story-s1-d3-prototype-v0.1.md`** · GPT 개선 지시(제목·글꼴·메모리 그래프·용어)는 S2 범위 | START_GATE와 함께 확정 |
+| `START_GATE` | **PASS** (§6 예외 조항, Owner 승인) | 운영 표준 시작 게이트 §6 단서 — "공식 원문이 없어도 출처가 확인된 요구사항이 착수에 충분하면 그 출처를 적고 PASS할 수 있다". 출처(Owner 제공 전문 → GPT 정리본 → Owner 전달)와 보관 위치가 있고, 대조 결과 대응 없는 요구 0건. 한계: 축자 전문·원본 PDF 미대조 | 미션 카드 · `START.md` 기록 완료 |
+| `STORY_GATE` | **PASS** | S0 이야기 원고·대응표, GPT S0 검토, 원문 대조(§2) 완료 | Owner 승인 |
+| `CONTENT_GATE` | **PASS** (r1.2 보강 4건 승인) | GPT S1 콘텐츠 검수 완료 · Owner 승인(2026-12-11 S2 작업 지시). r1.2 보강 4건은 정리본 대조에서 나온 문장 추가뿐이며 Lead가 확인 | Owner 승인 |
+| `VISUAL_DESIGN_GATE` | **PASS** (대표 시안 승인 기준 `2d4899b`) | D3 시안 4/4 · D4 Claude R2 PASS · **D5 GPT 대표 시안 검수 완료** · **D6 Owner 시안 확인·진행 승인 — 기준 커밋 `2d4899b`, 경로 `content/mission-stories/main-m08/story-s1-d3-prototype-v0.1.md`** · GPT 개선 지시(제목·글꼴·메모리 그래프·용어)는 S2 범위 | Owner 승인 |
 | MC4 (CPU 급상승 관측) | **PARTIAL 유지** | 정리본·Owner 지시 동일 | 변경 없음 |
-| `S2_READY` | **Owner 확인 대기** | 위 확정 시 검토 문서 §9 착수 조건 ①–④ 충족 | — |
+| `S1_GATE` | **PASS** | 위 넷 PASS | Owner 승인 |
+| `S2_READY` | **YES** | 검토 문서 §9 착수 조건 ①–④ 충족 | Owner 승인 |
