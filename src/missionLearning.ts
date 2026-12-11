@@ -1,5 +1,5 @@
 import {guideRoot as b32GuideRoot} from './b32Story/storyAddress';
-import { b32V07 } from './b32Story/reviewMode';
+import { b32V08 } from './b32Story/reviewMode';
 import { conceptPath } from './b32ConceptMap/paths';
 import { highlightTerms, missionAnswers, missions, normalizeMissionId } from './encyclopedia';
 import { learnerAcademic, learnerMission, learnerTerm } from './learnerView';
@@ -32,7 +32,7 @@ const definitions: Record<string, { intro: string; question?: string; materials:
   ] },
   'main-m06': { intro: 'Git의 변경 내용을 AI가 어떻게 설명할까?', question: '내가 고친 내용을 AI가 설명하려면, 무엇이 어디로 전달되어야 할까?', materials: [
     { kind: 'story', title: 'Git의 변경 내용을 AI가 어떻게 설명할까?', description: '변경을 읽는다 → Git을 실행한다 → AI에게 묻는다 → 초안을 확인한다', href: '/missions/main-M06/story', action: '미션 스토리 시작하기 →' },
-    ...(b32V07 ? [{
+    ...(b32V08 ? [{
       kind: 'concepts' as const, title: 'Git·Python·외부 AI 기술의 역할과 관계', description: '개념 30개와 관계 35개로, Python이 운영체제와 HTTP API를 사이에 두고 Git과 외부 AI를 어떻게 잇는지 탐색합니다.', href: conceptPath, action: '개념지도 탐색하기 →',
     }] : []),
     guide('main-m06'),

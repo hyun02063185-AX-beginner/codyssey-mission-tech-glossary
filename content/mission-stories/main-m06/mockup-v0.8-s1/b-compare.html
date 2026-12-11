@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 B · 비교 시트 — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="b-channels.css">
+<style>
+  .cmp-h { font-size: 1rem; margin: 1rem 0 .5rem; color: var(--tone); }
+  .cmp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+  .cmp-grid b { color: var(--accent); }
+  .cmp-grid p { margin: .3rem 0 0; font-size: .92rem; color: var(--muted); }
+  .cmp-grid em { font-style: normal; color: var(--ink); font-weight: 750; }
+  @media (max-width: 1100px) { .cmp-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { .cmp-grid { grid-template-columns: 1fr; } }
+</style>
+<script src="shared.js"></script>
+<script src="b-channels.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 B · 비교 시트 · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">비교 시트 · 장면 10의 P 패널(설명 보기)에 두는 그림</p>
+  <h1>Git 실행 결과와 HTTP 응답: 같은 틀, 다른 값</h1>
+  <p class="lead">두 그림은 같은 자리에 같은 이름을 둡니다. 위 줄은 <strong>성공 여부 값</strong>(먼저 봄), 아래 줄은 <strong>내용</strong>(값을 본 뒤 씀), 옆 칸은 <strong>Python의 판정</strong>입니다. 그러나 두 값은 같은 것이 아닙니다. 아래 세 줄의 차이를 그림의 모양으로 확인하세요.</p>
+  <section class="visual" aria-label="두 판정 방식 비교">
+    <h2 class="cmp-h" data-tone="git">장면 3 · Git 실행 결과 (Git → Python, 오른쪽 방향)</h2>
+    <div id="g"></div>
+    <h2 class="cmp-h" data-tone="ai">장면 10 · HTTP 응답 (외부 AI → Python, 왼쪽 방향)</h2>
+    <div id="h"></div>
+    <div class="cmp-grid">
+      <div><b>공통</b><p>‘성공 여부를 알리는 값’과 ‘내용’을 따로 받고, Python은 값을 먼저 봅니다. 성공이면 내용을 결과로 쓰고, 실패면 오류 안내를 만들어 그 자리에서 멈추며 다시 시도하지 않습니다. 실패 때 Git은 stderr 글을 안내에 씁니다. HTTP는 오류 응답이면 상태 코드 숫자를 안내에 넣고, 응답이 없으면(연결 실패 · 응답 전 대기 초과) 네트워크 오류 문구로 알립니다.</p></div>
+      <div><b>다른 점 ① 값을 만드는 쪽</b><p>종료 코드는 Git 프로세스가 끝날 때 남기고 <em>운영체제</em>가 전달합니다. 상태 코드는 응답을 보낸 <em>서버</em>가 응답에 넣습니다.</p></div>
+      <div><b>다른 점 ② 값이 오는 길</b><p>Git은 내용(파이프)과 <em>다른 길</em>로 값이 옵니다. HTTP는 상태 코드와 본문이 <em>한 응답 안</em>에 함께 옵니다.</p></div>
+      <div><b>다른 점 ③ 결과가 없을 수 있음</b><p>실행된 Git은 언제나 종료 코드를 남깁니다. HTTP는 연결 실패나 응답 전 대기 초과면 응답 자체가 없어 상태 코드도 없습니다. 상태 코드를 받은 뒤 본문을 읽다 시간이 넘으면 오류 문구는 같지만 응답이 없는 것은 아닙니다.</p></div>
+    </div>
+  </section>
+  <div class="next">
+    <p class="why">(비교 시트는 장면이 아니라 장면 10의 설명 보기 패널에 둡니다.)</p>
+    <nav aria-label="장면 이동"><span class="nb">← 장면 10</span><span>10 / 13</span><span class="nb">장면 11 →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>두 그림의 값은 장면 3 사례 ①, 장면 10 사례 ①과 같습니다. 길 그림: 개념도.</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'response', tick: '← 판정', scene: 10 });
+renderGit(document.getElementById('g'), 0, {compact:true}); renderHttp(document.getElementById('h'), 0, {compact:true});
+</script>
+</body>
+</html>

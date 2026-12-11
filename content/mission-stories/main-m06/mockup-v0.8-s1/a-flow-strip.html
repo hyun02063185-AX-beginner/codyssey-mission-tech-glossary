@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 A · 처리 흐름 띠 13상태 — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .sheet { padding: 1rem clamp(1rem, 2.2vw, 2.5rem) 2rem; }
+  .sheet h1 { font-size: 1.5rem; margin: 0 0 .3rem; }
+  .sheet > p { color: var(--muted); margin: 0 0 1rem; max-width: 110ch; }
+  .row { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: center; gap: .8rem; padding: .15rem 0; }
+  .row .nm { font-size: .9rem; color: var(--muted); }
+  .row .nm b { color: var(--ink); }
+  .row .flow { border-bottom: 0; padding: .2rem 0; }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .7rem; }
+</style>
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <strong>처리 흐름 띠 · 장면 13개의 위치 줄</strong>
+  <span class="grow"></span>
+  <span class="mock-flag">대표 시안 A · 검토용</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<main class="sheet">
+  <h1>위치 줄은 일곱 단계 중 지금 단계를 표시합니다</h1>
+  <p>지난 단계는 점 표시와 보통 글자, 지금 단계는 동작 주체 색의 테두리 · 면과 “지금” 글자, 남은 단계는 흐린 글자입니다. 한 단계에 장면이 여럿이면 작은 눈금(밑줄 · 굵게)으로 지금 장면을 표시하고, ②와 ④ · ⑤의 화살표가 요청(오른쪽) · 응답(왼쪽) 방향을 이어받습니다. 장면 8 · 9는 단계가 아니라 ④와 ⑤ 사이의 “외부 AI 안” 구간을 표시합니다.</p>
+  <div id="rows"></div>
+  <div class="legend"><span>색: 사용자 = 초록 · Git = 황토 · Python = 파랑 · 외부 AI = 보라</span><span>색만으로 구분하지 않음: 테두리 굵기 · “지금” 글자 · 밑줄</span><span>390px 이하: 일곱 점 + 지금 단계 이름 한 줄</span></div>
+</main>
+<script>
+  const scenes = [
+    [1, 'intro', '명령 한 줄에서 검토용 초안까지', { stage: 'user' }],
+    [2, 'git-ask', 'Python이 Git에게 묻는 것', { stage: 'git', tick: '묻기 →' }],
+    [3, 'git-result', 'Git 실행 결과: 내용과 성공 여부', { stage: 'git', tick: '← 결과' }],
+    [4, 'context', '보내기 전에: Git 문맥과 Safe Mode', { stage: 'context' }],
+    [5, 'prompt', '미션 규칙을 system 프롬프트로', { stage: 'request', tick: '규칙' }],
+    [6, 'request-json', '요청 JSON: 규칙 · 문맥 · 생성 설정', { stage: 'request', tick: '본문' }],
+    [7, 'api-request', '외부 AI API 요청과 인증', { stage: 'request', tick: '전송 →' }],
+    [8, 'temperature', 'Temperature', { stage: 'ai' }],
+    [9, 'max-tokens', 'Max Tokens', { stage: 'ai' }],
+    [10, 'http-response', 'HTTP 응답: 내용과 성공 여부', { stage: 'response', tick: '← 판정' }],
+    [11, 'response-extract', '응답 JSON에서 초안 꺼내기', { stage: 'response', tick: '꺼내기' }],
+    [12, 'validate-exit', '출력 검증과 프로그램의 종료', { stage: 'verify' }],
+    [13, 'human-judgment', '형식 검증 다음은 사람의 판단', { stage: 'judge' }],
+  ];
+  const root = document.getElementById('rows');
+  for (const [n, id, title, cur] of scenes) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="nm"><b>${n}. ${id}</b><br>${title}</div><nav class="flow"></nav>`;
+    root.appendChild(row);
+    renderFlow(row.querySelector('.flow'), { ...cur, scene: n });
+  }
+</script>
+</body>
+</html>

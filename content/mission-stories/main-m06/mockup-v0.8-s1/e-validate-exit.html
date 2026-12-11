@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 E · 장면 12 validate-exit — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="e-validate-exit.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 E · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">출력 검증과 프로그램의 종료</p>
+  <h1>성공 응답 뒤에 초안은 어떻게 판정되는가?</h1>
+  <p class="lead">장면 4에서 보내기 전의 <strong>입력</strong>을 검사했듯, 이번에는 돌아온 <strong>출력</strong>을 검사합니다. PR 초안은 네 가지를 차례로 봅니다. 글 전체가 Title → Why → What → How to Test 순서의 모양인지(정규식), 제목이 8~80자인지(글자 수를 세는 일반 Python 검사), 제목 · Why · What에 대표적인 테스트 수행 주장 표현이 있는지(정규식), 세 부분마다 불릿이 있는지(정규식)입니다. 하나라도 어긋나면 고치거나 다시 요청하지 않고 오류로 끝나며, 통과하면 How to Test를 ‘실행 권장’ 한 줄로 바꿔 넣어 출력합니다.</p>
+  <section class="visual" aria-label="출력 검증 시뮬레이션">
+    <div class="controls"><span class="lbl">초안</span><div class="seg" id="seg">
+      <button type="button" data-v="0">① 실제 PR 초안</button><button type="button" data-v="1">② How to Test 없음</button><button type="button" data-v="2">③ “테스트를 통과했습니다”</button><button type="button" data-v="3">④ “검증을 마쳤습니다”</button>
+    </div><span class="tag">시뮬레이션</span></div>
+    <div class="layers" id="layers"></div>
+    <div class="vx">
+      <div class="col draft">
+        <h3>AI가 쓴 초안 <span id="dtag"></span></h3>
+        <div class="dtext" id="draft"></div>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col">
+        <h3>검사 네 가지 <span class="legend"><span class="tag regex">정규식 · 모양 찾기</span> <span class="tag len">글자 수 · 정규식 아님</span></span></h3>
+        <ol class="checks" id="checks"></ol>
+        <div class="post" id="post"></div>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col out">
+        <h3>터미널 출력 <span id="otag"></span></h3>
+        <div class="olbl">stdout · 초안</div><div class="term" id="stdout"></div>
+        <div class="olbl">stderr · 오류와 요청 횟수</div><div class="term" id="stderr"></div>
+        <div class="exit" id="exit"></div>
+        <p class="warn" id="warn"></p>
+      </div>
+    </div>
+    <p class="source" id="src"></p>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </section>
+  <p class="supp">형식을 통과했다고 내용이 사실인 것은 아닙니다. 정규식과 글자 수 검사는 모양만 보고, 이 프로그램은 어떤 테스트도 실행하지 않습니다. ‘실행 권장’ 줄은 테스트를 했다는 기록이 아니라 해 보라는 안내입니다. commit 초안은 정규식 없이 비어 있음 · 제목 8~72자 · 의미 없는 한 단어 · 잘못된 시작만 일반 Python으로 검사합니다.</p>
+  <div class="next">
+    <p class="why">형식을 통과한 두 초안이 실제 변경과 작성자의 의도를 정확히 설명하는지는 프로그램이 판단할 수 없습니다. 그 판단은 사람의 몫입니다.</p>
+    <nav aria-label="장면 이동"><span class="nb">← 응답 JSON에서 초안 꺼내기</span><span>12 / 13</span><span class="nb">형식 검증 다음은 사람의 판단 →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>① 터미널 출력: 실측 2026-11-25 Owner(lab-v0.3-owner-2026-11-25.txt) · 왼쪽 초안: 그 출력에서 재구성한 교육용 입력(원본 API 응답 · AI가 쓴 원래 How to Test · 상태 코드는 기록 없음) · ② 시험 입력 R9 (Claude 2026-11-28) · ③ ④ 교육용 가상 예시 · 판정: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고) · 회귀 기록 tests/test_drafts.py · 해석 validators.py:10~43 · main.py:43~52 (194a96c).</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'verify', scene: 12 });
+const TITLE = "README에 'AI 초안은 사람이 검토' 실습 메모 추가";
+const WHY = '- AI가 작성한 초안에 대해 사용자에게 명시적으로 사람이 검토한다는 점을 알리기 위해 변경했습니다.';
+const WHAT = '- README.md 파일 끝에 빈 줄 한 줄과 "실습 메모: AI가 작성한 초안은 사람이 검토한다." 문구를 추가했습니다.';
+const HOWTO_AI = '- (AI가 쓴 문장 · 기록 없음)';
+const RUN = '- 실행 권장: python -m unittest discover -s tests';
+const CHECKS = [
+  ['①', '구조', 'regex', 'Title → Why → What → How to Test 순서의 모양'],
+  ['②', '제목 글자 수', 'len', '8~80자'],
+  ['③', '테스트 수행 주장', 'regex', '제목 · Why · What에서 정해 둔 대표 표현'],
+  ['④', '불릿', 'regex', '세 부분마다 “- ” 줄 하나 이상'],
+];
+const CASES = [
+  { tag: '<span class="tag virtual">실측 출력에서 재구성한 교육용 입력</span>', otag: '<span class="tag real">실측 2026-11-25</span>', http: '성공 응답 · 이 실행의 상태 코드는 기록 없음', extra: null, howto: true,
+    st: ['pass', 'pass', 'pass', 'pass'], note: ['', '32자', '없음', '각 1개'], post: true,
+    stdout: '=== 검토용 초안: PR ===\nTitle: ' + TITLE + '\n## Why …\n## What …\n## How to Test\n<span class="hl-ok">' + RUN + '</span>\n=== 끝: 내용을 확인한 뒤 사용하세요 ===',
+    stderr: 'AI API 요청 횟수: 1', exit: 0, warn: '',
+    src: '출처 · 터미널 출력: 실측 2026-11-25(제목 32자는 실측 출력에서 셈) · 왼쪽 초안: 그 출력에서 재구성(AI가 쓴 원래 How to Test와 원본 응답은 기록 없음) · 검사: 해석 validators.py (194a96c)', live: '① 네 검사 통과. How to Test 교체 후 출력. 종료 코드 0.' },
+  { tag: '<span class="tag virtual">교육용 예시 · R9 조건</span>', otag: '<span class="tag">시뮬레이션</span>', extra: null, howto: false,
+    st: ['stop', 'skip', 'skip', 'skip'], note: ['How to Test 없음', '', '', ''], post: false,
+    stdout: '<span class="dim">(없음)</span>', stderr: '<span class="err">오류: PR 제목 또는 필수 섹션(Why, What, How to Test)이 없습니다.</span>\nAI API 요청 횟수: 1', exit: 1, warn: '',
+    src: '출처 · 시험 입력 R9(검증기 단독 실행) · 문장은 실제 초안에서 How to Test를 뺀 교육용 예시 · 다시 요청하지 않음: 해석 main.py', live: '② 구조 검사에서 거부. 종료 코드 1, 요청 1.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', otag: '<span class="tag">시뮬레이션</span>', extra: { text: '- 변경 후 테스트를 통과했습니다.', cls: 'hl-stop' }, howto: true,
+    st: ['pass', 'pass', 'stop', 'skip'], note: ['', '32자', '“테스트를 통과”', ''], post: false,
+    stdout: '<span class="dim">(없음)</span>', stderr: '<span class="err">오류: PR 본문에 확인되지 않은 테스트 수행 주장이 있습니다.</span>\nAI API 요청 횟수: 1', exit: 1, warn: '',
+    src: '출처 · 교육용 가상 예시 · 판정: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고) · 회귀 기록(테스트 주장 거부)', live: '③ 테스트 수행 주장 표현에서 거부. 종료 코드 1, 요청 1.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', otag: '<span class="tag">시뮬레이션</span>', extra: { text: '- 변경 내용의 검증을 마쳤습니다.', cls: 'hl-mask' }, howto: true,
+    st: ['pass', 'pass', 'pass', 'pass'], note: ['', '32자', '정해 둔 표현이 아님 → 지나감', '각 1개 이상'], post: true,
+    stdout: '=== 검토용 초안: PR ===\nTitle: ' + TITLE + '\n## Why …\n## What …\n<span class="hl-mask">- 변경 내용의 검증을 마쳤습니다.</span>\n## How to Test\n<span class="hl-ok">' + RUN + '</span>\n=== 끝: 내용을 확인한 뒤 사용하세요 ===',
+    stderr: 'AI API 요청 횟수: 1', exit: 0, warn: '형식 통과 ≠ 사실 · 다르게 쓴 주장은 정규식이 찾지 못합니다. 이 문장이 사실인지는 사람이 확인합니다(장면 13).',
+    src: '출처 · 교육용 가상 예시 · 판정: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고: “검증을 마쳤습니다”는 찾지 못함)', live: '④ 네 검사 통과. 다르게 쓴 주장은 지나감. 종료 코드 0.' },
+];
+const LBL = { pass: '통과', stop: '걸림 → 거부', skip: '실행 안 됨' };
+function seg(label, lines, marks, warnCls) {
+  return `<div class="dseg ${warnCls || ''}"><div class="dl">${label}<span class="marks">${marks}</span></div>${lines.map(l => `<div class="ln">${l}</div>`).join('')}</div>`;
+}
+function show(i) {
+  const c = CASES[i];
+  document.getElementById('dtag').innerHTML = c.tag;
+  document.getElementById('otag').innerHTML = c.otag;
+  const whatLines = [WHAT].concat(c.extra ? [`<span class="${c.extra.cls}">${c.extra.text}</span>`] : []);
+  let d = seg('Title', [TITLE], '① ② ③') + seg('## Why', [WHY], '① ③ ④') + seg('## What', whatLines, '① ③ ④', c.extra ? 'flag' : '');
+  d += c.howto ? seg('## How to Test', [`<span class="${c.post ? 'struck' : ''}">${HOWTO_AI}</span>`], '① ④') : `<div class="dseg missing"><div class="dl">## How to Test</div><div class="ln">(이 부분이 없음)</div></div>`;
+  document.getElementById('draft').innerHTML = d;
+  document.getElementById('checks').innerHTML = CHECKS.map((k, j) => {
+    const s = c.st[j];
+    const type = k[2] === 'regex' ? '<span class="tag regex">정규식</span>' : '<span class="tag len">글자 수</span>';
+    return `<li class="ck ${s}"><span class="n">${k[0]}</span><span class="body"><span class="nm">${k[1]} ${type}</span><span class="rule">${k[3]}</span></span><span class="res">${LBL[s]}${c.note[j] ? '<small>' + c.note[j] + '</small>' : ''}</span></li>`;
+  }).join('');
+  document.getElementById('post').innerHTML = c.post
+    ? '<b>통과 → 후처리</b> How to Test 칸을 AI가 쓴 문장 대신 <span class="hl-ok">실행 권장 한 줄</span>로 바꿔 넣음 · 테스트 기록이 아니라 안내'
+    : '<b>거부</b> 고치거나 다시 요청하지 않음 · 초안은 출력하지 않음';
+  document.getElementById('post').className = 'post ' + (c.post ? 'ok' : 'stop');
+  document.getElementById('stdout').innerHTML = c.stdout;
+  document.getElementById('stderr').innerHTML = c.stderr;
+  document.getElementById('exit').innerHTML = `프로그램 종료 코드 <span class="state ${c.exit === 0 ? 'ok' : 'stop'}">${c.exit}</span>`;
+  document.getElementById('warn').textContent = c.warn;
+  document.getElementById('warn').hidden = !c.warn;
+  document.getElementById('layers').innerHTML =
+    `<span class="ly"><b>${c.http || '성공 응답을 받았다고 가정'}</b> · 장면 10</span><span class="ar">›</span>` +
+    `<span class="ly ${c.exit === 0 ? 'ok' : 'stop'}">출력 검증 <b>${c.exit === 0 ? '통과' : '거부'}</b></span><span class="ar">›</span>` +
+    `<span class="ly ${c.exit === 0 ? 'ok' : 'stop'}">프로그램 종료 코드 <b>${c.exit}</b> · 셸에 남기는 값</span>` +
+    (c.exit === 0 ? `<span class="ar">›</span><span class="ly warn">형식 통과 · <b>사실인지는 사람이 확인</b>(장면 13)</span>` : '');
+  document.getElementById('src').textContent = c.src;
+  document.getElementById('live').textContent = c.live;
+}
+bindSeg(document.getElementById('seg'), show);
+</script>
+</body>
+</html>

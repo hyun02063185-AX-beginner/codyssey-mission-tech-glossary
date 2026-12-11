@@ -4,6 +4,7 @@ import { endpoint, httpOutputs, requirements } from './apiTeachingData';
 import { gitComparison, prompts, validatorCases } from './storyEvidence';
 import { draftPrefix, formatProbability, temperatureCandidates, temperatureProbabilities, tokenRun } from './simulationV05';
 import { contextLength, evidenceOutput, evidenceTable, gitContext } from './visualDataV07';
+import { Segment } from './B32VisualControlsV08';
 import { Choice, ExchangeBand, Inline, Sample, VisualCard, VisualFrame } from './B32VisualPartsV07';
 import type { Lens } from './parseLearningV07';
 
@@ -12,18 +13,36 @@ const reply = JSON.parse(evidenceOutput('S4-7').split('\n').slice(1).join('\n'))
 const drafts = evidenceOutput('S5-1');
 const pr = drafts.split('=== 검토용 초안: PR ===\n')[1].split('\n=== 끝:')[0];
 
-export function PromptRules() {
+const verification = {
+  commit: ['Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12 · 50자 권장: 검사하지 않음',
+    '사람이 확인 · 장면 13', '프롬프트에 없음', '검사하지 않음'],
+  pr: ['Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12',
+    '사람이 확인 · 장면 13', 'Python이 다시 검사 · 장면 12', '사람이 확인 · 장면 13'],
+};
+
+export function PromptRules({ reviewChecks = false }: { reviewChecks?: boolean }) {
   const [kind, setKind] = useState<'commit' | 'pr'>('commit');
   const [index, setIndex] = useState(0);
-  const rule = requirements[kind][index];
+  const options = reviewChecks && kind === 'pr'
+    ? [...requirements.pr, { label: '한국어', quote: 'You write a pull request draft in Korean.' }]
+    : requirements[kind];
+  const rule = options[index];
   const prompt = prompts[kind].trim();
   const start = rule.quote ? prompt.indexOf(rule.quote) : -1;
   return <>
-    <Choice label="작성 규칙" options={[{ value: 'commit', label: '커밋' }, { value: 'pr', label: 'PR' }]} value={kind}
-      onChange={value => { setKind(value); setIndex(0); }}/>
+    {reviewChecks ? <Segment label="작성 규칙" labels={['커밋', 'PR']} selected={kind === 'commit' ? 0 : 1}
+      onSelect={value => { setKind(value === 0 ? 'commit' : 'pr'); setIndex(0); }}/>
+      : <Choice label="작성 규칙" options={[{ value: 'commit', label: '커밋' }, { value: 'pr', label: 'PR' }]} value={kind}
+      onChange={value => { setKind(value); setIndex(0); }}/>}
     <div className="v07-cards">
-      <VisualCard title="공식 요구사항"><Choice label="강조할 요구사항" options={requirements[kind].map(({ label }, value) => ({ label, value }))}
-        value={index} onChange={setIndex}/><p aria-live="polite">{rule.note || (start >= 0 ? '프롬프트에서 해당 부분을 강조했습니다.' : '대응 문장 미확인')}</p></VisualCard>
+      <VisualCard title={reviewChecks ? '미션 요구사항' : '공식 요구사항'}>
+        {reviewChecks ? <ul className="v08-rules">{options.map(({ label }, i) => <li key={label}>
+          <button type="button" aria-pressed={index === i} onClick={() => setIndex(i)}>{label}</button>
+          <small>{verification[kind][i]}</small>
+        </li>)}</ul> : <Choice label="강조할 요구사항" options={options.map(({ label }, value) => ({ label, value }))}
+          value={index} onChange={setIndex}/>}
+        <p aria-live="polite">{rule.note || (start >= 0 ? '프롬프트에서 해당 부분을 강조했습니다.' : '대응 문장 미확인')}</p>
+      </VisualCard>
       <VisualCard title={kind === 'commit' ? 'COMMIT_SYSTEM' : 'PR_SYSTEM'} tone="python"><Sample>{start < 0 ? prompt :
         <>{prompt.slice(0, start)}<mark>{rule.quote}</mark>{prompt.slice(start + rule.quote.length)}</>}</Sample></VisualCard>
     </div>
@@ -114,17 +133,23 @@ export function MaxTokens() {
   </>;
 }
 
-export function ApiRequest({ sideHref }: { sideHref?: string }) {
+export function ApiRequest({ sideHref, requestLabels = false, sideLabel }: { sideHref?: string; requestLabels?: boolean; sideLabel?: string }) {
   return <>
-    <ExchangeBand direction="request">HTTPS · 암호화된 연결</ExchangeBand>
+    <ExchangeBand direction="request">{requestLabels
+      ? '요청 횟수 +1 · 보내기 직전에 셈 · 시도 횟수 · 대기 제한 30초'
+      : 'HTTPS · 암호화된 연결'}</ExchangeBand>
     <div className="v07-cards v07-three">
-      <VisualCard title="01 · URL과 메서드" tone="python"><code>POST {endpoint}</code></VisualCard>
+      <VisualCard title="01 · URL과 메서드" tone="python"><code>POST {endpoint}</code>
+        {requestLabels && <p>🔒 HTTPS · 암호화된 연결</p>}</VisualCard>
       <VisualCard title="02 · 인증 헤더"><code>Authorization: Bearer ••••<br/>Content-Type: application/json</code>
         <p>환경변수 <code>CODYSSEY_API_KEY</code>에서 읽은 키</p></VisualCard>
-      <VisualCard title="03 · JSON 본문" tone="ai"><code>{`{"model": "${reply.model}", "messages": [ … ]}`}</code><p>앞 단계의 요청 JSON</p></VisualCard>
+      <VisualCard title="03 · JSON 본문" tone="ai"><code>{`{"model": "${reply.model}", "messages": [ … ]}`}</code>{requestLabels ? <details><summary>장면 6의 JSON</summary><Sample>{evidenceOutput('S4-4').split('===== 3. 확인 =====')[0].trim()}</Sample></details>
+        : <p>앞 단계의 요청 JSON</p>}</VisualCard>
     </div>
-    <p>키는 헤더에만 · 보내기 전 거부: HTTP 주소, 사용자 정보나 쿼리가 있는 주소</p>
-    <p>우리가 만든 것: 외부 API를 이용하는 클라이언트{sideHref && <> · <Link to={sideHref}>REST 설계 원리 · Side Quest B</Link></>}</p>
+    <p>{requestLabels ? '키는 헤더에만 · Git 문맥 · 본문 · 화면 출력에 없음'
+      : '키는 헤더에만 · 보내기 전 거부: HTTP 주소, 사용자 정보나 쿼리가 있는 주소'}</p>
+    <p>{requestLabels ? '우리가 만든 것: 요청을 보내는 클라이언트' : '우리가 만든 것: 외부 API를 이용하는 클라이언트'}
+      {sideHref && <> · <Link to={sideHref}>{sideLabel ?? (requestLabels ? 'REST 일반론과 CRUD → Side Quest B' : 'REST 설계 원리 · Side Quest B')}</Link></>}</p>
   </>;
 }
 
@@ -147,16 +172,22 @@ export function HttpOutcomes() {
   </>;
 }
 
-export function ResponsePath() {
+export function ResponsePath({ errorBranches = false }: { errorBranches?: boolean }) {
   const { message, finish_reason } = reply.choices[0];
   return <>
     <ExchangeBand direction="response">응답 JSON</ExchangeBand>
-    <p className="v07-callout">실제 · 최소 연결 테스트(“안녕하세요”) 응답 · 커밋·PR 초안 요청의 응답이 아님</p>
+    <p className="v07-callout">{errorBranches ? '최소 연결 테스트 응답 · 초안 요청의 응답이 아님'
+      : '실제 · 최소 연결 테스트(“안녕하세요”) 응답 · 커밋·PR 초안 요청의 응답이 아님'}</p>
     <VisualCard title="API가 정한 JSON 구조" tone="ai">
       <ol className="v07-path-code">{['choices', '[0]', 'message', 'content'].map(piece => <li key={piece}><code>{piece}</code></li>)}</ol>
       <Sample label="응답 JSON 발췌">{JSON.stringify({ choices: [{ message: { content: message.content }, finish_reason }], usage: reply.usage }, null, 2)}</Sample>
     </VisualCard>
-    <p><code>data["choices"][0]["message"]["content"]</code> · content 안의 글 형식은 system으로 부탁합니다.</p>
+    {errorBranches ? <ul><li>JSON 구조 = API가 정함</li><li>content 안의 글 = 우리가 부탁한 형식</li></ul>
+      : <p><code>data["choices"][0]["message"]["content"]</code> · content 안의 글 형식은 system으로 부탁합니다.</p>}
+    {errorBranches && <ul className="v08-errors">
+      <li>JSON이 아님 → 오류: AI API 응답이 올바른 JSON이 아닙니다.</li>
+      <li>글이 없음 · 빈 글 → 오류: AI API 응답에 텍스트가 없습니다.</li>
+    </ul>}
     <p><small>B3-2는 <code>usage</code>와 <code>finish_reason</code>을 읽지 않습니다.</small></p>
   </>;
 }

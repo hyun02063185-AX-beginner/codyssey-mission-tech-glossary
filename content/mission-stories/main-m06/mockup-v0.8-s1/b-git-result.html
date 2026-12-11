@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 B · 장면 3 git-result — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="b-channels.css">
+<script src="shared.js"></script>
+<script src="b-channels.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 B · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">Git 실행 결과: 내용과 성공 여부</p>
+  <h1>Git의 실행 결과는 어떤 길로 오고, 성공은 무엇으로 판단하는가?</h1>
+  <p class="lead">Git 명령 하나가 끝날 때마다 Python에 세 가지가 돌아옵니다. 일반 출력(<strong>stdout</strong>)과 오류 · 진단 출력(<strong>stderr</strong>)은 운영체제가 이어 준 통로(파이프)를 지나 Python의 문자열이 되고, 끝난 상태를 숫자로 알리는 <strong>종료 코드</strong>는 운영체제가 따로 전달합니다. Python은 종료 코드가 0이면 stdout을 결과로 쓰고, 0이 아니면 stderr의 글로 오류 안내를 만들어 그 자리에서 멈춥니다. 사례를 바꿔 세 값과 판정이 어떻게 달라지는지 보세요.</p>
+  <section class="visual" aria-label="Git 실행 결과 시뮬레이션">
+    <div class="controls"><span class="lbl">사례</span><div class="seg" id="seg">
+      <button type="button" data-v="0">① 변경 있음(이번 실습)</button><button type="button" data-v="1">② 변경 없음</button><button type="button" data-v="2">③ stderr에 진행 정보</button><button type="button" data-v="3">④ 실패(저장소 밖)</button>
+    </div><span class="tag">시뮬레이션</span></div>
+    <div id="fig"></div>
+  </section>
+  <p class="supp">명령의 성공과 ‘변경이 있음’은 다른 판정입니다. ②처럼 모든 명령이 성공해도 상태 칸이 비어 있으면 프로그램은 “변경 사항이 없습니다.”라고 알리고 외부 AI를 부르지 않은 채 종료 코드 0으로 끝납니다. 같은 틀로 장면 10의 HTTP 응답을 다시 봅니다.</p>
+  <div class="next">
+    <p class="why">여섯 번이 모두 성공하면 결과는 여섯 칸짜리 묶음(GitChanges)에 담기지만, 아직 Python 안의 값일 뿐 외부로 보낼 글이 아닙니다.</p>
+    <nav aria-label="장면 이동"><span class="nb">← Python이 Git에게 묻는 것</span><span>3 / 13</span><span class="nb">보내기 전에: Git 문맥과 Safe Mode →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>시험 입력 R10 (Claude 2026-11-28, repro-v0.5-claude-2026-11-28.txt) · 시험 입력 R3(저장소 밖 실행: 프로그램은 첫 명령인 저장소 확인에서 멈춤, repro-v0.4) · 실측 2026-11-25 상태 칸 · 해석 git_collector.py _git() (194a96c).</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'git', tick: '← 결과', scene: 3 });
+bindSeg(document.getElementById('seg'), v => renderGit(document.getElementById('fig'), v));
+</script>
+</body>
+</html>

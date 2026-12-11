@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 C · 장면 4 context — B3-2 v0.8 S1</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="c-context.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="navbtn">≡ 학습 인덱스</span>
+  <span class="badge-lens">관점: 전체</span>
+  <span class="hide-sm">B3-2 · 본과정 M06</span>
+  <span class="grow"></span>
+  <span class="mock-flag hide-sm">대표 시안 C · 검토용</span>
+  <span class="navbtn hide-sm">학습 허브</span>
+  <button class="navbtn" id="theme" type="button">Light</button>
+</header>
+<nav class="flow" id="flow"></nav>
+<main class="scene">
+  <p class="kicker">보내기 전에: Git 문맥과 Safe Mode</p>
+  <h1>어떤 문맥이 전송 전 검사를 통과하는가?</h1>
+  <p class="lead">Python은 먼저 바뀐 파일 이름 가운데 비밀 파일처럼 보이는 것이 있는지 보고, 없으면 GitChanges 여섯 칸에 제목 줄을 붙여 외부로 보낼 글 한 편, 곧 <strong>Git 문맥</strong>을 만든 뒤 그 글을 다시 검사합니다. 비밀처럼 보이는 값은 <strong>정규식</strong>으로 찾습니다. 정규식은 “@ 앞뒤에 글자가 있고 뒤에 점과 영문이 붙은 것”처럼 <strong>일정한 모양의 문자열을 찾는 규칙</strong>입니다. 찾은 뒤에는 요청 자체를 그만두는 <strong>멈춤</strong>과, 그 부분만 표시로 바꾸고 계속하는 <strong>가림</strong> 두 가지로 처리합니다. 세 경우를 바꿔 입력과 결과의 차이를 보세요.</p>
+  <section class="visual" aria-label="Safe Mode 시뮬레이션">
+    <div class="controls"><span class="lbl">경우</span><div class="seg" id="seg">
+      <button type="button" data-v="0">① 실제 README 한 줄</button><button type="button" data-v="1">② 가상 .env 변경</button><button type="button" data-v="2">③ 가상 이메일이 섞인 줄</button>
+    </div><span class="tag">시뮬레이션</span></div>
+    <div class="ctx">
+      <div class="col in">
+        <h3>입력 <span id="intag"></span></h3>
+        <div class="kv"><span class="k">바뀐 파일 이름</span><span class="fname" id="fname"></span></div>
+        <div class="kv"><span class="k">추가한 줄</span><div class="term" id="line"></div></div>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col">
+        <h3>검사 순서 <span class="legend"><span class="tag regex">정규식 · 모양 찾기</span> <span class="tag len">글자 수 · 정규식 아님</span></span></h3>
+        <ol class="checks" id="checks"></ol>
+      </div>
+      <div class="arrow-r" aria-hidden="true">›</div>
+      <div class="col out">
+        <h3>결과</h3>
+        <div id="state"></div>
+        <div class="term" id="outterm"></div>
+        <p class="outnote" id="outnote"></p>
+      </div>
+    </div>
+    <p class="source" id="src"></p>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </section>
+  <p class="supp">정규식은 정해 둔 모양만 찾습니다. 이름이 조금 다른 비밀값이나 규칙에 없는 파일 이름은 그대로 지나갈 수 있으므로, 보내기 전에 변경 내용을 사람이 확인해야 합니다. ① · ③ · ④는 사용자가 끌 수 있지만 기본은 켜져 있고, ⑤는 끌 수 없습니다. 16,000자는 외부 API가 아니라 우리 프로그램이 정한 한도입니다.</p>
+  <div class="next">
+    <p class="why">Git 문맥은 무엇이 바뀌었는지만 담고 있습니다. 외부 AI는 우리가 어떤 형식의 글을 원하는지 아직 모릅니다.</p>
+    <nav aria-label="장면 이동"><span class="nb">← Git 실행 결과: 내용과 성공 여부</span><span>4 / 13</span><span class="nb">미션 규칙을 system 프롬프트로 →</span><span class="nb">설명 보기 P</span></nav>
+  </div>
+  <details class="evidence"><summary>근거</summary>① 실측 2026-11-25 (context-readme-2026-11-25.txt, 535자) · ② ③ 교육용 가상 예시 · 동작 해석 security.py:12~43 (194a96c) · ② 시험 입력 D5 (2026-12-03) · ③ 정규식 직접 실행 2026-12-10(작성자 보고) · 회귀 기록: 가림이 요청 본문에서 [REDACTED EMAIL].</details>
+</main>
+<script>
+renderFlow(document.getElementById('flow'), { stage: 'context', scene: 4 });
+const CHECKS = [
+  ['①', '파일 이름 모양', 'regex', '맞으면 멈춤'],
+  ['②', '여섯 칸을 글 한 편으로 잇기', null, '제목 줄 + 칸'],
+  ['③', '끝나지 않은 개인 키 블록', 'regex', '시작 표지는 있는데 완전한 블록이 하나도 없으면 멈춤'],
+  ['④', '다섯 모양 가리기', 'regex', '맞으면 가리고 계속', '개인 키 블록 · 이메일 · Bearer 토큰 · 비밀 이름 뒤 값 · 알려진 토큰'],
+  ['⑤', '16,000자 넘음', 'len', '넘으면 멈춤'],
+];
+const CASES = [
+  { tag: '<span class="tag real">실측</span>', fname: 'README.md', line: '+실습 메모: AI가 작성한 초안은 사람이 검토한다.',
+    st: ['pass', 'run', 'pass', 'pass', 'pass'], note: [null, null, null, '가릴 모양 없음', '535자'],
+    state: '<span class="state ok">✓ 통과 · 그대로</span>', term: 'Git 문맥 535자 · 바뀐 곳 없음', outnote: '외부 AI 요청은 아직 0 · 다음 단계(규칙 준비)로',
+    src: '출처 · 입력과 535자: 실측 2026-11-25 · 검사 동작: 해석 security.py (194a96c)', live: '① 통과. 걸린 검사 없음. Git 문맥 535자.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', fname: '<span class="hl-stop">.env</span>', line: '(.env 파일의 변경 · 화면에 표시하지 않음)',
+    st: ['stop', 'skip', 'skip', 'skip', 'skip'], note: ['.env 모양', null, null, null, null],
+    state: '<span class="state stop">■ 멈춤</span>', term: '<span class="err">오류: 비밀 파일로 보이는 경로가 변경 목록에 있어 전송을 중단했습니다.</span>\nAI API 요청 횟수: 0', outnote: '종료 코드 1 · 글을 만들기 전에 멈춤 · 외부로 보낸 것 없음',
+    src: '출처 · 입력: 교육용 가상 예시(README.md 대신 .env를 바꿔 스테이징) · 결과: 시험 입력 D5 2026-12-03 · 해석 security.py:22~23', live: '② 멈춤. 파일 이름 검사에 걸림. 요청 0, 종료 코드 1.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', fname: 'README.md', line: '+실습 메모: AI가 작성한 초안은 사람이 검토한다. 문의: <span class="hl-mask">student@example.com</span>',
+    st: ['pass', 'run', 'pass', 'mask', 'pass'], note: [null, null, null, '이메일 모양', null],
+    state: '<span class="state mask">◐ 가림 후 계속</span>', term: '+실습 메모: AI가 작성한 초안은 사람이 검토한다. 문의: <span class="hl-mask">[REDACTED EMAIL]</span>', outnote: '외부 AI는 원래 주소 대신 이 표시만 받음 · 다음 단계로',
+    src: '출처 · 입력: 교육용 가상 예시 · 결과: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고) · 회귀 기록(가림) · 해석 security.py:37', live: '③ 가림 후 계속. 이메일 모양이 [REDACTED EMAIL]로 바뀜.' },
+];
+const LBL = { pass: '통과', run: '실행', stop: '걸림 → 멈춤', mask: '걸림 → 가림', skip: '실행 안 됨' };
+function show(i) {
+  const c = CASES[i];
+  document.getElementById('intag').innerHTML = c.tag;
+  document.getElementById('fname').innerHTML = c.fname;
+  document.getElementById('line').innerHTML = c.line;
+  document.getElementById('checks').innerHTML = CHECKS.map((k, j) => {
+    const s = c.st[j];
+    const type = k[2] === 'regex' ? '<span class="tag regex">정규식</span>' : k[2] === 'len' ? '<span class="tag len">글자 수</span>' : '<span class="tag">조립</span>';
+    return `<li class="ck ${s}"><span class="n">${k[0]}</span><span class="body"><span class="nm">${k[1]} ${type}</span><span class="rule">${k[3]}${k[4] ? ' · <small>' + k[4] + '</small>' : ''}</span></span><span class="res">${LBL[s]}${c.note[j] ? '<small>' + c.note[j] + '</small>' : ''}</span></li>`;
+  }).join('');
+  document.getElementById('state').innerHTML = c.state;
+  document.getElementById('outterm').innerHTML = c.term;
+  document.getElementById('outnote').textContent = c.outnote;
+  document.getElementById('src').textContent = c.src;
+  document.getElementById('live').textContent = c.live;
+}
+bindSeg(document.getElementById('seg'), show);
+</script>
+</body>
+</html>

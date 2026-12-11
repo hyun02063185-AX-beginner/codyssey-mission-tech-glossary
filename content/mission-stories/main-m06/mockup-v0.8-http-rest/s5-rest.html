@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<title>HTTP와 REST r2 · 장면 5 — REST란 무엇인가?</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../mockup-v0.8-s1/shared.css">
+<link rel="stylesheet" href="../mockup-v0.8-rest/rest.css">
+<link rel="stylesheet" href="hr.css">
+<script src="../mockup-v0.8-s1/shared.js"></script>
+<script src="hr.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="scene">
+  <p class="kicker">REST · 자원 중심의 API 설계</p>
+  <h1 class="question">주소 모양만 보고 그 API가 REST를 지키는지 판단할 수 있을까?</h1>
+  <ul class="lead">
+    <li><strong>REST</strong>는 프로토콜도 데이터 형식도 아닌, 자원을 중심으로 API를 설계하는 <strong>아키텍처 스타일</strong>이다.</li>
+    <li>자원 중심 설계에서는 주소로 <strong>대상</strong>만 가리키고, 할 일은 HTTP 메서드의 뜻을 살려 나타낸다.</li>
+    <li>자원 주소와 HTTP 메서드를 쓴다는 사실만으로 REST를 모두 지켰다고 할 수는 없다.</li>
+  </ul>
+  <section class="visual" aria-label="기능 중심 주소와 자원 중심 주소, REST의 제약">
+    <div class="cmp" role="table" aria-label="같은 기능의 두 가지 API 설계">
+      <div role="row" class="rr"><span class="h c0" role="columnheader">하려는 일</span><span class="h" role="columnheader">기능 중심 API — 주소 안에 동사</span><span class="h c2" role="columnheader" aria-label="바꾸면"></span><span class="h" role="columnheader">자원 중심 API — 대상은 명사 주소, 할 일은 메서드</span></div>
+      <div role="row" class="rr"><span class="rowlbl" role="rowheader">메모 1 읽기</span><span class="cell fn" role="cell">GET /<span class="verb">get</span>Memo?id=1</span><span class="mid" role="cell" aria-label="바꾸면">→</span><span class="cell rs" role="cell"><span class="m-get">GET</span> /<span class="noun">memos</span>/1</span></div>
+      <div role="row" class="rr"><span class="rowlbl" role="rowheader">메모 만들기</span><span class="cell fn" role="cell">POST /<span class="verb">create</span>Memo</span><span class="mid" role="cell" aria-label="바꾸면">→</span><span class="cell rs" role="cell"><span class="m-post">POST</span> /<span class="noun">memos</span></span></div>
+      <div role="row" class="rr"><span class="rowlbl" role="rowheader">메모 1 지우기</span><span class="cell fn" role="cell">POST /<span class="verb">delete</span>Memo?id=1</span><span class="mid" role="cell" aria-label="바꾸면">→</span><span class="cell rs" role="cell"><span class="m-del">DELETE</span> /<span class="noun">memos</span>/1</span></div>
+    </div>
+    <p class="verdict">주소 모양 ≠ REST 판정 · 자원 중심 주소는 REST가 권하는 설계에 가깝지만, REST는 주소 규칙이 아니라 설계 제약 전체다</p>
+    <h2 class="sub-h">입문 단계에서 잡을 REST의 두 제약</h2>
+    <div class="keyline" style="margin-top:0">
+      <div class="k2"><b>일관된 인터페이스</b> · 어느 자원이든 같은 방식으로 다룬다. 자원은 주소로 가리키고, <code>GET</code>은 어느 주소에서나 “보여 달라”는 같은 뜻이며, 응답은 같은 규칙(상태 코드 · 헤더 · 표현)으로 읽는다. 모든 자원이 모든 메서드를 받아야 한다는 뜻은 아니다 — <code>/memos</code>는 <code>DELETE</code>를 받지 않는다(장면 7의 405).</div>
+      <div class="k2"><b>무상태</b> · 요청 하나에 처리에 필요한 정보를 모두 담는다. 서버는 “이 클라이언트가 방금 무엇을 했는지”를 기억하지 않아도 각 요청을 처리할 수 있다.
+        <div class="dg-row" style="margin-top:.4rem"><span class="node c">요청 ①</span><span class="wire2 r">GET /memos/1 · Authorization: Bearer ••••</span><span class="node s">서버</span></div>
+        <div class="dg-row"><span class="node c">요청 ②</span><span class="wire2 r">PATCH /memos/1 · Authorization: Bearer •••• · {"done": true}</span><span class="node s">서버</span></div>
+        <span class="dg-cap">요청 ②만 보고도 누가 · 어느 메모를 · 어떻게 바꾸려는지 알 수 있다. 메모 저장소는 계속 남는다 — 무상태는 “아무것도 저장하지 않는다”가 아니다.</span></div>
+    </div>
+    <div class="layers" aria-label="REST는 어디에 있나">
+      <div class="layer"><div class="kind">개념</div><div class="nm">API</div><p class="d">프로그램이 다른 프로그램의 기능을 쓰도록 정한 창구와 약속</p></div>
+      <div class="layer rest"><div class="kind">아키텍처 스타일 · 설계 제약의 묶음</div><div class="nm">REST</div>
+        <ul><li>자원을 주소로 식별 · 표현을 주고받아 다룸</li><li>일관된 인터페이스 · 무상태 등</li></ul>
+        <span class="not">프로토콜 아님</span> <span class="not">데이터 형식 아님</span></div>
+      <div class="layer"><div class="kind">통신 규약</div><div class="nm">HTTP · HTTPS</div><p class="d">요청과 응답을 주고받는 규칙(장면 1 · 2). HTTPS는 암호화된 연결 위의 HTTP</p></div>
+      <div class="layer"><div class="kind">데이터 형식</div><div class="nm">JSON</div><p class="d">자원의 표현을 적는 글 형식. REST가 JSON을 요구하지는 않는다</p></div>
+    </div>
+    <p class="src"><span class="lbl-ex">교육용 예시</span> 주소 비교 · 요청 예 <span class="lbl-fact">사실</span> REST 정의 Fielding(2000) · 메서드 의미 RFC 9110</p>
+  </section>
+  <details class="fold check"><summary>어떤 API가 GET /memos/1처럼 깔끔한 자원 주소를 쓴다. 이것만으로 REST API라고 할 수 있을까?</summary>
+    <p>할 수 없다. REST는 무상태, 일관된 인터페이스 같은 설계 제약의 묶음이고 주소 모양은 그 일부만 보여 준다. 예를 들어 서버가 직전 요청을 기억해야만 다음 요청을 처리할 수 있다면, 주소가 깔끔해도 무상태 제약을 어긴다.</p></details>
+  <details class="fold deep"><summary>REST의 여섯 제약과 “REST API”라는 말</summary>
+    <ul><li>Roy Fielding이 2000년 박사 논문에서 정리한 REST의 제약: 클라이언트-서버 분리 · 무상태 · 캐시 가능 · 일관된 인터페이스 · 계층화된 시스템 · (선택) 코드 온 디맨드. 일관된 인터페이스는 다시 자원 식별 · 표현을 통한 조작 · 스스로 설명하는 메시지 · 하이퍼미디어(응답이 다음에 할 수 있는 요청을 링크로 알려 줌)로 나뉜다.</li>
+      <li>현장에서는 이 제약을 모두 지키지 않아도 HTTP와 JSON으로 자원 주소에 요청하는 API를 넓게 “REST API”라고 부르는 경우가 많다. 공식 목표의 “REST API”도 이 넓은 뜻일 가능성이 있다 <span class="lbl-ex">추정</span>.</li>
+      <li>기능 중심 주소(RPC 방식)도 널리 쓰이는 설계이며 틀린 것이 아니다. 두 방식은 주소와 메서드에 역할을 나누는 방법이 다를 뿐이다.</li>
+      </ul>
+    <p>여섯 이름 비교(현재 웹의 표를 그대로 옮김):</p>
+    <div class="tblwrap" tabindex="0" role="region" aria-label="가로로 스크롤되는 표"><table class="mtab"><thead><tr><th>이름</th><th>무엇인가</th><th>종류</th><th>B3-2에서</th></tr></thead><tbody>
+      <tr><td>API</td><td>프로그램이 다른 프로그램의 기능을 쓰도록 정해 둔 창구와 약속</td><td>개념</td><td>코디세이 AI API (외부 서비스의 창구)</td></tr>
+      <tr><td>REST</td><td>자원을 주소로 가리키고, 정해진 방식으로 그 자원의 표현을 주고받게 하는 아키텍처 스타일(설계 제약의 묶음)</td><td>설계 스타일 · 프로토콜 아님</td><td>주소가 자원을 가리키는 형식. 엄밀한 REST 제약을 모두 지키는지는 미확인</td></tr>
+      <tr><td>HTTP</td><td>클라이언트와 서버가 요청과 응답을 주고받는 통신 규약. 메서드 · 상태 코드 · 헤더를 정함</td><td>프로토콜</td><td><code>POST</code> 요청, <code>200</code> · <code>400</code> 상태 코드</td></tr>
+      <tr><td>HTTPS</td><td>HTTP를 TLS 암호화 연결 위에서 주고받는 방식</td><td>프로토콜 (보안 연결)</td><td><code>https://</code> 주소만 허용</td></tr>
+      <tr><td>JSON</td><td>객체 · 배열 · 문자열 · 숫자로 데이터를 적는 글 형식</td><td>데이터 형식</td><td>요청 본문과 응답 본문</td></tr>
+      <tr><td>CRUD</td><td>데이터에 하는 네 가지 기본 조작: 만들기 · 읽기 · 고치기 · 지우기</td><td>데이터 조작 분류</td><td>B3-2 요청은 저장된 자원의 CRUD라기보다 “초안을 생성해 달라”는 작업 요청에 가까움</td></tr>
+    </tbody></table></div></details>
+  <details class="fold notes"><summary>발표 모드에서만 보임</summary><p>왼쪽 열을 “틀렸다”고 말하지 않는다. 요점은 둘이다. 자원 중심 방식은 주소와 메서드가 역할을 나눈다는 것, 그리고 REST는 주소 규칙이 아니라 설계 제약 전체라는 것. 무상태 그림에서 요청 ①을 가리고 “서버가 요청 ②만 받아도 처리할 수 있나?”를 묻는다.</p></details>
+  <div id="bottom"></div>
+</main>
+<script>hrFrame(5, '“REST API = CRUD”라는 말을 자주 듣는다. CRUD · HTTP 메서드 · REST는 정말 같은 것일까?');</script>
+</body>
+</html>

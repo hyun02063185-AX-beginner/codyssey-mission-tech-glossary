@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.skip(process.env.B32_V07 !== '1', 'Run with B32_V07=1.');
+test.skip(process.env.B32_V08 !== '1', 'Run with B32_V08=1.');
 
 const storyPath = '/missions/main-M06/story';
 const mapPath = `${storyPath}/concepts`;

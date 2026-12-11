@@ -1,0 +1,30 @@
+/* 시안 C — context · Safe Mode */
+.ctx { display: grid; grid-template-columns: minmax(0, 1fr) 1.6rem minmax(0, 1.35fr) 1.6rem minmax(0, 1fr); gap: .6rem; align-items: stretch; }
+.ctx h3 { margin: 0 0 .5rem; font-size: 1rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ctx .legend { font-weight: 400; display: inline-flex; gap: .3rem; }
+.ctx .col.in, .ctx .col.out { background: var(--panel); border-radius: 12px; padding: .8rem; }
+.ctx .kv { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .7rem; }
+.ctx .kv .k { font-size: .82rem; color: var(--muted); }
+.ctx .fname { font-family: "SF Mono", Menlo, monospace; font-size: 1.1rem; font-weight: 700; }
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.ck { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 8.5rem; gap: .5rem; align-items: center; padding: .45rem .55rem; border-radius: 10px; background: var(--chip); border: 2px solid transparent; }
+.ck .n { font-weight: 800; font-size: 1.05rem; color: var(--muted); }
+.ck .nm { font-weight: 700; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.ck .rule { display: block; font-size: .82rem; color: var(--muted); }
+.ck .rule small { color: var(--faint); }
+.ck .res { font-size: .85rem; font-weight: 750; text-align: right; display: flex; flex-direction: column; }
+.ck .res small { font-weight: 400; color: var(--muted); }
+.ck.pass .res, .ck.run .res { color: var(--ok); }
+.ck.stop { border-color: var(--stop); background: var(--stop-soft); }
+.ck.stop .res { color: var(--stop); }
+.ck.mask { border-color: var(--mask); background: var(--mask-soft); }
+.ck.mask .res { color: var(--mask); }
+.ck.skip { opacity: .45; }
+.ck.skip .res { color: var(--faint); }
+.ctx .out .state { font-size: 1.35rem; margin-bottom: .6rem; }
+.ctx .outnote { margin: .5rem 0 0; color: var(--muted); font-size: .9rem; }
+@media (max-width: 1100px) {
+  .ctx { grid-template-columns: 1fr; }
+  .ctx .arrow-r { transform: rotate(90deg); height: 1.4rem; }
+}
+@media (max-width: 760px) { .ck { grid-template-columns: 1.6rem minmax(0, 1fr); } .ck .res { grid-column: 2; text-align: left; } }

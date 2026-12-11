@@ -6,7 +6,7 @@ import { ApiLayers, ClientServer, Crud, ProviderConsumer, StatusVsBody } from '.
 import { Inline, VisualFrame } from './B32VisualPartsV07';
 import type { LearningSlide, Lens, Visual } from './parseLearningV07';
 
-type Props = { slide: LearningSlide; lens: Lens; restHref?: string };
+type Props = { slide: LearningSlide; lens: Lens; restHref?: string; captionOverride?: ReactNode };
 type SvgVisual = Extract<Visual, `svg:${string}`>;
 type StandardVisual = Exclude<Visual, SvgVisual | 'sim:verdict'>;
 
@@ -44,7 +44,7 @@ export default function B32VisualsV07(props: Props) {
   const image = visual.startsWith('svg:');
   const caption = slide.crud ? '교육용 시뮬레이션 · 브라우저 안의 가상 메모 저장소 · 실제 서버·네트워크 요청 없음'
     : <Inline>{slide.evidence[0]}</Inline>;
-  return <VisualFrame visual={visual} title={slide.title} caption={caption} image={image}>
+  return <VisualFrame visual={visual} title={slide.title} caption={props.captionOverride ?? caption} image={image} captionAtEnd={props.captionOverride !== undefined}>
     {image ? <B32Figure desktop={[`${asset}-desktop.svg`, state]} mobile={[`${asset}-mobile.svg`, state]}/>
       : renderers[visual as StandardVisual](props)}
   </VisualFrame>;

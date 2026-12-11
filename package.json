@@ -53,7 +53,8 @@
     "dev:b32-v04": "npm run data:build && vite --mode b32-v04",
     "dev:b32-v05": "npm run data:build && vite --mode b32-v05",
     "dev:b32-v06": "npm run data:build && vite --mode b32-v06 --port 4177 --strictPort",
-    "dev:b32-v07": "npm run data:build && vite --mode b32-v07 --port 4178 --strictPort"
+    "dev:b32-v07": "npm run data:build && vite --mode b32-v07 --port 4178 --strictPort",
+    "dev:b32-v08": "npm run data:build && vite --mode b32-v08 --port 4175 --strictPort"
   },
   "dependencies": {
     "react": "^19.0.0",

@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { readStoryState, type ScreenAddress } from './storyAddress';
-import { b32Integrated, b32Review, b32V05, b32V06, b32V07, labPath } from './reviewMode';
+import { b32Integrated, b32Review, b32V05, b32V06, b32V07, b32V08, labPath } from './reviewMode';
 import '../b61Story/storyReturn.css';
 
-const LensReturn = b32V07 ? lazy(() => import('./B32LearningReturnV07')) : null;
+const LensReturn = b32V08 ? lazy(() => import('./B32LearningReturnV08')) : b32V07 ? lazy(() => import('./B32LearningReturnV07')) : null;
 const QuestReturn = b32V06 ? lazy(() => import('./B32LearningReturnV06')) : null;
 const IntegratedReturn = b32V05 ? lazy(async () => {
   const { lessonV05 } = await import('./lessonV05');

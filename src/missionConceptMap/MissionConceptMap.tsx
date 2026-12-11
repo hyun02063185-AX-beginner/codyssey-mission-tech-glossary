@@ -24,7 +24,9 @@ export function MissionConceptMapEngine({data,navigation}:{data:ConceptMapData;n
 function ConceptMapWorkspace({data,navigation:nav}:{data:ConceptMapData;navigation:ConceptMapNavigation}) {
   const nodeById = useMemo(()=>new Map(data.nodes.map(node => [node.id, node])),[data]);
   const [params, setParams] = useSearchParams();
-  const originScene = nav.origin(params.get(nav.originKey));
+  const rawOrigin = params.get(nav.originKey);
+  const originScene = nav.origin(rawOrigin);
+  const originNotice = nav.originNotice?.(rawOrigin);
   const parsed = useMemo(() => readMapState(data, params), [params]);
   // Controls update immediately; URL navigation may commit in a React transition.
   const [state, setState] = useState<MapState>(parsed.state);
@@ -42,7 +44,7 @@ function ConceptMapWorkspace({data,navigation:nav}:{data:ConceptMapData;navigati
   const [search, setSearch] = useState(''), [detailOpen, setDetailOpen] = useState(Boolean(state.selection));
   const [focusRequest, setFocusRequest] = useState(0), [previousNode, setPreviousNode] = useState<string>();
   const [transition, setTransition] = useState<{ notice: string; counterpart?: string }>({ notice: '' });
-  const [inputNotices, setInputNotices] = useState<string[]>(parsed.notices);
+  const [inputNotices, setInputNotices] = useState<string[]>(() => originNotice ? [...parsed.notices, originNotice] : parsed.notices);
   const selectionKey = `${state.selection?.kind}:${state.selection?.id}`;
   useEffect(() => {
     // A quick Back can cancel React Router's pending transition before params
@@ -59,7 +61,7 @@ function ConceptMapWorkspace({data,navigation:nav}:{data:ConceptMapData;navigati
   useEffect(() => {
     setState(parsed.state);
     setDetailOpen(Boolean(parsed.state.selection));
-    if (parsed.notices.length) setInputNotices(parsed.notices);
+    if (originNotice || parsed.notices.length) setInputNotices(originNotice ? [...parsed.notices, originNotice] : parsed.notices);
     const canonical = navigationParams(parsed.state);
     if (canonical.toString() !== params.toString()) setParams(canonical, { replace: true });
   }, [params]);
@@ -112,7 +114,7 @@ function ConceptMapWorkspace({data,navigation:nav}:{data:ConceptMapData;navigati
     window.addEventListener('keydown',escape);return ()=>window.removeEventListener('keydown',escape);
   },[toolsOpen,detailOpen,focused]);
   return <section className={`knowledge-map-page mission-concept-map ${focused ? 'is-focused' : ''}`} aria-labelledby="cm-title">
-    <div className="map-intro"><LearningFocusNav compact missionId={nav.missionId} active="concepts" conceptHref={nav.conceptHref(navigationParams(state).toString())} storyHref={nav.storyHref(originScene??nav.defaultScene,navigationParams(state).toString())}/><h1 id="cm-title" className="cm-sr-only">{nav.title}</h1><button ref={focusButton} type="button" className="cm-focus-toggle" aria-pressed={focused} onClick={toggleFocus}>{focused ? '일반 보기로 돌아가기' : '지도 크게 보기'}</button></div>
+    <div className="map-intro"><LearningFocusNav compact missionId={nav.missionId} active="concepts" conceptHref={nav.conceptHref(navigationParams(state).toString())} storyHref={nav.storyHref(originScene??nav.defaultScene,navigationParams(state).toString())} storyState={nav.storyState?.(navigationParams(state).toString())}/><h1 id="cm-title" className="cm-sr-only">{nav.title}</h1><button ref={focusButton} type="button" className="cm-focus-toggle" aria-pressed={focused} onClick={toggleFocus}>{focused ? '일반 보기로 돌아가기' : '지도 크게 보기'}</button></div>
     {(inputNotices.length > 0 || transition.notice) && <div className="cm-notice" role="status">{inputNotices.map((notice, index) => <p key={index}>{notice}</p>)}{transition.notice && <p>{transition.notice}</p>}{transition.counterpart && <button type="button" className="cm-link-button" onClick={() => selectNode(transition.counterpart!, true)}>비슷한 역할: {nodeById.get(transition.counterpart)?.label} →</button>}</div>}
     <div className="map-stage">
       <div className="map-stage-toolbar cm-toolbar">

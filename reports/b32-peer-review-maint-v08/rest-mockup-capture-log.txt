@@ -1,0 +1,50 @@
+PASS 1920x1080 r1-client-server overflow=0
+PASS 1920x1080 r2-resource-address overflow=0
+PASS 1920x1080 r3-crud-map overflow=0
+PASS 1920x1080 r4-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1920x1080 r4-rest-sim post201 overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 1920x1080 r4-rest-sim post400 overflow=0 | POST /memos → 400 Bad Request · 저장소 변화 없음
+PASS 1920x1080 r4-rest-sim delete204 overflow=0 | DELETE /memos/2 → 204 No Content · 메모 2 지워짐
+PASS 1920x1080 r4-rest-sim delete405 overflow=0 | DELETE /memos → 405 Method Not Allowed · 저장소 변화 없음
+PASS 1920x1080 r4-rest-sim path404 overflow=0 | GET /memo/1 → 404 Not Found · 저장소 변화 없음
+PASS 1920x1080 r4-rest-sim patch200 overflow=0 | PATCH /memos/2 → 200 OK · 메모 2 바뀜
+PASS 1920x1080 r4-rest-sim put400 overflow=0 | PUT /memos/1 → 400 Bad Request · 저장소 변화 없음
+PASS 1920x1080 r4-rest-sim patch-same overflow=0 | PATCH /memos/2 → 200 OK · 메모 2 처리됨 · 값 그대로
+PASS 1920x1080 r4-rest-sim delete-twice overflow=0 | DELETE /memos/2 → 404 Not Found · 저장소 변화 없음
+PASS 1920x1080 r4-rest-sim post-done overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 1920x1080 r4-rest-sim bigid405 overflow=0 | POST /memos/1000000 → 405 Method Not Allowed · 저장소 변화 없음
+PASS 1920x1080 r5-post-compare overflow=0
+PASS 1920x1080 index overflow=0
+external requests 1920x1080: 0
+PASS 1280x720 r1-client-server overflow=0
+PASS 1280x720 r2-resource-address overflow=0
+PASS 1280x720 r3-crud-map overflow=0
+PASS 1280x720 r4-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 1280x720 r5-post-compare overflow=0
+PASS 1280x720 index overflow=0
+external requests 1280x720: 0
+PASS 390x844 r1-client-server overflow=0
+PASS 390x844 r2-resource-address overflow=0
+PASS 390x844 r3-crud-map overflow=0
+PASS 390x844 r4-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 390x844 r4-rest-sim post201 overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 390x844 r4-rest-sim post400 overflow=0 | POST /memos → 400 Bad Request · 저장소 변화 없음
+PASS 390x844 r4-rest-sim delete204 overflow=0 | DELETE /memos/2 → 204 No Content · 메모 2 지워짐
+PASS 390x844 r4-rest-sim delete405 overflow=0 | DELETE /memos → 405 Method Not Allowed · 저장소 변화 없음
+PASS 390x844 r4-rest-sim path404 overflow=0 | GET /memo/1 → 404 Not Found · 저장소 변화 없음
+PASS 390x844 r4-rest-sim patch200 overflow=0 | PATCH /memos/2 → 200 OK · 메모 2 바뀜
+PASS 390x844 r4-rest-sim put400 overflow=0 | PUT /memos/1 → 400 Bad Request · 저장소 변화 없음
+PASS 390x844 r4-rest-sim patch-same overflow=0 | PATCH /memos/2 → 200 OK · 메모 2 처리됨 · 값 그대로
+PASS 390x844 r4-rest-sim delete-twice overflow=0 | DELETE /memos/2 → 404 Not Found · 저장소 변화 없음
+PASS 390x844 r4-rest-sim post-done overflow=0 | POST /memos → 201 Created · 메모 3 새로 생김
+PASS 390x844 r4-rest-sim bigid405 overflow=0 | POST /memos/1000000 → 405 Method Not Allowed · 저장소 변화 없음
+PASS 390x844 r5-post-compare overflow=0
+PASS 390x844 index overflow=0
+external requests 390x844: 0
+PASS 360x800 r1-client-server overflow=0
+PASS 360x800 r2-resource-address overflow=0
+PASS 360x800 r3-crud-map overflow=0
+PASS 360x800 r4-rest-sim overflow=0 | 요청 보내기 전 · 초기 메모 2개
+PASS 360x800 r5-post-compare overflow=0
+PASS 360x800 index overflow=0
+external requests 360x800: 0
