@@ -54,7 +54,7 @@ test('기존 주소가 v0.8 위치로 정규화되고 HashRouter가 북마크와
     ['?scene=1&screen=2', '?unit=intro'],
     ['?scene=3', '?unit=cli-entry&lens=python'],
     ['?path=main&step=M10', '?unit=api-request'],
-    ['?path=side&step=SQ03-4', '?side=rest-3'],
+    ['?path=side&step=SQ03-4', '?side=rest-sim'],
   ]) {
     await page.goto(address(story + from));
     await expect(page).toHaveURL(new URL(address(story + to), page.url()).href);

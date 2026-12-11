@@ -24,12 +24,22 @@ const mutate = (before: string, after: string) => {
 describe('B3-2 v0.8 build manuscript', () => {
   it('validates the approved manuscript, including legacy paths and approved visual sources', () => {
     const content = parseLearningV08(source, sources);
-    expect([content.units.size, content.steps.size, content.labs.size, content.legacy.size]).toEqual([16, 9, 9, 73]);
+    expect([content.units.size, content.steps.size, content.labs.size, content.legacy.size]).toEqual([16, 12, 9, 73]);
     expect([...content.paths.values()].map(path => path.order.length)).toEqual([13, 6, 9, 8]);
     expect(content.units.get('request-json')).toMatchObject({ goal: '4 · 2', flow: { stage: 'request', tick: '본문' } });
     expect(content.units.get('capture')?.copy).toBeUndefined();
     expect(content.units.get('human-judgment')?.copy?.goalReview?.[0].scenes).toEqual([6, 7, 10, 11]);
     expect(content.aliases.get('params')).toBe('request-json');
+    const rest = content.quests.get('rest')!;
+    expect(rest.steps.map(step => step.id)).toEqual([
+      'rest-http', 'rest-message', 'rest-methods', 'rest-safe-idem', 'rest-resource', 'rest-crud', 'rest-sim', 'rest-mission',
+    ]);
+    expect(rest.steps.map(step => step.stage)).toEqual(rest.prerequisite!.stages.flatMap(stage => [stage, stage]));
+    expect(rest.steps[2].prerequisite?.methods?.entries).toHaveLength(9);
+    expect(rest.steps[6].crud?.rows).toHaveLength(11);
+    expect(rest.steps[7].prerequisite?.depth).toHaveLength(2);
+    expect(rest.steps[7].code).toHaveLength(3);
+    expect(content.sideAliases.get('rest-3')).toBe('rest-sim');
   });
 
   it.each([
@@ -43,6 +53,25 @@ describe('B3-2 v0.8 build manuscript', () => {
     ['B6', '| M07 | request-json | 이동 |', '| M07 | params | 이동 |'],
   ])('%s rejects an invalid manuscript', (check, before, after) => {
     expect(() => parseLearningV08(mutate(before, after), sources)).toThrow(check);
+  });
+
+  it.each([
+    ['장면 8개', '#### rest-mission ·', '##### rest-mission ·'],
+    ['단계 이름 또는 순서', '**단계** HTTP 기초', '**단계** 없는 단계'],
+    ['단계 이름 또는 순서', '**단계** HTTP 기초', '**단계** REST'],
+    ['리드 2~3개', '2. 헤더는 “이름: 값” 줄들이고, 빈 줄 하나가 헤더의 끝과 본문의 시작을 가른다.\n', ''],
+    ['존댓말 어미', '빈 줄을 꼭 짚는다.', '빈 줄을 꼭 짚습니다.'],
+    ['별칭 ID 또는 대상', '| rest-1 | rest-mission |', '| rest-1 | intro |'],
+    ['별칭 ID 또는 대상', '| rest-1 | rest-mission |', '| rest-http | rest-mission |'],
+    ['복귀 문장 대상', '| api-request | 이제 Main Story', '| rest-http | 이제 Main Story'],
+    ['두 Side 형식 혼용', '**단계** HTTP 기초', '**단계** HTTP 기초\n\n**탐구 단계** HTTP 기초'],
+    ['CRUD 기준표와 전이 결과 불일치', '| `GET /memos` | 200 OK | 메모 2개의 배열 |', '| `GET /memos` | 404 Not Found | 메모 2개의 배열 |'],
+  ])('rejects a prerequisite manuscript with %s', (issue, before, after) => {
+    expect(() => parseLearningV08(mutate(before, after), sources)).toThrow(issue);
+  });
+
+  it('accepts quoted and inline code examples and the approved execution rules', () => {
+    expect(() => parseLearningV08(mutate('빈 줄을 꼭 짚는다.', '“확인하세요.”와 `확인합니다.`를 보여 준다.'), sources)).not.toThrow();
   });
 
   it('checks only narration outside double quotes and code for honorific endings', () => {

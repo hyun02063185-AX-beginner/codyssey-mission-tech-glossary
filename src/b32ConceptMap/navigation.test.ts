@@ -60,8 +60,8 @@ describe('B3-2 concept map data', () => {
         const quest = id.startsWith('stage-') ? 'stage' : 'rest';
         expect(id).toMatch(/^(stage|rest)-\d+$/);
         expect(step.quest).toBe(quest);
-        expect(learning.quests.get(quest)?.steps.map(item => item.id)).toContain(id);
-        expect(navigation.sceneLabel(id)).toBe(quest === 'stage' ? 'Side Quest A' : 'Side Quest B');
+        expect(learning.quests.get(quest)?.steps.map(item => item.id)).toContain(target);
+        expect(navigation.sceneLabel(target)).toBe(quest === 'stage' ? 'Side Quest A' : '사전 필수 학습');
       }
     }
     expect(navigation.sceneLabel('git-result')).toBe('Main');
@@ -129,6 +129,33 @@ describe('B3-2 concept map navigation', () => {
     expect(targets).not.toContain('params');
     expect(navigation.storyHref(navigation.scene('params')!, query)).toBe(storyPath + '?unit=request-json&lens=python');
     expect(navigation.sceneTitle!('request-json')).toBe(learning.units.get('request-json')?.title);
+  });
+
+  it('normalizes old Side origins and deduplicates scene links for N26', () => {
+    const old = 'side=rest-3&lens=python&ret=rest-1&from-lab=06';
+    const query = 'side=rest-sim&lens=python&ret=rest-mission&from-lab=06';
+    const oldMap = 'node=N26&' + storyParam(old);
+    const canonicalMap = 'node=N26&' + storyParam(query);
+    expect(origin(old)).toBe(query);
+    expect(mapQuery(oldMap)).toBe(canonicalMap);
+    expect(readMapReturn(termPath, returnSearch(oldMap))?.origin).toBe(storyPath + '?' + query);
+    expect(navigation.originNotice?.(old)).toBe(learning.sideAliasNotice);
+    const n26 = nodes.find(node => node.id === 'N26')!;
+    const targets = navigation.sceneTargets!(n26.storyScenes, n26.id);
+    expect(targets.filter(id => id === 'rest-mission')).toHaveLength(1);
+    expect(targets).toContain('rest-sim');
+    expect(navigation.sceneTitle!('rest-mission')).toBe('B3-2의 AI API 요청');
+    expect(navigation.storyHref('rest-3', oldMap)).toBe(storyPath + '?side=rest-sim&lens=python');
+  });
+
+  it.each(['N22', 'N23'])('links %s to the HTTP introduction by node ID', id => {
+    const node = nodes.find(node => node.id === id)!;
+    const targets = navigation.sceneTargets!(node.storyScenes, node.id);
+    expect(targets).toContain('rest-http');
+    expect(targets).not.toContain('rest-resource');
+    expect(navigation.scene('rest-2')).toBe('rest-resource');
+    expect(navigation.sceneLabel('rest-http')).toBe('사전 필수 학습');
+    expect(navigation.sceneTitle!('rest-http')).toBe('HTTP란 무엇인가?');
   });
 
   it('drops invalid selections and retains cards only on their own nodes', () => {

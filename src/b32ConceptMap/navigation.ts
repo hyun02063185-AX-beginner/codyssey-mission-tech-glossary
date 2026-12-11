@@ -1,17 +1,17 @@
 import { readMapState, stateParams } from '../missionConceptMap/conceptMapAdapter';
 import type { ConceptMapData, MapState } from '../missionConceptMap/conceptMapTypes';
 import type { ConceptMapNavigation } from '../missionConceptMap/ConceptMapNavigation';
-import { storyHref as storyHrefV08, hubHref, readStoryV08, normalizeStoryAliases, normalizeUnit } from '../b32Story/routeV08';
+import { storyHref as storyHrefV08, hubHref, readStoryV08, normalizeStoryAliases, normalizeUnit, normalizeSide } from '../b32Story/routeV08';
 import { storyPath } from '../b32Story/storyAddress';
 import { learning, allowsMain } from '../b32Story/learningV08';
-import { lensIds, type Lens } from '../b32Story/parseLearningV08';
+import { lensIds, prerequisiteLabel, type Lens } from '../b32Story/parseLearningV08';
 import source from '../../data/mission-story-maps/main-m06/concept-map.json';
 import { conceptPath } from './paths';
 
 export const data = source as unknown as ConceptMapData;
 const originKey = 'story', returnKey = 'b32-map', hub = 'hub';
 const isLens = (value: string | null): value is Lens => lensIds.includes(value as Lens);
-const questLabel = (quest: string) => quest === 'stage' ? 'Side Quest A' : quest === 'rest' ? 'Side Quest B' : 'Side Quest';
+const questLabel = (quest: string) => quest === 'stage' ? 'Side Quest A' : quest === 'rest' ? prerequisiteLabel : 'Side Quest';
 
 // Use the canonical story query to preserve the learner’s lens and return context.
 export function origin(value: string | null) {
@@ -28,26 +28,33 @@ const originLens = (map: string): Lens => {
 // A node's scene link keeps the learner's lens when that lens contains the unit; otherwise 전체,
 // otherwise the first lens that contains it (diff-hunk → Git, cli-entry·capture → Python).
 export function lensFor(id: string, current: Lens): Lens {
+  id = normalizeSide(normalizeUnit(id));
   if (learning.steps.has(id)) return current;
   if (allowsMain(current, id)) return current;
   if (allowsMain('all', id)) return 'all';
   return lensIds.find(lens => allowsMain(lens, id)) ?? 'all';
 }
 function scene(id: string) {
-  const target = normalizeUnit(id);
+  const target = normalizeSide(normalizeUnit(id));
   return learning.units.has(target) || learning.steps.has(target) ? target : null;
 }
-const sceneTargets = (ids: readonly string[]) => [...new Set(ids.map(scene).filter(id => id !== null))];
+const sceneTargets = (ids: readonly string[], nodeId?: string) => {
+  const targets = nodeId === 'N22' || nodeId === 'N23'
+    ? ids.map(id => id === 'rest-2' ? 'rest-http' : id)
+    : ids;
+  return [...new Set(targets.map(scene).filter(id => id !== null))];
+};
 const sceneTitle = (id: string) => (learning.units.get(id) ?? learning.steps.get(id))?.title;
 
 function storyHref(target: string, map: string) {
   if (target === hub) return hubHref(originLens(map));
   if (target.includes('=')) return `${storyPath}?${target}`; // the origin itself (learning-material menu)
-  return storyHrefV08({ id: target, lens: lensFor(target, originLens(map)) });
+  const id = scene(target);
+  return id ? storyHrefV08({ id, lens: lensFor(id, originLens(map)) }) : hubHref(originLens(map));
 }
 
 function sceneLabel(id: string) {
-  const step = learning.steps.get(id);
+  const step = learning.steps.get(normalizeSide(id));
   if (step) return questLabel(step.quest);
   return learning.units.has(id) ? 'Main' : '';
 }
@@ -97,6 +104,13 @@ export function readMapReturn(path: string, search: string) {
 export const navigation: ConceptMapNavigation = {
   missionId: 'main-m06', title: data.title, originKey, defaultScene: hub, returnKey,
   origin, scene, sceneLabel, sceneTitle, sceneTargets, storyHref, conceptHref, mapQuery, selectionExtras,
+  originNotice: value => {
+    if (!value || !origin(value) || normalizeStoryAliases(value) === value) return '';
+    const notice = readStoryV08('?' + value).notice;
+    return notice.includes(learning.sideAliasNotice) ? learning.sideAliasNotice : '';
+  },
+  storyCopy: copy => copy.replaceAll('Side Quest B', prerequisiteLabel),
+  storyState: query => ({ b32ConceptQuery: mapQuery(query) }),
   searchPlaceholder: 'diff, 종료 코드, HTTPS…', initialFit: true, missionLegend: true,
   legendNote: '실행 순서는 미션 스토리에서 다룹니다. 지도는 기술 사이의 의미 관계만 보여 줍니다. Git과 외부 AI 사이에는 선이 없습니다. 둘 사이는 늘 Python이 잇습니다.',
   frameRelated: true, labelFallback: true,

@@ -133,7 +133,7 @@ export function MaxTokens() {
   </>;
 }
 
-export function ApiRequest({ sideHref, requestLabels = false }: { sideHref?: string; requestLabels?: boolean }) {
+export function ApiRequest({ sideHref, requestLabels = false, sideLabel }: { sideHref?: string; requestLabels?: boolean; sideLabel?: string }) {
   return <>
     <ExchangeBand direction="request">{requestLabels
       ? '요청 횟수 +1 · 보내기 직전에 셈 · 시도 횟수 · 대기 제한 30초'
@@ -149,7 +149,7 @@ export function ApiRequest({ sideHref, requestLabels = false }: { sideHref?: str
     <p>{requestLabels ? '키는 헤더에만 · Git 문맥 · 본문 · 화면 출력에 없음'
       : '키는 헤더에만 · 보내기 전 거부: HTTP 주소, 사용자 정보나 쿼리가 있는 주소'}</p>
     <p>{requestLabels ? '우리가 만든 것: 요청을 보내는 클라이언트' : '우리가 만든 것: 외부 API를 이용하는 클라이언트'}
-      {sideHref && <> · <Link to={sideHref}>{requestLabels ? 'REST 일반론과 CRUD → Side Quest B' : 'REST 설계 원리 · Side Quest B'}</Link></>}</p>
+      {sideHref && <> · <Link to={sideHref}>{sideLabel ?? (requestLabels ? 'REST 일반론과 CRUD → Side Quest B' : 'REST 설계 원리 · Side Quest B')}</Link></>}</p>
   </>;
 }
 

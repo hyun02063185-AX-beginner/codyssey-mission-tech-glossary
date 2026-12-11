@@ -2,7 +2,7 @@ import { parsePath } from 'react-router-dom';
 import { readStoryState, storyPath } from './storyAddress';
 import { lessonV05 } from './lessonV05';
 import { resultIndex } from './labContent';
-import { learning, allowsMain } from './learningV08';
+import { learning, allowsMain, lensPath } from './learningV08';
 import { lensIds, type Lens } from './parseLearningV08';
 import { labPath } from './reviewMode';
 
@@ -24,7 +24,14 @@ const isLens = (value: string | undefined): value is Lens => lensIds.includes(va
 const targetExists = (id: string) => learning.units.has(id) || learning.steps.has(id);
 const validTarget = (id: string, lens: Lens) => learning.steps.has(id) || allowsMain(lens, id);
 export const normalizeUnit = (id: string) => learning.aliases.get(id) ?? id;
-const legacyTarget = (id: string | undefined) => id && (targetExists(id) ? id : learning.aliases.get(id) ?? learning.legacy.get(id)?.target) || undefined;
+export const normalizeSide = (id: string) => learning.sideAliases.get(id) ?? id;
+function aliasTarget(id: string, key: string) {
+  return (key === 'side' ? undefined : learning.aliases.get(id)) ??
+    (key === 'unit' ? undefined : learning.sideAliases.get(id));
+}
+function legacyTarget(id: string | undefined) {
+  if (id) return targetExists(id) ? id : aliasTarget(id, 'ret') ?? learning.legacy.get(id)?.target;
+}
 
 // Keep duplicate fields and unrelated parameters subject to canonical validation.
 function normalizeAliases(query: string, keys: readonly string[]) {
@@ -32,7 +39,7 @@ function normalizeAliases(query: string, keys: readonly string[]) {
   let changed = false;
   for (const key of keys) {
     const value = get(params, key);
-    const target = value && learning.aliases.get(value);
+    const target = value && aliasTarget(value, key);
     if (target) {
       params.set(key, target);
       changed = true;
@@ -41,7 +48,11 @@ function normalizeAliases(query: string, keys: readonly string[]) {
   return changed ? params.toString() : query;
 }
 
-export const normalizeStoryAliases = (query: string) => normalizeAliases(query, ['unit', 'ret']);
+export const normalizeStoryAliases = (query: string) => normalizeAliases(query, ['unit', 'side', 'ret']);
+
+function sideAliasNotice(...values: (string | undefined)[]) {
+  return values.some(value => value && learning.sideAliases.has(value)) ? learning.sideAliasNotice : '';
+}
 
 export function hubHref(lens: Lens = 'all') {
   return storyPath + queryString([['lens', lensValue(lens)]]);
@@ -51,8 +62,16 @@ export function storyHref({ lens, id, ret, fromLab }: StoryContext) {
   return storyPath + queryString([[learning.steps.has(id) ? 'side' : 'unit', id], ['lens', lensValue(lens)], ['ret', ret], ['from-lab', fromLab]]);
 }
 
+export function prerequisiteBoundary(current: StoryContext, direction: -1 | 1) {
+  if (direction === -1) return current.ret ? storyHref({ id: current.ret, lens: current.lens }) : hubHref(current.lens);
+  return storyHref({ id: current.ret ?? lensPath(current.lens).order[0], lens: current.lens });
+}
+
 export function followStory(id: string, current: StoryContext) {
   const fromSide = learning.steps.has(current.id);
+  if (fromSide && learning.steps.get(current.id)?.prerequisite && learning.steps.get(id)?.quest === learning.steps.get(current.id)?.quest) {
+    return storyHref({ ...current, id });
+  }
   const toSide = learning.steps.has(id);
   const ret = toSide ? fromSide ? current.ret : current.id : fromSide ? current.id : undefined;
   return storyHref({ id, lens: current.lens, ret: ret === id ? undefined : ret });
@@ -73,6 +92,8 @@ export function labBackHref(id: string, context: LabContext) {
 }
 
 function previousId(params: URLSearchParams) {
+  const story = get(params, 'story');
+  if (story && learning.legacy.has(story)) return story;
   const path = get(params, 'path'), step = get(params, 'step');
   if (step && learning.legacy.has(step) && (path === 'main' && /^M/.test(step) || path === 'side' && /^SQ/.test(step))) return step;
   const scene = get(params, 'scene'), screen = get(params, 'screen');
@@ -84,7 +105,8 @@ function previousId(params: URLSearchParams) {
 export function readStoryV08(search: string): StoryLocation {
   if (search.length > maxQuery) return { kind: 'hub', lens: 'all', canonical: hubHref(), notice: recovery };
   const params = new URLSearchParams(search);
-  const rawUnit = get(params, 'unit'), step = get(params, 'side');
+  const rawUnit = get(params, 'unit'), rawStep = get(params, 'side');
+  const step = rawStep && normalizeSide(rawStep);
   const unit = rawUnit && normalizeUnit(rawUnit);
   const current = params.has('unit') && params.has('side') ? undefined
     : unit && learning.units.has(unit) ? unit : step && learning.steps.has(step) ? step : undefined;
@@ -107,8 +129,10 @@ export function readStoryV08(search: string): StoryLocation {
     lens = lensIds.find(candidate => allowsMain(candidate, id))!;
     notice = [notice, `이 화면은 선택한 관점의 경로에 없어 ${learning.paths.get(lens)!.name} 관점으로 열었습니다.`].filter(Boolean).join(' ');
   }
-  const retValue = legacyTarget(get(params, 'ret'));
+  const rawRet = get(params, 'ret');
+  const retValue = legacyTarget(rawRet);
   const ret = retValue && retValue !== id && validTarget(retValue, lens) ? retValue : undefined;
+  notice = [notice, sideAliasNotice(current && rawStep, ret && rawRet)].filter(Boolean).join(' ');
   const lab = get(params, 'from-lab');
   const fromLab = lab && learning.labs.has(lab) ? lab : undefined;
   const canonical = storyHref({ id, lens, ret, fromLab });
@@ -122,13 +146,14 @@ export function readLabV08(id: string | undefined, search: string, hash = '') {
   const params = new URLSearchParams(search.length <= maxQuery ? search : '');
   const requested = get(params, 'lens');
   const lens = isLens(requested) ? requested : 'all';
-  const origin = legacyTarget(get(params, 'from'));
+  const rawFrom = get(params, 'from'), rawRet = get(params, 'ret');
+  const origin = legacyTarget(rawFrom);
   const from = id && learning.labs.has(id) && origin && validTarget(origin, lens) ? origin : undefined;
-  const sourceRet = legacyTarget(get(params, 'ret'));
+  const sourceRet = legacyTarget(rawRet);
   const ret = from && sourceRet && from !== sourceRet && validTarget(sourceRet, lens) ? sourceRet : undefined;
   const context: LabContext = { lens, from, ret };
   const canonical = labHrefV08(id, context, hash);
-  return { context, canonical, notice: canonical !== labPath + (id ? `/${id}` : '') + search + hash ? recovery : '' };
+  return { context, canonical, notice: sideAliasNotice(from && rawFrom, ret && rawRet) || (canonical !== labPath + (id ? `/${id}` : '') + search + hash ? recovery : '') };
 }
 
 export function termStoryHref(term: string, context: StoryContext) {
@@ -160,13 +185,17 @@ export function termReturnV08(search: string) {
     const state = readStoryV08('?' + normalized);
     if (state.kind !== 'slide') return;
     const previous = previousId(inner);
-    const keys = previous && previous.startsWith('S') && !previous.startsWith('SQ') ? ['scene', 'screen'] : ['path', 'step'];
+    const keys = inner.has('story') ? ['story'] : previous && previous.startsWith('S') && !previous.startsWith('SQ') ? ['scene', 'screen'] : ['path', 'step'];
     const allowed = [...keys, 'lens', 'ret', 'from-lab'];
     const isPrevious = previous && learning.legacy.get(previous)?.target === state.id &&
       [...inner.keys()].every(key => allowed.includes(key) && get(inner, key) !== undefined) &&
       (!inner.has('lens') || isLens(get(inner, 'lens'))) && (!inner.has('ret') || state.ret) &&
       (!inner.has('from-lab') || state.fromLab);
-    if (isPrevious || !state.notice && state.canonical === storyPath + '?' + normalized) return { kind: 'story', href: state.canonical } as const;
+    if (isPrevious || !state.notice && state.canonical === storyPath + '?' + normalized) {
+      const original = new URLSearchParams(value);
+      const notice = sideAliasNotice(get(original, 'side'), get(original, 'ret'));
+      return { kind: 'story', href: state.canonical, ...(notice && { notice }) } as const;
+    }
     return;
   }
   const value = get(params, 'b32-lab');
@@ -184,5 +213,7 @@ export function termReturnV08(search: string) {
   const state = readLabV08(id, normalized ? '?' + normalized : '', hash);
   const canonicalToken = [version, position, normalized, anchor].join('|');
   if (state.notice || labTokenV08(id, state.context, anchor, row === undefined ? undefined : Number(row)) !== canonicalToken) return;
-  return { kind: 'lab', href: state.canonical } as const;
+  const original = new URLSearchParams(query);
+  const notice = sideAliasNotice(get(original, 'from'), get(original, 'ret'));
+  return { kind: 'lab', href: state.canonical, ...(notice && { notice }) } as const;
 }

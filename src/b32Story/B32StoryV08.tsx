@@ -4,19 +4,22 @@ import { storyConceptHref } from '../b32ConceptMap/paths';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import B32HubV08 from './B32HubV08';
+import B32PrereqV08 from './B32PrereqV08';
+import { prerequisiteLabel } from './parseLearningV08';
 import B32WhereV07 from './B32WhereV07';
 import B32VisualsV08, { ChannelComparison } from './B32VisualsV08';
 import B32FlowStripV08 from './B32FlowStripV08';
 import { LearningIndexLayout, LearningIndexTrigger } from './B32LearningIndex';
 import type { LearningScene } from './learningIndexV05';
 import { activeSlides, allowsMain, learning, lensPath } from './learningV08';
-import { followStory, hubHref, labHrefV08, readStoryV08, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV08';
+import { followStory, hubHref, prerequisiteBoundary, readStoryV08, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV08';
 import Markdown from './B32MarkdownV04';
 import { Inline, Sample } from './B32VisualPartsV07';
 import { prompts } from './storyEvidence';
 import { storyPath } from './storyAddress';
 import './b32V07.css';
 import './b32V08.css';
+import './b32PrereqV08.css';
 
 const interactive = 'button,a,select,input,textarea,summary,[contenteditable],[tabindex="0"]';
 const titleFor = (id: string) => (learning.units.get(id) ?? learning.steps.get(id))!.title;
@@ -24,12 +27,15 @@ const titleFor = (id: string) => (learning.units.get(id) ?? learning.steps.get(i
 function indexScenes(current: StoryContext): LearningScene[] {
   const path = lensPath(current.lens);
   const active = learning.steps.get(current.id)?.quest;
-  const side = active && !path.side.includes(active) ? [...path.side, active] : path.side;
+  const side = (active && !path.side.includes(active) ? [...path.side, active] : path.side)
+    .filter(id => !learning.quests.get(id)?.prerequisite);
   function scene(id: string, title: string, ids: string[]): LearningScene {
     return { id, title, question: '', goal: '', perspective: title, concepts: [],
       screens: ids.map(target => ({ id: target, title: titleFor(target), scene: id, href: followStory(target, current) })) };
   }
-  return [scene('Main', 'Main Quest', path.order), ...side.map(id => {
+  const prerequisite = [...learning.quests.values()].filter(quest => quest.prerequisite);
+  return [...prerequisite.map(quest => scene(quest.id, prerequisiteLabel, quest.steps.map(step => step.id))),
+    scene('Main', 'Main Quest', path.order), ...side.map(id => {
     const quest = learning.quests.get(id)!;
     return scene(id, quest.title + (path.side.includes(id) ? '' : ' · 직접 연 탐구'), quest.steps.map(step => step.id));
   })];
@@ -51,7 +57,7 @@ function SceneCopy({ text }: { text: string }) {
   }}>{links}</Markdown>;
 }
 
-function Slide({ current, notice, dismiss }: { current: StoryContext; notice: string; dismiss: () => void }) {
+function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; notice: string; dismiss: () => void; mapQuery?: string }) {
   const { id, lens, ret, fromLab } = current;
   const path = lensPath(lens);
   const route = activeSlides(lens, id);
@@ -59,12 +65,13 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
   const slide = route[index];
   const step = learning.steps.get(id);
   const quest = step ? learning.quests.get(step.quest)! : undefined;
+  const prerequisite = quest?.prerequisite;
   const unit = learning.units.get(id);
   const copy = unit?.copy;
   const selectedQuestion = unit?.questions.get(lens);
   const question = selectedQuestion?.question ?? step!.question;
   const relatedLabs = slide.labs.filter(lab => path.labs.includes(lab));
-  const relatedSide = slide.quests.filter(questId => path.side.includes(questId));
+  const relatedSide = slide.quests.filter(questId => path.side.includes(questId) || learning.quests.get(questId)?.prerequisite);
   const navigate = useNavigate();
   const [openKey, setOpenKey] = useState<string>();
   const screenKey = lens + ':' + id;
@@ -72,7 +79,7 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
   const heading = useRef<HTMLHeadingElement>(null);
   const explanation = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const positionText = quest ? `${quest.title.split(' — ')[0]} · 탐구 ${index + 1} / ${route.length} · ${step!.stage}`
+  const positionText = prerequisite ? prerequisiteLabel : quest ? `${quest.title.split(' — ')[0]} · 탐구 ${index + 1} / ${route.length} · ${step!.stage}`
     : `Main ${index + 1} / ${route.length}`;
   const scenes = indexScenes(current);
   const scene = scenes.find(item => item.id === (quest?.id ?? 'Main'))!;
@@ -88,8 +95,8 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
     return () => { document.title = '코디세이 기술용어 사전'; };
   }, [slide.title]);
   useLayoutEffect(() => {
-    if (open) explanation.current?.focus({ preventScroll: !window.matchMedia('(width < 1240px)').matches });
-  }, [open]);
+    if (open && !prerequisite) explanation.current?.focus({ preventScroll: !window.matchMedia('(width < 1240px)').matches });
+  }, [open, prerequisite]);
 
   function closePanel() {
     setOpenKey(undefined);
@@ -100,6 +107,7 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
     else setOpenKey(screenKey);
   }
   useEffect(() => {
+    if (prerequisite) return;
     function shortcuts(event: globalThis.KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof HTMLElement && event.target.closest('dialog[open]')) return;
@@ -115,9 +123,9 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
     }
     window.addEventListener('keydown', shortcuts);
     return () => window.removeEventListener('keydown', shortcuts);
-  }, [open, screenKey]);
+  }, [open, screenKey, prerequisite]);
 
-  function move(offset: number) {
+  function move(offset: -1 | 1) {
     const { pathname, search } = parsePath(window.location.hash.slice(1));
     if (pathname?.toLowerCase() !== storyPath.toLowerCase()) return;
     const latest = readStoryV08(search ?? '');
@@ -125,6 +133,7 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
     const slides = activeSlides(latest.lens, latest.id);
     const next = slides[slides.findIndex(item => item.id === latest.id) + offset];
     if (next) navigate(followStory(next.id, latest));
+    else if (learning.steps.get(latest.id)?.prerequisite) navigate(prerequisiteBoundary(latest, offset));
   }
 
   function onKeys(event: KeyboardEvent<HTMLElement>) {
@@ -142,10 +151,11 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
   const atEnd = index === route.length - 1;
   return <PresentationSurface>
     <div className="b32-v07 b32-v08 v07-story" data-lens={lens}>
-      <LearningFocusNav missionId="main-m06" active="story" compact storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1))}>
+      <LearningFocusNav key={prerequisite ? screenKey : 'story'} missionId="main-m06" active="story" compact
+        storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1), mapQuery)}>
         <PresentationThemeSelector/>
       </LearningFocusNav>
-      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} storageKey="b32-v08-learning-index" content={{
+      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open && !prerequisite} storageKey="b32-v08-learning-index" content={{
         groupDetails: false, groupLabel: item => item.title,
         screenLabel: (title, ordinal) => `${ordinal} · ${title}`,
         railLabel: item => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', ''),
@@ -159,8 +169,11 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
           <main className="v07-slide" onKeyDown={onKeys}>
             <header className="v07-slide-head">
               <LearningIndexTrigger/><span className="v07-chip" data-tone={lens}>관점: {path.name}</span>
-              <strong data-v07-progress>{positionText}</strong><Link to={hubHref(lens)}>학습 허브</Link>
+              {!prerequisite && <strong data-v07-progress>{positionText}</strong>}
+              <Link to={hubHref(lens)}>학습 허브</Link>
             </header>
+            {prerequisite ? <B32PrereqV08 key={screenKey} step={step!} prerequisite={prerequisite} index={index} total={route.length}
+              current={current} heading={heading}/> : <>
             {unit ? <B32FlowStripV08 position={unit.flow} scene={index + 1} total={route.length}/>
               : <B32WhereV07 location={slide.location} related structure={learning}/>}
             <p className="v07-slide-title">{slide.title}{quest && !path.side.includes(quest.id) && <small> · 직접 연 탐구</small>}</p>
@@ -199,11 +212,12 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
                 </>}
               </>}
             </nav>}
+            </>}
             {notice && <p className="v07-notice" role="status">{notice} <button type="button" onClick={dismiss}>안내 닫기</button></p>}
             {fromLab && <p className="v07-notice" role="status">Lab {fromLab}에서 돌아왔습니다. <button type="button"
               onClick={() => navigate(storyHref({ id, lens, ret }), { replace: true })}>복귀 안내 닫기</button></p>}
           </main>
-          <section className="v07-explanation" id="v07-explanation" aria-labelledby="v07-explanation-title" hidden={!open}>
+          {!prerequisite && <section className="v07-explanation" id="v07-explanation" aria-labelledby="v07-explanation-title" hidden={!open}>
             <header><h2 id="v07-explanation-title" ref={explanation} tabIndex={-1}>{slide.title}</h2>
               <button type="button" onClick={closePanel}>닫기</button></header>
             <div key={screenKey} className="v07-explanation-body" tabIndex={0}>
@@ -228,7 +242,7 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
               <h3>용어</h3><ul>{slide.terms.map(term => <li key={term}><Link to={termStoryHref(term, current)}>{term}</Link></li>)}</ul>
               {copy && <details><summary>발표자 노트</summary><Markdown>{copy.speakerNotes}</Markdown></details>}
             </div>
-          </section>
+          </section>}
         </div>
       </LearningIndexLayout>
     </div>
@@ -236,17 +250,18 @@ function Slide({ current, notice, dismiss }: { current: StoryContext; notice: st
 }
 
 export default function B32StoryV08() {
-  const { pathname, search } = useLocation();
+  const { pathname, search, state: locationState } = useLocation();
+  const mapQuery = typeof locationState?.b32ConceptQuery === 'string' ? locationState.b32ConceptQuery : undefined;
   const navigate = useNavigate();
   const state = readStoryV08(search);
   const [notice, setNotice] = useState<{ location: string; text: string }>();
   useEffect(() => {
     if (state.notice) setNotice({ location: state.canonical, text: state.notice });
     else setNotice(previous => previous?.location === state.canonical ? previous : undefined);
-    if (pathname + search !== state.canonical) navigate(state.canonical, { replace: true });
-  }, [navigate, pathname, search, state.canonical, state.notice]);
+    if (pathname + search !== state.canonical) navigate(state.canonical, { replace: true, state: locationState });
+  }, [navigate, pathname, search, state.canonical, state.notice, locationState]);
   const message = state.notice || (notice?.location === state.canonical ? notice.text : '');
   const dismiss = () => setNotice(undefined);
   return state.kind === 'hub' ? <B32HubV08 lens={state.lens} notice={message} dismiss={dismiss}/>
-    : <Slide current={state} notice={message} dismiss={dismiss}/>;
+    : <Slide current={state} notice={message} dismiss={dismiss} mapQuery={mapQuery}/>;
 }

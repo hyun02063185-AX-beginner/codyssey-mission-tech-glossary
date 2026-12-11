@@ -659,4 +659,4 @@ r1에서는 Uniform Interface를 “균일한 인터페이스”로 옮겼다. r
 - r2 작성 2026-12-11 Claude Code. 기술 근거 확인은 §6에 있다. 실제 AI API 호출은 0회다.
 - 독립 검토 기록은 [http-rest-review-r2.md](../../../reports/b32-peer-review-maint-v08/http-rest-review-r2.md)에 있다.
 - 독립 검토(Codex `b32-story-review`, read-only): 1차 PASS_WITH_FIXES(21건) → 2차 PASS_WITH_FIXES(부분 3 · 새 4) → 3차 PASS_WITH_FIXES(부분 2 · 낮음 1) → **4차 PASS**. 모든 지적을 이 원고와 시안에 반영했다.
-- 상태: Owner 검수 대기(STORY · VISUAL_DESIGN).
+- 상태: **Owner 승인(2026-12-11)**. D-H1은 단계 4개(장면 7 · 8은 “시뮬레이션과 미션 연결”), D-H3은 N22 · N23 → `rest-http`(지도 데이터 변경 없이 링크 해석), D-H6은 웹 통합 때 문장 보완으로 확정되었다. 웹 통합 기록: [http-rest-web-qa.md](../../../reports/b32-peer-review-maint-v08/http-rest-web-qa.md). 빌드 원고는 `learning-v0.8.md` `### rest`가 정답이다.

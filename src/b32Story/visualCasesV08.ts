@@ -68,7 +68,7 @@ export const outputChecks = [
   ['①', '구조', 'regex', 'Title → Why → What → How to Test 순서의 모양'],
   ['②', '제목 글자 수', 'len', '8~80자'],
   ['③', '테스트 수행 주장', 'regex', '제목 · Why · What에서 정해 둔 대표 표현'],
-  ['④', '불릿', 'regex', '세 부분마다 “- ” 줄 하나 이상'],
+  ['④', '불릿', 'regex', '세 부분마다 “- ” 뒤에 내용이 있는 줄 하나 이상'],
 ];
 export const outputCases = [
   { tag: '<span class="tag virtual">실측 출력에서 재구성한 교육용 입력</span>', otag: '<span class="tag real">실측 2026-11-25</span>', http: '성공 응답 · 이 실행의 상태 코드는 기록 없음', extra: null, howto: true,

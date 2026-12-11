@@ -4,7 +4,7 @@ import { conceptPath, storyConceptHref } from '../b32ConceptMap/paths';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import { learning, lensPath, goalTexts, orientation } from './learningV08';
-import { lensIds, type Lens } from './parseLearningV08';
+import { lensIds, prerequisiteLabel, type Lens } from './parseLearningV08';
 import { hubHref, labHrefV08, readStoryV08, storyHref } from './routeV08';
 import { MissionGraph } from './B32WhereV07';
 import Markdown from './B32MarkdownV04';
@@ -39,6 +39,9 @@ export default function B32HubV08({ lens, notice, dismiss }: { lens: Lens; notic
   const unit = (id: string) => learning.units.get(id)!;
   const objectives = new Set(path.order.flatMap(id => unit(id).goal.split(' · ')));
   const first = unit(path.order[0]);
+  const prereq = learning.quests.get('rest')!;
+  const { title: prereqTitle, stages } = prereq.prerequisite!;
+  const side = path.side.filter(id => !learning.quests.get(id)?.prerequisite);
   return <PresentationSurface>
     <LearningFocusNav missionId="main-m06" active="story" storyHref={hubHref(lens)} conceptHref={storyConceptHref(parsePath(hubHref(lens)).search?.slice(1) ?? '')}><PresentationThemeSelector/></LearningFocusNav>
     <main className="b32-v07 b32-v08 v07-hub" data-lens={lens}>
@@ -50,26 +53,45 @@ export default function B32HubV08({ lens, notice, dismiss }: { lens: Lens; notic
         {lensIds.map(id => <label key={id} data-tone={id}><input type="radio" name="b32-v08-lens" checked={id === checkedLens}
           onChange={() => select(id)}/><span>{lensPath(id).name}</span></label>)}
       </fieldset>
-      <p className="v07-sr" role="status">{path.name} 관점 · Main {path.order.length} · Side {path.side.length} · Practice {path.labs.length}</p>
+      <p className="v07-sr" role="status">{path.name} 관점 · Main {path.order.length} · Side {side.length} · Practice {path.labs.length}</p>
       <p>{hub.lensGuide}</p>
       {notice && <p role="status">{notice} <button type="button" onClick={dismiss}>안내 닫기</button></p>}
-      <section className="v07-path" aria-label="선택한 관점">
-        <h2>{path.question}</h2><Markdown>{path.intro}</Markdown>
-        <Link className="v07-start" to={storyHref({ id: first.id, lens })}>시작: {first.title} →</Link>
-        <p>{lens === 'all' ? '공식 목표 5/5' : '관련 목표 ' + learning.goals.filter(([id]) => objectives.has(id))
-          .map(([id]) => ['①', '②', '③', '④', '⑤'][Number(id) - 1]).join(' ')}</p>
-        {lens !== 'all' && <Markdown>{hub.goalGuide}</Markdown>}
-      </section>
-      <div className="v07-path-lists">
+      <Markdown>{hub.prerequisiteGuide}</Markdown>
+      <div className="v08-hub-sequence" aria-label="학습 순서">
+        <section className="v08-hub-first" aria-label={prerequisiteLabel}>
+          <p className="v08-hub-order">먼저</p>
+          <h2>{prerequisiteLabel} 「{prereqTitle}」</h2>
+          <Markdown>{prereq.intro}</Markdown>
+          <ul className="v08-stage-list">{stages.map(stage => <li key={stage}>{stage}</li>)}</ul>
+          <Link className="v07-start" to={storyHref({ id: prereq.steps[0].id, lens })}>시작: {prereq.steps[0].title} →</Link>
+          <small>장면 {prereq.steps.length}개</small>
+        </section>
+        <section className="v07-path" aria-label="선택한 관점">
+          <p className="v08-hub-order">다음 · Main Story</p>
+          <h2>{path.question}</h2><Markdown>{path.intro}</Markdown>
+          <Link className="v07-start" to={storyHref({ id: first.id, lens })}>시작: {first.title} →</Link>
+          <p>{lens === 'all' ? '공식 목표 5/5' : '관련 목표 ' + learning.goals.filter(([id]) => objectives.has(id))
+            .map(([id]) => ['①', '②', '③', '④', '⑤'][Number(id) - 1]).join(' ')}</p>
+          {lens !== 'all' && <Markdown>{hub.goalGuide}</Markdown>}
+        </section>
+      </div>
+      <div className="v07-path-lists v08-hub-lists">
+        <div className="v08-hub-side">
+          <section aria-label="사전 필수 학습 목록"><h2>{prerequisiteLabel} · {prereq.steps.length}</h2>
+            <ol>{prereq.steps.map(step => <li key={step.id}><Link to={storyHref({ id: step.id, lens })}>{step.title}</Link>
+              <small>{step.stage}</small></li>)}</ol>
+          </section>
+          <section aria-label="Side Quest 목록"><h2>Side Quest · {side.length}</h2>
+            {side.length > 0 && <ul>{side.map(id => {
+              const quest = learning.quests.get(id)!;
+              return <li key={id}><Link to={storyHref({ id: quest.steps[0].id, lens })}>{quest.title}</Link>
+                <p><Inline>{quest.question}</Inline></p><small>화면 {quest.steps.length}개</small></li>;
+            })}</ul>}
+          </section>
+        </div>
         <section aria-label="Main Quest 목록"><h2>Main Quest · {path.order.length}</h2>
           <ol>{path.order.map(id => <li key={id}><Link to={storyHref({ id, lens })}>{unit(id).title}</Link>
             <small>{learning.flow.find(stage => stage.id === unit(id).flow.stage)?.name}</small></li>)}</ol></section>
-        <section aria-label="Side Quest 목록"><h2>Side Quest · {path.side.length}</h2>
-          <ul>{path.side.map(id => {
-            const quest = learning.quests.get(id)!;
-            return <li key={id}><Link to={storyHref({ id: quest.steps[0].id, lens })}>{quest.title}</Link>
-              <p><Inline>{quest.question}</Inline></p><small>화면 {quest.steps.length}개</small></li>;
-          })}</ul></section>
         <section aria-label="Practice Lab 목록"><h2>Practice Lab · {path.labs.length}</h2>
           <ul>{path.labs.map(id => <li key={id}><Link to={labHrefV08(id, { lens })}>Lab {id} · {getLab(id)?.originalTitle}</Link>
             <p><Inline>{learning.labs.get(id)!.question}</Inline></p>{['07', '08'].includes(id) && <small>API 키 필요 · 사용량·비용 발생 가능</small>}</li>)}</ul></section>

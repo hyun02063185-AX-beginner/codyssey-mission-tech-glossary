@@ -6,7 +6,8 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 갱신 | 2026-12-11 · **HTTP·REST 사전 필수 학습 보강**: Side Quest B를 「HTTP와 REST의 이해」(장면 8)로 확장한 원고 r2 · 대표 시안 · 허브 변경 시안. 아래 “HTTP·REST 사전 필수 학습” 절이 최신 |
+| 갱신 | 2026-12-11 · **HTTP·REST 웹 통합 완료 · Owner 실제 웹 검수 대기**. 아래 “HTTP·REST 웹 통합” 절이 최신 |
+| 이전 갱신 (r2) | 2026-12-11 · **HTTP·REST 사전 필수 학습 보강**: Side Quest B를 「HTTP와 REST의 이해」(장면 8)로 확장한 원고 r2 · 대표 시안 · 허브 변경 시안. 아래 “HTTP·REST 사전 필수 학습” 절이 최신 |
 | 이전 갱신 (오전) | 2026-12-11 · 추가 유지보수(README 실습 통합 · REST Side Quest 개편) Phase A 완료 · Phase B 원고 r1 · 대표 시안 (`22cdafd`) |
 | 이전 갱신 | 2026-12-10 · S2 웹 구현(Codex) + 독립 VISUAL_QA PASS(Claude). Owner가 `876b8cf`까지 push |
 | 작업지시 | [Notion — B3-2 미션스토리 유지보수 · 동료평가 흐름 개선](https://app.notion.com/p/43262d4e038081cdb543f1d741c76236) · 표준 [v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) |
@@ -115,7 +116,45 @@
 2. **Owner: REST 원고 r1 · 시안 검토** — 원고 §4 결정 D-R1~D-R5 포함. 승인되면 `learning-v0.8.md`의 `### rest`를 원고대로 바꾸고 웹 구현(Codex) → 구현 외 담당 VISUAL_QA.
 3. README 확인 뒤 Phase C(작업지시 §6) — Practice Lab 메뉴 · 목록 · 관점 경로 정리, 구 Lab 주소 → README 안내, 원고 · 증거 보존, 개념지도 Lab 참조는 링크 처리안만 제안.
 
-## HTTP·REST 사전 필수 학습 보강 (2026-12-11 오후) — 최신
+## HTTP·REST 웹 통합 (2026-12-11 저녁) — 최신
+
+작업지시: Owner 붙여넣기 “B3-2 v0.8 HTTP·REST 웹 통합”. Owner가 r2 원고 · 시안을 승인했다(D-H1~D-H8 확정). 범위는 실제 웹 구현 · 검증 · 작업 브랜치 push까지이다. **main 병합 · 배포는 Owner 실제 웹 검수 뒤.** push는 작업지시 §7에 따른 예외이다(AGENTS.md “Push는 사용자”).
+
+- 빌드 원고: `learning-v0.8.md` `### rest` → 사전 필수 학습 8장면(`rest-http` · `rest-message` · `rest-methods` · `rest-safe-idem` · `rest-resource` · `rest-crud` · `rest-sim` · `rest-mission`), 단계 4개, `## Side 단계 별칭`, `SQ03-*` 대상 교체, 허브 `사전 학습 안내`, D-H6 문장. 장면 3은 Owner 지시로 글 밀도를 줄였다.
+- 구현 작업지시: [codex-brief-http-rest.md](codex-brief-http-rest.md). 구현은 Codex `b32-http-impl`(Herdr `w1:p5`, `-s workspace-write -a never`).
+- 새 파일: `B32PrereqV08.tsx` · `B32VisualsHttpRestV08.tsx` · `B32HttpRestFiguresV08.tsx` · `httpRestVisualDataV08.ts` · `b32PrereqV08.css`. 고친 파일: 파서 · 주소 · 장면 · 허브 · 시각화 분기 · 개념지도 내비게이션 · 테스트, 공유 개념지도 선택 훅, `B32VisualAiV07.tsx` 선택 prop 하나.
+- 검증 · 독립 화면 검수: [http-rest-web-qa.md](http-rest-web-qa.md). tsc · 세 빌드 PASS, B3-2 vitest 227 PASS, Playwright v0.8+지도 62 · v0.7 26 · 공개판 7 PASS, 독립 검수 68 PASS(6뷰포트), 실제 AI API 0회. 전체 vitest의 `glossary_visual_contract` 5건 실패는 기준 커밋에서도 실패하는 기존 문제.
+- 화면 검수에서 고친 것: 장면 2 요청 카드 · 장면 6 요청 줄의 배치 깨짐(Main CSS 클래스 충돌), 복귀 버튼 조사, 상단 학습 허브 링크, 메뉴 초기 상태, JSON 상자 중괄호.
+- R7 CRUD 시뮬레이션은 기존 `Crud` 컴포넌트를 그대로 렌더링하고, R4는 `runCrud`를 import한다(`restCrudV06.ts` 변경 0).
+
+### 게이트
+
+| 게이트 | 상태 |
+| --- | --- |
+| STORY · VISUAL_DESIGN | Owner 승인 (2026-12-11) |
+| CONTENT | 구현 완료 · 원고 문장 그대로 |
+| VISUAL_QA | 구현 외 담당(Claude) 실제 화면 검수 완료 · **Owner 실제 웹 검수 대기** |
+| RELEASE | 미진행 (main 병합 · 배포는 Owner 검수 뒤) |
+
+### 실제 웹 확인 (macOS)
+
+```bash
+cd ~/codyssey-mission-tech-glossary
+git fetch origin && git switch content/b32-peer-review-maint-v08 && git pull --ff-only
+npm ci            # 처음 한 번
+npm run dev:b32-v08
+# 브라우저: http://127.0.0.1:4175/#/missions/main-M06/story   (허브)
+#          http://127.0.0.1:4175/#/missions/main-M06/story?side=rest-http   (사전 학습 장면 1)
+```
+
+`npm run dev:b32-v08`은 데이터 빌드 뒤 v0.8 모드로 4175번 포트를 연다. 공개판과 같은 모드는 `npm run dev`(포트 5173)이다.
+
+### 다음 단계
+
+1. **Owner 실제 웹 검수** → 승인되면 main 병합 · 배포.
+2. README 통합 브랜치 병합 뒤: Practice Lab 메뉴 · 학습 경로 정리와 README 링크 연결(r2 §4-3 · §4-4).
+
+## HTTP·REST 사전 필수 학습 보강 (2026-12-11 오후)
 
 작업지시: Owner 붙여넣기 “B3-2 v0.8 HTTP·REST 사전 필수 학습 콘텐츠 보강” §1~§9. 기준은 `22cdafd`이다. 범위는 개정 원고 · HTML 시안 · 허브 변경 시안과 Owner 검수까지이다. 실제 웹 통합, Practice Lab 메뉴 제거, main 병합 · 배포는 Owner 검수 뒤에 한다. 작업지시 §9 “작업 브랜치 커밋 및 푸시”에 따라 Claude가 작업 브랜치에 push한다(AGENTS.md “Push는 사용자” 규칙의 작업지시 예외).
 

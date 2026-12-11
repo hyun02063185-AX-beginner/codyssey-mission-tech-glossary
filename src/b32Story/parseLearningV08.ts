@@ -11,6 +11,17 @@ export type Lens = typeof lensIds[number];
 export type Visual = keyof typeof visualEvidence;
 type Evidence = { screen?: string; field?: 'table' | 'result' | 'explanation'; contains?: string; records?: readonly string[] };
 
+const prerequisiteVisuals = {
+  'rest-http': 'figure:client-server-v08',
+  'rest-message': 'figure:http-message',
+  'rest-methods': 'figure:http-methods',
+  'rest-safe-idem': 'sim:repeat',
+  'rest-resource': 'figure:resource-address',
+  'rest-crud': 'figure:crud-map',
+  'rest-sim': 'sim:rest',
+  'rest-mission': 'figure:post-compare',
+} as const;
+
 export const visualEvidence = {
   'flow:overview': { ...previousEvidence['figure:draft-vs-diff'], records: ['Lab03', 'Lab08'] },
   'figure:git-ask-order': previousEvidence['figure:git-ask'],
@@ -32,11 +43,14 @@ export const visualEvidence = {
   'sim:git-areas': previousEvidence['sim:git-areas'],
   'sim:diff-pairs': previousEvidence['sim:diff-pairs'],
   'sim:two-diffs': previousEvidence['sim:two-diffs'],
-  'figure:client-server': previousEvidence['figure:client-server'],
-  'figure:api-layers': previousEvidence['figure:api-layers'],
-  'sim:crud': previousEvidence['sim:crud'],
-  'figure:status-vs-body': previousEvidence['figure:status-vs-body'],
-  'figure:provider-consumer': previousEvidence['figure:provider-consumer'],
+  'figure:client-server-v08': {},
+  'figure:http-message': {},
+  'figure:http-methods': {},
+  'sim:repeat': {},
+  'figure:resource-address': {},
+  'figure:crud-map': {},
+  'sim:rest': previousEvidence['sim:crud'],
+  'figure:post-compare': {},
 } as const satisfies Record<string, Evidence>;
 
 type RecordV07 = { output: string; badge: string };
@@ -70,11 +84,20 @@ export type MainUnit = LearningSlide & {
 };
 const legacyUnits = new Set(['cli-entry', 'capture', 'diff-hunk']);
 const nextExceptions = new Set(['human-judgment']);
-export type SideStep = LearningSlide & { quest: string; stage: string; question: string };
-export type SideQuest = { id: string; title: string; question: string; intro: string; connection: string; steps: SideStep[] };
+type Method = {
+  name: string; group: string; short: string; purpose: string; safe: string; idempotent: string; source: string; diagram: string;
+};
+export type PrerequisiteCopy = {
+  source: string; lead: string[]; depth: { title: string; text: string }[]; speakerNotes: string; next: string;
+  methods?: { entries: Method[]; headers: string[]; notes: string[]; strip: string };
+};
+export type SideStep = LearningSlide & { quest: string; stage: string; question: string; prerequisite?: PrerequisiteCopy };
+export const prerequisiteLabel = '사전 필수 학습';
+export type Prerequisite = { title: string; stages: string[]; returns: Map<string, string> };
+export type SideQuest = { id: string; title: string; question: string; intro: string; connection: string; steps: SideStep[]; prerequisite?: Prerequisite };
 export type LensPath = { id: Lens; name: string; question: string; intro: string; order: string[]; side: string[]; labs: string[] };
 export type Practice = { id: string; location: string; action: string; question: string; causes: string[] };
-const sections = ['학습 허브', '공식 목표 이름', '처리 흐름', '동작 위치', '학습 관점', '학습 단위', 'Side Quest', 'Practice Lab', '단위 별칭', '이전 주소 대응'];
+const sections = ['학습 허브', '공식 목표 이름', '처리 흐름', '동작 위치', '학습 관점', '학습 단위', 'Side Quest', 'Practice Lab', '단위 별칭', 'Side 단계 별칭', '이전 주소 대응'];
 const nodeIds = ['user', 'git', 'python', 'ai', 'draft'];
 const idPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const legacyId = /^(?:M(?:0[1-9]|1[0-5])|SQ0[1-5]-[1-5]|S[1-6]-[1-9][0-9]*[a-z]?)$/;
@@ -115,16 +138,18 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
     if (!idPattern.test(id) || !title) return fail(name, 'ID · 제목 형식 필요');
     return { id, title };
   }
-  function fields(nodes: RootContent[], context: string, allowed: string[]) {
+  function fields(nodes: RootContent[], context: string, allowed: string[], repeat?: string) {
+    const repeated: { value: string; body: RootContent[] }[] = [];
     const found = new Map<string, { value: string; body: RootContent[] }>();
     let field: { value: string; body: RootContent[] } | undefined;
     for (const node of nodes) {
       const first = node.type === 'paragraph' ? node.children[0] : undefined;
       const name = first?.type === 'strong' && first.children.length === 1 && first.children[0].type === 'text' ? first.children[0].value : '';
       if (allowed.includes(name) && /^(?:\s|$)/.test(raw(node).slice(raw(first!).length))) {
-        if (found.has(name)) fail(context, `중복 필드 ${name}`);
+        if (found.has(name) && name !== repeat) fail(context, `중복 필드 ${name}`);
         field = { value: raw(node).slice(raw(first!).length).trim(), body: [] };
         found.set(name, field);
+        if (name === repeat) repeated.push(field);
       } else if (node.type === 'heading') fail(context, `예상 밖 제목 ${raw(node)}`);
       else field?.body.push(node);
     }
@@ -142,6 +167,7 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
         return current.body;
       },
       has: (key: string) => found.has(key),
+      repeated,
     };
   }
   type Fields = ReturnType<typeof fields>;
@@ -176,8 +202,8 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
 
   const doc = partition(ast.parse(source).children, 2).entries;
   if (doc.map(entry => entry.name).join('|') !== sections.join('|')) fail('문서', 'H2 구획 오류');
-  const [hubSection, goalSection, flowSection, locationSection, pathsSection, unitSection, sideSection, labSection, aliasSection, legacySection] = doc;
-  const hubFields = fields(hubSection.nodes, '허브', ['허브 제목', '허브 부제', '구조도 설명', '관점 안내', '목표 안내', '학습 안내', '강의 안내', '구조도 노드', '구조도 연결', 'Python 구획']);
+  const [hubSection, goalSection, flowSection, locationSection, pathsSection, unitSection, sideSection, labSection, aliasSection, sideAliasSection, legacySection] = doc;
+  const hubFields = fields(hubSection.nodes, '허브', ['허브 제목', '허브 부제', '구조도 설명', '관점 안내', '목표 안내', '학습 안내', '강의 안내', '사전 학습 안내', '구조도 노드', '구조도 연결', 'Python 구획']);
   const nodes = rows(hubFields.body('구조도 노드'), ['노드', '이름', '역할', '관점'], '구조도 노드').map(([id, name, role, lens]) => {
     if (!nodeIds.includes(id) || lens !== (id === 'git' || id === 'python' || id === 'ai' ? id : '—')) fail(id, '노드/관점 오류');
     return { id, name, role, lens: lens === '—' ? undefined : lens as Lens };
@@ -191,7 +217,7 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
   const divisions = rows(hubFields.body('Python 구획'), ['구획', '이름'], 'Python 구획').map(([id, name]) => ({ id, name }));
   if (divisions.map(d => d.id).join('|') !== 'context|request|verify') fail('구조도', 'Python 구획 오류');
   const hub = { title: hubFields.value('허브 제목'), subtitle: hubFields.value('허브 부제'), description: hubFields.value('구조도 설명'),
-    lensGuide: hubFields.value('관점 안내'), goalGuide: hubFields.value('목표 안내'), learning: hubFields.value('학습 안내'), teaching: hubFields.value('강의 안내'),
+    lensGuide: hubFields.value('관점 안내'), goalGuide: hubFields.value('목표 안내'), learning: hubFields.value('학습 안내'), teaching: hubFields.value('강의 안내'), prerequisiteGuide: hubFields.value('사전 학습 안내'),
     nodes, edges, divisions };
   const goals = rows(goalSection.nodes, ['목표', '짧은 이름'], '공식 목표');
   if (goals.map(([goal]) => goal).join('') !== '12345') fail('공식 목표', '목표 번호 오류');
@@ -219,8 +245,8 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
   const usedVisuals: Visual[] = [];
   const slideFields = ['시각화', '시각화 명세', '근거', '핵심 메시지', '해설', '비교 표', '이해 확인', '관련 실습', '용어'];
   const oldScreens = new Map(sources.screens.map(screen => [screen.id, screen]));
-  function slide(id: string, title: string, f: Fields, side = false): LearningSlide {
-    const place = side ? f.value('미션 위치') : undefined;
+  function slide(id: string, title: string, f: Fields, side = false, prerequisite = false): LearningSlide {
+    const place = side && !prerequisite ? f.value('미션 위치') : undefined;
     const location = place === '없음' && side ? undefined : place;
     if (location && !locations.has(location)) fail(id, `알 수 없는 위치 ${location}`);
     const visual = f.value('시각화') as Visual;
@@ -245,7 +271,7 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
       if (!value || (ref.contains && !value.includes(ref.contains))) fail(id, `근거 ${ref.screen} ${ref.field} 누락`);
     }
     for (const record of ref.records ?? []) if (sources.hasRecord && !sources.hasRecord(record)) fail(id, `근거 ${record} 누락`);
-    const explanation = f.body('해설');
+    const explanation = prerequisite ? [] : f.body('해설');
     if (explanation.some(node => node.type !== 'paragraph')) fail(id, '해설 문단 형식 오류');
     const check = splitLearningCheck(f.value('이해 확인'));
     if (!check.question || !check.answer) fail(id, '이해 확인 질문·답 필요');
@@ -258,7 +284,7 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
     });
     const evidence = list(f.value('근거'), '; ');
     if (evidence.some(badge => !/^(실제|재현|구현|교육용 예시|교육용 시뮬레이션|미확인|실측|시험 입력|회귀 기록|해석|교육용 가상 예시|시뮬레이션|개념도)(?:$| · | \()/.test(badge))) fail(id, '근거 표시 오류');
-    return { id, title, location, visual, message: f.value('핵심 메시지', !side), evidence, explanation: explanation.map(raw).join('\n\n'),
+    return { id, title, location, visual, message: prerequisite ? '' : f.value('핵심 메시지', !side), evidence, explanation: explanation.map(raw).join('\n\n'),
       table: tableField(f, '비교 표'), code: side ? codeFields(f, '코드 비교') : [], check, labs, quests: side ? [] : list(f.value('관련 탐구', true)), terms };
   }
 
@@ -330,16 +356,47 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
   const sideRows = partition(sideSection.nodes, 3).entries.map(({ name, nodes }): SideQuest => {
     const { id, title } = named(name);
     const parts = partition(nodes, 4);
-    const f = fields(parts.intro, id, ['출발 질문', '소개', '미션 연결']);
+    const f = fields(parts.intro, id, ['출발 질문', '소개', '미션 연결', '학습 분류', '단계 이름', '복귀 문장']);
+    const classification = f.value('학습 분류', true);
+    let prerequisite: Prerequisite | undefined;
+    if (classification) {
+      if (classification !== prerequisiteLabel || id !== 'rest') fail(id, '사전 학습 분류 오류');
+      const stages = list(f.value('단계 이름'));
+      if (stages.length !== 4 || parts.entries.length !== 8) fail(id, '사전 학습은 단계 이름 4개 · 장면 8개 필요');
+      const returns = rows(f.body('복귀 문장'), ['돌아갈 장면', '문장'], id);
+      unique(returns.map(([target]) => target), id);
+      if (!returns.length || returns.some(([target]) => !units.has(target))) fail(id, '복귀 문장 대상 오류');
+      const prefix = classification + ' — ';
+      if (!title.startsWith(prefix) || title === prefix) fail(id, '사전 학습 제목 형식 오류');
+      prerequisite = { title: title.slice(prefix.length), stages, returns: new Map(returns.map(([target, copy]) => [target, copy])) };
+    } else if (id === 'rest' || f.has('단계 이름') || f.has('복귀 문장')) fail(id, '두 Side 형식 혼용');
+    const prerequisiteFields = ['단계', '출처', '리드', '깊이 보기', '메서드 표', '메서드 메모', '메서드 띠', '발표자 노트', '다음 단계'];
+    const methodFields = ['메서드 표', '메서드 메모', '메서드 띠'];
+    const methodHeaders = ['메서드', '묶음', '한 줄 뜻', '본래 기능', '안전', '멱등', '출처', '그림 설명'];
+    let previousStage = -1;
+    function listBlock(g: Fields, key: string, ordered: boolean, context: string) {
+      const nodes = g.body(key);
+      const [node] = nodes;
+      if (nodes.length !== 1 || node.type !== 'list' || Boolean(node.ordered) !== ordered || !node.children.length) {
+        return fail(context, key + ' 목록 형식 오류');
+      }
+      return node;
+    }
     const connection = f.value('미션 연결');
     if (!units.has(connection) || !parts.entries.length) fail(id, '미션 연결 또는 Side 단계 누락');
     const steps = parts.entries.map(({ name, nodes }): SideStep => {
       const step = named(name);
       if (!step.id.startsWith(id + '-')) fail(step.id, '퀘스트 접두사 오류');
-      const g = fields(nodes, step.id, [...slideFields, '탐구 단계', '미션 위치', '학습 질문', '도식 표', '표 실행 규칙', '초기 메모', '다음 ID', '코드 비교']);
-      const base = slide(step.id, step.title, g, true);
+      const g = fields(nodes, step.id, [...slideFields, ...prerequisiteFields, '탐구 단계', '미션 위치', '학습 질문',
+        '도식 표', '표 실행 규칙', '초기 메모', '다음 ID', '코드 비교'], prerequisite ? '깊이 보기' : undefined);
+      const forbidden = prerequisite ? ['탐구 단계', '미션 위치', '핵심 메시지', '해설'] : prerequisiteFields;
+      if (forbidden.some(key => g.has(key))) fail(step.id, '두 Side 형식 혼용');
+      const base = slide(step.id, step.title, g, true, Boolean(prerequisite));
+      if (prerequisite && prerequisiteVisuals[step.id as keyof typeof prerequisiteVisuals] !== base.visual) {
+        fail(step.id, '사전 학습 시각화 오류');
+      }
       const crudFields = ['도식 표', '표 실행 규칙', '초기 메모', '다음 ID'];
-      if (base.visual === 'sim:crud') {
+      if (base.visual === 'sim:rest') {
         const table = tableField(g, '도식 표') ?? fail(step.id, 'CRUD 도식 표 누락');
         const examples = rows(g.body('도식 표'), ['요청', '상태 코드', '응답 본문', '저장소 변화', 'CRUD'], step.id);
         const code = codeFields(g, '초기 메모');
@@ -355,9 +412,44 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
         base.crud = { memos, nextId, rows: examples, table, rules: g.value('표 실행 규칙'), resetNote: '' };
         validateCrudV07(base.crud);
       } else if (crudFields.some(key => g.has(key))) fail(step.id, 'CRUD에만 있는 필드');
-      return { ...base, quest: id, stage: g.value('탐구 단계'), question: g.value('학습 질문') };
+      const question = g.value('학습 질문');
+      if (!prerequisite) return { ...base, quest: id, stage: g.value('탐구 단계'), question };
+      const stage = g.value('단계');
+      const stageIndex = prerequisite.stages.indexOf(stage);
+      if (stageIndex < 0 || stageIndex < previousStage) fail(step.id, '단계 이름 또는 순서 오류');
+      previousStage = stageIndex;
+      const lead = listBlock(g, '리드', true, step.id).children.map(item => item.children.map(raw).join('\n\n'));
+      if (lead.length < 2 || lead.length > 3) fail(step.id, '리드 2~3개 필요');
+      if (!g.repeated.length) fail(step.id, '깊이 보기 필요');
+      const depth = g.repeated.map(({ value, body }) => {
+        if (!value || value.includes('\n') || !body.length || body.some(node => node.type !== 'paragraph')) {
+          fail(step.id, '깊이 보기 제목과 문단 필요');
+        }
+        return { title: value, text: body.map(raw).join('\n\n') };
+      });
+      if (step.id === 'rest-mission' && depth.length < 2) fail(step.id, '두 번째 깊이 보기 필요');
+      const speakerNotes = raw(listBlock(g, '발표자 노트', false, step.id));
+      const next = g.value('다음 단계');
+      const prose = [...lead, base.check.question, base.check.answer, ...depth.flatMap(part => [part.title, part.text]), speakerNotes, next];
+      if (prose.some(value => /(?:습니다|읍니다|입니다|랍니다|합니다|됩니다|습니까|세요|해요|에요|예요|지요|까요|군요|네요|어요|아요|십시오)(?=$|[\s.!?…,)])/m
+        .test(value.replace(/“[^”]*”|‘[^’]*’|"[^"\n]*"|'[^'\n]*'|(`+)[\s\S]*?\1/g, '').replace(/\*/g, '')))) {
+        fail(step.id, '존댓말 어미');
+      }
+      let methods: PrerequisiteCopy['methods'];
+      if (base.visual === 'figure:http-methods') {
+        const entries = rows(g.body('메서드 표'), methodHeaders, step.id).map(([name, group, short, purpose, safe, idempotent, source, diagram]) =>
+          ({ name, group, short, purpose, safe, idempotent, source, diagram }));
+        if (entries.map(row => row.name).join(' ') !== 'GET POST PUT PATCH DELETE HEAD OPTIONS CONNECT TRACE' ||
+          entries.some((row, i) => row.group !== (i < 5 ? '자주' : '특별') || !['예', '아니오'].includes(row.safe) || !['예', '아니오'].includes(row.idempotent))) {
+          fail(step.id, '메서드 표 값 오류');
+        }
+        const notes = listBlock(g, '메서드 메모', false, step.id).children.map(item => item.children.map(raw).join('\n\n'));
+        if (notes.length !== 4) fail(step.id, '메서드 메모 네 칸 필요');
+        methods = { entries, headers: [0, 3, 4, 5, 6].map(i => methodHeaders[i]), notes, strip: g.value('메서드 띠') };
+      } else if (methodFields.some(key => g.has(key))) fail(step.id, 'HTTP 메서드에만 있는 필드');
+      return { ...base, quest: id, stage, question, prerequisite: { source: g.value('출처'), lead, depth, speakerNotes, next, methods } };
     });
-    return { id, title, connection, question: f.value('출발 질문'), intro: f.value('소개'), steps };
+    return { id, title, connection, question: f.value('출발 질문'), intro: f.value('소개'), steps, prerequisite };
   });
   if (sideRows.length !== 2) fail('Side Quest', '정확히 두 편 필요');
   const stepRows = sideRows.flatMap(quest => quest.steps);
@@ -437,6 +529,15 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
   const aliases = new Map(aliasRows.map(([id, target]) => [id, target] as const));
   const aliasNotice = fields(aliasSection.nodes.slice(aliasNoticeIndex), '단위 별칭', ['별칭 안내']).value('별칭 안내');
 
+  const sideAliasIndex = sideAliasSection.nodes.findIndex(node => node.type === 'paragraph' && raw(node).startsWith('**단계 별칭 안내**'));
+  if (sideAliasIndex === -1) fail('Side 단계 별칭', '단계 별칭 안내 누락');
+  const sideAliasRows = rows(sideAliasSection.nodes.slice(0, sideAliasIndex), ['이전 단계', 'v0.8'], 'Side 단계 별칭');
+  unique(sideAliasRows.map(([id]) => id), 'Side 단계 별칭');
+  if (!sideAliasRows.length || sideAliasRows.some(([id, target]) =>
+    !idPattern.test(id) || ids.includes(id) || aliases.has(id) || !steps.has(target))) fail('Side 단계 별칭', '별칭 ID 또는 대상 오류');
+  const sideAliases = new Map(sideAliasRows.map(([id, target]) => [id, target] as const));
+  const sideAliasNotice = fields(sideAliasSection.nodes.slice(sideAliasIndex), 'Side 단계 별칭', ['단계 별칭 안내']).value('단계 별칭 안내');
+
   const firstNotice = legacySection.nodes.findIndex(node => node.type === 'paragraph' && raw(node).startsWith('**이동 안내**'));
   if (firstNotice === -1) fail('이전 주소 대응', '안내 누락');
   const legacyRows = rows(legacySection.nodes.slice(0, firstNotice), ['이전 주소', 'v0.8', '안내'], '이전 주소 대응');
@@ -445,11 +546,11 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
   const noticeFields = fields(legacySection.nodes.slice(firstNotice), '이전 주소', ['이동 안내', '보관 안내', '일부 이동 안내']);
   const noticeKeys = { 이동: '이동 안내', 보관: '보관 안내', '보관 내용 일부 이동': '일부 이동 안내' } as const;
   const legacy = new Map(legacyRows.map(([id, target, type]) => {
-    if (target === 'params' || aliases.has(target)) fail(id, 'B6 이전 주소의 별칭 대상 오류');
+    if (aliases.has(target) || sideAliases.has(target)) fail(id, 'B6 이전 주소의 별칭 대상 오류');
     if (!legacyId.test(id) || !Object.hasOwn(noticeKeys, type) || (type === '보관' ? target !== '허브' : !units.has(target) && !steps.has(target))) fail(id, '이전 주소 대응 오류');
     return [id, { target: target === '허브' ? undefined : target, notice: noticeFields.value(noticeKeys[type as keyof typeof noticeKeys]) }];
   }));
 
-  return { hub, goals, locations, paths, units, quests, steps, labs, practice, legacy, flow, aliases, aliasNotice };
+  return { hub, goals, locations, paths, units, quests, steps, labs, practice, legacy, flow, aliases, aliasNotice, sideAliases, sideAliasNotice };
 }
 
