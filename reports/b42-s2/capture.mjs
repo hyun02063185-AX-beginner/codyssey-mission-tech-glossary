@@ -1,7 +1,9 @@
 // B4-2 S2 visual QA capture + layout checks (Lead QA, run outside the implementer sandbox).
 // Usage: node reports/b42-s2/capture.mjs [baseURL] [screens,comma,separated]   (dev server must already be running)
+// A partial run (screens given) merges its rows into capture-report.json instead of replacing the file.
+// Every run then checks coverage (25 screens x 10 viewport/theme rows = 250) and rewrites qa-summary.md.
 import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:4174';
 const only = process.argv[3]?.split(',');
@@ -104,7 +106,34 @@ for (const [w, h] of viewports) {
   }
 }
 await browser.close();
-writeFileSync(new URL('./capture-report.json', import.meta.url), JSON.stringify(report, null, 1));
-const bad = report.filter(r => r.initial?.issues?.length || r.end?.issues?.length || r.errors?.length);
-console.log(`captures: ${report.length}, with issues: ${bad.length}`);
-for (const r of bad) console.log(JSON.stringify({ s: r.screen, v: r.viewport, t: r.theme, i: r.initial?.issues, e: r.end?.issues, err: r.errors }));
+
+// Merge: a partial run replaces only its own (screen, viewport, theme) rows.
+const reportUrl = new URL('./capture-report.json', import.meta.url);
+const key = r => `${r.screen}|${r.viewport}|${r.theme}`;
+const previous = only && existsSync(reportUrl) ? JSON.parse(readFileSync(reportUrl, 'utf8')) : [];
+const merged = new Map(previous.map(r => [key(r), r]));
+const runAt = new Date().toISOString();
+for (const r of report) merged.set(key(r), { ...r, capturedAt: runAt });
+const combos = viewports.flatMap(([w, h]) => (lightAt.has(`${w}x${h}`) ? ['dark', 'light'] : ['dark']).map(t => [`${w}x${h}`, t]));
+const ordered = all.flatMap(s => combos.map(([v, t]) => merged.get(`${s}|${v}|${t}`)).filter(Boolean));
+writeFileSync(reportUrl, JSON.stringify(ordered, null, 1));
+
+const missing = all.flatMap(s => combos.filter(([v, t]) => !merged.has(`${s}|${v}|${t}`)).map(([v, t]) => `${s} ${v} ${t}`));
+const issuesOf = r => [...(r.initial?.issues ?? []), ...(r.end?.issues ?? []), ...(r.errors ?? [])];
+const lines = [
+  '# B4-2 S2 시각 QA 결과 (capture.mjs 자동 생성)', '',
+  `> 기록 ${ordered.length} / 기대 ${all.length * combos.length} (화면 ${all.length} = 인트로 + 메인 21 + Side Quest 3, 뷰포트·테마 ${combos.length}) · 누락 ${missing.length} · 이상 ${ordered.filter(r => issuesOf(r).length).length}`,
+  '> 검사: 가로 넘침 · 화면 밖 글자 · 잘림 · 12px 미만 글자 · SVG 글자 11px 미만 · 모바일 터치 높이 40px 미만 · 큰 제목 고정폭 글꼴 · 콘솔 오류. Dark는 첫 화면과 끝 상태(재생 끝·조건 전부 선택) 두 번 검사.', '',
+  '| 화면 | ' + combos.map(([v, t]) => `${v}${t === 'light' ? ' L' : ''}`).join(' | ') + ' |',
+  '| --- | ' + combos.map(() => '---').join(' | ') + ' |',
+  ...all.map(s => `| ${s} | ` + combos.map(([v, t]) => { const r = merged.get(`${s}|${v}|${t}`); return !r ? '누락' : issuesOf(r).length ? `이상 ${issuesOf(r).length}` : 'PASS'; }).join(' | ') + ' |'),
+  '', missing.length ? '누락: ' + missing.join(', ') : '누락 없음.',
+  ...ordered.filter(r => issuesOf(r).length).map(r => `- ${r.screen} ${r.viewport} ${r.theme}: ${issuesOf(r).join(' / ')}`),
+  '',
+];
+writeFileSync(new URL('./qa-summary.md', import.meta.url), lines.join('\n'));
+
+const bad = ordered.filter(r => issuesOf(r).length);
+console.log(`this run: ${report.length} captures · report rows: ${ordered.length}/${all.length * combos.length} · missing: ${missing.length} · with issues: ${bad.length}`);
+for (const r of bad) console.log(JSON.stringify({ s: r.screen, v: r.viewport, t: r.theme, issues: issuesOf(r) }));
+if (missing.length) process.exitCode = 1;

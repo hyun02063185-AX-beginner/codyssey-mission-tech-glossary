@@ -62,4 +62,5 @@
 - **역할:** Codex(gpt-6.2-sol high, workspace-write) 구현 → Claude 독립 검토 R1 REVISE(MAJOR 5 · MINOR 5) → R2 PASS. 기록: `reports/b42-s2/codex-brief.md` · `codex-progress.md` · `claude-review.md`.
 - **QA:** 7뷰포트 × 25화면(+Light 3뷰포트) 캡처·배치 검사 이상 0, Dark 대비 검사 0, 기능 시험 `playwright/b42-story.spec.ts` 11/11, 회귀(B4-1 등) 통과, `npm run build` 성공. 세부는 `reports/b42-s2/claude-review.md` R2.
 - **변하지 않은 것:** MC4 PARTIAL(5-2·5-3 화면에 표시), 미션 수행 검증·제출 상태. 스토리 구현은 미션 요구사항 검증 완료가 아니다.
-- **대기:** GPT 최종 검수 · Owner 승인(`S2_GATE` · `VISUAL_QA_GATE`). main 병합·배포 없음.
+- **GPT 검수(2026-12-11):** 조건부 승인 — QA 보고서 부분 실행 덮어쓰기 수정·24개 화면 결과 기록 요구 → `reports/b42-s2/qa-summary.md`(인트로 + 24화면 × 10조합 250/250 PASS), `claude-review.md` R3. 구현·디자인 변경 없음.
+- **대기:** Owner 최종 확인(`S2_GATE` · `VISUAL_QA_GATE`). main 병합·배포 없음.
