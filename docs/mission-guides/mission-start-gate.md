@@ -1,6 +1,6 @@
 # 미션 시작 게이트 (START GATE) — Git 실행 계약
 
-> **상위 기준:** [코디세이 미션 운영 표준 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.3 · 2026-12-02** (Notion 정본과 같은 버전). v1.0의 START GATE·생애주기·역할과 v1.1의 토큰·컨텍스트 효율 조항(§4)은 그대로이며, v1.2는 **Visual First 필수 기준과 시각 게이트**(§3·§5-A)와 **환경 독립 Herdr 실행**(§7-A)을, v1.3은 **Story First와 교육용 설명 기준**(§3 `STORY_GATE` 강화·§5-B)과 **공개 후 유지보수**(§3)를 더한다. 새 승인 단계는 없다.
+> **상위 기준:** [코디세이 미션 운영 표준 — Notion·GitHub·Herdr](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · **표준 버전 v1.4 · 2026-12-12** (Owner 승인 2026-12-12. Notion 정본 v1.4는 이 Git 개정 PR의 독립 검토 · `main` 병합 뒤 GPT가 반영한다. 병합 전에는 v1.3이 유효하다). v1.4는 **PC 중심 공통 디자인**(§5-C)을 더한다. v1.0의 START GATE·생애주기·역할과 v1.1의 토큰·컨텍스트 효율 조항(§4)은 그대로이며, v1.2는 **Visual First 필수 기준과 시각 게이트**(§3·§5-A)와 **환경 독립 Herdr 실행**(§7-A)을, v1.3은 **Story First와 교육용 설명 기준**(§3 `STORY_GATE` 강화·§5-B)과 **공개 후 유지보수**(§3)를 더한다. 새 승인 단계는 없다.
 > **템플릿:** [신규 미션 시작 카드·GitHub 저장소 표준 템플릿](https://app.notion.com/p/42962d4e0380812b843cfb194f7029a9) · **적용 지시:** [Herdr 작업지시 — GitHub 미션 시작 게이트 적용](https://app.notion.com/p/42962d4e038081ac9b4de4daffb6b028)
 > **상태:** Owner가 승인한 운영 방향을 바탕으로 한 표준이며 **코디세이 운영기관의 공식 규정이 아니다.** 이 문서는 에이전트가 Git에서 읽는 **실행 계약**이고, 정책 전문은 Notion에 있다. 둘이 다르면 아래 §8의 불일치 규칙을 따른다.
 
@@ -12,8 +12,8 @@
 | --- | --- | --- |
 | [학습 운영 정책 및 교육 철학 v1.1](learning-operation-policy.md) | 교육 철학·대면 강의·콘텐츠 역할 | START GATE 통과 후 S0부터 적용. v1.2: §3에 미션 스토리 그림 범위(Visual First) 한 줄 |
 | [제작·검토·웹 통합 절차](workflow.md) | 스토리 제작 5단계 | §3 S0~S3에 대응. v1.2: 2~4단계에 시각 게이트 연결 |
-| [미션 공통 UI 기준 v1.3](mission-ui-standard.md) | UI 단일 Source of Truth | v1.3: 신규 Story 강의 화면 절(`main` 병합 시 효력). 표준 v1.3에서 장면 구조의 보충·다음 단계 자리와 세로 스크롤 기준 보완 |
-| [미션 스토리 공통 제작 가이드](mission-story-production-guide.md) v1.1 | 장면 제작 판단·설명 기준·화면 검수·게이트 점검표 | v1.2 Visual First(§5-A)·v1.3 Story First(§5-B)의 실행 기준 |
+| [미션 공통 UI 기준 v1.4](mission-ui-standard.md) | UI 단일 Source of Truth · **디자인 규격**(프레임 · 글자 · 패널 · 공통 셸 계약) | v1.3: 신규 Story 강의 화면 절. v1.4: 1328/1280 프레임 · 역할별 글자 · 패널 · 모바일 범위 · 공통 셸 구현 예정 계약(§5-C) |
+| [미션 스토리 공통 제작 가이드](mission-story-production-guide.md) v1.2 | **제작 방법** — 장면 제작 판단·설명 기준·문장 배치·화면 검수·게이트 점검표 | v1.2 Visual First(§5-A)·v1.3 Story First(§5-B)·v1.4 PC 중심 디자인(§5-C)의 실행 기준 |
 | [에이전트 거버넌스 계약](../knowledge-encyclopedia/06-agent-governance-model.md) | 상설 4역할·Owner Gate·Git/Notion 경계 | 변경 없음. §4의 commit/push 경계는 이 계약을 그대로 따른다 |
 | Canonical·Atlas·용어 ID | 용어 데이터 | 이 표준 적용으로 바꾸지 않는다 |
 
@@ -102,7 +102,7 @@
 
 B3-2(v0.7까지 반복 수정)와 B4-1(파일럿 2회 방향 불일치)에서 반복된 문제를 공통 표준으로 해결한다. 미션 스토리는 시각화 중심 교육 콘텐츠이며, 시각 설명 구조를 먼저 설계하고 설명문이 그것을 보완한다. 위 §5-1(한 화면 = 한 질문 = 한 시각화)은 이 원칙의 일부가 된다.
 
-- 장면 단위 기준(설계·화면 순서, 시각화 인정 기준과 텍스트·표 예외, 형식 선택, 코드 분리, 조작 UI 구분)은 [공통 제작 가이드 §0](mission-story-production-guide.md#0-visual-first--최상위-제작-원칙-표준-v12), 강의 화면·대형 PC(1920×1080·1440×900)를 포함한 화면 검수는 [가이드 §5](mission-story-production-guide.md#5-pc모바일-검수-기준) — 정책 문장을 여기와 가이드에 중복하지 않는다.
+- 장면 단위 기준(설계·화면 순서, 시각화 인정 기준과 텍스트·표 예외, 형식 선택, 코드 분리, 조작 UI 구분)은 [공통 제작 가이드 §0](mission-story-production-guide.md#0-visual-first--최상위-제작-원칙-표준-v12), PC 3해상도(1920×1080·1440×900·1280×720) 실제 화면 검수는 [가이드 §5](mission-story-production-guide.md#5-pc모바일-검수-기준) — 정책 문장을 여기와 가이드에 중복하지 않는다.
 - 게이트: §3의 `VISUAL_DESIGN_GATE`(S1)·`VISUAL_QA_GATE`(S2).
 - 적용: 신규 Story 전부, 진행 중인 B4-1은 S2-P3부터. 완료·공개된 B2-1·B3-1·B3-2 등에는 소급하지 않는다(개정할 때 적용).
 
@@ -116,10 +116,10 @@ B4-1 제작(네 차례 완성도 개선 → Owner 최종 승인 `addfc85`, 2026-
 | 2 | 공식 미션 목표와 **실제 수행 기록**에 기반한 이야기(STEP 원고·대응표, 원문 미확보는 `확인 필요`) | §0-5 · §8-0 S2·S4 | `STORY_GATE` |
 | 3 | 장면 간 이야기 연속성의 **독립 검토**(작성자 외 1명, 연결 문장 존재로 판정하지 않음) | §8-0 S3 | `STORY_GATE` |
 | 4 | 시각화·시뮬레이션은 **이야기 전달의 수단** — 시뮬레이션 후보가 장면 선정 기준이 아님 | §0-5 · §1-1 · §4-1 | `STORY_GATE`·`VISUAL_DESIGN_GATE` |
-| 5 | **고등학생 정보 교과서 수준**의 자연스러운 존댓말 기술 설명 | §1-9 | `CONTENT_GATE` |
+| 5 | **고등학생 정보 교과서 수준**의 기술 설명 — v1.4: 신규는 평서체(~한다 · ~이다), 기존 승인 문체(존댓말 설명체 등) 유지 | §1-9 | `CONTENT_GATE` |
 | 6 | 기술 용어를 **비유로 대체하지 않고** 의미와 필요성을 설명 | §1-9 | `CONTENT_GATE` |
 | 7 | **이야기 원고와 화면 원고 분리 관리**, 구현은 화면 원고를 그대로 옮김 | §0-5 | `STORY_GATE`·`CONTENT_GATE` |
-| 8 | 설명 축약·시각화 축소보다 **세로 스크롤 허용**, 큰 화면 라벨도 측정 | §0-1 · §5 #14 · UI 기준 v1.3 §7 | `VISUAL_QA_GATE` |
+| 8 | 설명 축약·시각화 축소보다 **세로 스크롤 허용**, 큰 화면 라벨도 측정 | §0-1 · §5 #14 · UI 기준 v1.4 §7 | `VISUAL_QA_GATE` |
 | 9 | **실제 서비스의 목적 · 미션의 실습 목적 · 확인된 동작 범위** 구분 | §1-10 | `CONTENT_GATE` |
 | 10 | **직접 개발 · 환경 설정 · 제공 프로그램 · 기존 도구 활용** 구분 | §1-11 | `STORY_GATE` S5·`CONTENT_GATE` |
 | 11 | 프로그램의 **동작 주체와 관찰 대상** 구분 | §1-11 | `CONTENT_GATE` |
@@ -129,6 +129,25 @@ B4-1 제작(네 차례 완성도 개선 → Owner 최종 승인 `addfc85`, 2026-
 
 - **기존 원칙과의 관계:** §5-1(한 화면 = 한 질문 = 한 시각화)과 §5-A Visual First는 그대로다. 장면 목록을 STEP에서 정한 뒤 각 장면 안에서 적용한다. 장면 번호 고정(가이드 v1.0 §1-1)은 STEP 키 고정으로 바뀐다.
 - **적용:** 신규 미션 Story 전부. 완료·공개된 Story(B2-1·B3-1·B3-2 등)에는 소급하지 않고, 크게 고칠 때 함께 적용한다. B4-1이 시범 적용 사례다.
+
+## 5-C. PC 중심 공통 디자인 (v1.4)
+
+B3-2 PC 시범(PR #63 `d53881e`, Owner 실제 화면 검수)과 [공통 디자인 표준 개정 제안 r1](../../reports/story-design-standard-r1/proposal-r1.md)의 Owner 결정 6건(2026-12-12)을 공통 규칙으로 올렸다. 정책 문장의 정본은 Notion 운영 표준, 디자인 수치는 UI 기준, 제작 방법은 공통 제작 가이드, 실행 값은 공통 CSS(구현 예정)다 — 여기에는 대응만 적는다.
+
+| # | 원칙 | 실행 기준 | 게이트 |
+| --- | --- | --- | --- |
+| 1 | 신규 Story 장면은 **외곽 최대 1328px · 내용 최대 1280px** 중앙 프레임. 가변 무대는 교육적 필요 · 시안 · Owner 승인 예외. 기존 미션 자동 변경 없음 | [UI 기준 v1.4](mission-ui-standard.md#신규-story-강의-화면-v13) §1 · §7 | `VISUAL_DESIGN_GATE` |
+| 2 | **역할별 고정 글자 크기**(최소 15px), 그림의 핵심 라벨 · 결과가 핵심 문장보다 큼 | UI §7 · 가이드 §2-4 | `VISUAL_DESIGN_GATE`·`VISUAL_QA_GATE` |
+| 3 | **세로 스크롤 허용**, 그림 · 글자 축소 금지 | UI §7 · 가이드 §5 #14 | `VISUAL_QA_GATE` |
+| 4 | **시각화 중심, 화면 문장 최소화** — 핵심 1개(최대 2), 화면에서 뺀 문장은 P에 원고 그대로, 정보 대응표 | 가이드 §1-2 · §1-12 | `CONTENT_GATE`·`VISUAL_QA_GATE` |
+| 5 | 신규는 **고등학교 교과서 평서체**(~한다 · ~이다), 기존 승인 문체 유지 | 가이드 §1-9 | `CONTENT_GATE` |
+| 6 | **PC 3해상도 실제 시각 검수**(1920×1080 · 1440×900 · 1280×720), 1000 · 390 · 360 최소 동작, 대표 터치 · 200% 확대 | 가이드 §5 · §5-1 · §8-2 · UI §7 | `VISUAL_QA_GATE` |
+| 7 | **모바일 전용 디자인 제외**, 기본 동작 검증 유지, 인트로 PC 권장 안내 한 번, 공통 UI · 개념지도 모바일 계약 유지 | UI §7 · Story 인트로 | `VISUAL_QA_GATE` |
+| 8 | **공통 CSS와 미션별 디자인의 역할 분리** — 틀은 공통 CSS 한 곳, 그림 · 역할색 · 시뮬레이션은 미션 | UI §12(구현 예정 계약) | `VISUAL_DESIGN_GATE` |
+| 9 | 관점(lens) 경로는 미션 선택, 도입하면 공통 디자인을 기본 적용하고 예외 기록 | 가이드 §1-12 N/A 규칙 · 미션 상태 문서 | `VISUAL_DESIGN_GATE` |
+
+- **적용:** 이 개정의 `main` 병합 뒤 시작하는 신규 Story. 진행 순서는 정식 문서 개정 → B3-2 V08 Main 무변경 공통 셸 추출 → B4-1 → B4-2이며 각 단계는 별도 검토 · 승인이다. B1-1 · B2-1 · B3-1 · B6-1은 보호한다.
+- 새 게이트는 없다. 기존 `CONTENT_GATE`·`VISUAL_DESIGN_GATE`·`VISUAL_QA_GATE` 점검 항목만 늘었다.
 
 ## 6. 불확실성 STOP
 
@@ -155,7 +174,7 @@ B4-1 제작(네 차례 완성도 개선 → Owner 최종 승인 `addfc85`, 2026-
 # RESUME — [미션 / 작업]
 - Updated: YYYY-MM-DD
 - Repo / Branch / Base SHA / HEAD:
-- Notion mission card / standard version: v1.3 (2026-12-02)
+- Notion mission card / standard version: v1.4 (2026-12-12)
 - Phase / Gate: (M0~S3) · START/FEATURE/STORY/VISUAL_DESIGN/CONTENT/VISUAL_QA/RELEASE = PASS/PARTIAL/BLOCKED/미진행
 - (v1.2) Environment: OS · shell(실제 실행 파일) · Herdr 종류·버전 · agent CLI 버전 · model·reasoning effort·sandbox·approval · daemon 모드 · pane PATH 조정 여부 — 마지막 확인 날짜
 - Changed / unchanged / protected files:
@@ -243,3 +262,4 @@ herdr agent start <name> --kind codex --pane <pane_id> -- -m <model> -c model_re
 | 2026-12-01 | v1.1 | base `8d71ca5` · 브랜치 `content/b41-story-s1-design` | 진입 문서 표기 v1.1, §4 작업 등급 한 줄, §7 RESUME v1.1 항목. B4-1 S1 설계 작업과 함께 반영(Notion §5-A "별도 표준 PR 반복 금지") |
 | 2026-12-01 ~ 02 | v1.2 | 개정안 `333cec2`(base `8cad587`) → 확정 커밋(이 행을 담은 커밋, base `333cec2`) · 브랜치 `docs/b41-pilot-design-guide` | §3 `VISUAL_DESIGN_GATE`·`VISUAL_QA_GATE`, §5-A Visual First, §7 RESUME 게이트·Environment 줄, §7-A 환경 독립 Herdr 실행. [공통 제작 가이드](mission-story-production-guide.md) v0.2 §0·§2-6·§5·§8, workflow·학습 운영 정책·AGENTS·README·저장소 스타터 표기. 확정(2026-12-02): GPT 독립 검토 PASS WITH MINOR REVISION 반영 — 가이드 v1.0(§0-2 예외·§5 대형 PC 뷰포트·§5-1·§8 D3), Notion 정본 v1.2 개정. main 병합은 Owner 최종 검토 후 |
 | 2026-12-02 | v1.3 | base `0c00007`(표준 v1.2·UI v1.3 분리 커밋) · 브랜치 `docs/mission-standard-v1.2-ui-v1.3` · 근거 B4-1 Owner 최종 승인 `addfc85`·개정안 r5 | §3 S0·S1·S3 행과 이야기 게이트·최종 승인과 유지보수, §5-B Story First와 교육용 설명 기준(원칙 14개), §7 RESUME 표준 버전. [공통 제작 가이드](mission-story-production-guide.md) v1.1(§0-5·§1-9~§1-11·§5 #14·#15·§8-0·Q8), [UI 기준](mission-ui-standard.md) v1.3 보완(§5 보충·다음 단계, §7 세로 스크롤), workflow·AGENTS·README·학습 운영 정책·저장소 스타터 표기. Notion 정본 v1.3 개정. main 병합은 Owner 최종 검토 후 |
+| 2026-12-12 | v1.4 | base `d53881e`(PR #63 B3-2 PC 시범 병합) · 브랜치 `docs/story-design-standard-r1` · 근거 [개정 제안 r1](../../reports/story-design-standard-r1/proposal-r1.md)(`6c9fbb2`) · Owner 결정 6건 | 상단 표준 버전, §0 문서 표, §5-A 검수 문구, §5-B 5 · 8, **§5-C PC 중심 공통 디자인**, §7 RESUME 표준 버전. [공통 제작 가이드](mission-story-production-guide.md) v1.2 · [UI 기준](mission-ui-standard.md) v1.4 · [UI 검증 문서](mission-ui-standard-verification.md) v1.4 절, workflow · 학습 운영 정책 · 저장소 스타터 · README · AGENTS 표기. Notion 정본 v1.4는 병합 뒤 GPT가 반영. main 병합은 Owner 검토 후 |

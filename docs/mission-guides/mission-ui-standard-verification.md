@@ -1,5 +1,7 @@
 # 미션 공통 진입·메뉴·Map-first 통합 검증
 
+> v1.0 통합 검증 기록(2026-10-26) + [v1.4 신규 Story 장면 검증 매트릭스](#v14-신규-story-장면-검증-매트릭스-2026-12-12)(2026-12-12).
+
 검증일: 2026-10-26. 시작 HEAD는 최신 `origin/main`의 `4124c75bdcbd13b8715e46812da381b04a4c9024`다. 새 worktree `C:/Users/hyun0/codyssey-mission-ui-standard`, 브랜치 `feature/mission-ui-standard`에서 작업했다. 완료 HEAD와 Push 후 원격 대조 결과는 최종 인수인계 응답 및 이 문서를 포함한 브랜치 HEAD에서 확인한다.
 
 기존 `content/b2-1-story-map-foundation` worktree는 HEAD `24fe4dfae7ea6675a81d93c0bf5eac1819480fcd`와 미커밋 33개 파일의 SHA-256을 보존했다. 새 worktree에서 생성된 JSON의 EOL 변경은 내용 불변을 확인하고 원래 바이트로 복원했다. 비교용 baseline은 시작 HEAD의 별도 clean detached worktree를 사용했다.
@@ -88,3 +90,19 @@ git push -u origin feature/mission-ui-standard
 ```
 
 재검사에는 개발 App 4200, clean 시작 커밋 비교본 4202, 독립 B2 Preview 4199를 사용했다. `B21_PREVIEW_PORT=4199`, `B21_DEV_PORT=4200`, `B21_DIST_PORT=4201`, `PLAYWRIGHT_CHANNEL=chrome`, `PLAYWRIGHT_PORT=4200`, `B31_QA_OUTPUT=reports/mission-ui-standard/regression`으로 서로 다른 worktree의 기존 서버·QA와 구분했다.
+
+## v1.4 신규 Story 장면 검증 매트릭스 (2026-12-12)
+
+> 위 절들은 2026-10-26 v1.0 통합 검증 **기록**이며 그대로 둔다. 이 절은 [UI 기준 v1.4](mission-ui-standard.md#신규-story-강의-화면-v13) §7 · §11과 [공통 제작 가이드 v1.2](mission-story-production-guide.md) §5 · §8-2에 따른 **신규 Story 장면 화면**의 검증 항목이다. 공통 화면(소개 · 메뉴 · 개념지도 · 학습가이드)의 매트릭스는 위 절과 UI 기준 "신규 미션 등록·검증"을 그대로 쓴다.
+
+| 등급 | 뷰포트 · 상태 | 확인 | 판정 방법 |
+| --- | --- | --- | --- |
+| 실제 시각 판정 (필수) | 1920×1080 · 1440×900 · 1280×720 × Dark · Light × 지원하는 패널 상태(기본 · P · 학습 인덱스 · 동시), 아래로 스크롤한 전체 | L1~L6 · Q1~Q8 · V1~V5, 시안 대비 | 구현 담당 외 검토자의 실제 캡처 판정 + Owner 실제 화면 확인 |
+| 자동 측정 | 위 PC 상태 전부 | 내용 폭 ≤ 1280(외곽 ≤ 1328, 여백 24) · 문서 가로 넘침 0(`scrollWidth − clientWidth ≤ 0`, 음수는 넘침 아님) · 제목 34px · 화면 최소 글자 15px(SVG는 렌더 크기) · 같은 dock 구성에서 패널 개폐 시 h1 폭 · 위치 불변 · P/인덱스 모드와 폭 · 콘솔 오류 0 | Playwright · 측정 스크립트 |
+| 패널 경계 | 프레임 폭 1568 · 1720 · 1776 · 2008의 직전 · 정확 · 직후 | dock · 레일 · 서랍 판정, P→인덱스 · 인덱스→P 순서, 서랍 하나, Esc · 포커스 복귀, resize | Playwright |
+| 최소 동작 | 1000×720 · 390×844 · 360×800 × Dark · Light, 대표 · 가장 긴 장면 | 가로 넘침 0 · 콘솔 오류 0 · 이동 · 직접 주소 · P · 인덱스 서랍 열기 · 닫기 · 서랍 안 스크롤 · 문장 끝과 주요 조작이 보임 | 자동(시각 판정 없음) |
+| 접근성 | 대표 장면 | 터치로 이동 · P · 인덱스 · 내부 스크롤, PC 200% 확대에서 넘침 · 초점 · 닫기 버튼 가림 | 에뮬레이션과 실제 기기 구분, 못 한 것은 미검증 |
+| 보호 | 이전 버전 · 다른 미션 | 지정된 보호 화면 바이트 동일, 공통 화면 모바일 spec(개념지도 700/701 등) 통과 | 캡처 비교 · 기존 spec |
+| 원고 | 장면 전부 | 화면 원고 · 옮긴 문장 · 정보 대응표와 구현 일치, 선택 기능이 없으면 N/A | 구현 담당 외 대조 |
+
+**최초 적용 기록:** B3-2 V08 Main 시범(PR #63, `d53881e`) — PC 13장면 × 3 × 2 × 4 = 312상태 + 1000 · 768 · 390 기본 확인 78상태, 넘침 · 오류 0, 보호 화면 120장 바이트 동일(V07 Main · V08 허브 · 사전 학습 · Side · Lab 지정 범위; V05~V07은 각 기능 spec 별도), 원고 대응 100칸. 360×800 · 터치 · 200% 확대는 당시 미검증. 기록: [visual-qa-r1.md](../../reports/b32-desktop-visual-r1/visual-qa-r1.md).

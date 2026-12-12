@@ -2,7 +2,7 @@
 
 > 적용 범위: 코디세이 미션의 장별 학습가이드·미션 스토리·미션 개념지도 및 연계 강의용 콘텐츠. 기존 [거버넌스 계약](../knowledge-encyclopedia/06-agent-governance-model.md)의 Orchestrator·Knowledge Architect·Review Profile·Quality Harness·Owner Gate를 대체하지 않는다. 아래의 GPT·Claude Code·Codex는 제작 단계의 담당 도구다.
 
-**START GATE (2026-12-01):** 모든 미션 작업은 이 절차보다 먼저 [Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.3과 [미션 시작 게이트](mission-start-gate.md)를 따른다. 미션 ID·공식 원문·Notion 미션 카드·저장소·Owner 목표가 연결되고 미션을 실제로 수행한 뒤(S0)에 아래 1단계를 시작한다.
+**START GATE (2026-12-01):** 모든 미션 작업은 이 절차보다 먼저 [Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.4와 [미션 시작 게이트](mission-start-gate.md)를 따른다. 미션 ID·공식 원문·Notion 미션 카드·저장소·Owner 목표가 연결되고 미션을 실제로 수행한 뒤(S0)에 아래 1단계를 시작한다.
 
 **Story First (표준 v1.3):** 장면보다 이야기가 먼저다. 1단계에서 미션 수행 STEP의 이야기 원고와 공식 목표 대응표를 만들고 작성자 외 1명이 그림 없이 연속성을 검토한 뒤(`STORY_GATE`) 장면 목록을 확정한다. 이야기 원고·화면 원고·구현은 나누어 관리하며, 구현은 승인된 화면 원고를 그대로 옮긴다. 기준은 [공통 제작 가이드](mission-story-production-guide.md) §0-5·§1-9~§1-11·§8-0.
 
@@ -10,7 +10,7 @@
 
 **모든 신규 미션 스토리 제작·검토·웹 통합 전에 [학습 운영 정책 및 교육 철학](learning-operation-policy.md)을 반드시 읽는다.** 대면 강의 필수 초기 안내와 스토리(흐름)·미션 개념지도(집중 관계)·용어사전(확장)·가이드(실행)의 역할을 기준으로 기획·검수한다.
 
-**B1-1 등 신규 미션 Story·개념지도 개발 착수 전과 기존 미션 UI 변경은 [미션 공통 UI 기준 v1.3 · 단일 Source of Truth](mission-ui-standard.md)을 먼저 확인한다.** 소개 화면·메뉴 모드·Map-first 재사용 범위를 적용하고, 통합 전 PC·모바일 검증 결과를 해당 미션 QA에 기록한다.
+**B1-1 등 신규 미션 Story·개념지도 개발 착수 전과 기존 미션 UI 변경은 [미션 공통 UI 기준 v1.4 · 단일 Source of Truth](mission-ui-standard.md)을 먼저 확인한다.** 소개 화면·메뉴 모드·Map-first 재사용 범위를 적용하고, 통합 전 PC·모바일 검증 결과를 해당 미션 QA에 기록한다. 신규 Story 장면은 v1.4의 PC 중심 기준(PC 3해상도 실제 시각 판정, 좁은 화면 최소 동작)을 따른다.
 
 새 미션을 시작하거나 다른 채팅에서 이어받으면 `AGENTS.md`, 이 문서, [학습 운영 정책](learning-operation-policy.md), 해당 미션의 상태 기록, 기존 시나리오·QA·Git 이력을 순서대로 확인한다. 대화의 기억만으로 단계가 끝났다고 판단하지 않는다. 각 단계의 담당자·대상 커밋·근거·미검증 항목을 상태 기록에 남긴다.
 
