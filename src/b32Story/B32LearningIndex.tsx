@@ -6,7 +6,6 @@ import { Link, useLocation } from 'react-router-dom';
 import Markdown from './B32MarkdownV04';
 import { storyPath } from './storyAddress';
 import { learningLocation, type LearningPosition, type LearningScene } from './learningIndexV05';
-import type { StoryDock } from './useStoryDock';
 import './b32LearningIndex.css';
 
 const panelId = 'b32-learning-index-panel';
@@ -53,7 +52,7 @@ type IndexContent = {
   railLabel?: (scene: LearningScene) => ReactNode;
 };
 
-function ScreenLinks({ scene, currentId, screenMeta, screenLabel }: {
+export function ScreenLinks({ scene, currentId, screenMeta, screenLabel }: {
   scene: LearningScene; currentId?: string; screenMeta?: IndexContent['screenMeta']; screenLabel?: IndexContent['screenLabel'];
 }) {
   return <ol className="b32-index-screen-list">
@@ -123,17 +122,17 @@ export function LearningPositionStrip({ scenes, current }: { scenes: readonly Le
   </div>;
 }
 
-type IndexControls = { trigger: RefObject<HTMLButtonElement | null>; open: boolean; mobile: boolean; toggle: () => void; controlsId?: string };
+type IndexControls = { trigger: RefObject<HTMLButtonElement | null>; open: boolean; mobile: boolean; toggle: () => void };
 const IndexContext = createContext<IndexControls | null>(null);
 
 export function LearningIndexTrigger() {
   const controls = useContext(IndexContext)!;
   return <button className="b32-index-trigger" type="button" ref={controls.trigger}
-    aria-expanded={controls.open} aria-controls={controls.controlsId ?? (controls.mobile ? drawerId : panelId)}
+    aria-expanded={controls.open} aria-controls={controls.mobile ? drawerId : panelId}
     aria-haspopup={controls.mobile ? 'dialog' : undefined} onClick={controls.toggle}>학습 인덱스</button>;
 }
 
-function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, titleRef, content, switchPanel }: {
+function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, titleRef, content }: {
   scenes: readonly LearningScene[];
   current: LearningPosition;
   expanded: ReadonlySet<string>;
@@ -141,7 +140,6 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
   close: () => void;
   visible: boolean;
   content?: IndexContent;
-  switchPanel?: () => void;
   titleRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
@@ -175,7 +173,6 @@ function IndexPanel({ scenes, current, expanded, setExpanded, close, visible, ti
         <button type="button" onClick={() => setExpanded(new Set(allExpanded ? [] : scenes.map(scene => scene.id)))}>
           {allExpanded ? '모두 접기' : '모두 펼치기'}
         </button>
-        {switchPanel && <button type="button" onClick={switchPanel}>설명 (P)로 전환</button>}
         <button type="button" onClick={close}>닫기</button>
       </div>
       {content ? content.summary : <p>지금 Scene {current.scene.id} · {current.scene.perspective} · 화면 {current.withinScene} / {current.scene.screens.length} · 전체 {current.overall} / {current.total}</p>}
@@ -241,49 +238,7 @@ function IndexRail({ scenes, currentScene, content, trigger, panelVisible, onTog
   </nav>;
 }
 
-function StoryIndexLayout({ scenes, current, content, children, dock, explanation }: IndexLayoutProps & {
-  dock: StoryDock;
-  explanation: ReactNode;
-}) {
-  const sceneId = current.scene.id;
-  const [expanded, setExpanded] = useState(() => new Set([sceneId]));
-  useLayoutEffect(() => {
-    setExpanded(previous => previous.has(sceneId) ? previous : new Set([...previous, sceneId]));
-  }, [sceneId]);
-  const indexMode = dock.mode.index;
-  const modal = dock.modal === 'index';
-  const rail = indexMode === 'rail';
-  const close = () => dock.close('index');
-  return <IndexContext.Provider value={{ trigger: dock.indexTrigger, open: Boolean(indexMode), mobile: modal,
-    controlsId: panelId, toggle: () => dock.toggle('index', dock.indexTrigger.current) }}>
-    <div className="story-dock-frame" ref={dock.frame}>
-      <div id={panelId} className="story-index-slot" data-story-index={indexMode ?? undefined}>
-        {rail && <IndexRail scenes={scenes} currentScene={sceneId} content={content} trigger={dock.railTrigger}
-          panelVisible={modal} onToggle={dock.expandRail} onEscape={close}/>}
-        <dialog id="b32-index-full" className="story-dock-panel story-index-dialog" ref={dock.indexDialog}
-          aria-labelledby={indexHeadingId} aria-modal={modal || undefined}
-          onCancel={event => { event.preventDefault(); close(); }}
-          onClick={event => { if (modal && event.target === event.currentTarget) close(); }}>
-          <IndexPanel scenes={scenes} current={current} expanded={expanded} setExpanded={setExpanded}
-            close={close} content={content} titleRef={dock.indexTitle} visible={modal || indexMode === 'dock'}
-            switchPanel={modal ? () => dock.switchTo('p') : undefined}/>
-        </dialog>
-      </div>
-      <div className="story-dock-stage">{children}</div>
-      {explanation}
-    </div>
-  </IndexContext.Provider>;
-}
-
-export function LearningIndexLayout({ storyDock, storyExplanation, ...props }: IndexLayoutProps & {
-  storyDock?: StoryDock;
-  storyExplanation?: ReactNode;
-}) {
-  return storyDock ? <StoryIndexLayout {...props} dock={storyDock} explanation={storyExplanation}/>
-    : <LegacyIndexLayout {...props}/>;
-}
-
-function LegacyIndexLayout({ scenes, current, explanationOpen, children, content, storageKey }: IndexLayoutProps) {
+export function LearningIndexLayout({ scenes, current, explanationOpen, children, content, storageKey }: IndexLayoutProps) {
   const mode = useSyncExternalStore(subscribeWidth, widthMode, () => 'desktop' as const);
   const { key: locationKey } = useLocation();
   const [pinned, setPinned] = useState(() => readPinned(storageKey));
