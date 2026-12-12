@@ -121,7 +121,7 @@
 
 이 문서는 **미션 스토리 제작의 학습 정책 기준**이며, 작업자는 시작·콘텐츠 검토·웹 통합 단계에서 재확인한다. 세부 제작 단계는 [`workflow.md`](workflow.md), 실행 주의사항은 저장소의 `AGENTS.md`를 따른다.
 
-상위 운영 기준: [Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.3(미션 시작 게이트·생애주기·Visual First·Story First, Git 실행 계약은 [`mission-start-gate.md`](mission-start-gate.md)). 장면 제작 판단은 [공통 제작 가이드](mission-story-production-guide.md).
+상위 운영 기준: [Notion 미션 운영 표준](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) v1.4(미션 시작 게이트·생애주기·Visual First·Story First·PC 중심 공통 디자인, Git 실행 계약은 [`mission-start-gate.md`](mission-start-gate.md)). 장면 제작 판단은 [공통 제작 가이드](mission-story-production-guide.md).
 
 Notion은 교육 정책 마일스톤을 사람 중심으로 정리·동기화하는 장소이며, Git에는 제작 AI가 읽을 실행 기준을 남긴다. 정책 변경 시 Owner 승인 버전과 차이를 확인하고 필요할 때 동기화한다.
 
