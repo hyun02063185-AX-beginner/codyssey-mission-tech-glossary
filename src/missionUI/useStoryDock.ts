@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 type Panel = 'p' | 'index';
 type PanelMode = 'dock' | 'drawer' | 'rail' | null;
-type Frame = { width: number; minimum: number; explanation: number; index: number; rail: number };
+type Frame = { width: number; minimum: number; explanation: number; index: number; rail: number | null };
 type Panels = { p: boolean; index: boolean; expandedRail: boolean; last: Panel };
 const closed: Panels = { p: false, index: false, expandedRail: false, last: 'index' };
 
@@ -11,7 +11,7 @@ export function planStoryDock(frame: Frame, pOpen: boolean, indexOpen: boolean) 
   const left = frame.width - (pDock ? frame.explanation : 0);
   const p: PanelMode = pOpen ? (pDock ? 'dock' : 'drawer') : null;
   const index: PanelMode = !indexOpen ? null : left - frame.index >= frame.minimum ? 'dock'
-    : pDock && left - frame.rail >= frame.minimum ? 'rail' : 'drawer';
+    : pDock && frame.rail !== null && left - frame.rail >= frame.minimum ? 'rail' : 'drawer';
   return { p, index };
 }
 
@@ -23,8 +23,14 @@ function settle(frame: Frame, wanted: Panels): Panels {
   return wanted.expandedRail && mode.index !== 'rail' ? { ...wanted, expandedRail: false } : wanted;
 }
 
-export function useStoryDock(enabled: boolean, screenKey: string, storageKey: string) {
-  const frame = useRef<HTMLDivElement>(null);
+type StoryDockOptions = {
+  frame: RefObject<HTMLDivElement | null>;
+  screenKey: string;
+  storageKey?: string;
+  railEnabled: boolean;
+};
+
+export function useStoryDock({ frame, screenKey, storageKey, railEnabled }: StoryDockOptions) {
   const pDialog = useRef<HTMLDialogElement>(null);
   const indexDialog = useRef<HTMLDialogElement>(null);
   const pTitle = useRef<HTMLHeadingElement>(null);
@@ -35,14 +41,14 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
   const openers = useRef<Partial<Record<Panel, HTMLElement>>>({});
   const pending = useRef<{ panel: Panel; returnTo?: HTMLElement | null } | null>(null);
   const [state, setState] = useState<{ frame: Frame; screen: string; panels: Panels }>();
-  const current = enabled && state?.screen === screenKey ? state : undefined;
+  const current = state?.screen === screenKey ? state : undefined;
   const wanted = current?.panels ?? closed;
   const mode = current ? planStoryDock(current.frame, wanted.p, wanted.index) : { p: null, index: null };
   const indexModal = mode.index === 'drawer' || (mode.index === 'rail' && wanted.expandedRail);
   const modal = indexModal ? 'index' : mode.p === 'drawer' ? 'p' : null;
 
   useLayoutEffect(() => {
-    if (!enabled || !frame.current) return;
+    if (!frame.current) return;
     const element = frame.current;
     pending.current = null;
     openers.current = {};
@@ -51,14 +57,18 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
       const size = (name: string) => parseFloat(tokens.getPropertyValue('--story-' + name));
       const next = {
         width: Math.floor(element.getBoundingClientRect().width),
-        minimum: size('dock-min'), explanation: size('p-width'), index: size('index-width'), rail: size('rail-width'),
+        minimum: size('dock-min'),
+        explanation: size('p-width'),
+        index: size('index-width'),
+        rail: railEnabled ? size('rail-width') : null,
       };
       setState(previous => {
         if (previous?.screen === screenKey) {
-          return previous.frame.width === next.width ? previous : { ...previous, frame: next, panels: settle(next, previous.panels) };
+          if (previous.frame.width === next.width && previous.frame.rail === next.rail) return previous;
+          return { ...previous, frame: next, panels: settle(next, previous.panels) };
         }
         let pinned = false;
-        try { pinned = localStorage.getItem(storageKey) === 'open'; } catch { /* Storage is optional. */ }
+        try { pinned = storageKey !== undefined && localStorage.getItem(storageKey) === 'open'; } catch { /* Storage is optional. */ }
         return { frame: next, screen: screenKey, panels: { ...closed,
           index: pinned && planStoryDock(next, false, true).index === 'dock' } };
       });
@@ -67,7 +77,7 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [enabled, screenKey, storageKey]);
+  }, [frame, railEnabled, screenKey, storageKey]);
 
   useLayoutEffect(() => {
     const p = pDialog.current;
@@ -76,10 +86,9 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
       if (p?.open) p.close();
       if (index?.open) index.close();
     };
-  }, [enabled]);
+  }, []);
 
   useLayoutEffect(() => {
-    if (!enabled) return;
     const panels = [
       { panel: 'p' as const, dialog: pDialog.current, visible: Boolean(mode.p), modal: mode.p === 'drawer' },
       { panel: 'index' as const, dialog: indexDialog.current, visible: mode.index === 'dock' || indexModal, modal: indexModal },
@@ -131,6 +140,7 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
   }
 
   function savePinned(open: boolean) {
+    if (storageKey === undefined) return;
     try { localStorage.setItem(storageKey, open ? 'open' : 'closed'); } catch { /* Storage is optional. */ }
   }
 
@@ -173,7 +183,6 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
 
   // Escape inside a modal is handled by its cancel event. Escape in a dock closes the last open panel.
   useLayoutEffect(() => {
-    if (!enabled) return;
     function shortcuts(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -197,8 +206,6 @@ export function useStoryDock(enabled: boolean, screenKey: string, storageKey: st
     return () => window.removeEventListener('keydown', shortcuts);
   });
 
-  return { frame, pDialog, indexDialog, pTitle, indexTitle, pTrigger, indexTrigger, railTrigger,
+  return { pDialog, indexDialog, pTitle, indexTitle, pTrigger, indexTrigger, railTrigger,
     mode, modal, toggle, close, switchTo, expandRail };
 }
-
-export type StoryDock = ReturnType<typeof useStoryDock>;

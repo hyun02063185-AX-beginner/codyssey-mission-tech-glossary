@@ -9,7 +9,7 @@ import { prerequisiteLabel } from './parseLearningV08';
 import B32WhereV07 from './B32WhereV07';
 import B32VisualsV08, { ChannelComparison, hasCaseSources } from './B32VisualsV08';
 import B32FlowStripV08 from './B32FlowStripV08';
-import { LearningIndexLayout, LearningIndexTrigger } from './B32LearningIndex';
+import { LearningIndexLayout, LearningIndexTrigger, ScreenLinks } from './B32LearningIndex';
 import type { LearningScene } from './learningIndexV05';
 import { activeSlides, allowsMain, learning, lensPath } from './learningV08';
 import { followStory, hubHref, prerequisiteBoundary, readStoryV08, storyHref, storyLabHref, termStoryHref, type StoryContext } from './routeV08';
@@ -17,15 +17,31 @@ import Markdown from './B32MarkdownV04';
 import { Inline, Sample } from './B32VisualPartsV07';
 import { prompts } from './storyEvidence';
 import { storyPath } from './storyAddress';
-import { useStoryDock } from './useStoryDock';
 import './b32V07.css';
 import './b32V08.css';
 import './b32PrereqV08.css';
+// The shell and its mission adapter override the legacy V07/V08 rules in this order.
+import StoryShell from '../missionUI/StoryShell';
 import './b32V08MainLayout.css';
 
 const interactive = 'button,a,select,input,textarea,summary,[contenteditable],[tabindex="0"]';
 const indexStorageKey = 'b32-v08-learning-index';
 const titleFor = (id: string) => (learning.units.get(id) ?? learning.steps.get(id))!.title;
+const panelId = 'v07-explanation';
+const panelTitleId = 'v07-explanation-title';
+const shellIds = {
+  explanation: panelId, explanationTitle: panelTitleId,
+  index: 'b32-learning-index-panel', indexTitle: 'b32-learning-index-heading',
+  indexDialog: 'b32-index-full', indexGroupPrefix: 'b32-index-scene-',
+};
+const shellClasses = {
+  deck: 'v07-deck', slide: 'v07-slide', sceneTitle: 'v07-slide-title', bottomNav: 'v07-slide-nav',
+  explanation: 'v07-explanation', explanationBody: 'v07-explanation-body',
+  indexTrigger: 'b32-index-trigger', indexPanel: 'b32-index-panel', indexHead: 'b32-index-head',
+  indexActions: 'b32-index-actions', indexScroll: 'b32-index-scroll', indexScenes: 'b32-index-scenes',
+  indexSceneToggle: 'b32-index-scene-toggle', indexSceneContent: 'b32-index-scene-content',
+  indexRail: 'b32-index-rail', indexRailIcon: 'b32-index-rail-icon',
+};
 
 function indexScenes(current: StoryContext): LearningScene[] {
   const path = lensPath(current.lens);
@@ -81,7 +97,6 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
   const [openKey, setOpenKey] = useState<string>();
   const screenKey = lens + ':' + id;
   const main = Boolean(unit);
-  const dock = useStoryDock(main, screenKey, indexStorageKey);
   const open = openKey === screenKey;
   const heading = useRef<HTMLHeadingElement>(null);
   const explanation = useRef<HTMLHeadingElement>(null);
@@ -94,9 +109,11 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
 
   useLayoutEffect(() => {
     setOpenKey(undefined);
-    window.scrollTo(0, 0);
-    heading.current?.focus({ preventScroll: true });
-  }, [screenKey]);
+    if (!main) {
+      window.scrollTo(0, 0);
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [screenKey, main]);
   useEffect(() => {
     document.title = `${slide.title} · B3-2`;
     return () => { document.title = '코디세이 기술용어 사전'; };
@@ -156,9 +173,6 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
   const back = ret && <Link to={storyHref({ lens, id: ret })}>← {titleFor(ret)} 화면으로 돌아가기</Link>;
   const sideLink = (questId: string) => followStory(learning.quests.get(questId)!.steps[0].id, current);
   const atEnd = index === route.length - 1;
-  const panelId = 'v07-explanation';
-  const panelTitleId = 'v07-explanation-title';
-  const modalP = dock.modal === 'p';
   const caseSources = copy && hasCaseSources(slide.visual);
   const note = selectedQuestion?.note && <p>{path.name} 관점 · <SceneCopy text={selectedQuestion.note}/></p>;
   const goals = copy?.goalReview && <section className="v08-goals" aria-labelledby="v08-goals-title">
@@ -169,20 +183,19 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
       </span>)} — <Inline>{goal.text}</Inline>
     </li>)}</ol>
   </section>;
-  function visualFooter(source: ReactNode) {
+  function visualFooter(source: ReactNode, sourceLink: (label: string) => ReactNode) {
     return <>
       {(note || copy?.supplement) && <div className="v08-followup">
         {note}
         {copy?.supplement && <p className="v08-caution"><strong>주의</strong>{' '}<span><SceneCopy text={copy.supplement}/></span></p>}
       </div>}
       <p className="story-source">{source}{caseSources ? ' — 장면 공통 출처와 근거 전문은 ' : ' '}
-        <button type="button" aria-expanded={Boolean(dock.mode.p)} aria-controls={panelId}
-          onClick={event => dock.toggle('p', event.currentTarget)}>{caseSources ? '설명 (P)' : '근거 전문은 설명 (P)'}</button>
+        {sourceLink(caseSources ? '설명 (P)' : '근거 전문은 설명 (P)')}
       </p>
     </>;
   }
   const explanationBody = (
-    <div key={screenKey} className="v07-explanation-body" tabIndex={0}>
+    <>
       {(carry || moved.length > 0) && <>
         <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
         <ul>
@@ -212,96 +225,96 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
       </ul></>}
       <h3>용어</h3><ul>{slide.terms.map(term => <li key={term}><Link to={termStoryHref(term, current)}>{term}</Link></li>)}</ul>
       {copy && <details><summary>발표자 노트</summary><Markdown>{copy.speakerNotes}</Markdown></details>}
-    </div>
+    </>
   );
+  const chrome = <LearningFocusNav key={prerequisite ? screenKey : 'story'} missionId="main-m06" active="story" compact
+    storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1), mapQuery)}>
+    <PresentationThemeSelector/>
+  </LearningFocusNav>;
+  const indexSummary = <p>관점: {path.name} · {positionText}</p>;
+  const indexFooter = <div className="v07-index-footer">
+    <h3>Practice Lab</h3><ul>{path.labs.map(lab => <li key={lab}><Link to={storyLabHref(lab, current)}>Lab {lab}</Link></li>)}</ul>
+    <Link to={hubHref(lens)}>학습 허브로</Link><Link to={hubHref(lens)}>관점 바꾸기</Link>
+  </div>;
+  const lensChip = <span className="v07-chip" data-tone={lens}>관점: {path.name}</span>;
+  const progress = <strong data-v07-progress>{positionText}</strong>;
+  const hubLink = <Link to={hubHref(lens)}>학습 허브</Link>;
+  const screenLabel = (title: string, ordinal: number) => `${ordinal} · ${title}`;
+  const railLabel = (item: LearningScene) => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', '');
+  const related = (atEnd || back) && <nav className="v07-actions" aria-label="관련 경로와 복귀">
+    {back}
+    {atEnd && <>
+      <Link to={hubHref(lens)}>학습 허브로</Link>
+      {quest ? allowsMain(lens, quest.connection) && <Link to={followStory(quest.connection, current)}>미션 연결 단위로</Link> : <>
+        {path.side[0] && <Link to={sideLink(path.side[0])}>{learning.quests.get(path.side[0])!.title}</Link>}
+        {path.labs[0] && <Link to={storyLabHref(path.labs[0], current)}>Practice · Lab {path.labs[0]}</Link>}
+      </>}
+    </>}
+  </nav>;
+  const notices = <>
+    {notice && <p className="v07-notice" role="status">{notice} <button type="button" onClick={dismiss}>안내 닫기</button></p>}
+    {fromLab && <p className="v07-notice" role="status">Lab {fromLab}에서 돌아왔습니다. <button type="button"
+      onClick={() => navigate(storyHref({ id, lens, ret }), { replace: true })}>복귀 안내 닫기</button></p>}
+  </>;
+  const restHref = relatedSide.includes('rest') ? sideLink('rest') : undefined;
+
   return <PresentationSurface>
-    <div className={'b32-v07 b32-v08 v07-story' + (main ? ' story-layout story-layout--pc' : '')} data-lens={lens}>
-      <LearningFocusNav key={prerequisite ? screenKey : 'story'} missionId="main-m06" active="story" compact
-        storyHref={storyHref(current)} conceptHref={storyConceptHref(storyHref(current).slice(storyPath.length + 1), mapQuery)}>
-        <PresentationThemeSelector/>
-      </LearningFocusNav>
-      <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open && !prerequisite} storageKey={indexStorageKey}
-        storyDock={main ? dock : undefined} storyExplanation={main && <dialog className="v07-explanation story-dock-panel"
-          id={panelId} ref={dock.pDialog} aria-labelledby={panelTitleId} aria-modal={modalP || undefined}
-          data-story-p={dock.mode.p ?? undefined} onCancel={event => { event.preventDefault(); dock.close('p'); }}
-          onClick={event => { if (modalP && event.target === event.currentTarget) dock.close('p'); }}>
-          <header><h2 id={panelTitleId} ref={dock.pTitle} tabIndex={-1}>{slide.title}</h2>
-            {modalP && <button type="button" onClick={() => dock.switchTo('index')}>학습 인덱스로 전환</button>}
-            <button type="button" onClick={() => dock.close('p')}>닫기</button>
-          </header>
-          {explanationBody}
-        </dialog>} content={{
-        groupDetails: false, groupLabel: item => item.title,
-        screenLabel: (title, ordinal) => `${ordinal} · ${title}`,
-        railLabel: item => item.title === 'Main Quest' ? 'Main' : item.title.split(' — ')[0].replace('Side Quest ', ''),
-        summary: <p>관점: {path.name} · {positionText}</p>,
-        footer: <div className="v07-index-footer">
-          <h3>Practice Lab</h3><ul>{path.labs.map(lab => <li key={lab}><Link to={storyLabHref(lab, current)}>Lab {lab}</Link></li>)}</ul>
-          <Link to={hubHref(lens)}>학습 허브로</Link><Link to={hubHref(lens)}>관점 바꾸기</Link>
-        </div>,
-      }}>
+    <div className={'b32-v07 b32-v08 v07-story' + (unit ? ' story-layout story-layout--pc mission-story-shell story-shell--legacy-styles' : '')}
+      data-lens={lens}>
+      {chrome}
+      {unit ? <StoryShell legacyClasses={shellClasses} deckData={{ 'data-slide': id, 'data-path': 'main' }}
+        screenKey={screenKey} storageKey={indexStorageKey} ids={shellIds}
+        navigation={{
+          context: lensChip, progress, hub: hubLink, position: <>{index + 1} / {route.length}</>,
+          previousTitle: route[index - 1]?.title, nextTitle: route[index + 1]?.title, move,
+        }}
+        index={{
+          currentScreen: id, currentGroup: scene.id, summary: indexSummary, footer: indexFooter,
+          groups: scenes.map(item => ({
+            id: item.id, title: item.title, screenCount: item.screens.length,
+            content: <ScreenLinks scene={item} currentId={id} screenLabel={screenLabel}/>,
+          })),
+          railItems: scenes.map(item => ({ id: item.id, href: item.screens[0].href, label: item.title, text: railLabel(item) })),
+        }}
+        sceneTitle={slide.title} question={<Inline>{question}</Inline>}
+        flow={id !== 'intro' && <B32FlowStripV08 position={unit.flow} scene={index + 1} total={route.length} hideCount/>}
+        lead={<p className="v08-lead story-lead">{copy ? <SceneCopy text={copy.description}/> : <strong><Inline>{slide.message}</Inline></strong>}</p>}
+        visual={sourceLink => <B32VisualsV08 key={screenKey} slide={slide} lens={lens} caption={copy?.caption}
+          restHref={restHref} renderFooter={source => visualFooter(source, sourceLink)}/>}
+        next={copy && <p className="v08-next story-next"><strong>다음 →</strong> <SceneCopy text={selectedQuestion?.next ?? copy.next}/></p>}
+        afterNavigation={<>{goals}{related}{notices}</>} explanationTitle={slide.title} explanation={explanationBody}/>
+      : <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open && !prerequisite} storageKey={indexStorageKey}
+        content={{ groupDetails: false, groupLabel: item => item.title, screenLabel, railLabel, summary: indexSummary, footer: indexFooter }}>
         <div className="v07-deck" data-slide={id} data-path={quest ? 'side' : 'main'}>
           <main className="v07-slide" onKeyDown={onKeys}>
-            {main ? <nav className="story-top-nav" aria-label="장면 이동 (위)">
-              <LearningIndexTrigger/><span className="v07-chip" data-tone={lens}>관점: {path.name}</span>
-              <strong data-v07-progress>{positionText}</strong><Link to={hubHref(lens)}>학습 허브</Link>
-              <div className="story-top-actions">
-                <button type="button" disabled={index === 0} onClick={() => move(-1)}>← 이전</button>
-                <button type="button" className="story-next-button" disabled={atEnd} onClick={() => move(1)}>다음 →</button>
-                <button type="button" aria-expanded={Boolean(dock.mode.p)} aria-controls={panelId}
-                  aria-keyshortcuts="P" onClick={event => dock.toggle('p', event.currentTarget)}>설명 (P)</button>
-              </div>
-            </nav> : <header className="v07-slide-head">
-              <LearningIndexTrigger/><span className="v07-chip" data-tone={lens}>관점: {path.name}</span>
-              {!prerequisite && <strong data-v07-progress>{positionText}</strong>}
-              <Link to={hubHref(lens)}>학습 허브</Link>
-            </header>}
+            <header className="v07-slide-head">
+              <LearningIndexTrigger/>{lensChip}{!prerequisite && progress}{hubLink}
+            </header>
             {prerequisite ? <B32PrereqV08 key={screenKey} step={step!} prerequisite={prerequisite} index={index} total={route.length}
               current={current} heading={heading}/> : <>
-            {unit ? id !== 'intro' && <B32FlowStripV08 position={unit.flow} scene={index + 1} total={route.length} hideCount/>
-              : <B32WhereV07 location={slide.location} related structure={learning}/>}
-            <p className="v07-slide-title">{slide.title}{quest && !path.side.includes(quest.id) && <small> · 직접 연 탐구</small>}</p>
-            <h1 ref={heading} tabIndex={-1}><Inline>{question}</Inline></h1>
-            {copy ? <p className="v08-lead"><SceneCopy text={copy.description}/></p>
-              : main && <p className="v08-lead"><strong><Inline>{slide.message}</Inline></strong></p>}
-            <B32VisualsV08 key={screenKey} slide={slide} lens={lens} caption={copy?.caption}
-              restHref={relatedSide.includes('rest') ? sideLink('rest') : undefined} renderFooter={main ? visualFooter : undefined}/>
-            {!main && <div className="v07-message">
-              <p><strong><Inline>{slide.message}</Inline></strong></p>{note}
-            </div>}
-            {copy && <p className="v08-next"><strong>다음 →</strong> <SceneCopy text={selectedQuestion?.next ?? copy.next}/></p>}
-            <nav className="v07-slide-nav" aria-label={main ? '장면 이동 (아래)' : '슬라이드 탐색'}>
-              <button type="button" disabled={index === 0} onClick={() => move(-1)}>← 이전{index > 0 && `: ${route[index - 1].title}`}</button>
-              <span>{index + 1} / {route.length}</span>
-              <button type="button" className={main ? 'story-next-button' : undefined} disabled={atEnd} onClick={() => move(1)}>다음{!atEnd && `: ${route[index + 1].title}`} →</button>
-              {main ? <button ref={dock.pTrigger} type="button" aria-expanded={Boolean(dock.mode.p)} aria-controls={panelId}
-                aria-keyshortcuts="P" onClick={event => dock.toggle('p', event.currentTarget)}>설명 보기 (P)</button>
-                : <button ref={trigger} type="button" aria-expanded={open} aria-controls={panelId}
-                  aria-keyshortcuts="P" onClick={togglePanel}>{open ? '설명 닫기' : '설명 보기'} (P)</button>}
-            </nav>
-            {goals}
-            {(atEnd || back) && <nav className="v07-actions" aria-label="관련 경로와 복귀">
-              {back}
-              {atEnd && <>
-                <Link to={hubHref(lens)}>학습 허브로</Link>
-                {quest ? allowsMain(lens, quest.connection) && <Link to={followStory(quest.connection, current)}>미션 연결 단위로</Link> : <>
-                  {path.side[0] && <Link to={sideLink(path.side[0])}>{learning.quests.get(path.side[0])!.title}</Link>}
-                  {path.labs[0] && <Link to={storyLabHref(path.labs[0], current)}>Practice · Lab {path.labs[0]}</Link>}
-                </>}
-              </>}
-            </nav>}
+              <B32WhereV07 location={slide.location} related structure={learning}/>
+              <p className="v07-slide-title">{slide.title}{quest && !path.side.includes(quest.id) && <small> · 직접 연 탐구</small>}</p>
+              <h1 ref={heading} tabIndex={-1}><Inline>{question}</Inline></h1>
+              <B32VisualsV08 key={screenKey} slide={slide} lens={lens} restHref={restHref}/>
+              <div className="v07-message"><p><strong><Inline>{slide.message}</Inline></strong></p>{note}</div>
+              <nav className="v07-slide-nav" aria-label="슬라이드 탐색">
+                <button type="button" disabled={index === 0} onClick={() => move(-1)}>← 이전{index > 0 && `: ${route[index - 1].title}`}</button>
+                <span>{index + 1} / {route.length}</span>
+                <button type="button" disabled={atEnd} onClick={() => move(1)}>다음{!atEnd && `: ${route[index + 1].title}`} →</button>
+                <button ref={trigger} type="button" aria-expanded={open} aria-controls={panelId}
+                  aria-keyshortcuts="P" onClick={togglePanel}>{open ? '설명 닫기' : '설명 보기'} (P)</button>
+              </nav>
+              {related}
             </>}
-            {notice && <p className="v07-notice" role="status">{notice} <button type="button" onClick={dismiss}>안내 닫기</button></p>}
-            {fromLab && <p className="v07-notice" role="status">Lab {fromLab}에서 돌아왔습니다. <button type="button"
-              onClick={() => navigate(storyHref({ id, lens, ret }), { replace: true })}>복귀 안내 닫기</button></p>}
+            {notices}
           </main>
-          {!main && !prerequisite && <section className="v07-explanation" id="v07-explanation" aria-labelledby="v07-explanation-title" hidden={!open}>
-            <header><h2 id="v07-explanation-title" ref={explanation} tabIndex={-1}>{slide.title}</h2>
+          {!prerequisite && <section className="v07-explanation" id={panelId} aria-labelledby={panelTitleId} hidden={!open}>
+            <header><h2 id={panelTitleId} ref={explanation} tabIndex={-1}>{slide.title}</h2>
               <button type="button" onClick={closePanel}>닫기</button></header>
-            {explanationBody}
+            <div key={screenKey} className="v07-explanation-body" tabIndex={0}>{explanationBody}</div>
           </section>}
         </div>
-      </LearningIndexLayout>
+      </LearningIndexLayout>}
     </div>
   </PresentationSurface>;
 }
