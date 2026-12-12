@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r3.1 · Safe Mode (context) · 장면 4</title>
+<!-- Owner 승인 r3.1 (2026-12-12). 배치 기준 시안이다. 화면 문장 · 라벨은 r3 문장이며, 구현 문장은 ../screen-v0.8-desktop-r1.md(r1.1)를 따른다.
+     P 템플릿은 「화면에서 옮긴 문장」만 남기고 현행 P 본체는 생략했다(제품 P 재사용). -->
+<link rel="stylesheet" href="shared.css">
+<style>
+.ctx { display: grid; grid-template-columns: minmax(230px, 280px) 36px minmax(0, 1fr) 36px minmax(250px, 300px); align-items: start; }
+.ctx > .arrow { margin-top: 120px; text-align: center; }
+/* 입력 */
+.in .fname { font-family: var(--mono); font-size: 22px; font-weight: 700; margin: 4px 0 16px; }
+.in .fname .hl-stop { color: var(--stop); text-decoration: underline 3px; text-underline-offset: 4px; }
+.in .line { font-family: var(--mono); font-size: var(--fs-code); line-height: 1.6; background: var(--code-bg); border-left: 4px solid var(--user); padding: 12px 14px; border-radius: 6px; word-break: keep-all; overflow-wrap: anywhere; }
+.in .line .hl-mask { color: var(--mask); text-decoration: underline 3px; text-underline-offset: 4px; }
+.in .lab { font-size: var(--fs-sub); color: var(--faint); margin: 0 0 4px; }
+/* 검사 순서 */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ck { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line-soft); }
+.ck .n { font-size: 20px; font-weight: 800; color: var(--muted); }
+.ck .name { font-size: var(--fs-key); font-weight: 750; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ck .rule { grid-column: 2; font-size: var(--fs-sub); color: var(--muted); }
+.ck .shapes { grid-column: 2 / 4; font-size: var(--fs-sub); color: var(--faint); }
+.ck .res { grid-row: 1 / 3; grid-column: 3; text-align: right; font-size: var(--fs-key); font-weight: 800; color: var(--user); white-space: nowrap; }
+.ck .res small { display: block; font-size: var(--fs-sub); font-weight: 600; color: var(--muted); }
+.ck[data-st="stop"] { border-color: var(--stop); background: var(--stop-soft); }
+.ck[data-st="stop"] .res { color: var(--stop); }
+.ck[data-st="mask"] { border-color: var(--mask); background: var(--mask-soft); }
+.ck[data-st="mask"] .res { color: var(--mask); }
+.ck[data-st="skip"] { border-style: dashed; background: transparent; }
+.ck[data-st="skip"] .name, .ck[data-st="skip"] .n, .ck[data-st="skip"] .rule, .ck[data-st="skip"] .shapes { color: var(--faint); }
+.ck[data-st="skip"] .res { color: var(--faint); }
+.ck[data-st="run"] .res { color: var(--python); }
+.limit { font-size: var(--fs-meta); font-weight: 700; color: var(--git); border: 1px solid var(--git); border-radius: 6px; padding: 1px 7px; }
+/* 결과 */
+.out .state { display: inline-block; font-size: var(--fs-result); font-weight: 800; padding: 8px 14px; border-radius: 10px; margin-bottom: 16px; }
+.out .state.ok { background: var(--user-soft); color: var(--user); }
+.out .state.stop { background: var(--stop-soft); color: var(--stop); }
+.out .state.mask { background: var(--mask-soft); color: var(--mask); }
+.num { font-size: var(--fs-result); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.num.zero { color: var(--python); }
+.out .note { font-size: var(--fs-sub); color: var(--muted); line-height: 1.5; }
+details.full { margin-top: 10px; font-size: var(--fs-sub); }
+details.full summary { cursor: pointer; color: var(--python); min-height: 32px; }
+@container page (width < 1180px) { .ctx { grid-template-columns: minmax(0, 1fr); row-gap: 8px; } .ctx > .arrow { margin: 0; transform: rotate(90deg); justify-self: center; } }
+</style></head>
+<body>
+<div class="site-bar"><span class="back">← 미션</span><b>본과정 B3-2 · 미션 스토리</b><button class="theme" type="button">테마: Dark</button><span class="r">학습자료</span></div>
+<div class="frame">
+<dialog class="idx" id="idx" aria-labelledby="idx-h"></dialog>
+<main class="stage"><div class="page">
+  <nav class="topnav" aria-label="장면 이동 (위)">
+    <button class="pill" type="button" data-act="idx" aria-controls="idx" aria-expanded="false">학습 인덱스</button><span class="pill lens">관점: 전체</span><span class="count">Main 4 / 13</span><a class="hub">학습 허브</a>
+    <span class="sp"></span>
+    <button class="navbtn" type="button">← 이전</button><button class="navbtn primary" type="button">다음 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 (P)</button>
+  </nav>
+  <div class="flowband" aria-label="처리 흐름">
+    <span class="st done">① 사용자</span><span class="sep">›</span><span class="st done">② Git</span><span class="sep">›</span>
+    <span class="st now">③ 문맥 준비 · 지금</span><span class="sep">›</span><span class="st">④ 외부 AI 요청</span><span class="sep">›</span>
+    <span class="st inside">외부 AI 안 · 개념 시뮬레이션</span><span class="sep">›</span><span class="st">⑤ 응답</span><span class="sep">›</span>
+    <span class="st">⑥ 출력 검증</span><span class="sep">›</span><span class="st">⑦ 사람의 판단</span>
+  </div>
+
+  <p class="eyebrow">보내기 전에: Git 문맥과 Safe Mode</p>
+  <h1 tabindex="-1">어떤 문맥이 전송 전 검사를 통과하는가?</h1>
+  <p class="core">Python은 여섯 칸에 제목 줄을 붙여 외부로 보낼 글 한 편(Git 문맥)을 만들고, 보내기 전에 비밀 정보가 섞이지 않았는지 검사한다.</p>
+
+  <section class="visual" aria-label="전송 전 검사 시뮬레이션">
+    <div class="cases" role="tablist" aria-label="경우">
+      <span class="lbl">경우</span>
+      <button role="tab" aria-selected="true" data-case="0">① 실제 README 한 줄</button>
+      <button role="tab" aria-selected="false" data-case="1">② 가상 .env 변경</button>
+      <button role="tab" aria-selected="false" data-case="2">③ 가상 이메일이 섞인 줄</button>
+    </div>
+    <div class="ctx">
+      <div class="in">
+        <p class="col-h">입력 <span class="tag real" id="in-tag">실측</span></p>
+        <p class="lab">바뀐 파일 이름</p>
+        <p class="fname" id="fname">README.md</p>
+        <p class="lab">추가한 줄</p>
+        <div class="line" id="line">+실습 메모: AI가 작성한 초안은 사람이 검토한다.</div>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div>
+        <p class="col-h">검사 순서 <span class="tag regex">정규식 · 모양 찾기</span><span class="tag len">글자 수 · 정규식 아님</span></p>
+        <ol class="checks" id="checks">
+          <li class="ck" data-st="pass"><span class="n">①</span><span class="name">파일 이름 모양 <span class="tag regex">정규식</span></span><span class="res">통과</span><span class="rule">맞으면 멈춤</span></li>
+          <li class="ck" data-st="run"><span class="n">②</span><span class="name">여섯 칸을 글 한 편으로 잇기 <span class="tag plain">조립</span></span><span class="res">실행</span><span class="rule">제목 줄 + 칸</span></li>
+          <li class="ck" data-st="pass"><span class="n">③</span><span class="name">끝나지 않은 개인 키 블록 <span class="tag regex">정규식</span></span><span class="res">통과</span><span class="rule">시작 표지는 있는데 완전한 블록이 하나도 없으면 멈춤</span></li>
+          <li class="ck" data-st="pass"><span class="n">④</span><span class="name">다섯 모양 가리기 <span class="tag regex">정규식</span></span><span class="res">통과<small>가릴 모양 없음</small></span><span class="rule">맞으면 가리고 계속</span><span class="shapes">개인 키 블록 · 이메일 · Bearer 토큰 · 비밀 이름 뒤 값 · 알려진 토큰</span></li>
+          <li class="ck" data-st="pass"><span class="n">⑤</span><span class="name">16,000자 넘음 <span class="tag len">글자 수</span></span><span class="res">통과<small>535자</small></span><span class="rule">넘으면 멈춤</span></li>
+        </ol>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="out">
+        <p class="col-h">결과</p>
+        <span class="state ok" id="state">✓ 통과 · 그대로</span>
+        <pre class="term" id="term"></pre>
+        <p class="note" id="note"></p>
+        <details class="full" id="full"><summary>Git 문맥 535자</summary><pre class="term">Branch: main
+
+Status:
+ M README.md
+
+Changed files:
+README.md
+
+Untracked files (names only):
+
+
+Staged diff:
+
+
+Unstaged diff:
+diff --git a/README.md b/README.md
+...
++
++실습 메모: AI가 작성한 초안은 사람이 검토한다.</pre></details>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" id="live"></p>
+  </section>
+
+  <p class="caution"><b>주의</b><span>정규식은 정해 둔 모양만 찾으므로 모든 비밀을 막지는 못하며, 보내기 전에 변경 내용을 사람이 확인해야 한다. 16,000자는 외부 API가 아니라 이 프로그램이 정한 한도이다.</span></p>
+  <p class="srcline"><span id="src"></span> — 장면 공통 출처와 근거 전문은 <button type="button" data-act="p">설명 (P)</button></p>
+
+  <p class="next"><b>다음 →</b> Git 문맥은 무엇이 바뀌었는지만 담고 있으며, 외부 AI는 어떤 형식의 글을 원하는지 아직 모른다.</p>
+  <nav class="bottomnav" aria-label="장면 이동 (아래)">
+    <button class="navbtn" type="button">← 이전: Git 실행 결과: 내용과 성공 여부</button><span class="count">4 / 13</span>
+    <button class="navbtn primary" type="button">다음: 미션 규칙을 system 프롬프트로 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 보기 (P)</button>
+  </nav>
+</div>
+<p class="mock-note">정적 시안 r3.1 · 1328px · 인덱스 · P · 테마 동작, 이전/다음은 미구현</p>
+</main>
+<dialog class="ppanel" id="pp" aria-labelledby="pp-h"></dialog>
+</div>
+
+<template id="p-tpl">
+  <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+  <p class="moved"><span class="mv">이어받기</span>Git의 결과는 GitChanges 여섯 칸에 담겼지만 아직 외부로 보낼 글은 아니다.</p>
+  <p class="moved"><span class="mv">설명 2</span>비밀처럼 보이는 값은 정규식, 곧 일정한 모양의 문자열을 찾는 규칙으로 찾으며, 찾으면 요청 자체를 그만두거나(멈춤) 그 부분만 표시로 바꾸고 계속한다(가림).</p>
+  <h3>(이 아래는 현행 P 구성 그대로 — 시안 파일에서는 생략)</h3>
+</template>
+<script>window.SCENE = { n: 4, id: 'context', title: '보내기 전에: Git 문맥과 Safe Mode' };</script>
+<script src="chrome.js"></script>
+<script>
+const cases = [
+  { tag: ['real','실측'], fname: 'README.md', line: '+실습 메모: AI가 작성한 초안은 사람이 검토한다.',
+    st: ['pass','run','pass','pass','pass'], note: [null,null,null,'가릴 모양 없음','535자'],
+    state: ['ok','✓ 통과 · 그대로'], term: 'Git 문맥 <b class="num">535</b>자 · 바뀐 곳 없음', out: '외부 AI 요청은 아직 <b class="num zero">0</b> · 다음 단계(규칙 준비)로', full: true,
+    src: '출처 · 입력과 535자: 실측 2026-11-25 · 검사 동작: 해석 security.py (194a96c)', live: '① 통과. 걸린 검사 없음. Git 문맥 535자.' },
+  { tag: ['virtual','교육용 가상 예시'], fname: '<span class="hl-stop">.env</span>', line: '(.env 파일의 변경 · 화면에 표시하지 않음)',
+    st: ['stop','skip','skip','skip','skip'], note: ['.env 모양',null,null,null,null],
+    state: ['stop','■ 멈춤'], term: '<span class="err">오류: 비밀 파일로 보이는 경로가 변경 목록에 있어 전송을 중단했습니다.</span>\nAI API 요청 횟수: <b class="num zero">0</b>', out: '종료 코드 <b class="num">1</b> · 글을 만들기 전에 멈춤 · 외부로 보낸 것 없음', full: false,
+    src: '출처 · 입력: 교육용 가상 예시(README.md 대신 .env를 바꿔 스테이징) · 결과: 시험 입력 D5 2026-12-03 · 해석 security.py:22~23', live: '② 멈춤. 파일 이름 검사에 걸림. 요청 0, 종료 코드 1.' },
+  { tag: ['virtual','교육용 가상 예시'], fname: 'README.md', line: '+실습 메모: AI가 작성한 초안은 사람이 검토한다. 문의: <span class="hl-mask tok">student@example.com</span>',
+    st: ['pass','run','pass','mask','pass'], note: [null,null,null,'이메일 모양',null],
+    state: ['mask','◐ 가림 후 계속'], term: '+실습 메모: AI가 작성한 초안은 사람이 검토한다. 문의: <span class="hl-mask tok">[REDACTED EMAIL]</span>', out: '외부 AI는 원래 주소 대신 이 표시만 받음 · 다음 단계로', full: false,
+    src: '출처 · 입력: 교육용 가상 예시 · 결과: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고) · 회귀 기록(가림) · 해석 security.py:37', live: '③ 가림 후 계속. 이메일 모양이 [REDACTED EMAIL]로 바뀜.' },
+];
+const lbl = { pass: '통과', run: '실행', stop: '걸림 → 멈춤', mask: '걸림 → 가림', skip: '실행 안 됨' };
+function show(i) {
+  const c = cases[i];
+  document.querySelectorAll('[role=tab]').forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+  const tg = document.getElementById('in-tag'); tg.className = 'tag ' + c.tag[0]; tg.textContent = c.tag[1];
+  document.getElementById('fname').innerHTML = c.fname; document.getElementById('line').innerHTML = c.line;
+  document.querySelectorAll('#checks .ck').forEach((li, j) => { li.dataset.st = c.st[j]; li.querySelector('.res').innerHTML = lbl[c.st[j]] + (c.note[j] ? '<small>' + c.note[j] + '</small>' : ''); });
+  const s = document.getElementById('state'); s.className = 'state ' + c.state[0]; s.textContent = c.state[1];
+  document.getElementById('term').innerHTML = c.term;
+  document.getElementById('note').innerHTML = c.out; document.getElementById('full').hidden = !c.full;
+  document.getElementById('src').textContent = c.src;
+  document.getElementById('live').textContent = c.live;
+}
+document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => show(+t.dataset.case)));
+const m = location.hash.match(/case=(\d)/); show(m ? +m[1] - 1 : 0);
+</script>
+</body></html>

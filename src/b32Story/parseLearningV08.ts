@@ -74,9 +74,10 @@ export const flowIds = ['user', 'git', 'context', 'request', 'inside', 'response
 export type FlowId = typeof flowIds[number];
 export type FlowStage = { id: FlowId; number: string; name: string; actor: string; ticks: string[] };
 export type FlowPosition = { stage: FlowId; tick?: string };
+type MovedCopy = { label: string; text: string; lens?: Lens };
 export type MainCopy = {
   carry?: string; description: string; supplement?: string; next: string; caption: string;
-  speakerNotes: string; goalReview?: { title: string; scenes: number[]; text: string }[];
+  moved: MovedCopy[]; speakerNotes: string; goalReview?: { title: string; scenes: number[]; text: string }[];
 };
 type LensQuestion = { question: string; note?: string; carry?: string; next?: string };
 export type MainUnit = LearningSlide & {
@@ -84,6 +85,7 @@ export type MainUnit = LearningSlide & {
 };
 const legacyUnits = new Set(['cli-entry', 'capture', 'diff-hunk']);
 const nextExceptions = new Set(['human-judgment']);
+const movedKey = '화면에서 옮긴 문장';
 type Method = {
   name: string; group: string; short: string; purpose: string; safe: string; idempotent: string; source: string; diagram: string;
 };
@@ -138,20 +140,27 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
     if (!idPattern.test(id) || !title) return fail(name, 'ID · 제목 형식 필요');
     return { id, title };
   }
-  function fields(nodes: RootContent[], context: string, allowed: string[], repeat?: string) {
+  function fields(nodes: RootContent[], context: string, allowed: string[], { repeat, rejectUnknown = false }: {
+    repeat?: string; rejectUnknown?: boolean;
+  } = {}) {
     const repeated: { value: string; body: RootContent[] }[] = [];
     const found = new Map<string, { value: string; body: RootContent[] }>();
     let field: { value: string; body: RootContent[] } | undefined;
     for (const node of nodes) {
       const first = node.type === 'paragraph' ? node.children[0] : undefined;
       const name = first?.type === 'strong' && first.children.length === 1 && first.children[0].type === 'text' ? first.children[0].value : '';
-      if (allowed.includes(name) && /^(?:\s|$)/.test(raw(node).slice(raw(first!).length))) {
-        if (found.has(name) && name !== repeat) fail(context, `중복 필드 ${name}`);
-        field = { value: raw(node).slice(raw(first!).length).trim(), body: [] };
-        found.set(name, field);
-        if (name === repeat) repeated.push(field);
-      } else if (node.type === 'heading') fail(context, `예상 밖 제목 ${raw(node)}`);
-      else field?.body.push(node);
+      if (name && /^(?:\s|$)/.test(raw(node).slice(raw(first!).length))) {
+        if (allowed.includes(name)) {
+          if (found.has(name) && name !== repeat) fail(context, `중복 필드 ${name}`);
+          field = { value: raw(node).slice(raw(first!).length).trim(), body: [] };
+          found.set(name, field);
+          if (name === repeat) repeated.push(field);
+          continue;
+        }
+        if (rejectUnknown || name === movedKey) fail(context, `예상 밖 필드 ${name}`);
+      }
+      if (node.type === 'heading') fail(context, `예상 밖 제목 ${raw(node)}`);
+      field?.body.push(node);
     }
     return {
       value(key: string, optional = false) {
@@ -288,8 +297,26 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
       table: tableField(f, '비교 표'), code: side ? codeFields(f, '코드 비교') : [], check, labs, quests: side ? [] : list(f.value('관련 탐구', true)), terms };
   }
 
-  const copyKeys = ['이어받기', '설명', '보충', '다음 단계', '출처', '발표자 노트', '목표 되짚기'];
+  const copyKeys = ['이어받기', '설명', '보충', '다음 단계', '출처', '발표자 노트', '목표 되짚기', movedKey];
   const blank = (value: string) => value === '—' ? undefined : value;
+  function readMoved(f: Fields, id: string): MovedCopy[] {
+    const nodes = f.body(movedKey, true);
+    if (!nodes.length) return [];
+    const [node] = nodes;
+    if (nodes.length !== 1 || node.type !== 'list' || node.ordered) return fail(id, `${movedKey} 목록 필요`);
+    const moved = node.children.map(item => {
+      const match = /^- (?:(설명 [1-9]\d*|보충(?: [1-9]\d*)?)|(관점 메모) · ([a-z]+)): (\S.*)$/.exec(raw(item));
+      if (item.children.length !== 1 || item.children[0].type !== 'paragraph' || !match || match[4].trim() === '—') {
+        return fail(id, `${movedKey} 항목은 라벨과 원문 필요`);
+      }
+      const [, commonLabel, lensLabel, lensId, text] = match;
+      const lens = lensIds.find(value => value === lensId);
+      if (lensId && !lens) return fail(id, `${movedKey} 관점 ID 오류`);
+      return { label: commonLabel ?? lensLabel, text, lens };
+    });
+    unique(moved.map(({ label, lens }) => lens ? `${label} · ${lens}` : label), `${id} · ${movedKey}`);
+    return moved;
+  }
   function readCopy(f: Fields, id: string): MainCopy | undefined {
     if (legacyUnits.has(id)) {
       if (!f.value('핵심 메시지') || copyKeys.some(key => f.has(key))) fail(id, '두 문장 형식 혼용');
@@ -317,11 +344,11 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
     }
     return { carry: f.value('이어받기', id === 'intro') || undefined, description: f.value('설명'),
       supplement: f.value('보충', true) || undefined, next: f.value('다음 단계'), caption: f.value('출처'),
-      speakerNotes: raw(speaker[0]), goalReview };
+      moved: readMoved(f, id), speakerNotes: raw(speaker[0]), goalReview };
   }
   const unitRows = partition(unitSection.nodes, 3).entries.map(({ name, nodes }): MainUnit => {
     const { id, title } = named(name);
-    const f = fields(nodes, id, [...slideFields, ...copyKeys, '목표', '위치', '흐름', '관점 질문', '관련 탐구']);
+    const f = fields(nodes, id, [...slideFields, ...copyKeys, '목표', '위치', '흐름', '관점 질문', '관련 탐구'], { rejectUnknown: true });
     if (f.has('위치')) fail(id, 'Main 위치는 처리 흐름으로 지정');
     const goal = f.value('목표');
     if (!/^(도입|[1-5](?: · [1-5])?)$/.test(goal)) fail(id, '목표 번호 오류');
@@ -340,12 +367,15 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
     const base = slide(id, title, f);
     if (copy) {
       const unquote = (value: string) => value.replace(/“[^”]*”/g, '');
+      const sentenceCount = (value: string) => (unquote(value).match(/다\.|\?/g) ?? []).length;
       const carries = [copy.carry, ...Array.from(lensQuestions.values(), row => row.carry ?? copy.carry)];
-      if (carries.some(carry => (unquote([carry, copy.description].filter(Boolean).join(' ')).match(/다\.|\?/g) ?? []).length > 3)) {
+      if (carries.some(carry => sentenceCount([carry, copy.description].filter(Boolean).join(' ')) > 3)) {
         fail(id, 'B1 이어받기 · 설명은 세 문장 이하');
       }
+      if (sentenceCount(copy.description) > 2) fail(id, 'B1 설명은 두 문장 이하');
+      if (copy.moved.some(({ lens }) => lens && !lensQuestions.has(lens))) fail(id, `${movedKey} 관점 질문 누락`);
       const prose = [copy.carry, copy.description, copy.supplement, copy.next, base.explanation, base.check.answer,
-        ...Array.from(lensQuestions.values()).flatMap(row => [row.note, row.carry, row.next])];
+        ...copy.moved.map(item => item.text), ...Array.from(lensQuestions.values()).flatMap(row => [row.note, row.carry, row.next])];
       if (prose.some(value => value && /(?:습니다\.|(?<!아)니다\.|세요|해요|에요)(?=$|[\s.!?…,)])/m.test(unquote(value).replace(/(\x60+)[\s\S]*?\1/g, '').replace(/\*/g, '')))) {
         fail(id, 'B2 존댓말 어미');
       }
@@ -388,7 +418,7 @@ export function parseLearningV08(markdown: string, sources: LearningSources) {
       const step = named(name);
       if (!step.id.startsWith(id + '-')) fail(step.id, '퀘스트 접두사 오류');
       const g = fields(nodes, step.id, [...slideFields, ...prerequisiteFields, '탐구 단계', '미션 위치', '학습 질문',
-        '도식 표', '표 실행 규칙', '초기 메모', '다음 ID', '코드 비교'], prerequisite ? '깊이 보기' : undefined);
+        '도식 표', '표 실행 규칙', '초기 메모', '다음 ID', '코드 비교'], { repeat: prerequisite ? '깊이 보기' : undefined });
       const forbidden = prerequisite ? ['탐구 단계', '미션 위치', '핵심 메시지', '해설'] : prerequisiteFields;
       if (forbidden.some(key => g.has(key))) fail(step.id, '두 Side 형식 혼용');
       const base = slide(step.id, step.title, g, true, Boolean(prerequisite));

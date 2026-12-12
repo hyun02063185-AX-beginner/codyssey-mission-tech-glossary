@@ -14,8 +14,8 @@ const outputLabels = ['① 실제 PR 초안', '② How to Test 없음', '③ “
 const gateResult: Record<string, string> = { ok: '✓ 통과', na: '– 지정 안 함', stop: '✕ 범위 밖' };
 const contextSource = gitContext.split(/\n(?=전체 글자 수:)/)[0];
 
-function CheckLegend() {
-  return <span className="legend"><span className="tag regex">정규식 · 모양 찾기</span>{' '}
+function CheckLegend({ regexLabel = '정규식 · 모양 찾기' }: { regexLabel?: string }) {
+  return <span className="legend"><span className="tag regex">{regexLabel}</span>{' '}
     <span className="tag len">글자 수 · 정규식 아님</span></span>;
 }
 
@@ -31,7 +31,7 @@ export function ContextCheck({ index, select }: SimulationSelection) {
       </section>
       <Arrow/>
       <section className="col">
-        <h3>검사 순서 <CheckLegend/></h3>
+        <h3>검사 순서 <CheckLegend regexLabel="정규식 · 정해 둔 모양의 글자를 찾는 규칙"/></h3>
         <Checks checks={contextChecks} statuses={item.st} labels={contextLbl} notes={item.note}/>
       </section>
       <Arrow/>
@@ -70,7 +70,7 @@ export function RequestJson({ index, select }: SimulationSelection) {
       <section className="col body">
         <h3>요청 본문(JSON)</h3>
         <div className="layer-legend"><span className="lg api">테두리 · 키 이름 = API가 정한 이름과 구조</span>
-          <span className="lg ours">면 = 우리가 채운 값</span></div>
+          <span className="lg ours">면 = 프로그램이 채운 값</span></div>
         {item.stop ? <div className="state stop">본문을 만들지 않음</div>
           : <div className="json">
             <div className="jrow"><code className="key">"model"</code><span className="slot">gpt-5-mini</span>
@@ -83,7 +83,7 @@ export function RequestJson({ index, select }: SimulationSelection) {
             <SettingRow name="temperature" value={item.t} range="0~2"/>
             <SettingRow name="max_tokens" value={item.m} range="1~8192"/>
           </div>}
-        <p className="keynote">여기서 “키”는 값의 이름표입니다. 인증에 쓰는 API 키(비밀값)와 다르며, API 키는 본문에 들어가지 않습니다(장면 7). 두 설정의 원리는 장면 8 · 9.</p>
+        <p className="keynote">JSON의 “키”는 값의 이름표이다. 인증에 쓰는 API 키(비밀값)와 다르며, API 키는 본문이 아니라 헤더에 들어간다(장면 7). 두 설정의 원리는 장면 8 · 9에서 본다.</p>
       </section>
       <Arrow/>
       <section className="col out">
@@ -126,9 +126,9 @@ export function OutputCheck({ index, select }: SimulationSelection) {
       <section className="col">
         <h3>검사 네 가지 <CheckLegend/></h3>
         <Checks checks={outputChecks} statuses={item.st} labels={outputLbl} notes={item.note}/>
-        <div className={'post ' + tone}>{item.post ? <><b>통과 → 후처리</b> How to Test 칸을 AI가 쓴 문장 대신{' '}
-          <span className="hl-ok">실행 권장 한 줄</span>로 바꿔 넣음 · 테스트 기록이 아니라 안내</>
-          : <><b>거부</b> 고치거나 다시 요청하지 않음 · 초안은 출력하지 않음</>}</div>
+        <div className={'post ' + tone}>{item.post ? <><b>통과 → 후처리</b> · How to Test를 AI의 문장 대신{' '}
+          <span className="hl-ok">실행 권장 한 줄</span>로 바꿈 · 테스트 기록이 아닌 안내</>
+          : <><b>거부</b> · 고치거나 다시 요청하지 않음 · 초안은 출력하지 않음</>}</div>
       </section>
       <Arrow/>
       <section className="col out">
