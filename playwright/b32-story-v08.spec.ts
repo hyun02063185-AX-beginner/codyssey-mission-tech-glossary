@@ -21,7 +21,10 @@ const map = story + '/concepts';
 const deck = (page: Page) => page.locator('.b32-v08 .v07-deck');
 const visual = (page: Page) => deck(page).locator('main [data-v07-visual]');
 const flow = (page: Page) => deck(page).locator('.flow');
-const explain = (page: Page) => deck(page).locator('.v07-explanation');
+const explain = (page: Page) => page.locator('.b32-v08 .v07-explanation');
+const topNav = (page: Page) => deck(page).getByRole('navigation', { name: '장면 이동 (위)' });
+const bottomP = (page: Page) => deck(page).getByRole('navigation', { name: '장면 이동 (아래)' })
+  .getByRole('button', { name: '설명 보기 (P)', exact: true });
 const menu = (page: Page) => page.getByRole('navigation', { name: '미션 학습 메뉴' });
 
 async function hashIs(page: Page, path: string) {
@@ -49,11 +52,16 @@ test('전체 관점 13장면을 흐름 띠와 키보드 이동으로 순서대�
   await page.getByRole('region', { name: '선택한 관점' }).getByRole('link', { name: /^시작:/ }).click();
   for (const [i, [id, stage, tick]] of main.entries()) {
     await expect(deck(page)).toHaveAttribute('data-slide', id);
-    await expect(flow(page)).toHaveAttribute('data-stage', stage);
-    if (tick) await expect(flow(page).locator('.sub .on')).toContainText(tick);
-    await expect(flow(page)).toHaveAttribute('aria-label', new RegExp('지금 .*장면 ' + (i + 1) + ' / 13'));
-    await expect(flow(page).locator('a,button')).toHaveCount(0);
-    if (i > 0) await expect(flow(page).locator('.done').first()).toBeVisible();
+    await expect(topNav(page)).toContainText('Main ' + (i + 1) + ' / 13');
+    if (id === 'intro') await expect(flow(page)).toHaveCount(0);
+    else {
+      await expect(flow(page)).toHaveAttribute('data-stage', stage);
+      if (tick) await expect(flow(page).locator('.sub .on')).toContainText(tick);
+      await expect(flow(page)).toHaveAttribute('aria-label', new RegExp('지금 .*장면 ' + (i + 1) + ' / 13'));
+      await expect(flow(page).locator('.count, a, button')).toHaveCount(0);
+      await expect(flow(page)).not.toContainText('장면 ' + (i + 1) + ' / 13');
+      await expect(flow(page).locator('ol .done').first()).toBeVisible();
+    }
     await expect(visual(page)).toHaveCount(1);
     if (id === 'temperature') await expect(flow(page)).toHaveAttribute('aria-label', /외부 AI 안 · 개념 시뮬레이션/);
     if (i < main.length - 1) {
@@ -70,13 +78,45 @@ test('전체 관점 13장면을 흐름 띠와 키보드 이동으로 순서대�
   await expect(deck(page)).toHaveAttribute('data-slide', 'max-tokens');
 });
 
+test('PC Intro는 여덟 노드를 두 줄의 U자로 배치한다', async ({ page }) => {
+  for (const width of [1920, 1440, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openUnit(page, 'intro');
+    const nodes = visual(page).locator('.loop > [data-flow-stage]');
+    await expect(nodes).toHaveCount(8);
+    const boxes = await nodes.evaluateAll(elements => elements.map(element => {
+      const { x, y, right, bottom, width, height } = element.getBoundingClientRect();
+      return { x, y, right, bottom, width, height };
+    }));
+    const [user, git, context, request, inside, response, verify, judge] = boxes;
+    expect(new Set(boxes.map(box => `${box.x}:${box.y}`)).size, String(width)).toBe(8);
+    expect(boxes.every(box => box.width > 0 && box.height > 0)).toBe(true);
+    expect([git.y, context.y, request.y, inside.y]).toEqual([user.y, user.y, user.y, user.y]);
+    expect(response.y).toBeGreaterThan(request.bottom);
+    expect([verify.y, judge.y]).toEqual([response.y, response.y]);
+    expect(inside.x).toBeGreaterThan(Math.max(...boxes.filter(box => box !== inside).map(box => box.right)));
+    expect(inside.bottom).toBe(response.bottom);
+    expect(response.x).toBeGreaterThan(verify.x);
+    expect(verify.x).toBeGreaterThan(judge.right);
+    expect(judge.width).toBeGreaterThan(user.width + git.width);
+    for (const draft of await visual(page).locator('.io .outs pre').all()) {
+      await expect(draft).toHaveCSS('white-space', 'pre-wrap');
+      expect(await draft.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test('params 별칭과 Python의 이어받기 문장을 보존한다', async ({ page }) => {
   await openUnit(page, 'request-json');
-  await expect(deck(page).locator('.v08-lead')).toContainText('앞 장면의 규칙(system)과 Git 문맥(user)');
+  await expect(deck(page).locator('.v08-lead')).not.toContainText('앞 장면의 규칙(system)과 Git 문맥(user)');
+  await bottomP(page).click();
+  await expect(explain(page)).toContainText('앞 장면의 규칙(system)과 Git 문맥(user)');
   await page.goto('/#' + story + '?unit=params&lens=python&ret=context');
   await hashIs(page, story + '?unit=request-json&lens=python&ret=context');
-  await expect(deck(page).locator('.v08-lead')).toContainText('앞 장면의 Git 문맥(user)과 미리 정해 둔 원하는 글의 규칙');
-  await expect(deck(page).locator('.v08-lead').getByRole('link', { name: '전체 관점 장면 5' })).toHaveAttribute('href', '#' + story + '?unit=prompt');
+  await bottomP(page).click();
+  await expect(explain(page)).toContainText('앞 장면의 Git 문맥(user)과 미리 정해 둔 원하는 글의 규칙');
+  await expect(explain(page).getByRole('link', { name: '전체 관점 장면 5' })).toHaveAttribute('href', '#' + story + '?unit=prompt');
+  await page.keyboard.press('Escape');
   await expect(deck(page).getByText(/이전 화면.*요청 JSON.*합쳐졌습니다/)).toBeVisible();
   await expect(flow(page)).toHaveAttribute('aria-label', /장면 5 \/ 9/);
 });
@@ -124,6 +164,20 @@ test('Safe Mode의 통과, 멈춤, 가림을 비교한다', async ({ page }) => 
   await expect(sim.locator('.checks .mask')).toHaveCount(1);
 });
 
+test('경우별 출처를 본문에서 바꾸고 장면 공통 출처를 P에 유지한다', async ({ page }) => {
+  await openUnit(page, 'context');
+  const source = deck(page).locator('.story-source');
+  const first = '출처 · 입력과 535자: 실측 2026-11-25 · 검사 동작: 해석 security.py (194a96c)';
+  const second = '출처 · 입력: 교육용 가상 예시(README.md 대신 .env를 바꿔 스테이징) · 결과: 시험 입력 D5 2026-12-03 · 해석 security.py:22~23';
+  const hint = ' — 장면 공통 출처와 근거 전문은 설명 (P)';
+  await expect(source).toHaveText(first + hint);
+  await visual(page).getByRole('radio', { name: /가상 .env/ }).click();
+  await expect(source).toHaveText(second + hint);
+  await source.getByRole('button', { name: '설명 (P)', exact: true }).click();
+  const common = explain(page).getByRole('heading', { name: '출처 · 근거 전문', exact: true });
+  await expect(common.locator('xpath=following-sibling::*[1][self::p]')).toHaveText('① 입력 · 535자: 실측 2026-11-25 · ② ③: 교육용 가상 예시 · 검사 동작: 해석 security.py (194a96c) · 시험 입력 (② D5 2026-12-03, ③ 정규식 직접 실행 2026-12-10)');
+});
+
 test('요청 JSON은 설정을 생략·포함하며 범위 밖이면 만들지 않는다', async ({ page }) => {
   await openUnit(page, 'request-json');
   const sim = visual(page);
@@ -163,7 +217,8 @@ test('temperature와 max_tokens의 기존 조작을 유지한다', async ({ page
   await expect(temperature.getByRole('slider', { name: 'temperature' })).toHaveValue('0.2');
   await expect(temperature.locator('.v07-probabilities li strong').first()).not.toHaveText(base!);
   await temperature.getByRole('button', { name: '0에 가까워지면' }).click();
-  await expect(temperature.getByRole('slider')).toHaveAttribute('aria-valuetext', '0 · 극한');
+  await expect(temperature.locator('output')).toHaveText('0 · 가장 높은 후보만');
+  await expect(temperature.getByRole('slider')).toHaveAttribute('aria-valuetext', '0 · 가장 높은 후보만');
 
   await openUnit(page, 'max-tokens');
   const tokens = visual(page);
@@ -194,13 +249,130 @@ test('P 패널의 비교 그림과 발표자 노트, 요청 규칙 및 포커스
   await expect(notes).toHaveAttribute('open', '');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
-  await expect(deck(page).getByRole('button', { name: '설명 보기 (P)' })).toBeFocused();
+  await expect(bottomP(page)).toBeFocused();
 
   await openUnit(page, 'request-json');
-  await deck(page).getByRole('button', { name: '설명 보기 (P)' }).click();
+  await bottomP(page).click();
   const full = panel.locator('details').filter({ has: page.getByText('커밋 작성 규칙 전문', { exact: true }) });
   await full.locator('summary').click();
   await expect(full.locator('pre')).toContainText('You write Git commit messages in Korean.');
+});
+
+test('1920px에서 P와 인덱스 레일이 본문 폭을 유지하고 펼친 인덱스에서 Esc로 돌아온다', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openUnit(page, 'context');
+  const panel = explain(page);
+  const topP = topNav(page).getByRole('button', { name: '설명 (P)', exact: true });
+  const index = topNav(page).getByRole('button', { name: '학습 인덱스' });
+  const indexSlot = page.locator('.story-index-slot');
+  const modals = page.locator('.story-dock-panel:modal');
+  const pageWidth = () => deck(page).locator('main').evaluate(element => {
+    const style = getComputedStyle(element);
+    return element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  });
+
+  expect(await pageWidth()).toBe(1280);
+  await index.click();
+  await expect(indexSlot).toHaveAttribute('data-story-index', 'dock');
+  await expect(indexSlot.getByRole('heading', { name: '학습 인덱스' })).toBeFocused();
+  expect(await pageWidth()).toBe(1280);
+  await page.keyboard.press('p');
+  await expect(panel).toHaveAttribute('data-story-p', 'dock');
+  await expect(topP).toHaveAttribute('aria-expanded', 'true');
+  await expect(bottomP(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(topP).toHaveAttribute('aria-controls', 'v07-explanation');
+  await expect(bottomP(page)).toHaveAttribute('aria-controls', 'v07-explanation');
+  await expect(indexSlot).toHaveAttribute('data-story-index', 'rail');
+  await expect(modals).toHaveCount(0);
+  expect(await pageWidth()).toBe(1280);
+
+  const rail = page.getByRole('button', { name: '학습 인덱스 펼치기' });
+  await rail.click();
+  await expect(modals).toHaveCount(1);
+  await expect(modals.getByRole('heading', { name: '학습 인덱스' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(modals).toHaveCount(0);
+  await expect(rail).toBeFocused();
+  await expect(indexSlot).toHaveAttribute('data-story-index', 'rail');
+  expect(await pageWidth()).toBe(1280);
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(modals).toHaveCount(1);
+  await expect(indexSlot).toHaveAttribute('data-story-index', 'drawer');
+  await expect(panel).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(index).toBeFocused();
+  await expect(modals).toHaveCount(0);
+});
+
+test('P를 먼저 열어도 실제 프레임 1776px에서 레일, 2008px에서 인덱스 도킹으로 바뀐다', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openUnit(page, 'context');
+  const topP = topNav(page).getByRole('button', { name: '설명 (P)', exact: true });
+  const index = topNav(page).getByRole('button', { name: '학습 인덱스', exact: true });
+  const frame = page.locator('.story-dock-frame');
+  const indexSlot = page.locator('.story-index-slot');
+  const measuredWidth = () => frame.evaluate(element => element.getBoundingClientRect().width);
+  const gutter = 1920 - await measuredWidth();
+  await topP.click();
+  await expect(explain(page)).toHaveAttribute('data-story-p', 'dock');
+  await index.click();
+  await expect(indexSlot).toHaveAttribute('data-story-index', 'rail');
+  await expect(indexSlot.getByRole('button', { name: '학습 인덱스 펼치기' })).toBeVisible();
+
+  for (const [width, mode] of [[1775, 'drawer'], [1776, 'rail'], [2007, 'rail'], [2008, 'dock']] as const) {
+    await page.setViewportSize({ width: width + gutter, height: 1080 });
+    await expect.poll(measuredWidth).toBe(width);
+    await expect(explain(page)).toHaveAttribute('data-story-p', 'dock');
+    await expect(indexSlot).toHaveAttribute('data-story-index', mode);
+    await expect(page.locator('.story-dock-panel:modal')).toHaveCount(mode === 'drawer' ? 1 : 0);
+  }
+});
+
+for (const width of [1440, 1280]) {
+  test(`${width}px에서 P와 인덱스는 한 서랍을 쓰고 스크롤과 포커스를 복원한다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openUnit(page, 'request-json');
+    const opener = topNav(page).getByRole('button', { name: '설명 (P)', exact: true });
+    const modals = page.locator('.story-dock-panel:modal');
+    const frame = page.locator('.story-dock-frame');
+    const bodyWidth = () => deck(page).locator('main').evaluate(element => element.getBoundingClientRect().width);
+    const headingX = () => deck(page).locator('h1').evaluate(element => element.getBoundingClientRect().x);
+    const initialWidth = await bodyWidth();
+    const initialX = await headingX();
+    const frameWidth = await frame.evaluate(element => element.getBoundingClientRect().width);
+    expect(initialWidth).toBe(Math.min(1328, frameWidth));
+    await opener.click();
+    await expect(modals).toHaveCount(1);
+    await expect(explain(page).locator('h2')).toBeFocused();
+    await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+    expect(await headingX()).toBe(initialX);
+    await modals.getByRole('button', { name: '학습 인덱스로 전환' }).click();
+    await expect(modals).toHaveCount(1);
+    await expect(modals.getByRole('heading', { name: '학습 인덱스' })).toBeFocused();
+    await page.keyboard.press('p');
+    await expect(modals).toHaveCount(1);
+    await expect(explain(page).locator('h2')).toBeFocused();
+    expect(await bodyWidth()).toBe(initialWidth);
+    expect(await headingX()).toBe(initialX);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await page.keyboard.press('Escape');
+    await expect(modals).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+  });
+}
+
+test('관점 전용 Main 단위에도 같은 이동줄과 패널이 있다', async ({ page }) => {
+  for (const [id, lens, total] of [['cli-entry', 'python', 9], ['capture', 'python', 9], ['diff-hunk', 'git', 6]] as const) {
+    await page.goto('/#' + story + '?unit=' + id + '&lens=' + lens);
+    await expect(page.locator('.story-layout--pc [data-slide="' + id + '"]')).toBeVisible();
+    await expect(topNav(page)).toContainText(new RegExp(`Main \\d+ / ${total}`));
+    await expect(deck(page).locator('.v08-lead')).not.toBeEmpty();
+    await bottomP(page).click();
+    await expect(explain(page)).toBeVisible();
+    await expect(explain(page).getByRole('heading', { name: '화면에서 옮긴 문장 (원고 그대로)' })).toHaveCount(0);
+  }
 });
 
 for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 844]]) {
@@ -208,7 +380,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
     await page.setViewportSize({ width, height });
     for (const id of ['git-result', 'http-response']) {
       await openUnit(page, id);
-      await deck(page).getByRole('button', { name: '설명 보기 (P)' }).click();
+      await bottomP(page).click();
       const comparison = explain(page).locator('.v08-compare');
       await expect(comparison).toBeVisible();
       await expect(comparison.locator(':scope > section')).toHaveCount(2);
@@ -288,15 +460,15 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
     await page.setViewportSize({ width, height });
     for (const id of ['intro', 'git-result', 'context', 'request-json', 'http-response', 'validate-exit', 'human-judgment']) {
       await openUnit(page, id);
-      const maxHeight = width >= 1000 ? 80 : 56;
-      expect((await flow(page).boundingBox())?.height).toBeLessThanOrEqual(maxHeight);
+      if (id === 'intro') await expect(flow(page)).toHaveCount(0);
+      else await expect(flow(page)).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     }
     await openUnit(page, 'http-response');
     await page.addInitScript(() => localStorage.setItem('codyssey-presentation-theme', 'light'));
     await page.reload();
     await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme', 'light');
-    await deck(page).getByRole('button', { name: '설명 보기 (P)' }).click();
+    await bottomP(page).click();
     await expect(explain(page).locator('.v08-compare')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });

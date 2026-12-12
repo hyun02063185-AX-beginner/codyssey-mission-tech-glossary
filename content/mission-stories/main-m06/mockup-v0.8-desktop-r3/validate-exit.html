@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r3.1 · 출력 검증 (validate-exit) · 장면 12</title>
+<!-- Owner 승인 r3.1 (2026-12-12). 배치 기준 시안이다. 화면 문장 · 라벨은 r3 문장이며, 구현 문장은 ../screen-v0.8-desktop-r1.md(r1.1)를 따른다.
+     P 템플릿은 「화면에서 옮긴 문장」만 남기고 현행 P 본체는 생략했다(제품 P 재사용). -->
+<link rel="stylesheet" href="shared.css">
+<style>
+/* 위: 결과 사슬 띠(승인 명세) → 가운데: 초안 → 검사 네 가지 → 아래: 터미널 출력 (원인 → 결과를 위에서 아래로) */
+.layers { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 20px; font-size: var(--fs-sub); }
+.layers .ly { padding: 6px 12px; border-radius: 8px; background: var(--chip); color: var(--muted); }
+.layers .ly b { color: var(--ink); }
+.layers .ly.ok { background: var(--user-soft); color: var(--user); } .layers .ly.ok b { color: var(--user); }
+.layers .ly.stop { background: var(--stop-soft); color: var(--stop); } .layers .ly.stop b { color: var(--stop); }
+.layers .ly.warn { background: var(--accent-soft); color: var(--accent); } .layers .ly.warn b { color: var(--accent); }
+.layers .ar { color: var(--faint); }
+.vx { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); align-items: start; }
+.vx > .arrow { margin-top: 150px; text-align: center; }
+/* 초안 */
+.dtext { display: grid; gap: 8px; }
+.dseg { border-left: 4px solid var(--line); background: var(--panel); border-radius: 0 8px 8px 0; padding: 10px 14px; }
+.dseg .dl { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--mono); font-size: var(--fs-code); font-weight: 700; color: var(--ai); margin-bottom: 4px; }
+.dseg .marks { font-family: var(--sans); font-size: var(--fs-meta); font-weight: 700; color: var(--muted); letter-spacing: .08em; }
+.dseg .ln { font-size: var(--fs-code); line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.dseg .ln + .ln { margin-top: 4px; }
+.dseg.flag { border-left-color: var(--accent); }
+.dseg.missing { border: 2px dashed var(--stop); border-left-width: 4px; background: transparent; }
+.dseg.missing .ln { color: var(--stop); font-weight: 700; }
+.dseg .struck { text-decoration: line-through 2px; color: var(--faint); }
+.hl-stop { color: var(--stop); font-weight: 700; text-decoration: underline 3px; text-underline-offset: 5px; }
+.hl-mask { color: var(--mask); font-weight: 700; text-decoration: underline 3px; text-underline-offset: 5px; }
+/* 검사 네 가지 (context와 같은 문법) */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ck { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line-soft); }
+.ck .n { font-size: 20px; font-weight: 800; color: var(--muted); }
+.ck .name { font-size: var(--fs-key); font-weight: 750; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ck .rule { grid-column: 2; font-size: var(--fs-sub); color: var(--muted); }
+.ck .res { grid-row: 1 / 3; grid-column: 3; text-align: right; font-size: var(--fs-key); font-weight: 800; color: var(--user); white-space: nowrap; }
+.ck .res small { display: block; font-size: var(--fs-sub); font-weight: 600; color: var(--muted); max-width: 13em; white-space: normal; }
+.ck[data-st="stop"] { border-color: var(--stop); background: var(--stop-soft); }
+.ck[data-st="stop"] .res { color: var(--stop); }
+.ck[data-st="skip"] { border-style: dashed; background: transparent; }
+.ck[data-st="skip"] .name, .ck[data-st="skip"] .n, .ck[data-st="skip"] .rule, .ck[data-st="skip"] .shapes { color: var(--faint); }
+.ck[data-st="skip"] .res { color: var(--faint); }
+.post { margin-top: 10px; padding: 12px 14px; border-radius: 10px; font-size: var(--fs-sub); line-height: 1.55; }
+.post b { font-size: 18px; margin-right: 6px; }
+.post.ok { background: var(--user-soft); } .post.ok b { color: var(--user); }
+.post.stop { background: var(--stop-soft); } .post.stop b { color: var(--stop); }
+.post .hl-ok { color: var(--user); font-weight: 700; }
+/* 터미널 출력 */
+.down { text-align: center; color: var(--faint); font-size: var(--fs-sub); margin: 16px 0 10px; }
+.outrow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 210px; gap: 16px; align-items: start; }
+.olbl { font-size: var(--fs-sub); color: var(--muted); margin: 0 0 6px; font-weight: 650; }
+.olbl code { font-size: var(--fs-code-key); color: var(--ink); font-weight: 700; }
+.exit { background: var(--panel); border-radius: 10px; padding: 12px 14px; text-align: center; }
+.exit .num { display: block; font-size: 44px; font-weight: 850; line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.exit.ok .num { color: var(--user); } .exit.stop .num { color: var(--stop); }
+.exit .sub { font-size: var(--fs-sub); }
+.warn { margin: 14px 0 0; padding: 12px 16px; border: 2px solid var(--accent); border-radius: 10px; font-size: var(--fs-lead); line-height: 1.55; }
+.warn b { color: var(--accent); }
+@container page (width < 1100px) {
+  .vx { grid-template-columns: minmax(0, 1fr); } .vx > .arrow { margin: 6px 0; transform: rotate(90deg); justify-self: center; }
+  .outrow { grid-template-columns: minmax(0, 1fr) 190px; } .outrow > :first-child { grid-column: 1 / 3; }
+}
+</style></head>
+<body>
+<div class="site-bar"><span class="back">← 미션</span><b>본과정 B3-2 · 미션 스토리</b><button class="theme" type="button">테마: Dark</button><span class="r">학습자료</span></div>
+<div class="frame">
+<dialog class="idx" id="idx" aria-labelledby="idx-h"></dialog>
+<main class="stage"><div class="page">
+  <nav class="topnav" aria-label="장면 이동 (위)">
+    <button class="pill" type="button" data-act="idx" aria-controls="idx" aria-expanded="false">학습 인덱스</button><span class="pill lens">관점: 전체</span><span class="count">Main 12 / 13</span><a class="hub">학습 허브</a>
+    <span class="sp"></span>
+    <button class="navbtn" type="button">← 이전</button><button class="navbtn primary" type="button">다음 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 (P)</button>
+  </nav>
+  <div class="flowband" aria-label="처리 흐름">
+    <span class="st done">① 사용자</span><span class="sep">›</span><span class="st done">② Git</span><span class="sep">›</span>
+    <span class="st done">③ 문맥 준비</span><span class="sep">›</span><span class="st done">④ 외부 AI 요청</span><span class="sep">›</span>
+    <span class="st inside">외부 AI 안 · 개념 시뮬레이션</span><span class="sep">›</span><span class="st done">⑤ 응답</span><span class="sep">›</span>
+    <span class="st now">⑥ 출력 검증 · 지금</span><span class="sep">›</span><span class="st">⑦ 사람의 판단</span>
+  </div>
+
+  <p class="eyebrow">출력 검증과 프로그램의 종료</p>
+  <h1 tabindex="-1">성공 응답 뒤에 초안은 어떻게 판정되는가?</h1>
+  <p class="core">PR 초안은 네 가지 검사를 차례로 거치며, 하나라도 어긋나면 <em>고치거나 다시 요청하지 않고</em> 오류로 끝난다.</p>
+
+  <section class="visual" aria-label="출력 검증 시뮬레이션">
+    <div class="cases" role="tablist" aria-label="초안">
+      <span class="lbl">초안</span>
+      <button role="tab" aria-selected="true" data-case="0">① 실제 PR 초안</button>
+      <button role="tab" aria-selected="false" data-case="1">② How to Test 없음</button>
+      <button role="tab" aria-selected="false" data-case="2">③ “테스트를 통과했습니다”</button>
+      <button role="tab" aria-selected="false" data-case="3">④ “검증을 마쳤습니다”</button>
+    </div>
+    <div class="layers" id="layers"></div>
+
+    <div class="vx">
+      <section>
+        <p class="col-h">AI가 쓴 초안 <span id="dtag"></span></p>
+        <div class="dtext">
+          <div class="dseg"><div class="dl">Title<span class="marks">① ② ③</span></div><div class="ln">README에 'AI 초안은 사람이 검토' 실습 메모 추가</div></div>
+          <div class="dseg"><div class="dl">## Why<span class="marks">① ③ ④</span></div><div class="ln">- AI가 작성한 초안에 대해 사용자에게 명시적으로 사람이 검토한다는 점을 알리기 위해 변경했습니다.</div></div>
+          <div class="dseg" id="seg-what"><div class="dl">## What<span class="marks">① ③ ④</span></div><div class="ln">- README.md 파일 끝에 빈 줄 한 줄과 "실습 메모: AI가 작성한 초안은 사람이 검토한다." 문구를 추가했습니다.</div><div class="ln" id="extra" hidden></div></div>
+          <div class="dseg" id="seg-howto"><div class="dl">## How to Test<span class="marks" id="howto-marks">① ④</span></div><div class="ln" id="howto">- (AI가 쓴 문장 · 기록 없음)</div></div>
+        </div>
+      </section>
+      <span class="arrow" aria-hidden="true">→</span>
+      <section>
+        <p class="col-h">검사 네 가지 <span class="tag regex">정규식 · 모양 찾기</span><span class="tag len">글자 수 · 정규식 아님</span></p>
+        <ol class="checks" id="checks">
+          <li class="ck"><span class="n">①</span><span class="name">구조 <span class="tag regex">정규식</span></span><span class="res"></span><span class="rule">Title → Why → What → How to Test 순서의 모양</span></li>
+          <li class="ck"><span class="n">②</span><span class="name">제목 글자 수 <span class="tag len">글자 수</span></span><span class="res"></span><span class="rule">8~80자</span></li>
+          <li class="ck"><span class="n">③</span><span class="name">테스트 수행 주장 <span class="tag regex">정규식</span></span><span class="res"></span><span class="rule">제목 · Why · What에서 정해 둔 대표 표현</span></li>
+          <li class="ck"><span class="n">④</span><span class="name">불릿 <span class="tag regex">정규식</span></span><span class="res"></span><span class="rule">세 부분마다 “- ” 뒤에 내용이 있는 줄 하나 이상</span></li>
+        </ol>
+        <div class="post" id="post"></div>
+      </section>
+    </div>
+
+    <p class="down" aria-hidden="true">↓</p>
+    <div>
+      <p class="col-h">터미널 출력 <span id="otag"></span></p>
+      <div class="outrow">
+        <div><p class="olbl"><code>stdout</code> · 초안</p><pre class="term" id="stdout"></pre></div>
+        <div><p class="olbl"><code>stderr</code> · 오류와 요청 횟수</p><pre class="term" id="stderr"></pre></div>
+        <div class="exit" id="exit"><span class="olbl">프로그램 종료 코드</span><span class="num" id="exitnum">0</span><span class="sub">셸에 남기는 값</span></div>
+      </div>
+      <p class="warn" id="warn" hidden></p>
+    </div>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" id="live"></p>
+  </section>
+
+  <p class="caution"><b>주의</b><span>형식을 통과했다고 내용이 사실인 것은 아니다. 정규식과 글자 수 검사는 모양만 보며, 이 프로그램은 어떤 테스트도 실행하지 않는다.</span></p>
+  <p class="srcline"><span id="src"></span> — 장면 공통 출처와 근거 전문은 <button type="button" data-act="p">설명 (P)</button></p>
+
+  <p class="next"><b>다음 →</b> 형식을 통과한 초안이 실제 변경과 작성자의 의도를 정확히 설명하는지는 프로그램이 판단할 수 없으며, 그 판단은 사람의 몫이다.</p>
+  <nav class="bottomnav" aria-label="장면 이동 (아래)">
+    <button class="navbtn" type="button">← 이전: 응답 JSON에서 초안 꺼내기</button><span class="count">12 / 13</span>
+    <button class="navbtn primary" type="button">다음: 형식 검증 다음은 사람의 판단 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 보기 (P)</button>
+  </nav>
+</div>
+<p class="mock-note">정적 시안 r3.1 · 1328px · 인덱스 · P · 테마 동작, 이전/다음은 미구현</p>
+</main>
+<dialog class="ppanel" id="pp" aria-labelledby="pp-h"></dialog>
+</div>
+
+<template id="p-tpl">
+  <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+  <p class="moved"><span class="mv">이어받기</span>보내기 전에 입력을 검사했듯, Python은 돌아온 출력도 검사한다.</p>
+  <p class="moved"><span class="mv">설명 2</span>통과한 초안은 How to Test 부분을 ‘실행 권장’ 한 줄로 바꾼 뒤 출력한다.</p>
+  <h3>(이 아래는 현행 P 구성 그대로 — 시안 파일에서는 생략)</h3>
+</template>
+<script>window.SCENE = { n: 12, id: 'validate-exit', title: '출력 검증과 프로그램의 종료' };</script>
+<script src="chrome.js"></script>
+<script>
+const TITLE = "README에 'AI 초안은 사람이 검토' 실습 메모 추가", RUN = '- 실행 권장: python -m unittest discover -s tests';
+const cases = [
+  { tag: '<span class="tag virtual">실측 출력에서 재구성한 교육용 입력</span>', otag: '<span class="tag real">실측 2026-11-25</span>', http: '성공 응답 · 이 실행의 상태 코드는 기록 없음', extra: null, howto: true,
+    st: ['pass','pass','pass','pass'], note: ['', '32자', '없음', '각 1개'], post: true,
+    stdout: '=== 검토용 초안: PR ===\nTitle: ' + TITLE + '\n## Why …\n## What …\n## How to Test\n<span class="hl-ok">' + RUN + '</span>\n=== 끝: 내용을 확인한 뒤 사용하세요 ===',
+    stderr: 'AI API 요청 횟수: 1', exit: 0, warn: '',
+    src: '출처 · 터미널 출력: 실측 2026-11-25(제목 32자는 실측 출력에서 셈) · 왼쪽 초안: 그 출력에서 재구성(AI가 쓴 원래 How to Test와 원본 응답은 기록 없음) · 검사: 해석 validators.py (194a96c)', live: '① 네 검사 통과. How to Test 교체 후 출력. 종료 코드 0.' },
+  { tag: '<span class="tag virtual">교육용 예시 · R9 조건</span>', otag: '<span class="tag plain">시뮬레이션</span>', extra: null, howto: false,
+    st: ['stop','skip','skip','skip'], note: ['How to Test 없음', '', '', ''], post: false,
+    stdout: '<span class="dim">(없음)</span>', stderr: '<span class="err">오류: PR 제목 또는 필수 섹션(Why, What, How to Test)이 없습니다.</span>\nAI API 요청 횟수: 1', exit: 1, warn: '',
+    src: '출처 · 시험 입력 R9(검증기 단독 실행) · 문장은 실제 초안에서 How to Test를 뺀 교육용 예시 · 다시 요청하지 않음: 해석 main.py', live: '② 구조 검사에서 거부. 종료 코드 1, 요청 1.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', otag: '<span class="tag plain">시뮬레이션</span>', extra: { text: '- 변경 후 테스트를 통과했습니다.', cls: 'hl-stop' }, howto: true,
+    st: ['pass','pass','stop','skip'], note: ['', '32자', '“테스트를 통과”', ''], post: false,
+    stdout: '<span class="dim">(없음)</span>', stderr: '<span class="err">오류: PR 본문에 확인되지 않은 테스트 수행 주장이 있습니다.</span>\nAI API 요청 횟수: 1', exit: 1, warn: '',
+    src: '출처 · 교육용 가상 예시 · 판정: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고) · 회귀 기록(테스트 주장 거부)', live: '③ 테스트 수행 주장 표현에서 거부. 종료 코드 1, 요청 1.' },
+  { tag: '<span class="tag virtual">교육용 가상 예시</span>', otag: '<span class="tag plain">시뮬레이션</span>', extra: { text: '- 변경 내용의 검증을 마쳤습니다.', cls: 'hl-mask' }, howto: true,
+    st: ['pass','pass','pass','pass'], note: ['', '32자', '정해 둔 표현이 아님 → 지나감', '각 1개 이상'], post: true,
+    stdout: '=== 검토용 초안: PR ===\nTitle: ' + TITLE + '\n## Why …\n## What …\n<span class="hl-mask">- 변경 내용의 검증을 마쳤습니다.</span>\n## How to Test\n<span class="hl-ok">' + RUN + '</span>\n=== 끝: 내용을 확인한 뒤 사용하세요 ===',
+    stderr: 'AI API 요청 횟수: 1', exit: 0, warn: '<b>형식 통과 ≠ 사실</b> · 다르게 쓴 주장은 정규식이 찾지 못합니다. 이 문장이 사실인지는 사람이 확인합니다(장면 13).',
+    src: '출처 · 교육용 가상 예시 · 판정: 시험 입력(정규식 직접 실행 2026-12-10, 작성자 보고: “검증을 마쳤습니다”는 찾지 못함)', live: '④ 네 검사 통과. 다르게 쓴 주장은 지나감. 종료 코드 0.' },
+];
+const lbl = { pass: '통과', stop: '걸림 → 거부', skip: '실행 안 됨' };
+const $ = (id) => document.getElementById(id);
+function show(i) {
+  const c = cases[i], tone = c.exit === 0 ? 'ok' : 'stop';
+  document.querySelectorAll('[role=tab]').forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+  $('layers').innerHTML = `<span class="ly"><b>${c.http ?? '성공 응답을 받았다고 가정'}</b> · 장면 10</span><span class="ar" aria-hidden="true">›</span>`
+    + `<span class="ly ${tone}">출력 검증 <b>${c.post ? '통과' : '거부'}</b></span><span class="ar" aria-hidden="true">›</span>`
+    + `<span class="ly ${tone}">프로그램 종료 코드 <b>${c.exit}</b> · 셸에 남기는 값</span>`
+    + (c.post ? `<span class="ar" aria-hidden="true">›</span><span class="ly warn">형식 통과 · <b>사실인지는 사람이 확인</b>(장면 13)</span>` : '');
+  $('dtag').innerHTML = c.tag; $('otag').innerHTML = c.otag;
+  $('seg-what').classList.toggle('flag', !!c.extra); $('extra').hidden = !c.extra;
+  if (c.extra) $('extra').innerHTML = `<span class="${c.extra.cls}">${c.extra.text}</span>`;
+  $('seg-howto').classList.toggle('missing', !c.howto); $('howto-marks').hidden = !c.howto;
+  $('howto').textContent = c.howto ? '- (AI가 쓴 문장 · 기록 없음)' : '(이 부분이 없음)'; $('howto').className = 'ln' + (c.post ? ' struck' : '');
+  document.querySelectorAll('#checks .ck').forEach((li, j) => { li.dataset.st = c.st[j]; li.querySelector('.res').innerHTML = lbl[c.st[j]] + (c.note[j] ? '<small>' + c.note[j] + '</small>' : ''); });
+  $('post').className = 'post ' + tone;
+  $('post').innerHTML = c.post ? '<b>통과 → 후처리</b>How to Test 칸을 AI가 쓴 문장 대신 <span class="hl-ok">실행 권장 한 줄</span>로 바꿔 넣음 · 테스트 기록이 아니라 안내'
+    : '<b>거부</b>고치거나 다시 요청하지 않음 · 초안은 출력하지 않음';
+  $('stdout').innerHTML = c.stdout; $('stderr').innerHTML = c.stderr;
+  $('exit').className = 'exit ' + tone; $('exitnum').textContent = c.exit;
+  $('warn').hidden = !c.warn; $('warn').innerHTML = c.warn;
+  $('src').textContent = c.src; $('live').textContent = c.live;
+}
+document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => show(+t.dataset.case)));
+const m = location.hash.match(/case=(\d)/); show(m ? +m[1] - 1 : 0);
+</script>
+</body></html>

@@ -1,7 +1,8 @@
 import { gitCases, httpCases } from './visualCasesV08';
 import { Segment } from './B32VisualControlsV08';
 
-const gitRules = ['종료 코드 0 → stdout을 결과로 씀 · stderr는 보지 않음', '0이 아님 → stderr 글로 오류 안내 · 그 자리에서 멈춤'];
+const gitRules = ['종료 코드 0 → stdout을 결과로 씀 · stderr는 보지 않음',
+  '0이 아님 → stderr 글로 오류를 알리고 그 자리에서 멈춤(stderr가 비면 기본 문구)'];
 const httpRules = ['오류 상태가 아님 → 본문을 읽음', '401 · 403 → 인증 또는 권한 오류',
   '그 밖의 오류 상태 → AI API 응답 오류 (HTTP n)', '응답 없음 → 네트워크 연결에 실패'];
 
@@ -15,18 +16,19 @@ type ChannelProps = { index: number; compact?: boolean };
 
 function GitChannel({ index, compact }: ChannelProps) {
   const item = gitCases[index];
-  const pipes = [['stdout 통로', item.out], ['stderr 통로', item.err]];
+  const pipes = [['stdout 통로 · 일반 출력', item.out], ['stderr 통로 · 오류 · 진단 출력', item.err]];
   return <>
     <div className="chan git" data-dir="right" data-case={index + 1}>
       <div className="src node" data-tone="git"><span className="t">Git 프로세스</span><span className="d">{item.cmd}</span></div>
       <div className="lanes">
-        <div className="rowlbl r1">성공 여부 값 · 먼저 봄</div>
+        <div className="rowlbl r1">① 먼저 보는 값 · 성공 여부</div>
         <div className="lane exit">
           <span className="os">운영체제</span><span className="line dashed" aria-hidden="true"/>
-          <span className={'pill ' + item.tone}>종료 코드 {item.code}</span><span className="cap">끝날 때 남긴 값 · 운영체제가 전달 · 통로가 아님</span>
+          <span className={'pill ' + item.tone}>종료 코드 {item.code} · 끝난 상태를 알리는 숫자</span>
+          <span className="cap">Git이 끝날 때 남김 · 운영체제가 따로 전달(파이프 아님)</span>
         </div>
         <div className="sep">다른 길</div>
-        <div className="rowlbl r2">내용 · 값을 본 뒤 stdout 또는 stderr를 씀</div>
+        <div className="rowlbl r2">② 그다음 쓰는 내용 · stdout 또는 stderr</div>
         {pipes.map(([name, value]) => <div key={name} className="lane">
           <span className="pname">{name}</span><span className="line" aria-hidden="true"/><code className="pill">{value}</code>
         </div>)}
@@ -41,8 +43,8 @@ function GitChannel({ index, compact }: ChannelProps) {
 function HttpChannel({ index, compact }: ChannelProps) {
   const item = httpCases[index];
   const labelsInEnvelope = compact && item.status !== null;
-  const statusLabel = <div className="rowlbl r1">성공 여부 값 · 먼저 봄</div>;
-  const bodyLabel = <div className="rowlbl r2">내용 · 값이 성공이면 읽음</div>;
+  const statusLabel = <div className="rowlbl r1">① 먼저 보는 값 · 성공 여부</div>;
+  const bodyLabel = <div className="rowlbl r2">② 성공일 때만 읽는 내용</div>;
   const statusRow = <div className="cell head">
     <span className="k">상태 줄</span><span className={'pill ' + item.tone}>상태 코드 {item.status}</span>
     <span className="cap">서버가 응답에 넣은 값</span>

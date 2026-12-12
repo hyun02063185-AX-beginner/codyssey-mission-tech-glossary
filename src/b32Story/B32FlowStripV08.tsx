@@ -5,7 +5,9 @@ const tones = { user: 'user', git: 'git', context: 'python', request: 'python',
   inside: 'ai', response: 'python', verify: 'python', judge: 'user' };
 const indexOf = (id: FlowPosition['stage']) => learning.flow.findIndex(stage => stage.id === id);
 
-export default function B32FlowStripV08({ position, scene, total }: { position: FlowPosition; scene: number; total: number }) {
+export default function B32FlowStripV08({ position, scene, total, hideCount = false }: {
+  position: FlowPosition; scene: number; total: number; hideCount?: boolean;
+}) {
   const current = indexOf(position.stage);
   const stage = learning.flow[current];
   const matchesTick = (text: string) => text.replace(/[←→]/g, '').trim() === position.tick;
@@ -25,11 +27,11 @@ export default function B32FlowStripV08({ position, scene, total }: { position: 
           </span>}
         {index < learning.flow.length - 1 && <span className="arrow">›</span>}
       </li>)}
-      <li className="count">{count}</li>
+      {!hideCount && <li className="count">{count}</li>}
     </ol>
     <div className="mobile-line" aria-hidden="true">
       <span className="dots">{learning.flow.filter(item => item.id !== 'inside').map(item => <i key={item.id} className={state(indexOf(item.id))}/>)}</span>
-      <strong>{compact}</strong><span>{count}</span>
+      <strong>{compact}</strong>{!hideCount && <span>{count}</span>}
     </div>
   </div>;
 }

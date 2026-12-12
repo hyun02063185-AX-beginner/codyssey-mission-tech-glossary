@@ -42,17 +42,48 @@ describe('B3-2 v0.8 build manuscript', () => {
     expect(content.sideAliases.get('rest-3')).toBe('rest-sim');
   });
 
+  it('keeps moved copy with its original text and leaves carry and next overrides available by lens', () => {
+    const content = parseLearningV08(source, sources);
+    expect(content.units.get('intro')?.copy?.moved.map(item => item.label)).toEqual(['설명 2', '설명 3', '보충']);
+    expect(content.units.get('intro')?.copy?.moved[1].text).toBe(
+      '`commit`과 `pr`은 Git 명령이 아니라 이 프로그램의 명령 이름이며, 실제 커밋 · push(원격 저장소에 올리기) · PR 등록은 사람이 한다.',
+    );
+    const request = content.units.get('request-json')!;
+    expect(request.copy?.carry).toBe('앞 장면의 규칙(system)과 Git 문맥(user)은 외부 AI 서비스가 받는 하나의 요청 본문으로 묶인다.');
+    expect(request.questions.get('git')?.carry).toContain('전체 관점 장면 5 · 참고');
+    expect(request.questions.get('git')?.next).toBe('이 본문으로 받은 초안이 실제 변경을 맞게 설명하는지는, 처음의 diff와 나란히 놓고 사람이 판단한다. 보내기 · 응답 · 검증은 전체 관점 장면 7~12(참고)에서 다룬다.');
+    const tokens = content.units.get('max-tokens')!;
+    expect(tokens.questions.get('ai')?.note).toBeUndefined();
+    expect(tokens.copy?.moved[1]).toEqual({
+      label: '관점 메모', lens: 'ai', text: '다 썼다고 판단하면 상한보다 일찍, 상한에 닿으면 문장 중간에서도 멈춘다.',
+    });
+    for (const id of ['api-request', 'human-judgment']) expect(content.units.get(id)?.copy?.supplement).toBeUndefined();
+  });
+
   it.each([
-    ['B1', '**설명** 요청 본문은', '**설명** 첫 문장이다. 둘째 문장이다. 요청 본문은'],
-    ['B1', '앞 장면의 Git 문맥(user)과 미리', '첫 문장이다. 둘째 문장이다. 앞 장면의 Git 문맥(user)과 미리'],
+    ['B1 설명은 두 문장 이하', '**설명** B3-2 프로그램은', '**설명** 첫 문장이다. 둘째 문장이다. B3-2 프로그램은'],
+    ['B1 이어받기 · 설명은 세 문장 이하', '**설명** 요청 본문은', '**설명** 첫 문장이다. 둘째 문장이다. 요청 본문은'],
+    ['B1 이어받기 · 설명은 세 문장 이하', '앞 장면의 Git 문맥(user)과 미리', '첫 문장이다. 둘째 문장이다. 앞 장면의 Git 문맥(user)과 미리'],
     ['B2', '공식 학습 목표 다섯 개는 처리 흐름의 서로 다른 구간에 있다.', '공식 학습 목표는 다섯 개입니다.'],
     ['B3', '| 앞 장면의 Git 문맥(user)과 미리 정해 둔 원하는 글의 규칙(system, 전체 관점 장면 5 · 참고)은 외부 AI 서비스가 받는 하나의 요청 본문으로 묶인다. |', '| — |'],
+    ['B3 git 다음 단계 누락', '| 이 본문으로 받은 초안이 실제 변경을 맞게 설명하는지는, 처음의 diff와 나란히 놓고 사람이 판단한다. 보내기 · 응답 · 검증은 전체 관점 장면 7~12(참고)에서 다룬다. |', '| — |'],
     ['B4', '**흐름** request · 본문', '**흐름** request · 결과'],
     ['B5', '**흐름** verify', '**흐름** context'],
     ['B6', '| params | request-json |', '| params | missing-unit |'],
     ['B6', '| M07 | request-json | 이동 |', '| M07 | params | 이동 |'],
   ])('%s rejects an invalid manuscript', (check, before, after) => {
     expect(() => parseLearningV08(mutate(before, after), sources)).toThrow(check);
+  });
+
+  it.each([
+    ['예상 밖 필드', '**화면에서 옮긴 문장**', '**화면에서 이동한 문장**'],
+    ['목록 필요', '**화면에서 옮긴 문장**\n\n- 설명 2:', '**화면에서 옮긴 문장**\n\n1. 설명 2:'],
+    ['라벨과 원문 필요', '- 설명 2: 통과한 초안은 How to Test 부분을 ‘실행 권장’ 한 줄로 바꾼 뒤 출력한다.', '- 설명 2:'],
+    ['라벨과 원문 필요', '- 설명 2: 통과한 초안은', '- 통과한 초안은'],
+    ['관점 ID 오류', '- 관점 메모 · ai:', '- 관점 메모 · ruby:'],
+    ['관점 질문 누락', '- 관점 메모 · ai:', '- 관점 메모 · git:'],
+  ])('rejects moved copy with %s', (issue, before, after) => {
+    expect(() => parseLearningV08(mutate(before, after), sources)).toThrow(issue);
   });
 
   it.each([

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 r3.1 · 요청 JSON (request-json) · 장면 6</title>
+<!-- Owner 승인 r3.1 (2026-12-12). 배치 기준 시안이다. 화면 문장 · 라벨은 r3 문장이며, 구현 문장은 ../screen-v0.8-desktop-r1.md(r1.1)를 따른다.
+     P 템플릿은 「화면에서 옮긴 문장」만 남기고 현행 P 본체는 생략했다(제품 P 재사용). -->
+<link rel="stylesheet" href="shared.css">
+<style>
+/* 세로로 푼다: 준비 확인(가로 4칸) → 요청 본문(JSON, 크게) + 결과 */
+.gates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.gate { background: var(--panel); border-radius: 10px; padding: 12px 14px; border: 2px solid var(--line-soft); display: flex; flex-direction: column; gap: 6px; }
+.gate .t { font-size: var(--fs-code-key); font-weight: 700; line-height: 1.4; }
+.gate .r { font-size: var(--fs-key); font-weight: 800; color: var(--user); }
+.gate[data-g="na"] .r { color: var(--faint); }
+.gate[data-g="stop"] { border-color: var(--stop); background: var(--stop-soft); }
+.gate[data-g="stop"] .r { color: var(--stop); }
+.gate .gn { font-size: var(--fs-sub); color: var(--muted); font-family: var(--mono); }
+.gh { font-size: 18px; font-weight: 750; color: var(--muted); margin: 0 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gfoot { margin: 8px 0 0; font-size: var(--fs-sub); color: var(--faint); }
+.down { text-align: center; color: var(--faint); font-size: var(--fs-sub); margin: 14px 0; }
+.down.stop { color: var(--stop); font-weight: 700; }
+.body-row { display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(260px, 330px); align-items: start; }
+.body-row > .arrow { margin-top: 160px; text-align: center; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; }
+.lg-frame { font-size: var(--fs-meta); border: 2px dashed var(--ai); color: var(--ai); padding: 1px 8px; border-radius: 6px; }
+.lg-fill { font-size: var(--fs-meta); background: var(--python-soft); color: var(--python); padding: 3px 8px; border-radius: 6px; }
+.json { border: 2px dashed var(--ai); border-radius: 12px; padding: 16px 18px 14px; }
+.nobody { border: 2px dashed var(--stop); border-radius: 12px; padding: 18px; font-size: var(--fs-key); font-weight: 800; color: var(--stop); background: var(--stop-soft); }
+.json .brace { font-family: var(--mono); font-size: 22px; color: var(--ai); }
+.jrow { display: grid; grid-template-columns: 210px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line-soft); }
+.jrow:last-of-type { border-bottom: 0; }
+.jkey { font-family: var(--mono); font-size: var(--fs-code-key); color: var(--ai); font-weight: 700; white-space: nowrap; }
+.jval { font-size: var(--fs-code-key); font-weight: 700; background: var(--python-soft); color: var(--ink); border-radius: 8px; padding: 8px 12px; }
+.jval.mono { font-family: var(--mono); }
+.jval.empty { background: transparent; border: 2px dashed var(--line); color: var(--faint); font-weight: 600; font-size: var(--fs-sub); }
+.jreq { font-size: var(--fs-meta); font-weight: 800; border-radius: 6px; padding: 3px 8px; background: var(--ink); color: var(--bg); }
+.jreq.opt { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.jnote { grid-column: 2 / 4; font-size: var(--fs-sub); color: var(--muted); }
+.jnote .scope { color: var(--git); }
+.msgs { grid-column: 1 / 4; margin: 6px 0 0 24px; padding-left: 18px; border-left: 3px solid var(--ai); display: grid; gap: 10px; }
+.msg { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.msg code { font-size: var(--fs-code-key); color: var(--ai); white-space: nowrap; }
+.msg .from { grid-column: 2; font-size: var(--fs-sub); font-weight: 700; color: var(--accent); }
+.res .state { display: inline-block; font-size: var(--fs-result); font-weight: 800; padding: 8px 14px; border-radius: 10px; margin: 0 0 14px; }
+.res .state.ok { background: var(--user-soft); color: var(--user); }
+.res .state.stop { background: var(--stop-soft); color: var(--stop); }
+.res .note { font-size: var(--fs-sub); color: var(--muted); line-height: 1.5; margin: 0; }
+.keynote { margin: 12px 0 0; font-size: var(--fs-sub); color: var(--muted); line-height: 1.6; max-width: 62ch; }
+/* 좁은 JSON 칸: 키 · 값 · 표식을 세로로, 키는 칸 안에서 줄바꿈 (Codex 2단계 6 · 7a) */
+.json { container: json / inline-size; }
+@container json (width < 560px) { .jrow { grid-template-columns: minmax(0, 1fr) auto; } .jrow > .jkey { grid-column: 1 / -1; } .jkey, .msg code { white-space: normal; overflow-wrap: anywhere; } .msg { grid-template-columns: minmax(0, 1fr); } .msg .from { grid-column: 1; } }
+@container page (width < 1100px) {
+  .gates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .body-row { grid-template-columns: minmax(0, 1fr); } .body-row > .arrow { margin: 6px 0; transform: rotate(90deg); justify-self: center; }
+  .jrow { grid-template-columns: max-content minmax(0, 1fr) auto; }
+  .msgs { margin-left: 8px; } .msg { grid-template-columns: minmax(0, 1fr); } .msg .from { grid-column: 1; }
+}
+</style></head>
+<body>
+<div class="site-bar"><span class="back">← 미션</span><b>본과정 B3-2 · 미션 스토리</b><button class="theme" type="button">테마: Dark</button><span class="r">학습자료</span></div>
+<div class="frame">
+<dialog class="idx" id="idx" aria-labelledby="idx-h"></dialog>
+<main class="stage"><div class="page">
+  <nav class="topnav" aria-label="장면 이동 (위)">
+    <button class="pill" type="button" data-act="idx" aria-controls="idx" aria-expanded="false">학습 인덱스</button><span class="pill lens">관점: 전체</span><span class="count">Main 6 / 13</span><a class="hub">학습 허브</a>
+    <span class="sp"></span>
+    <button class="navbtn" type="button">← 이전</button><button class="navbtn primary" type="button">다음 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 (P)</button>
+  </nav>
+  <div class="flowband" aria-label="처리 흐름">
+    <span class="st done">① 사용자</span><span class="sep">›</span><span class="st done">② Git</span><span class="sep">›</span>
+    <span class="st done">③ 문맥 준비</span><span class="sep">›</span><span class="st now">④ 외부 AI 요청 · 본문</span><span class="sep">›</span>
+    <span class="st inside">외부 AI 안 · 개념 시뮬레이션</span><span class="sep">›</span><span class="st">⑤ 응답</span><span class="sep">›</span>
+    <span class="st">⑥ 출력 검증</span><span class="sep">›</span><span class="st">⑦ 사람의 판단</span>
+  </div>
+
+  <p class="eyebrow">요청 JSON: 규칙 · 문맥 · 생성 설정</p>
+  <h1 tabindex="-1">규칙 · 문맥 · 생성 설정은 요청의 어디에 담기는가?</h1>
+  <p class="core">요청 본문은 이름과 값을 짝지어 적는 데이터 형식인 JSON으로 만들며, <em>이름과 구조는 API가 정하고</em> 그 안의 <em>값은 프로그램이 채운다.</em></p>
+
+  <section class="visual" aria-label="요청 본문 시뮬레이션">
+    <div class="cases" role="tablist" aria-label="생성 설정">
+      <span class="lbl">생성 설정</span>
+      <button role="tab" aria-selected="true" data-case="0">① 지정 안 함</button>
+      <button role="tab" aria-selected="false" data-case="1">② temperature 0.2 · max_tokens 500 지정</button>
+      <button role="tab" aria-selected="false" data-case="2">③ temperature 3 지정</button>
+    </div>
+
+    <p class="gh">보내기 전 준비 확인</p>
+    <ol class="gates" id="gates">
+      <li class="gate" data-g="ok"><span class="t">API 주소: HTTPS · 사용자 정보 · 쿼리 없음</span><span class="r">✓ 통과</span></li>
+      <li class="gate" data-g="ok"><span class="t">모델 이름 입력됨</span><span class="r">✓ 통과</span></li>
+      <li class="gate" data-g="ok"><span class="t">API 키 입력됨 · 값은 보지 않음</span><span class="r">✓ 통과</span></li>
+      <li class="gate" data-g="na"><span class="t">생성 설정이 범위 안 · 지정했을 때만</span><span class="r">– 지정 안 함</span><span class="gn"></span></li>
+    </ol>
+    <p class="gfoot">형식과 입력 여부만 봄 · 키가 유효한지는 보내 봐야 앎</p>
+    <p class="down" id="down" aria-hidden="true">↓</p>
+
+    <div class="body-row">
+      <div>
+        <p class="gh">요청 본문(JSON) <span class="legend"><span class="lg-frame">테두리 · 키 이름 = API가 정한 이름과 구조</span><span class="lg-fill">면 = 우리가 채운 값</span></span></p>
+        <div class="json" id="json">
+          <span class="brace">{</span>
+          <div class="jrow"><span class="jkey">"model"</span><span class="jval mono">gpt-5-mini</span><span class="jreq">필수</span><span class="jnote">환경변수 또는 명령 옵션 · 기본값 없음</span></div>
+          <div class="jrow"><span class="jkey">"messages"</span><span class="jnote" style="grid-column:2">메시지 두 개</span><span class="jreq">필수</span>
+            <div class="msgs">
+              <div class="msg"><code>"role": "system", "content"</code><span class="jval">원하는 글의 규칙</span><span class="from">← 장면 5 규칙</span></div>
+              <div class="msg"><code>"role": "user", "content"</code><span class="jval">Git 문맥 535자</span><span class="from">← 장면 4 문맥</span></div>
+            </div>
+          </div>
+          <div class="jrow"><span class="jkey">"temperature"</span><span class="jval empty" id="t">넣지 않음 · 서비스 기본 동작</span><span class="jreq opt">선택</span><span class="jnote">0~2 · 지정했을 때만</span></div>
+          <div class="jrow"><span class="jkey">"max_tokens"</span><span class="jval empty" id="m">넣지 않음 · 서비스 기본 동작</span><span class="jreq opt">선택</span><span class="jnote">1~8192 · 지정했을 때만</span></div>
+          <span class="brace">}</span>
+        </div>
+        <div class="nobody" id="nobody" hidden>본문을 만들지 않음</div>
+        <p class="keynote">여기서 “키”는 값의 이름표입니다. 인증에 쓰는 API 키(비밀값)와 다르며, API 키는 본문에 들어가지 않습니다(장면 7). 두 설정의 원리는 장면 8 · 9.</p>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="res">
+        <p class="gh">결과</p>
+        <span class="state ok" id="state">✓ 본문 완성</span>
+        <pre class="term" id="term">아직 보내지 않음
+AI API 요청: 0</pre>
+        <p class="note" id="note">선택 키 없이 model · messages만 · 다음 장면에서 보냄</p>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" aria-atomic="true" id="live"></p>
+  </section>
+
+  <p class="caution"><b>주의</b><span>0~2와 1~8192는 B3-2 프로그램이 정한 범위이며, 코디세이 서비스가 두 설정을 지원하는지는 확인하지 않았다.</span></p>
+  <p class="srcline"><span id="src"></span> — 장면 공통 출처와 근거 전문은 <button type="button" data-act="p">설명 (P)</button></p>
+
+  <p class="next"><b>다음 →</b> 완성된 본문을 외부 서비스에 전달하려면 주소와 전달 방식, 그리고 보낸 사람을 확인할 방법이 필요하다.</p>
+  <nav class="bottomnav" aria-label="장면 이동 (아래)">
+    <button class="navbtn" type="button">← 이전: 미션 규칙을 system 프롬프트로</button><span class="count">6 / 13</span>
+    <button class="navbtn primary" type="button">다음: 외부 AI API 요청과 인증 →</button><button class="navbtn p" type="button" data-act="p" aria-controls="pp" aria-expanded="false">설명 보기 (P)</button>
+  </nav>
+</div>
+<p class="mock-note">정적 시안 r3.1 · 1328px · 인덱스 · P · 테마 동작, 이전/다음은 미구현</p>
+</main>
+<dialog class="ppanel" id="pp" aria-labelledby="pp-h"></dialog>
+</div>
+
+<template id="p-tpl">
+  <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+  <p class="moved"><span class="mv">이어받기</span>앞 장면의 규칙(system)과 Git 문맥(user)은 외부 AI 서비스가 받는 하나의 요청 본문으로 묶인다.</p>
+  <p class="moved"><span class="mv">설명 2</span>생성 설정인 temperature와 max_tokens는 사용자가 지정했을 때만 본문에 들어가고, 보내기 전 준비 확인을 통과하지 못하면 본문을 만들지 않는다.</p>
+  <p class="moved"><span class="mv">보충 2</span>JSON의 ‘키’는 값의 이름표로, 인증에 쓰는 API 키와 다르다. <small>(화면의 그림 주석과 같은 뜻이라 P에 둠)</small></p>
+  <h3>(이 아래는 현행 P 구성 그대로 — 시안 파일에서는 생략)</h3>
+</template>
+<script>window.SCENE = { n: 6, id: 'request-json', title: '요청 JSON: 규칙 · 문맥 · 생성 설정' };</script>
+<script src="chrome.js"></script>
+<script>
+const cases = [
+  { g: ['ok','ok','ok','na'], gn: '', t: null, m: null, stop: false, state: ['ok','✓ 본문 완성'], term: '아직 보내지 않음\nAI API 요청: 0', note: '선택 키 없이 model · messages만 · 다음 장면에서 보냄', src: '출처 · 키 목록: 시험 입력 R8(전송 없음) · 구조: 해석 ai_client.py · 값: 실측 2026-11-25(gpt-5-mini · 535자)', live: '① 지정 안 함. temperature와 max_tokens 키를 넣지 않음. 본문 완성.' },
+  { g: ['ok','ok','ok','ok'], gn: '', t: '0.2', m: '500', stop: false, state: ['ok','✓ 본문 완성'], term: '아직 보내지 않음\nAI API 요청: 0', note: '선택 키 두 개가 함께 들어감 · 다음 장면에서 보냄', src: '출처 · 키 목록: 시험 입력 R8(0.2 · 500은 시험 입력 값, 전송 없음) · 지원 여부: 미확인', live: '② 지정함. temperature 0.2, max_tokens 500이 본문에 들어감.' },
+  { g: ['ok','ok','ok','stop'], gn: '입력값 temperature 3', t: '—', m: '—', stop: true, state: ['stop','■ 멈춤'], term: '<span class="err">오류: temperature는 0~2 범위여야 합니다.</span>\nAI API 요청 횟수: 0', note: '종료 코드 1 · 본문을 만들기 전에 멈춤', src: '출처 · 시험 입력 R4(범위 검사, 전송 없음) · 해석 ai_client.py:18~19', live: '③ 범위 밖. 본문을 만들지 않고 멈춤. 요청 0.' },
+];
+const glbl = { ok: '✓ 통과', na: '– 지정 안 함', stop: '✕ 범위 밖' };
+function show(i) {
+  const c = cases[i];
+  document.querySelectorAll('[role=tab]').forEach((t, j) => t.setAttribute('aria-selected', String(i === j)));
+  document.querySelectorAll('#gates .gate').forEach((g, j) => { g.dataset.g = c.g[j]; g.querySelector('.r').textContent = glbl[c.g[j]]; });
+  document.querySelector('#gates .gate:last-child .gn').textContent = c.gn;
+  document.getElementById('down').className = 'down' + (c.stop ? ' stop' : '');
+  document.getElementById('json').hidden = c.stop; document.getElementById('nobody').hidden = !c.stop;
+  for (const [id, v] of [['t', c.t], ['m', c.m]]) { const e = document.getElementById(id); e.className = 'jval ' + (v && v !== '—' ? 'mono' : 'empty'); e.textContent = v ? v : '넣지 않음 · 서비스 기본 동작'; }
+  const s = document.getElementById('state'); s.className = 'state ' + c.state[0]; s.textContent = c.state[1];
+  document.getElementById('term').innerHTML = c.term; document.getElementById('note').textContent = c.note;
+  document.getElementById('live').textContent = c.live; document.getElementById('src').textContent = c.src;
+}
+document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => show(+t.dataset.case)));
+const m = location.hash.match(/case=(\d)/); show(m ? +m[1] - 1 : 0);
+</script>
+</body></html>

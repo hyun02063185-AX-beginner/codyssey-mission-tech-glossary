@@ -94,8 +94,10 @@ test('v0.8 처리 흐름과 보존된 데스크톱·모바일 diff SVG가 공개
     await page.setViewportSize({ width, height: 800 });
     const layout = width === 1280 ? 'desktop' : 'mobile';
     await page.goto(address(story + '?unit=intro'));
-    await expect(page.locator('[data-v07-visual="flow:overview"] .bigflow')).toBeVisible();
+    await expect(page.locator('.story-layout--pc [data-v07-visual="flow:overview"] .loop')).toBeVisible();
+    await expect(page.locator('.story-layout--pc .flow')).toHaveCount(0);
     await page.goto(address(story + '?unit=diff-hunk&lens=git'));
+    await expect(page.locator('.story-layout--pc [data-slide="diff-hunk"]')).toBeVisible();
     await expect(page.locator('[data-figure="f3-diff-v03-' + layout + '.svg"] svg')).toBeVisible();
   }
 });

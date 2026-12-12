@@ -29,6 +29,9 @@ export function PromptRules({ reviewChecks = false }: { reviewChecks?: boolean }
   const rule = options[index];
   const prompt = prompts[kind].trim();
   const start = rule.quote ? prompt.indexOf(rule.quote) : -1;
+  const title = kind === 'commit' ? 'COMMIT_SYSTEM' : 'PR_SYSTEM';
+  const highlighted = reviewChecks ? '프롬프트에서 짝 문장을 강조했다.' : '프롬프트에서 해당 부분을 강조했습니다.';
+  const unmatched = reviewChecks ? '대응 문장을 찾지 못했다' : '대응 문장 미확인';
   return <>
     {reviewChecks ? <Segment label="작성 규칙" labels={['커밋', 'PR']} selected={kind === 'commit' ? 0 : 1}
       onSelect={value => { setKind(value === 0 ? 'commit' : 'pr'); setIndex(0); }}/>
@@ -41,10 +44,12 @@ export function PromptRules({ reviewChecks = false }: { reviewChecks?: boolean }
           <small>{verification[kind][i]}</small>
         </li>)}</ul> : <Choice label="강조할 요구사항" options={options.map(({ label }, value) => ({ label, value }))}
           value={index} onChange={setIndex}/>}
-        <p aria-live="polite">{rule.note || (start >= 0 ? '프롬프트에서 해당 부분을 강조했습니다.' : '대응 문장 미확인')}</p>
+        <p aria-live="polite">{rule.note || (start >= 0 ? highlighted : unmatched)}</p>
       </VisualCard>
-      <VisualCard title={kind === 'commit' ? 'COMMIT_SYSTEM' : 'PR_SYSTEM'} tone="python"><Sample>{start < 0 ? prompt :
-        <>{prompt.slice(0, start)}<mark>{rule.quote}</mark>{prompt.slice(start + rule.quote.length)}</>}</Sample></VisualCard>
+      <VisualCard title={reviewChecks ? `system 프롬프트 · ${title}` : title} tone="python"><Sample>{start < 0 ? prompt :
+        <>{prompt.slice(0, start)}<mark>{rule.quote}</mark>{prompt.slice(start + rule.quote.length)}</>}</Sample>
+        {reviewChecks && <p>user 메시지 = 장면 4의 Git 문맥 · 사람이 쓴 말이 아님</p>}
+      </VisualCard>
     </div>
   </>;
 }
@@ -82,25 +87,35 @@ export function ParameterKeys() {
   </>;
 }
 
-export function Temperature() {
+export function Temperature({ labels = {
+  zeroValue: '0 · 극한',
+  zeroExplanation: '0의 극한 · 가장 높은 후보에 선택이 모입니다.',
+  badge: '교육용 확률 · 점선은 1.0 기준 · 공급자의 지원·계산 방식 미확인',
+} }: { labels?: { sliderHint?: string; zeroValue: string; zeroExplanation: string; badge: string } }) {
   const [temperature, setTemperature] = useState(1);
   const candidates = temperatureCandidates(evidenceTable('S4-5a')).commit;
   const probabilities = temperatureProbabilities(candidates.map(candidate => candidate.probability), temperature);
+  const valueText = temperature === 0 ? labels.zeroValue : temperature.toFixed(1);
   return <>
-    <label className="v07-slider">temperature <output>{temperature === 0 ? '0 · 극한' : temperature.toFixed(1)}</output>
+    <label className="v07-slider">temperature <output>{valueText}</output>
       <input type="range" aria-label="temperature" min={0} max={2} step={0.1} value={temperature}
-        aria-valuetext={temperature ? temperature.toFixed(1) : '0 · 극한'} onChange={event => setTemperature(event.target.valueAsNumber)}/></label>
+        aria-valuetext={valueText} onChange={event => setTemperature(event.target.valueAsNumber)}/></label>
+    {labels.sliderHint && <p>{labels.sliderHint}</p>}
     <Choice label="Temperature 대표값" options={[{ value: 0, label: '0에 가까워지면' }, ...[0.2, 1, 2].map(value => ({ value, label: value.toFixed(1) }))]}
       value={temperature} onChange={setTemperature}/>
     <ul className="v07-probabilities" aria-label="후보별 선택 확률" aria-live="polite">{candidates.map(({ label, probability }, index) =>
       <li key={label}><span>{label}</span><strong>{formatProbability(probabilities[index])}</strong>
         <div aria-hidden="true"><span style={{ width: `${probabilities[index] * 100}%` }}/><i style={{ left: `${probability * 100}%` }}/></div></li>)}</ul>
-    {temperature === 0 && <p>0의 극한 · 가장 높은 후보에 선택이 모입니다.</p>}
-    <p><small>교육용 확률 · 점선은 1.0 기준 · 공급자의 지원·계산 방식 미확인</small></p>
+    {temperature === 0 && <p>{labels.zeroExplanation}</p>}
+    <p><small>{labels.badge}</small></p>
   </>;
 }
 
-export function MaxTokens() {
+export function MaxTokens({ labels = {
+  slider: '생성 한도',
+  result: '검증 결과 · R12',
+  badge: '교육용 단위 · 실제 토큰 수와 다름 · 공급자 지원 미확인',
+} }: { labels?: { slider: string; sliderHint?: string; result: string; badge: string } }) {
   const [limit, setLimit] = useState(20);
   const [step, setStep] = useState<number | null>(null);
   const run = tokenRun(limit, false);
@@ -115,9 +130,10 @@ export function MaxTokens() {
   }
   const count = step ?? run.visibleUnits;
   return <>
-    <label className="v07-slider">생성 한도 <output>{limit} 교육용 단위</output>
-      <input type="range" aria-label="생성 한도" value={limit} min={1} max={80}
+    <label className="v07-slider">{labels.slider} <output>{limit} 교육용 단위</output>
+      <input type="range" aria-label={labels.slider} value={limit} min={1} max={80}
         aria-valuetext={limit + ' 교육용 단위'} onChange={event => changeLimit(event.target.valueAsNumber)}/></label>
+    {labels.sliderHint && <p>{labels.sliderHint}</p>}
     <div className="v07-actions"><Choice label="한도 대표값" options={[20, 48, 52, 80].map(value => ({ value, label: String(value) }))}
       value={limit} onChange={changeLimit}/>
       <button type="button" onClick={() => setStep(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? null : 0)}>생성 시작</button></div>
@@ -126,29 +142,30 @@ export function MaxTokens() {
       <VisualCard title="생성 상태와 Python 검증" tone="python"><dl className="v07-compact-dl">
         <div><dt>만들어진 단위</dt><dd>{count} / {limit}</dd></div>
         <div><dt>생성 상태</dt><dd>{step !== null ? '생성 중' : run.complete ? '답변 완성' : '한도 도달'}</dd></div>
-        <div><dt>검증 결과 · R12</dt><dd role="status">{step !== null ? '생성 중' : run.result.result === 'pass' ? '통과 · How to Test를 정해진 문구로 교체' : run.result.message}</dd></div>
+        <div><dt>{labels.result}</dt><dd role="status">{step !== null ? '생성 중' : run.result.result === 'pass' ? '통과 · How to Test를 정해진 문구로 교체' : run.result.message}</dd></div>
       </dl></VisualCard>
     </div>
-    <p><small>교육용 단위 · 실제 토큰 수와 다름 · 공급자 지원 미확인</small></p>
+    <p><small>{labels.badge}</small></p>
   </>;
 }
 
 export function ApiRequest({ sideHref, requestLabels = false, sideLabel }: { sideHref?: string; requestLabels?: boolean; sideLabel?: string }) {
   return <>
     <ExchangeBand direction="request">{requestLabels
-      ? '요청 횟수 +1 · 보내기 직전에 셈 · 시도 횟수 · 대기 제한 30초'
+      ? '전송 단계에 오면 한 번 시도 · 보내기 직전에 횟수 +1(시도 횟수) · 실패해도 다시 보내지 않음 · 대기 제한 30초'
       : 'HTTPS · 암호화된 연결'}</ExchangeBand>
     <div className="v07-cards v07-three">
       <VisualCard title="01 · URL과 메서드" tone="python"><code>POST {endpoint}</code>
         {requestLabels && <p>🔒 HTTPS · 암호화된 연결</p>}</VisualCard>
-      <VisualCard title="02 · 인증 헤더"><code>Authorization: Bearer ••••<br/>Content-Type: application/json</code>
-        <p>환경변수 <code>CODYSSEY_API_KEY</code>에서 읽은 키</p></VisualCard>
+      <VisualCard title={requestLabels ? '02 · 헤더 · 인증과 본문 형식' : '02 · 인증 헤더'}><code>Authorization: Bearer ••••<br/>Content-Type: application/json</code>
+        {requestLabels ? <p>API 키 = 서비스가 요청을 인증할 때 쓰는 값 · 환경변수 <code>CODYSSEY_API_KEY</code>에서 읽음</p>
+          : <p>환경변수 <code>CODYSSEY_API_KEY</code>에서 읽은 키</p>}</VisualCard>
       <VisualCard title="03 · JSON 본문" tone="ai"><code>{`{"model": "${reply.model}", "messages": [ … ]}`}</code>{requestLabels ? <details><summary>장면 6의 JSON</summary><Sample>{evidenceOutput('S4-4').split('===== 3. 확인 =====')[0].trim()}</Sample></details>
         : <p>앞 단계의 요청 JSON</p>}</VisualCard>
     </div>
     <p>{requestLabels ? '키는 헤더에만 · Git 문맥 · 본문 · 화면 출력에 없음'
       : '키는 헤더에만 · 보내기 전 거부: HTTP 주소, 사용자 정보나 쿼리가 있는 주소'}</p>
-    <p>{requestLabels ? '우리가 만든 것: 요청을 보내는 클라이언트' : '우리가 만든 것: 외부 API를 이용하는 클라이언트'}
+    <p>{requestLabels ? '이 미션에서 만든 것: 요청을 보내는 클라이언트(요청을 처리하는 서버가 아님)' : '우리가 만든 것: 외부 API를 이용하는 클라이언트'}
       {sideHref && <> · <Link to={sideHref}>{sideLabel ?? (requestLabels ? 'REST 일반론과 CRUD → Side Quest B' : 'REST 설계 원리 · Side Quest B')}</Link></>}</p>
   </>;
 }
@@ -182,13 +199,13 @@ export function ResponsePath({ errorBranches = false }: { errorBranches?: boolea
       <ol className="v07-path-code">{['choices', '[0]', 'message', 'content'].map(piece => <li key={piece}><code>{piece}</code></li>)}</ol>
       <Sample label="응답 JSON 발췌">{JSON.stringify({ choices: [{ message: { content: message.content }, finish_reason }], usage: reply.usage }, null, 2)}</Sample>
     </VisualCard>
-    {errorBranches ? <ul><li>JSON 구조 = API가 정함</li><li>content 안의 글 = 우리가 부탁한 형식</li></ul>
+    {errorBranches ? <ul><li>JSON 구조 = API가 정함</li><li>content 안의 글 = 프로그램이 system 프롬프트로 요청한 형식</li></ul>
       : <p><code>data["choices"][0]["message"]["content"]</code> · content 안의 글 형식은 system으로 부탁합니다.</p>}
     {errorBranches && <ul className="v08-errors">
       <li>JSON이 아님 → 오류: AI API 응답이 올바른 JSON이 아닙니다.</li>
       <li>글이 없음 · 빈 글 → 오류: AI API 응답에 텍스트가 없습니다.</li>
     </ul>}
-    <p><small>B3-2는 <code>usage</code>와 <code>finish_reason</code>을 읽지 않습니다.</small></p>
+    <p><small>B3-2는 <code>usage</code>와 <code>finish_reason</code>{errorBranches ? '을 읽지 않는다.' : '을 읽지 않습니다.'}</small></p>
   </>;
 }
 
@@ -213,7 +230,11 @@ export function Verdict({ title }: { title: string }) {
   </VisualFrame>;
 }
 
-export function DraftVsDiff({ lens }: { lens: Lens }) {
+export function DraftVsDiff({ lens, labels = {
+  why: 'diff에 없는 이유 · AI의 추측',
+  how: '프로그램이 넣은 문구',
+  review: '내용 확인',
+} }: { lens: Lens; labels?: { why: string; how: string; review: string } }) {
   const diff = gitComparison.before.diff.split('\n').filter(line => /^@@|^\+(?!\+\+)/.test(line)).join('\n');
   const commit = drafts.split('=== 검토용 초안: PR ===')[0].split('\n').find(line => line.startsWith('README.md 마지막에'))!;
   const why = pr.split('\n').find(line => line.startsWith('- AI가'))!;
@@ -223,10 +244,10 @@ export function DraftVsDiff({ lens }: { lens: Lens }) {
       <VisualCard title="실제 변경 · git diff" tone="git" selected={lens === 'git'}><Sample>{diff}</Sample></VisualCard>
       <VisualCard title="실제 초안 · 세 문장" tone="ai">
         <p>← <strong>diff에 근거 있음</strong> · {commit}</p>
-        <p data-emphasis={lens === 'ai' || undefined}><strong>diff에 없는 이유 · AI의 추측</strong> · {why}</p>
-        <p><strong>프로그램이 넣은 문구</strong> · <Inline>{how.slice(2)}</Inline></p>
+        <p data-emphasis={lens === 'ai' || undefined}><strong>{labels.why}</strong> · {why}</p>
+        <p><strong>{labels.how}</strong> · <Inline>{how.slice(2)}</Inline></p>
       </VisualCard>
     </div>
-    <p>사람이 하는 일 · 내용 확인 → 고치기 → git commit → push → PR 등록</p>
+    <p>사람이 하는 일 · {labels.review} → 고치기 → git commit → push → PR 등록</p>
   </>;
 }
