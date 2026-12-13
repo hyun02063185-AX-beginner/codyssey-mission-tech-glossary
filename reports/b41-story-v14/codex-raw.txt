@@ -1,0 +1,460 @@
+╭─────────────────────────────────────────────────╮
+│ ✨ Update available! 0.177.3 -> 0.177.4         │
+│ Run npm install -g @openai/codex to update.     │
+│                                                 │
+│ See full release notes:                         │
+│ https://github.com/openai/codex/releases/latest │
+╰─────────────────────────────────────────────────╯
+
+
+  >_ OpenAI Codex (v0.177.3)
+     ~\b41-story-design
+
+
+› reports/b41-story-v14/codex-brief.md 파일을 읽고 그 지시대로 읽기 전용
+  기술 검토를 수행하라. 파일 수정·커밋 금지. 결과는 RESULT_BEGIN ...
+  RESULT_END 블록으로 출력하고 turn을 끝내라.
+
+
+▸ Worked for 5m 38s • 8:51 PM
+
+• RESULT_BEGIN
+
+  ## 1. StoryShell 재사용성
+
+  B4-1의 13장면은 하나의 StoryShell 어댑터로 전환할 수 있다. B41Story의 장
+  면 레지스트리, PresentationSurface, LearningFocusNav, 각 장면의 그림·시
+  뮬레이션·상태 알림을 재사용한다. 강의 화면 루트에 .mission-story-shell을
+  붙이고, 현재 <main>을 만드는 SceneFrame을 셸 어댑터로 바꾼다. 인트로는
+  기존 MissionStoryOverview를 사용한다. B3-2의 유일한 사용처는 V08 Main이
+  고 legacyClasses와 .story-shell--legacy-styles를 사용하므로, 그 어댑터의
+  슬롯 연결은 참고할 수 있지만 신규 스타일의 검증 근거는 B4-1에서 확보해야
+  한다. src/b41Pilot/B41Story.tsx:25–30,62–89, src/b41Pilot/
+  SceneFrame.tsx:38–70, src/b32Story/B32StoryV08.tsx:261–287, docs/
+  mission-guides/mission-ui-standard.md:220–229
+
+   슬롯                          B4-1 연결과 필요한 작업
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   흐름 띠 · 위치                SceneFrame의 A–D와 STEP / 장면 n / 13을
+                                 flow와 navigation.progress에 배치한다.
+                                 장면명이 질문과 같은 곳은 단계 식별자를
+                                 써서 같은 제목이 반복되지 않게 한다.
+                                 src/b41Pilot/SceneFrame.tsx:39–57, src/
+                                 missionUI/StoryShell.tsx:190–204
+  ────────────────────────────  ──────────────────────────────────────────
+   질문 · 리드 · 시각화          screenCopy.heading과 승인된 핵심 문장을
+                                 question과 .story-lead에 연결한다. 기존
+                                 <Visual/>과 조작 줄을 visual 안에 넣고
+                                 data-b41-visual을 보존한다. .story-slide
+                                 직계 자식에 걸리는 스타일이 있으므로 기
+                                 존 .b41-qa 래퍼를 그대로 끼워 넣으면 적
+                                 용이 빠진다. src/b41Pilot/
+                                 SceneFrame.tsx:54–66, src/missionUI/
+                                 StoryShell.tsx:201–206, src/missionUI/
+                                 storyShell.css:126–145
+  ────────────────────────────  ──────────────────────────────────────────
+   주의 · 출처 줄 · 다음 단계    JSX로는 visual(sourceLink)에서 그림 → 승
+                                 인된 주의 → 출처를 반환하고, next
+                                 에 .story-next를 줄 수 있다. caution과
+                                 source 전용 prop은 없다. 기존 supplement
+                                 는 화면에 필요한 주의와 P에 옮길 보충이
+                                 섞여 있어 원고 기준으로 문장별 판정이 필
+                                 요하다. 현재 순서는 보충 → 다음 단계 →
+                                 출처이므로 v1.4의 출처 → 다음 단계 순서
+                                 로 연결한다. src/missionUI/
+                                 StoryShell.tsx:45–53,201–213, src/
+                                 b41Pilot/SceneFrame.tsx:64–69, docs/
+                                 mission-guides/mission-ui-
+                                 standard.md:126–131
+  ────────────────────────────  ──────────────────────────────────────────
+   P 상단 · P 본체               옮긴 문장이 있으면 explanation의 첫 콘텐
+                                 츠로 「화면에서 옮긴 문장」과 원문을 넣
+                                 고, 뒤에 공통 출처·근거 링크와 승인된 해
+                                 설을 둔다. explanationTitle은 대화상자
+                                 제목이다. 옮긴 문장 전용 prop은 없으며,
+                                 B3-2도 explanation 안에서 순서를 직접 구
+                                 성한다. 현재 Evidence의 <details>는 출처
+                                 줄과 P 본문으로 분해한다. src/missionUI/
+                                 StoryShell.tsx:217–225, src/b32Story/
+                                 B32StoryV08.tsx:197–206, src/b41Pilot/
+                                 Provenance.tsx:1–15, docs/mission-
+                                 guides/mission-story-production-
+                                 guide.md:218–233
+
+  셸의 주소 계약은 screenKey, navigation.move(offset), 인덱스 링크다. B4-1
+  어댑터가 URL에서 장면을 읽고 아래 §5의 링크와 이동 콜백을 제공한다. 인덱
+  스와 P 상태를 보존할 셸은 장면마다 재마운트하지 않고, 그림과 장면별 콘텐
+  츠에만 장면 키를 적용한다. src/missionUI/StoryShell.tsx:21–44,80–99,225,
+  src/b41Pilot/B41Story.tsx:25–30,62–79
+
+  ## 2. 미검증 기본 스타일 블록
+
+  • 토큰 값은 일치한다. 공통 블록의 제목·결과·핵심·코드 키·리드·코드·보조
+    ·UI·증거·출처는 각각 34/26/21/20/18/18/17/16/16/15px다. .story-slide의
+    border-box, 최대 폭 1328px, 좌우 24px, container: page / inline-size,
+    문서의 scrollbar-gutter: stable도 계약과 맞는다. 1280px은 최대 내용 폭
+    이며, 1280 뷰포트에서 실제 내용 폭은 스크롤바와 좌우 여백을 빼면 약
+    1217–1232px이다. src/missionUI/storyShell.css:1–40, docs/mission-
+    guides/mission-ui-standard.md:142–164,231–236
+
+  • 토큰 선언과 역할 적용 사이에 빈틈이 있다. 제목·리드·다음 단계·출처·코
+    드 블록은 연결돼 있다. 결과·핵심 라벨·코드 키·증거 태그는 변수 선언만
+    있고, 주의·흐름 띠와 그림 보조 설명에도 공통 역할 클래스가 없다. B3-2
+    는 자체 CSS에서 이를 연결한다. 공통 HTML 글자 역할을 셸에서 정의하고,
+    SVG의 라벨 역할·좌표·줄바꿈은 B4-1 그림에서 지정하는 편이 적절하다. 산
+    문·식별자·원문 블록·읽어야 할 출력은 기존 story-text, story-token,
+    story-code-block, story-output을 재사용할 수 있다. src/missionUI/
+    storyShell.css:13–22,126–170, src/b32Story/b32V08MainLayout.css:42–54,
+    docs/mission-guides/mission-ui-standard.md:226–239
+
+  • 기본 스타일에서 먼저 확인할 실제 결함 후보가 있다. .story-index-head p
+    의 .88rem은 루트 16px에서 14.08px, .story-index-scene-content의 .9rem
+    은 14.4px이다. 뒤쪽 규칙이 일부 링크를 16px로 지정하더라도 일반 문구에
+    는 하한 미달이 남는다. 출처 P 버튼은 display:inline; padding:0이고, 상
+    ·하단 버튼은 min-width:0, 레일은 버튼과 링크에 44px 폭을 지정하므로,
+    출처 버튼·짧은 버튼·가변 링크를 포함해 실제 44×44 영역을 확인해야 한
+    다. --story-gap:12px는 선언돼 있으나 도킹 프레임에 소비되지 않는다. 패
+    널과 본문 사이에 외부 간격을 추가하면 경계에서 본문에 남는 폭이 달라지
+    므로 12px의 적용 위치를 공통 쪽에서 확정해야 한다. src/missionUI/
+    storyShell.css:7,28–29,104–109,129–138,186–201,223–240, docs/mission-
+    guides/mission-ui-standard.md:124,211–214
+
+  • 전역 CSS 충돌은 비레거시 범위에서 정리한다. 직계 h1의 크기·색과 P 제목
+    ·인덱스 제목은 셸 선택자가 전역 h1~h3보다 구체적이다. P 본문의 h3는 크
+    기만 지정되고, 일반 중첩 h2/h3에는 전역 --heading-color·크기·여백이 적
+    용될 수 있다. Dark에서 특히 확인할 부분이다. P <header>는 전역 header
+    의 속성도 받으며, 모바일 전역 규칙의 flex-direction을 셸에서 명시하지
+    않는다. 비레거시 셸에 필요한 색·크기·여백·레이아웃을 명시하고, 공통 포
+    커스 색은 §4의 --accent-focus와 맞춘다. src/main.tsx:1, src/
+    styles.css:1, src/repair.css:20,27–35, src/missionUI/
+    storyShell.css:80–97,177–209,225–227, docs/mission-guides/mission-ui-
+    standard.md:124,239
+
+  ## 3. 공통 CSS와 미션 CSS 책임
+
+   분류                                pilot.css 처리
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   (a) B4-1 강의에서 셸로 대체         .b41-scene의 화면 높이·프레임·뷰포
+                                       트 글자, .b41-locbar 계열, 바깥 이
+                                       동 버튼, .b41-qa와 숨은 비교 문
+                                       장, .b41-source·.b41-
+                                       evidence, .b41-supplement·.b41-
+                                       next의 바깥 레이아웃을 전환한다.
+                                       이 중 B4-2에 적용되는 규칙은 §4의
+                                       호환 경로에 남긴다. src/b41Pilot/
+                                       pilot.css:24–25,51–139,186–
+                                       214,296–319,413–420,460–463
+  ──────────────────────────────────  ────────────────────────────────────
+   (b) B4-1 그림·조작 전용으로 유지    SVG의 노드·선·화살표·상태색, 토큰
+                                       을 쓰는 그림 구역, 장면별 조작 줄
+                                       과 시뮬레이션, 보조 개념도, 로그
+                                       해부, 전체 정리와 복귀 링크, 읽기
+                                       보조용 상태 알림을 유지한다. 다만
+                                       그림에 남는 vw 글자·무대 높이, 절
+                                       대배치, .sub 숨김, 뷰포트 기준 다
+                                       단 배치는 고정 역할 크기와 실제 본
+                                       문 폭에 맞춰 재설계한다. 인트로 전
+                                       용 목차와 작업 유형 스타일은 별도
+                                       소비처가 있다. src/b41Pilot/
+                                       pilot.css:141–184,216–293,306–
+                                       308,335–392,395–410,421–449,479–
+                                       491
+  ──────────────────────────────────  ────────────────────────────────────
+   (c) 공통 셸 수정 PR                 §2의 글자 역할·누름 영역·전역 제목
+                                       과 패널 스타일, §5의 포커스·도킹
+                                       안정성을 공통 쪽에서 검증하고 보완
+                                       한다. visual과 explanation의 조합
+                                       으로 문서 순서를 만족한다면 슬롯
+                                       prop 증설은 필요 없다. 강의 인트로
+                                       의 PC 권장 문장은 현재 공통 컴포넌
+                                       트에 출력 경로가 없으므로, B4-1에
+                                       서 명시적으로 켜는 선택 prop이 적
+                                       합하다. src/missionUI/
+                                       StoryShell.tsx:21–54,188–225, src/
+                                       missionUI/
+                                       MissionStoryOverview.tsx:5–15,
+                                       docs/mission-guides/mission-ui-
+                                       standard.md:169,226–241
+
+  ## 4. B4-2의 pilot.css 의존성
+
+  현재 기준 트리에서 B4-2는 pilot.css를 자체적으로 import한다. 직접 쓰는
+  공유 클래스는 다음과 같다.
+
+   사용처                     의존 선택자
+  ━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   바깥 루트 · 화면 프레임    .b41-lecture, .b41-scene, .b41-scene-
+                              links, .b41-nav, .b41-qa, .b41-stage. 루트
+                              의 테마 변수와 Dark 분기, 장면 안 요소의 여
+                              백 초기화, 제목·본문 자손 규칙, 버튼 상태·
+                              포커스 및 반응형 규칙도 적용된다. src/
+                              b42Story/B42Story.tsx:22–23,83, src/
+                              b42Story/B42Frame.tsx:64–132, src/b41Pilot/
+                              pilot.css:9–139,186–189,296–334,460–463
+  ─────────────────────────  ─────────────────────────────────────────────
+   그림 조작 · 재생 · 노트    .b41-stage-controls, .b41-control-
+                              set, .b41-seg, .b41-control-label, .b41-
+                              actions, .b41-action, .b41-action-
+                              secondary, .b41-nav. B4-2의 story.css는 일
+                              부 속성만 덮으므로 공유 선택자를 삭제하면
+                              나머지 스타일이 달라진다. src/b42Story/
+                              MemoryScene.tsx:50–59, src/b42Story/
+                              schedulingVisuals.tsx:90–91, src/b42Story/
+                              Sim2Scene.tsx:22–23, src/b42Story/
+                              FirstRunScene.tsx:74, src/b42Story/
+                              DeadlockScene.tsx:91, src/b42Story/
+                              playback.tsx:17–32, src/b42Story/
+                              InstructorNotes.tsx:9–15, src/b42Story/
+                              story.css:55–77
+
+  첫 전환은 B4-2가 불러오는 pilot.css를 그대로 두고, 변경된 B4-1 규칙만 새
+  강의 루트에 한정하는 방식이 가장 작은 변경이다. B4-1이 쓰는 기존 클래스
+  와 호환 CSS의 중첩을 없애려면 새 루트 아래에서 바뀌는 클래스 이름도 함께
+  정리한다. 이후 공유 파일을 분리하더라도 기존 pilot.css 경로에서 호환 규
+  칙을 같은 순서로 제공할 수 있다. 두 라우트는 지연 로딩되므로 B4-2 단독
+  진입과 B4-1 → B4-2 → B4-1 진입을 모두 확인한다. src/App.tsx:71–74,101–
+  103, src/b41Pilot/B41Story.tsx:23, src/b42Story/B42Story.tsx:22–23,
+  docs/mission-guides/mission-ui-standard.md:95–97,239–240
+
+  ## 5. P 패널 · 학습 인덱스 · 장면 이동
+
+  • 도킹. useStoryDock은 프레임의 실제 폭 W를 ResizeObserver로 읽고 CSS 토
+    큰 440/288/56/1280을 사용한다. 인덱스 단독은 1568부터 dock, P는 1720부
+    터 dock이다. 둘 다 열면 1720–1775는 P dock + 인덱스 서랍, 1776–2007은
+    P dock + 레일, 2008부터 둘 다 dock이다. 1568–1719에서는 P 서랍과 인덱
+    스 dock이 공존할 수 있고, 1568 미만에서는 두 요청 중 마지막 서랍만 남
+    는다. showModal()과 전환 버튼은 재사용한다. 현재 CSS는 닫힌 패널의 너
+    비를 보존하지 않으므로, 같은 도킹 구성에서 본문 위치·폭이 일정한지와
+    모드 변경 시 예상 이동량은 실제 화면에서 구분해 확인한다. src/
+    missionUI/useStoryDock.ts:9–23,43–80,91–139, src/missionUI/
+    storyShell.css:28–76, docs/mission-guides/mission-ui-standard.md:209–
+    215
+
+  • 인덱스. 기존 인트로 목차와 같은 다섯 묶음이 적합하다. A 환경 구축 1–5,
+    B 실행 6–7, C 모니터링 개발 8–10, D 자동화 11–12, 전체 정리 13이다. 레
+    일은 A/B/C/D/정리와 접근 가능한 전체 이름을 사용하고 그룹 첫 화면을 링
+    크한다. 현재 장면에는 aria-current="page"를 두면 셸이 열려 있는 그룹에
+    서 해당 링크를 스크롤해 보여 준다. 인덱스 고정을 저장한다면 B4-1 전용
+    키를 사용한다. src/b41Pilot/copy.ts:18–30, src/b41Pilot/
+    B41Story.tsx:46–57, src/missionUI/StoryShell.tsx:70–99,134–177, src/
+    missionUI/useStoryDock.ts:70–74,142–164
+
+  • 주소와 끝 동작. useSearchParams의 문자열 비교를 유지하고, 어댑터의
+    move는 기존 ?scene=1~?scene=13 주소로 일반 이력 추가 방식으로 이동한
+    다. 새로고침·뒤로/앞으로·개념지도 복귀에 URL이 계속 기준이 되며, 누락
+    되거나 유효하지 않은 scene은 인트로를 보여 준다. 인덱스와 장면 13의 복
+    귀 링크에는 실제 Link를 쓴다. 장면 13의 **「강의 소개로 →」**를 같은
+    위치에서 유지하려면 셸의 고정 다음 → 버튼을 대체할 마지막 동작 슬롯이
+    나 링크 prop이 필요하다. afterNavigation에 링크를 두는 방법은 목적지를
+    보존하지만 위치와 기존 접근성 이름이 달라진다. src/main.tsx:1, src/
+    App.tsx:101–103, src/b41Pilot/B41Story.tsx:25,62–89, src/
+    b41ConceptMap/navigation.ts:9–19, src/b41Pilot/scenes/Scene13.tsx:33–
+    40, src/missionUI/StoryShell.tsx:190–213
+
+  • 키보드와 포커스. 현재 B4-1은 키보드로 이전·다음 링크를 누른 경우에만
+    질문에 초점을 준다. 셸은 첫 마운트와 직접 주소를 포함해 screenKey가 바
+    뀔 때마다 질문에 초점을 주고, 화살표와 PageUp/PageDown도 이동으로 처리
+    한다. 장면 이동 후 질문에 초점을 주는 v1.4 동작은 적용하고, 직접 진입
+    때의 초점과 긴 장면의 PageDown 스크롤은 별도로 검증한다. P는 위·아래·
+    출처 버튼, Esc·닫기·패널 전환을 공유한다. 단축키 경로는 현재 하단 버튼
+    을 복귀점으로 기록하며 Shift를 제외하지 않는다. 입력·IME·보조키, 원래
+    열기 버튼, 레일 확대 후 Esc, resize 중 활성 요소, 모달 인덱스에서 장면
+    이동 후 질문 포커스를 모두 시험한다. src/b41Pilot/SceneFrame.tsx:17–
+    35, src/missionUI/StoryShell.tsx:80–83,106–114,127–131, src/missionUI/
+    useStoryDock.ts:91–130,147–205, playwright/b41-story.spec.ts:149–
+    159,204–210, docs/mission-guides/mission-ui-standard.md:215
+
+  • 경우별 출처. 예를 들어 장면 10은 Agent 상태에 따라 실측 S6-A와 실측
+    S6-B가 바뀐다. 선택 상태의 단일 소유자가 그림과 출처 줄을 함께 렌더링
+    하고, 출처 줄의 버튼은 셸의 sourceLink를 사용한다. 공통 원문·링크는 P
+    에 둔다. 장면 3·7·8·9·11·12도 같은 계약으로 표시할 출처를 확인한다.
+    src/b41Pilot/copy.ts:212–235, src/b41Pilot/scenes/Scene10.tsx:102–
+    115,177–189, src/missionUI/StoryShell.tsx:127–131,201–206, docs/
+    mission-guides/mission-ui-standard.md:216–217
+
+  ## 6. v1.3 글자와 가변 무대 잔존
+
+  대형 그림은 모두 viewBox 폭이 1800이다. 실제 SVG 폭을 최대 내용 폭
+  1280px까지 사용하고 높이 제약이 없을 때 1280/1800 = 0.7111배다. SVG 글자
+  단위 22 → 15.6px, 24 → 17.1px, 26 → 18.5px, 27 → 19.2px, 28 → 19.9px, 30
+  → 21.3px, 32 → 22.8px, 34 → 24.2px, 36 → 25.6px, 46 → 32.7px다. 표는 이
+  조건에서의 상한이다. 공통 프레임 1280 뷰포트에서 내용 폭이 1217px이면 30
+  단위도 약 20.3px라서 21px 핵심 라벨 기준을 밑돈다. meet와 고정 높이가 걸
+  리면 배율은 min(실제 폭/1800, 실제 높이/viewBox 높이)까지 내려간다. 기
+  존 .b41-drawing이 369px에 머무는 경우 높이 650 그림의 26 단위는 약
+  14.8px다. src/b41Pilot/pilot.css:24–25,132–139,216–220,488–489, docs/
+  mission-guides/mission-ui-standard.md:146–166
+
+   장면                 1280px에서의 주요 위험
+  ━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   1 Linux 서버 준비    공통 구조도의 STEP 칸 28 → 19.9, Mac·OrbStack 등
+                        기본 26 → 18.5, .sub 22 → 15.6. src/b41Pilot/
+                        scenes/Scene01.tsx:49–52, src/b41Pilot/scenes/
+                        ServerDiagram.tsx:32–33,61–82,95–110
+  ───────────────────  ───────────────────────────────────────────────────
+   2 SSH                Linux 서버 라벨 28 → 19.9, 30·32 라벨은
+                        21.3·22.8. 26 보조는 폭을 다 쓸 때 18.5. src/
+                        b41Pilot/scenes/Scene02.tsx:7–8,28–44,49–74
+  ───────────────────  ───────────────────────────────────────────────────
+   3 방화벽             포트 목록 28 → 19.9, 허용·차단·LISTEN 상태 26 →
+                        18.5, 조건 보조 24 → 17.1로 여유가 거의 없다.
+                        src/b41Pilot/scenes/Scene03.tsx:44–89
+  ───────────────────  ───────────────────────────────────────────────────
+   4 계정·그룹          주요 계정·그룹명 30 → 21.3, 일반 사용자·접근 관계
+                        26·28 → 18.5·19.9. 작은 PC에서는 30도 재배치가 필
+                        요하다. src/b41Pilot/scenes/Scene04.tsx:7–8,26–
+                        40,54–67
+  ───────────────────  ───────────────────────────────────────────────────
+   5 디렉터리 권한      계정·그룹 36과 폴더 32·34는 25.6·22.8–24.2. 핵심
+                        권한 상태는 28 → 19.9, 소속 여부는 26 → 18.5.
+                        src/b41Pilot/scenes/Scene05.tsx:36–38,54–89
+  ───────────────────  ───────────────────────────────────────────────────
+   6 환경변수           설정 파일명과 환경변수 키 28 → 19.9, 연결 대상 27
+                        → 19.2. 변수 키는 코드 키 20px에도 근소하게 미달
+                        한다. src/b41Pilot/scenes/Scene06.tsx:7–8,27–
+                        46,63–70
+  ───────────────────  ───────────────────────────────────────────────────
+   7 Agent 시작         게이트 제목 30 → 21.3, 상태와 콘솔 28·26 →
+                        19.9·18.5. READY 보조 그림은 32 제목 22.8, 28 코
+                        드·설명 19.9다. 주 그림과 보조 그림을 각각 측정해
+                        야 한다. src/b41Pilot/scenes/Scene07.tsx:65–
+                        81,103–110,220–229, src/b41Pilot/scenes/
+                        AfterReady.tsx:25–51
+  ───────────────────  ───────────────────────────────────────────────────
+   8 점검 분기          설정·결과 28 → 19.9, 분기 질문·일부 종료 코드 26
+                        → 18.5, 조건 .sub 24 → 17.1. src/b41Pilot/scenes/
+                        Scene08.tsx:29–37,91–136
+  ───────────────────  ───────────────────────────────────────────────────
+   9 장애·경고          지표 제목 30 → 21.3, 기준값·판정 행과 배지 26 →
+                        18.5, 경고와 종료 코드의 관계를 설명하는 .sub 24
+                        → 17.1. src/b41Pilot/scenes/Scene09.tsx:54–78,90–
+                        114
+  ───────────────────  ───────────────────────────────────────────────────
+   10 결과 기록         그룹 제목 30 → 21.3, monitor.log 27 → 19.2, 콘솔·
+                        레코드 필드 26 → 18.5. 브래킷과 글자 맞춤은 확대
+                        후 재측정이 필요하다. src/b41Pilot/scenes/
+                        Scene10.tsx:13–44,79–128
+  ───────────────────  ───────────────────────────────────────────────────
+   11 cron              분 시각·실행·점검·PID와 결과 설명 26 → 18.5, +1줄
+                        28 → 19.9, 보조 24 → 17.1. src/b41Pilot/scenes/
+                        Scene11.tsx:41–65,73–100
+  ───────────────────  ───────────────────────────────────────────────────
+   12 logrotate         전·후 제목과 순환 판정 28 → 19.9, 파일명·경계값
+                        26 → 18.5. 운영 쪽의 32 결과도 22.8이므로 26px 결
+                        과 역할을 맡기면 미달이다. src/b41Pilot/scenes/
+                        Scene12.tsx:19–24,44–82
+  ───────────────────  ───────────────────────────────────────────────────
+   13 전체 정리         장면 1과 같은 좌표계. STEP 칸 28 → 19.9, 작업 유
+                        형 태그와 그룹명은 기본 26 → 18.5. 장면 1과 같은
+                        STEP 대응을 함께 검증한다. src/b41Pilot/scenes/
+                        Scene13.tsx:28–43, src/b41Pilot/scenes/
+                        ServerDiagram.tsx:86–110, playwright/b41-
+                        story.spec.ts:640–662
+
+  폭만으로도 전 장면에 역할 크기 보정이 필요하다. 우선 SVG 높이를 콘텐츠에
+  맡기고, 라벨과 칸을 다시 배치하며, 장면 10의 긴 출력 등은 읽을 수 있는
+  HTML 배치도 시안에서 비교할 가치가 있다. .sub는 높이 800px 이하에서도 숨
+  겨지므로 1280×720에서 실제로 빠지는 내용을 주의·그림·P 중 승인된 위치로
+  돌려야 한다. 가변 무대 우선 검토 후보는 11의 분 단위 시간축, 12의 전후
+  10행과 연결선, 1·13의 동일 좌표 구조도다. 8·9는 점검과 판정의 관계를 한
+  눈에 보여 주기 어려울 때 후순위 후보로 둔다. 가변 무대에서도 고정 글자·
+  렌더 크기·자연 높이 기준을 적용한다. src/b41Pilot/pilot.css:306–308,335–
+  339, src/b41Pilot/scenes/Scene10.tsx:149–155, docs/mission-guides/
+  mission-ui-standard.md:146–170, docs/mission-guides/mission-story-
+  production-guide.md:461–473
+
+  ## 7. 회귀 검증 계획
+
+   범위                기존 시험과 추가 판정
+  ━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   B4-1                playwright/b41-story.spec.ts의 13장면·테마·URL·조
+                       작·공개 빌드 시험과 src/b41Pilot/
+                       simulation.test.ts를 재사용한다. 현 SVG 검사는
+                       14px 기준이며 .sub와 보조 SVG를 제외한다. 새 시험
+                       은 HTML 최소 15px과 역할별 고정 크기, SVG의
+                       getComputedStyle().fontSize × getScreenCTM() 결과,
+                       조건별 숨김·클리핑·겹침, 주·보조 그림과
+                       foreignObject까지 확인한다. 기존 링크 역할·내비 이
+                       름·직접 진입 포커스·인라인 근거의 단언은 승인된 셸
+                       동작에 맞춰 갱신하고, 공개 주소와 이력 단언은 유지
+                       한다. playwright/b41-story.spec.ts:104–123,130–
+                       177,196–283,640–705,710–793
+  ──────────────────  ────────────────────────────────────────────────────
+   공통 비레거시 셸    실제 프레임 1568/1720/1776/2008 각각 직전·정확·직
+                       후에서 P 단독, 인덱스 단독, 두 열림 순서, resize
+                       왕복을 시험한다. 모달 최대 1개·배경 비활성·내부 스
+                       크롤·Esc/전환/복귀 초점, 문서와 프레임 가로 넘침
+                       0, 본문 x/width, 패널/레일 실측 폭, 스크롤바 유무,
+                       짧은 컨트롤을 포함한 44×44 영역을 기록한다. 본문
+                       폭은 min(가용 폭, 1328) − 48을 기본으로 검증한다.
+                       기존 훅 단위 시험은 12개 경계 폭을 다루며, B3-2 브
+                       라우저 시험은 실제 폭 측정의 예다. src/missionUI/
+                       useStoryDock.test.ts:4–25, playwright/b32-story-
+                       v08.spec.ts:261–365, docs/mission-guides/mission-
+                       ui-standard.md:209–215,241
+  ──────────────────  ────────────────────────────────────────────────────
+   B3-2 V08 Main       playwright/b32-story-v08.spec.ts, playwright/b32-
+                       public-release.spec.ts를 재사용한다. PR #65의 312
+                       개 PC 상태와 120개 보호 화면 기준은 승인 기록으로
+                       재사용하고, 공통 CSS·훅을 고치면 변경 영향이 있는
+                       상태의 스크린샷·측정값을 337bb54와 대조한다. V08
+                       비Main·V07에도 공통 규칙이 새어 나가지 않는지 확인
+                       한다. reports/b32-story-shell/visual-qa-r1.md:8–
+                       45, src/b32Story/B32StoryV08.tsx:261–287
+  ──────────────────  ────────────────────────────────────────────────────
+   B4-2와 보호 화면    playwright/b42-story.spec.ts의 본편·SQ·키보드·대화
+                       상자·재생·모바일에 공유 스타일 비교를 추가한다. 보
+                       호 화면은 playwright/b11-three-pillars.spec.ts,
+                       playwright/b2-1-learning-story.spec.ts,
+                       playwright/b31-story-map.spec.ts, playwright/b61-
+                       story-web.spec.ts, playwright/mission-story-ui-
+                       v12.spec.ts로 확인한다. B3-1 관련 42건의 기존 실패
+                       는 PR #65의 기준·변경 양쪽에서 재현된 기록이 있으
+                       므로, 이번 기준 SHA와 새 결과의 실패 목록을 대조한
+                       다. playwright/b42-story.spec.ts:21–159, reports/
+                       b32-story-shell/visual-qa-r1.md:39–45
+
+  B4-1 시각 판정은 1920×1080·1440×900·1280×720 × Dark/Light × 지원하는 패
+  널 상태에서 13장면의 전체 스크롤을 본다. 기본·P·인덱스·동시 상태와 대표
+  조작 결과를 포함하고, 한 서랍만 가능한 폭에는 전환 상태를 기록한다.
+  1000×720·390×844·360×800에서 최소 동작과 넘침을 확인하며, 대표 장면은 터
+  치와 PC 200% 확대도 본다. 구현 담당 외 검토자가 L1–L6을 판정하고 Owner가
+  실제 화면을 확인한다. 이번 검토는 코드 대조와 정적 계산까지 수행했다. 브
+  라우저 측정과 회귀 시험은 미실행이다. docs/mission-guides/mission-story-
+  production-guide.md:352–360,373–393,397–402, docs/mission-guides/
+  mission-ui-standard.md:169–170,241
+
+  ## 위험 · Owner 결정 필요 후보
+
+  1. v1.4 전환 승인 범위. 검토 기준은 design/b41-story-v14의 HEAD =
+     origin/main = 337bb54다. 기존 Owner 승인 addfc85는 13장면·원고 r4·기
+     존 그림과 시뮬레이션의 기준이다. v1.4 전환은 화면·그림·P 정보 대응표
+     와 실제 크기 대표 시안을 기준으로 승인받을 작업이다. 절대배치와 글자
+     축소에 의존하던 그림의 재배치, 장면 1·13의 동일 좌표 보존 방법, 가변
+     무대 후보를 시안에서 함께 판단한다. docs/mission-guides/b4-1-
+     status.md:707–721, docs/mission-guides/mission-ui-standard.md:93–
+     97,142–147, docs/mission-guides/mission-story-production-
+     guide.md:225–230,461–473
+
+  2. 이동과 도킹의 사용자 경험. 장면 13의 소개 복귀 위치, 인덱스 고정 저장
+     여부, 세로 스크롤 중 PageDown, 도킹 폭에서의 12px 간격을 시안과 경계
+     실측에 포함한다. 주소 변경 없이 기존 북마크와 개념지도 복귀를 보존할
+     수 있다. src/missionUI/StoryShell.tsx:106–114,190–213, src/missionUI/
+     useStoryDock.ts:9–15,142–164, src/b41ConceptMap/navigation.ts:9–19,
+     docs/mission-guides/mission-ui-standard.md:211–218
+
+  3. 회귀가 가장 쉬운 두 지점. 비레거시 전용 스타일의 첫 실화면 검증과 B4-
+     2 공유 CSS가 전환의 우선 검증 대상이다. 공통 프레임·패널을 보완할 때
+     B3-2 V08 Main을 비교 기준으로 삼고, B4-2는 현재 트리의 호환 CSS와 라
+     우트 전환을 기준으로 확인한다. 지정 worktree에서 읽기 전용으로 검토했
+     으며 파일 수정·생성 및 커밋은 없었다. docs/mission-guides/mission-ui-
+     standard.md:222,238–241, src/b42Story/B42Story.tsx:22–23, reports/
+     b41-story-v14/codex-brief.md:3–5
+
+  RESULT_END
+
+
+› Ask Codex to do anything
+
+  GPT-6.2-Sol high · ~\b41-story-design · codex-brief.md 기술 검토 수행
+  ← for agents · ? for shortcuts

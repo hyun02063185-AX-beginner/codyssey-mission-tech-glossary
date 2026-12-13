@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-1 v1.4 시안 · 장면 5 디렉터리 접근 권한 설정</title>
+<link rel="stylesheet" href="v14.css">
+</head>
+<body>
+<div class="mission-presentation" data-presentation-theme="dark">
+  <header class="gnb"><a href="#">← 미션</a><b>본과정 B4-1 · 미션 스토리</b>
+    <span class="gnb-right"><button type="button" data-theme-toggle>강의 테마</button><button type="button">학습자료 ▾</button></span></header>
+  <div class="mission-story-shell">
+    <div class="story-dock-frame">
+      <div class="story-index-slot" data-story-index="">
+        <nav class="story-index-rail" aria-label="학습 인덱스 레일" hidden>
+          <a href="#" aria-label="A 환경 구축" aria-current="step">A</a><a href="#" aria-label="B 실행">B</a><a href="#" aria-label="C 모니터링 개발">C</a><a href="#" aria-label="D 자동화">D</a><a href="#" aria-label="전체 정리">정리</a>
+        </nav>
+        <dialog id="story-index-dialog" class="story-dock-panel story-index-dialog" aria-labelledby="story-index-title">
+          <nav class="story-index-panel" aria-label="학습 인덱스">
+            <div class="story-index-head"><h2 id="story-index-title">학습 인덱스</h2>
+              <button type="button" data-switch="p">설명 (P)로 전환</button> <button type="button" data-close="index">닫기</button></div>
+            <ol>
+              <li class="grp">A 환경 구축 · STEP 0~4</li>
+              <li><a href="#">STEP 0 · Linux 서버 준비</a></li><li><a href="#">STEP 1 · SSH 원격 접속 환경 구성</a></li><li><a href="#">STEP 2 · 방화벽 설정</a></li><li><a href="#">STEP 3 · 사용자와 그룹 구성</a></li><li><a href="#" aria-current="page">STEP 4 · 디렉터리 접근 권한 설정</a></li>
+              <li class="grp">B 실행 · STEP 5~6</li><li class="grp">C 모니터링 개발 · STEP 7~9</li><li class="grp">D 자동화 · STEP 10~11</li><li class="grp">전체 정리</li>
+            </ol>
+          </nav>
+        </dialog>
+      </div>
+      <div class="story-dock-stage">
+        <main class="story-slide">
+          <nav class="story-top-nav" aria-label="장면 이동 (위)">
+            <button type="button" data-index-toggle aria-expanded="false">학습 인덱스</button>
+            <span class="story-context">B4-1 미션 스토리</span><span class="story-progress">장면 5 / 13</span>
+            <div class="story-top-actions"><button type="button">← 이전</button><button type="button" class="story-next-button">다음 →</button><button type="button" data-p-toggle aria-expanded="false" aria-keyshortcuts="P">설명 (P)</button></div>
+          </nav>
+          <ol class="story-flow" aria-label="미션 흐름">
+            <li aria-current="step">A 환경 구축<span class="flow-steps">STEP 0~4</span></li><li>B 실행</li><li>C 모니터링 개발</li><li>D 자동화</li><li>전체 정리</li>
+          </ol>
+          <p class="story-scene-title">STEP 4 · 직접 설정</p>
+          <h1 tabindex="-1">디렉터리 접근 권한 설정</h1>
+          <p class="story-lead story-text">Agent는 업로드 파일, API 키, 로그를 각각 다른 디렉터리에 저장하며, API 키와 로그처럼 보호해야 하는 정보는 필요한 사용자만 접근할 수 있어야 합니다.</p>
+
+          <figure class="b41v-visual" aria-label="장면 시각화">
+            <div class="b41v-controls">
+              <div class="b41v-control-set"><span class="b41v-control-label">계정 선택</span>
+                <div class="b41v-seg" role="group" aria-label="계정 선택" id="accounts"></div></div>
+            </div>
+            <svg class="b41v-svg" id="diagram" viewBox="0 0 1280 560" role="img"
+              aria-label="세 계정의 그룹 소속과 디렉터리의 소유 그룹을 연결하고, 권한 2770에 따른 읽기·쓰기 결과를 표시합니다."></svg>
+            <p class="visually-hidden" role="status" id="live"></p>
+          </figure>
+          <p class="story-source">출처 · 3강 §3-2 관계도·§10 폴더 표 · 소속 실측 S3-A · 소유 그룹·권한 실측 S3-B1 · 결과 회귀 기록 · 3강 §11 · 실측 S3-B2 · API Key 분리 = 4강 §7 — 장면 공통 출처와 근거 전문은 <button type="button" data-p-toggle>설명 (P)</button></p>
+          <p class="story-next story-text"><b>다음 단계</b> 계정, 디렉터리, 포트가 준비되었습니다. Agent가 이 정보를 사용할 수 있도록 실행 환경을 설정합니다.</p>
+          <nav class="story-bottom-nav" aria-label="장면 이동 (아래)">
+            <button type="button">← 이전: 사용자와 그룹 구성</button><span>5 / 13</span>
+            <button type="button" class="story-next-button">다음: 환경변수를 이용한 프로그램 실행 환경 설정 →</button>
+            <button type="button" data-p-toggle aria-keyshortcuts="P">설명 보기 (P)</button>
+          </nav>
+        </main>
+      </div>
+      <dialog id="story-explanation" class="story-dock-panel story-explanation" aria-labelledby="story-explanation-title">
+        <header><h2 id="story-explanation-title">설명 — 디렉터리 접근 권한 설정</h2>
+          <button type="button" data-switch="index">학습 인덱스로 전환</button><button type="button" data-close="p">닫기</button></header>
+        <div class="story-explanation-body" tabindex="0">
+          <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+          <ul class="moved">
+            <li><span class="moved-tag">이어받기</span>앞 단계에서 계정과 그룹을 구성했습니다.</li>
+            <li><span class="moved-tag">설명 2</span><code>upload_files</code>는 <code>agent-common</code> 그룹이, <code>api_keys</code>와 <code>/var/log/agent-app</code>은 <code>agent-core</code> 그룹만 읽고 쓸 수 있도록 디렉터리의 소유 그룹과 권한(2770)을 설정합니다.</li>
+            <li><span class="moved-tag">설명 3</span>그 결과 <code>agent-admin</code>과 <code>agent-dev</code>는 세 디렉터리를 모두 사용할 수 있고, <code>agent-test</code>는 <code>upload_files</code>만 사용할 수 있습니다.</li>
+            <li><span class="moved-tag">보충</span>실제 서비스에서 API Key는 프로그램이 다른 서비스에 자신이 허가된 사용자임을 증명할 때 쓰는 인증 정보입니다. 유출되면 다른 사람이 같은 권한으로 그 서비스를 사용할 수 있으므로, 여러 사람이 함께 쓰는 작업 파일과 분리하여 꼭 필요한 계정만 접근하게 합니다. 이번 미션에서는 세 계정이 모두 쓰는 <code>upload_files</code>와 달리 <code>api_keys</code> 디렉터리는 <code>agent-core</code> 그룹(<code>agent-admin</code>, <code>agent-dev</code>)만 사용할 수 있게 하여 이 분리를 실습합니다. 기본 권한은 소유자, 소유 그룹, 그 외 사용자의 세 범주만 다룹니다. ACL(접근 제어 목록)을 사용하면 특정 그룹에 별도의 규칙을 줄 수 있고, 기본 ACL(<code>default:</code>)을 지정하면 디렉터리 안에 새로 만들어지는 파일과 폴더에도 같은 규칙이 적용됩니다. 이번 구성은 <code>api_keys</code>와 로그 디렉터리에 <code>agent-core</code> 그룹 규칙과 기본 ACL을 두었습니다.</li>
+          </ul>
+          <h3>출처와 근거 전문</h3>
+          <ul>
+            <li><a href="#">3강 §3-2 관계도 및 §10 폴더 표</a></li><li><a href="#">실측 S3-A·S3-B1 · 소속·소유 그룹·권한 2770</a></li><li><a href="#">회귀 기록 · 계정별 RW matrix</a></li>
+            <li><a href="#">회귀 기록 · agent-admin만 sudo로 ufw status 조회 가능(STEP 8)</a></li><li><a href="#">3강 §11 · 기본 ACL과 실측 S3-B2</a></li><li><a href="#">4강 §7 · 키 파일과 접근 권한</a></li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</div>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script>
+const accounts = ['agent-admin', 'agent-dev', 'agent-test'];
+const roles = ['운영 계정', '개발 계정', '제한 계정 (검증용)'];
+const memberships = [['common', 'core'], ['common', 'core'], ['common']];
+const groupNames = { common: 'agent-common', core: 'agent-core' };
+const folders = ['upload_files', 'api_keys', '/var/log/agent-app'];
+const folderGroups = ['common', 'core', 'core'];
+const accY = i => 48 + i * 170;          // 계정 상자 위
+const grpY = { common: 70, core: 300 };   // 그룹 상자 위
+const fldY = i => 48 + i * 175;           // 디렉터리 상자 위
+let account = Number(new URLSearchParams(location.search).get('account') || 0);
+
+function draw() {
+  const member = new Set(memberships[account]);
+  const access = folderGroups.map(g => member.has(g));
+  let s = '';
+  s += `<g class="u-sub faint" font-weight="700"><text x="0" y="24">계정 <tspan font-weight="500">← STEP 3</tspan></text><text x="440" y="24">그룹 <tspan font-weight="500">← STEP 3</tspan></text><text x="920" y="24" class="t-sel">디렉터리 — 권한 <tspan class="mono">2770</tspan></text></g>`;
+  s += `<g class="u-sub faint" text-anchor="middle"><text x="370" y="24">소속</text><text x="870" y="24">소유 그룹</text></g>`;
+  memberships.forEach((gs, i) => gs.forEach(g => {
+    const y1 = accY(i) + 60, y2 = grpY[g] + 75;
+    s += `<path class="edge ${i === account ? 'e-sel' : 'thin'}" d="M300,${y1} C370,${y1} 370,${y2} 440,${y2}"/>`;
+  }));
+  folderGroups.forEach((g, i) => {
+    const y1 = grpY[g] + 75 + (g === 'core' ? (i === 1 ? -14 : 14) : 0), y2 = fldY(i) + 80;
+    s += `<path class="edge ${access[i] ? 'e-ok' : 'e-off'}" d="M820,${y1} C870,${y1} 870,${y2} 920,${y2}"/>`;
+  });
+  accounts.forEach((name, i) => {
+    const y = accY(i), sel = i === account;
+    s += `<g class="${sel ? '' : 'quiet'}"><rect x="0" y="${y}" width="300" height="120" rx="14" class="node ${sel ? 'n-sel' : ''}"/>
+      <text x="22" y="${y + 50}" class="u-key mono">${name}</text><text x="22" y="${y + 90}" class="u-sub muted">${roles[i]}</text></g>`;
+  });
+  ['common', 'core'].forEach(g => {
+    const y = grpY[g], m = member.has(g);
+    s += `<g class="${m ? '' : 'quiet'}"><rect x="440" y="${y}" width="380" height="150" rx="14" class="node"/>
+      <text x="462" y="${y + 44}" class="u-key mono">${groupNames[g]}</text>
+      <text x="462" y="${y + 80}" class="u-sub muted">구성원 ${g === 'common' ? 'admin · dev · test' : 'admin · dev'}</text>
+      <text x="462" y="${y + 124}" class="u-key ${m ? 't-sel' : 't-no'}">${m ? '✓ 선택한 계정이 구성원' : '✕ 선택한 계정은 구성원 아님'}</text></g>`;
+  });
+  if (account === 2) s += `<text x="440" y="496" class="u-sub muted">agent-test는 구성원도 아니고 ACL 항목도<tspan x="440" dy="26">없어 ‘그 외 사용자’ 권한 <tspan class="mono">---</tspan> 이 적용</tspan></text>`;
+  folders.forEach((f, i) => {
+    const y = fldY(i), ok = access[i];
+    s += `<g><rect x="920" y="${y}" width="360" height="160" rx="14" class="node"/>
+      <text x="942" y="${y + 42}" class="u-key mono">${f}</text>
+      <text x="942" y="${y + 74}" class="u-sub muted">소유 그룹 <tspan class="mono">${groupNames[folderGroups[i]]}</tspan></text>
+      <rect x="942" y="${y + 92}" width="316" height="52" rx="10" class="${ok ? 'res-ok' : 'res-no'}"/>
+      <text x="1100" y="${y + 128}" text-anchor="middle" class="u-result ${ok ? 'res-ok-t' : 'res-no-t'}">${ok ? '✓ 읽기 · 쓰기' : '✕ 거부'}</text></g>`;
+  });
+  document.getElementById('diagram').innerHTML = s;
+  document.getElementById('accounts').innerHTML = accounts.map((a, i) =>
+    `<button type="button" class="mono" aria-pressed="${i === account}" data-i="${i}">${a}</button>`).join('');
+  document.getElementById('live').textContent = `${accounts[account]} 소속 ${memberships[account].map(g => groupNames[g]).join(', ')}. 실측 S3-A. ` + folders.map((f, i) => `${f} ${access[i] ? '읽기·쓰기' : '접근 거부'}`).join(', ') + '. 회귀 기록.';
+}
+document.getElementById('accounts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { account = Number(b.dataset.i); draw(); document.querySelector(`#accounts [data-i="${account}"]`).focus(); } });
+draw();
+</script>
+<script src="v14.js"></script>
+</body>
+</html>

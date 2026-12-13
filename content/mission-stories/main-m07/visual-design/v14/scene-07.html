@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-1 v1.4 시안 · 장면 7 제공 Agent 실행과 시작 점검</title>
+<link rel="stylesheet" href="v14.css">
+</head>
+<body>
+<div class="mission-presentation" data-presentation-theme="dark">
+  <header class="gnb"><a href="#">← 미션</a><b>본과정 B4-1 · 미션 스토리</b>
+    <span class="gnb-right"><button type="button" data-theme-toggle>강의 테마</button><button type="button">학습자료 ▾</button></span></header>
+  <div class="mission-story-shell">
+    <div class="story-dock-frame">
+      <div class="story-index-slot" data-story-index="">
+        <nav class="story-index-rail" aria-label="학습 인덱스 레일" hidden>
+          <a href="#" aria-label="A 환경 구축">A</a><a href="#" aria-label="B 실행" aria-current="step">B</a><a href="#" aria-label="C 모니터링 개발">C</a><a href="#" aria-label="D 자동화">D</a><a href="#" aria-label="전체 정리">정리</a>
+        </nav>
+        <dialog id="story-index-dialog" class="story-dock-panel story-index-dialog" aria-labelledby="story-index-title">
+          <nav class="story-index-panel" aria-label="학습 인덱스">
+            <div class="story-index-head"><h2 id="story-index-title">학습 인덱스</h2>
+              <button type="button" data-switch="p">설명 (P)로 전환</button> <button type="button" data-close="index">닫기</button></div>
+            <ol>
+              <li class="grp">A 환경 구축 · STEP 0~4</li>
+              <li class="grp">B 실행 · STEP 5~6</li>
+              <li><a href="#">STEP 5 · 환경변수를 이용한 프로그램 실행 환경 설정</a></li><li><a href="#" aria-current="page">STEP 6 · 제공 Agent 실행과 시작 점검</a></li>
+              <li class="grp">C 모니터링 개발 · STEP 7~9</li><li class="grp">D 자동화 · STEP 10~11</li><li class="grp">전체 정리</li>
+            </ol>
+          </nav>
+        </dialog>
+      </div>
+      <div class="story-dock-stage">
+        <main class="story-slide">
+          <nav class="story-top-nav" aria-label="장면 이동 (위)">
+            <button type="button" data-index-toggle aria-expanded="false">학습 인덱스</button>
+            <span class="story-context">B4-1 미션 스토리</span><span class="story-progress">장면 7 / 13</span>
+            <div class="story-top-actions"><button type="button">← 이전</button><button type="button" class="story-next-button">다음 →</button><button type="button" data-p-toggle aria-expanded="false" aria-keyshortcuts="P">설명 (P)</button></div>
+          </nav>
+          <ol class="story-flow" aria-label="미션 흐름">
+            <li>A 환경 구축</li><li aria-current="step">B 실행<span class="flow-steps">STEP 5~6</span></li><li>C 모니터링 개발</li><li>D 자동화</li><li>전체 정리</li>
+          </ol>
+          <p class="story-scene-title">STEP 6 · 제공 Agent</p>
+          <h1 tabindex="-1">제공 Agent 실행과 시작 점검</h1>
+          <p class="story-lead story-text">앞 단계까지의 설정이 올바른지는 Agent를 실제로 실행해야 확인할 수 있습니다.</p>
+
+          <figure class="b41v-visual" aria-label="장면 시각화">
+            <div class="b41v-controls">
+              <div class="b41v-control-set"><span class="b41v-control-label">키 경로 <code class="mono">AGENT_KEY_PATH</code></span>
+                <div class="b41v-seg" role="group" aria-label="키 경로" id="paths"></div></div>
+              <div class="b41v-control-set">
+                <button type="button" class="b41v-action" id="play">▶ 재생</button>
+                <button type="button" class="b41v-action secondary" id="step">한 단계</button>
+                <button type="button" class="b41v-action secondary" id="reset">초기화</button>
+              </div>
+              <span class="b41v-note" id="manual">검증할 때 수동 실행</span>
+            </div>
+            <div class="b41v-caption">
+              <span class="story-role-sub"><b>제공 Agent에 구현된 시작 점검(Boot Sequence)</b> · 교육생은 검사 대상을 앞 단계에서 준비</span>
+            </div>
+            <ol class="b41v-gates" id="gates" role="img" aria-label="Agent는 5단계 시작 점검을 통과하면 READY를 출력하고 15034번에서 연결을 대기합니다. 파일 경로를 사용하면 2단계에서 실패합니다."></ol>
+            <div class="b41v-ready" id="ready"></div>
+            <div class="b41v-panels">
+              <section class="b41v-panel"><h3 id="console-title">Agent 실행 화면 — 실측 S5-A</h3><div class="b41v-console story-output" id="console"></div></section>
+              <section class="b41v-panel"><h3>환경변수 5개 — 설정 S4</h3><dl class="b41v-env" id="env"></dl><p class="story-role-sub" id="env-note"></p></section>
+            </div>
+            <div class="b41v-after-head">
+              <span class="story-role-key">READY 이후 제공 Agent의 동작 <span class="story-role-sub" style="font-weight:400;color:var(--presentation-muted)">— 개념도 · 시간별 실측값이 아님</span></span>
+              <span class="story-role-evidence">근거 · Agent 실행 기록 작업 17 · 실행 출력 S5-A</span>
+            </div>
+            <p class="visually-hidden" role="status" id="live"></p>
+            <ol class="b41v-after" id="after">
+              <li><span class="story-role-key">① 연결 대기</span><span class="story-role-code-key story-token">0.0.0.0:15034 LISTEN</span><span class="story-role-sub">외부 연결을 받을 준비</span><span class="story-role-evidence">실측 S5-B</span></li>
+              <li><span class="story-role-key">② Worker 시작</span><span class="story-role-code-key story-token">Agent Worker Started</span><span class="story-role-sub">내부 구현은 확인하지 않음</span><span class="story-role-evidence">실행 출력 S5-A</span></li>
+              <li><span class="story-role-key">③ 메모리·CPU 부하 순환</span><span class="story-role-code-key story-token">Cycle: 0 → 256MB/Lv10 → 0</span>
+                <svg class="wave" viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0,52 H20 V40 H40 V28 H60 V16 H80 V4 H100 V52 H150 V40 H170 V28 H190 V16 H210 V4 H230 V52 H300"/></svg></li>
+              <li><span class="story-role-key">④ 자체 로그 기록</span><span class="story-role-code-key story-token">agent_app.log</span><span class="story-role-sub">Agent가 직접 기록</span><span class="story-role-evidence">monitor.log와 별개</span></li>
+            </ol>
+          </figure>
+          <p class="story-caution story-text"><b>주의</b>키 경로를 과제 설명처럼 파일 경로로 지정했을 때는 2단계에서 실패했으므로, 실제 Agent가 요구하는 디렉터리 경로를 사용했습니다.</p>
+          <p class="story-source">출처 · 4강 구조도 2·§7-3 · 폴더 실측 S5-A·S5-B · 파일 경로·키 파일 없음 회귀 기록(시도 1·2) · 환경변수 설정 S4 · 3단계 출력 = Agent 실행 기록 · READY 이후 동작 = Agent 실행 기록 작업 17·4강 실행 출력(순환 그래프는 개념도) — 장면 공통 출처와 근거 전문은 <button type="button" data-p-toggle>설명 (P)</button></p>
+          <p class="story-next story-text"><b>다음 단계</b> Agent의 CPU와 메모리 사용량은 실행 중 계속 오르내리고, Agent는 언제든 중지될 수 있습니다. 시작 점검은 시작할 때 한 번만 수행되므로, 실행 중인 Agent와 서버 상태를 점검하는 프로그램을 직접 작성합니다.</p>
+          <nav class="story-bottom-nav" aria-label="장면 이동 (아래)">
+            <button type="button">← 이전: 환경변수를 이용한 프로그램 실행 환경 설정</button><span>7 / 13</span>
+            <button type="button" class="story-next-button">다음: Bash 점검 스크립트 monitor.sh 작성 →</button>
+            <button type="button" data-p-toggle aria-keyshortcuts="P">설명 보기 (P)</button>
+          </nav>
+        </main>
+      </div>
+      <dialog id="story-explanation" class="story-dock-panel story-explanation" aria-labelledby="story-explanation-title">
+        <header><h2 id="story-explanation-title">설명 — 제공 Agent 실행과 시작 점검</h2>
+          <button type="button" data-switch="index">학습 인덱스로 전환</button><button type="button" data-close="p">닫기</button></header>
+        <div class="story-explanation-body" tabindex="0">
+          <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+          <ul class="moved">
+            <li><span class="moved-tag">설명 2</span><code>agent-admin</code> 계정의 셸에서 설정 파일을 읽어 환경변수를 만든 뒤 Agent를 실행하면, Agent는 그 환경변수를 물려받습니다.</li>
+            <li><span class="moved-tag">설명 3</span>Agent는 시작할 때 실행 계정, 환경변수, 키 파일, 포트, 로그 디렉터리를 차례로 점검하는 5단계 시작 점검(Boot Sequence)을 수행합니다.</li>
+            <li><span class="moved-tag">설명 4</span>이 점검은 교육생이 작성한 기능이 아니라 제공 Agent에 들어 있는 기능이며, 교육생은 점검 대상인 계정, 설정값, 파일, 디렉터리를 앞 단계에서 준비했습니다.</li>
+            <li><span class="moved-tag">설명 5</span>다섯 단계를 모두 통과하면 Agent는 <code>Agent READY</code>를 출력한 뒤 15034번 포트에서 연결을 대기합니다.</li>
+            <li><span class="moved-tag">보충</span>3단계(Checking Required Files)는 키 디렉터리 안에 <code>secret.key</code> 파일이 있는지, 그 내용이 과제가 정한 실습용 문자열과 일치하는지를 확인합니다. 외부 API 서비스에 접속해 키가 유효한지 인증하는 단계는 아닙니다. 격리 시험 환경에서 키 파일 없이 실행했을 때는 3단계에서 <code>Missing File: secret.key</code>로 멈추는 것도 확인했습니다. 다만 제공 Agent의 내부 소스는 확인하지 않았으므로, 이 프로그램에 다른 네트워크 기능이 없다고 단정할 수는 없습니다. READY 이후 Agent는 15034번 포트에서 연결을 대기하고 Worker 동작을 시작합니다(실행 출력 <code>Agent listening at port 15034</code>, <code>Agent Worker Started</code>). 이어서 메모리와 CPU 사용량을 단계적으로 올렸다가 다시 내리는 동작을 반복하며, Agent의 실행 출력에는 이 순환이 <code>Cycle: 0 -&gt; 256MB/Lv10 -&gt; 0</code>으로 표시됩니다. Agent는 자신의 동작을 <code>/var/log/agent-app/agent_app.log</code>에도 스스로 기록합니다. Worker가 내부에서 어떤 방식으로 부하를 만드는지는 소스 코드를 볼 수 없어 확인하지 않았으며, 그림 아래의 순환 그래프는 이 동작을 나타낸 개념도로 시간별 실측값이 아닙니다.</li>
+          </ul>
+          <h3>출처와 근거 전문</h3>
+          <ul>
+            <li><a href="#">4강 구조도 1·2 · 환경변수 전달과 Boot Sequence</a></li><li><a href="#">실측 S5-A·S5-B · 수동 실행과 포트 대기</a></li><li><a href="#">회귀 기록 · 최종 내역서 §3 파일 경로 시도 1</a></li>
+            <li><a href="#">설정 S4 · 환경변수 5개</a></li><li><a href="#">B4 Agent 실행 기록 · 시도 1~3, 3단계 출력, READY 이후 Worker·순환 부하·agent_app.log</a></li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</div>
+<script>
+// 현재 구현(Scene07.tsx · usePlayback · advancePlayback)과 같은 재생 규칙
+const q = new URLSearchParams(location.search);
+const gates = [
+  { title: '계정 확인', prompt: '검사 · 실행 계정', note: '준비 ← STEP 3', output: '[1/5] Checking User Account' },
+  { title: '환경변수 5개', prompt: '검사 · 변수 값', note: '준비 ← STEP 5', output: '[2/5] Verifying Environment Variables' },
+  { title: '키 파일', prompt: '검사 · 파일·문자열', note: '준비 ← STEP 4·5', output: '[3/5] Checking Required Files' },
+  { title: '포트 15034', prompt: '검사 · 사용 가능', note: '준비 ← STEP 2·5', output: '[4/5] Checking Port Availability' },
+  { title: '로그 디렉터리', prompt: '검사 · 쓰기 권한', note: '준비 ← STEP 4', output: '[5/5] Verifying Log Permission' },
+];
+const labels = { waiting: '대기', checking: '검사 중', pass: '✓ OK', fail: '✕ FAIL', skipped: '건너뜀' };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let path = q.get('path') === 'file' ? 'file' : 'directory';
+const last = () => path === 'file' ? 2 : 5;
+// 첫 화면은 디렉터리 경로의 완료 상태(현재 구현 startComplete). 주소 인자 step으로 다른 단계를 연다
+let pb = { step: q.has('step') ? Math.min(Number(q.get('step')), last()) : path === 'directory' ? 5 : 0, phase: 'idle' };
+if (pb.step === last()) pb.phase = 'finished';
+let timer = null;
+function advance(a) {
+  const L = last(), s = pb;
+  if (a === 'reset') return { step: 0, phase: 'idle' };
+  if (a === 'play') return s.step < L ? { ...s, phase: 'playing' } : s;
+  if (a === 'replay') return { step: 0, phase: 'playing' };
+  if (a === 'pause') return s.phase === 'playing' ? { ...s, phase: 'paused' } : s;
+  if (s.step >= L || (a === 'tick' && s.phase !== 'playing')) return s;
+  const step = s.step + 1;
+  return { step, phase: step === L ? 'finished' : a === 'tick' ? 'playing' : 'paused' };
+}
+function bootStatus(stage) {
+  if (path === 'file' && pb.step >= 2) { if (stage === 2) return 'fail'; if (stage > 2) return 'skipped'; }
+  return stage <= pb.step ? 'pass' : 'waiting';
+}
+function dispatch(a) {
+  pb = advance(a);
+  clearTimeout(timer);
+  if (pb.phase === 'playing' && !reduced) timer = setTimeout(() => dispatch('tick'), 850);
+  draw();
+}
+function draw() {
+  const atEnd = pb.step === last(), playing = pb.phase === 'playing';
+  const outcome = !atEnd ? 'waiting' : path === 'file' ? 'stopped' : 'ready';
+  document.getElementById('gates').innerHTML = gates.map((g, n) => {
+    const st = path === 'directory' && playing && n === pb.step ? 'checking' : bootStatus(n + 1);
+    return `<li class="b41v-gate" data-state="${st}"><span class="gate-no">[${n + 1}/5]</span><span class="story-role-key">${g.title}</span>
+      <span class="story-role-sub">${g.prompt}</span><span class="story-role-sub gate-prep">${g.note}</span><span class="gate-state story-role-result">${labels[st]}</span></li>`; }).join('');
+  const ready = document.getElementById('ready'); ready.dataset.outcome = outcome;
+  ready.innerHTML = outcome === 'ready'
+    ? `<span class="story-role-result">→ Agent READY</span><span class="story-role-code-key">0.0.0.0:15034 LISTEN</span><span class="story-role-evidence">실측 S5-A·S5-B</span>`
+    : outcome === 'stopped' ? `<span class="story-role-result">✕ 실행 중단</span><span class="story-role-key">READY·LISTEN에 도달 못 함</span><span class="story-role-evidence">회귀 기록(시도 1)</span>`
+    : `<span class="story-role-result" style="color:var(--presentation-muted)">대기</span><span class="story-role-sub">5단계 통과 후</span>`;
+  const lines = gates.slice(0, pb.step).map((g, n) => `<div class="line"><span>${g.output}</span><span class="${path === 'file' && n === 1 ? 'fail' : 'ok'}">[${path === 'file' && n === 1 ? 'FAIL' : 'OK'}]</span></div>`);
+  if (outcome === 'stopped') lines.push('<div class="fail">&gt;&gt;&gt; Key Path Mismatch. Expected: /opt/agent-app/api_keys</div>', '<div class="ctx">(3~5단계 Skipped)</div>', '<div>System Boot Failed. Process Terminated.</div>');
+  if (outcome === 'ready') lines.push('<div>All Boot Checks Passed!</div>', '<div>Agent READY</div>');
+  document.getElementById('console-title').textContent = 'Agent 실행 화면 — ' + (path === 'file' ? '회귀 기록(시도 1)' : '실측 S5-A');
+  document.getElementById('console').innerHTML = lines.join('') || '<div class="ctx">대기</div>';
+  const env = [['AGENT_HOME', '/opt/agent-app'], ['AGENT_PORT', '15034'], ['AGENT_UPLOAD_DIR', '…/upload_files'],
+    ['AGENT_KEY_PATH', path === 'file' ? '…/api_keys/t_secret.key' : '/opt/agent-app/api_keys'], ['AGENT_LOG_DIR', '/var/log/agent-app']];
+  document.getElementById('env').innerHTML = env.map(([k, v]) => `<dt class="${k === 'AGENT_KEY_PATH' ? 'sel' : ''}">${k}</dt><dd class="story-token">${v}</dd>`).join('');
+  document.getElementById('env-note').textContent = outcome === 'stopped' ? '✕ 파일 경로 — 2단계에서 멈춤 (회귀 기록)' : path === 'file' ? '파일 경로 — 과제 설명' : '✓ 디렉터리 경로 — 실제 Agent 요구';
+  document.getElementById('after').dataset.ready = String(outcome === 'ready');
+  document.getElementById('paths').innerHTML = [['directory', '디렉터리 — Agent가 요구'], ['file', '파일 — 과제 설명']].map(([k, l]) => `<button type="button" aria-pressed="${k === path}" data-p="${k}">${l}</button>`).join('');
+  const play = document.getElementById('play');
+  play.textContent = playing ? 'Ⅱ 일시정지' : pb.phase === 'paused' ? '▶ 재개' : '▶ 재생';
+  play.disabled = reduced;
+  document.getElementById('step').disabled = atEnd;
+  document.getElementById('manual').textContent = '검증할 때 수동 실행' + (reduced ? ' · 움직임 줄이기 설정 — 한 단계로 진행' : '');
+  document.getElementById('live').textContent = outcome === 'ready' ? 'Agent READY · 0.0.0.0:15034 LISTEN'
+    : outcome === 'stopped' ? '2단계 FAIL. 3~5단계 건너뜀. READY·LISTEN에 도달 못 함. Key Path Mismatch. Expected: /opt/agent-app/api_keys'
+    : pb.step ? gates[pb.step - 1].title + ' · OK' : '대기';
+}
+document.getElementById('paths').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.p === path) return;
+  path = b.dataset.p; dispatch('reset'); document.querySelector(`#paths [data-p="${path}"]`).focus(); });
+document.getElementById('step').addEventListener('click', () => dispatch('step'));
+document.getElementById('reset').addEventListener('click', () => dispatch('reset'));
+document.getElementById('play').addEventListener('click', () => dispatch(pb.phase === 'playing' ? 'pause' : pb.step === last() ? 'replay' : 'play'));
+draw();
+</script>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script src="v14.js"></script>
+</body>
+</html>

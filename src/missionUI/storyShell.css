@@ -180,10 +180,13 @@ html:has(.mission-story-shell .story-dock-panel:modal) { overflow-y: hidden; }
   min-width: 0;
 
   :is(.story-deck, .story-slide) { min-width: 0; }
+  /* The slide gutter supplies the panel-to-content clearance that Playwright checks against --story-gap. */
+
   .story-slide > h1 { color: var(--story-ink); }
   a { color: var(--presentation-accent); text-underline-offset: .19em; }
   :is(button, a, summary, [tabindex]):focus-visible { outline: 3px solid var(--presentation-accent); outline-offset: 2px; }
-  :is(.story-top-nav, .story-bottom-nav, .story-dock-panel) button {
+  :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+  :is(.story-top-nav, .story-bottom-nav, .story-dock-panel) button, .story-bottom-nav > a {
     min-height: var(--mission-control-size, 44px);
     min-width: 0;
     max-width: 100%;
@@ -197,17 +200,72 @@ html:has(.mission-story-shell .story-dock-panel:modal) { overflow-y: hidden; }
   button:not(:disabled), summary { cursor: pointer; }
   :is(.story-top-nav, .story-bottom-nav) button[aria-expanded="true"] { background: var(--presentation-chip); border-color: var(--story-ink); }
   :is(.story-top-nav, .story-bottom-nav) button:disabled { color: var(--presentation-faint); border-color: var(--story-line-soft); }
-  button.story-next-button:not(:disabled) { color: var(--presentation-accent); border-color: var(--presentation-accent); }
+  button.story-next-button:not(:disabled), .story-bottom-nav > a { color: var(--presentation-accent); border-color: var(--presentation-accent); }
   .story-dock-panel button { font-size: var(--story-ui); }
+
+  .story-flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--story-ui); }
+  .story-flow > li { min-width: 0; max-width: 100%; }
+  .story-flow > li:not(:has(> a)), .story-flow > li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    max-width: 100%;
+    padding-inline: 12px;
+    border: 1px solid var(--story-line-soft);
+    border-radius: 99px;
+    color: var(--presentation-muted);
+    overflow-wrap: anywhere;
+  }
+  .story-flow > li > a {
+    min-width: var(--mission-control-size, 44px);
+    min-height: var(--mission-control-size, 44px);
+    text-decoration: none;
+  }
+  .story-flow > li[aria-current="step"]:not(:has(> a)),
+  .story-flow > li[aria-current="step"] > a, .story-flow > li > a[aria-current="step"] {
+    border-color: var(--story-ink);
+    background: var(--presentation-chip);
+    color: var(--story-ink);
+    font-weight: 750;
+  }
+  .story-flow > li > a:is(:hover, :focus-visible) { border-color: var(--presentation-accent); color: var(--story-ink); }
+
   .story-scene-title { color: var(--presentation-muted); font-weight: 650; }
+  .story-slide > .story-caution { margin: 14px 0 0; font-size: var(--story-lead); line-height: 1.6; }
+  .story-caution > :is(b, strong) { margin-inline-end: .5em; color: var(--presentation-real); font-weight: 750; }
+  .story-role-result { font-size: var(--story-result); font-weight: 800; line-height: 1.2; }
+  .story-role-key { font-size: var(--story-key); font-weight: 750; line-height: 1.3; }
+  .story-role-code-key { font-family: var(--font-mono, monospace); font-size: var(--story-code-key); line-height: 1.35; }
+  .story-role-sub { font-size: var(--story-sub); line-height: 1.45; }
+  .story-role-evidence { font-size: var(--story-evidence); line-height: 1.4; }
+  .story-role-meta { font-size: var(--story-meta); }
+
   .story-bottom-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; justify-content: flex-end; }
   .story-bottom-nav > span { font-variant-numeric: tabular-nums; }
-  .story-source > button { color: var(--presentation-accent); }
+  .story-bottom-nav > a { display: inline-flex; align-items: center; text-decoration: none; }
+  .story-source { isolation: isolate; }
+  .story-source > button { position: relative; color: var(--presentation-accent); font-size: inherit; vertical-align: baseline; }
+  .story-source > button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  /* A neighboring link keeps its own hit area when the source wraps. */
+  .story-source a { position: relative; z-index: 1; }
+
   .story-explanation > header { display: flex; align-items: center; background: none; }
   .story-explanation > header > h2 { margin: 0; color: var(--story-ink); }
   .story-explanation-body { overflow: auto; overflow-wrap: anywhere; }
-  .story-explanation-body :is(p, h3, table, details) { margin: .5rem 0; }
+  .story-explanation-body :is(p, h2, h3, h4, table, details) { margin: .5rem 0; }
+  .story-explanation-body :is(h2, h3, h4) { color: var(--story-ink); }
+  .story-explanation-body h2 { font-size: var(--story-key); }
+  .story-explanation-body h4 { font-size: var(--story-ui); }
   .story-explanation-body table { width: 100%; }
+  :is(.story-dock-panel, .story-index-rail) small { font-size: var(--story-meta); }
 
   :is(.story-index-panel, .story-index-rail) {
     box-sizing: border-box;
@@ -216,15 +274,16 @@ html:has(.mission-story-shell .story-dock-panel:modal) { overflow-y: hidden; }
     border: 1px solid var(--story-line-soft);
     background: var(--story-surface);
     color: var(--story-ink);
+    font-size: var(--story-meta);
     overflow-wrap: anywhere;
   }
   .story-index-rail { padding: 4px; overflow-y: auto; overscroll-behavior: contain; }
   .story-index-rail ol { display: grid; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
   .story-index-rail :is(a, button) { display: grid; box-sizing: border-box; place-items: center; padding-block: 2px; text-align: center; }
-  .story-index-rail-icon { font-size: 1.35rem; line-height: 1; }
+  .story-index-rail-icon { font-size: var(--story-key); line-height: 1; }
   .story-index-head { flex: none; padding: 10px 10px 6px; }
-  .story-index-head h2 { margin: 0 0 4px; color: inherit; font-size: 1.2rem; }
-  .story-index-head p { margin: 4px 0; color: var(--presentation-muted); font-size: .88rem; }
+  .story-index-head h2 { margin: 0 0 4px; color: inherit; font-size: var(--story-key); }
+  .story-index-head p { margin: 4px 0; color: var(--presentation-muted); }
   .story-index-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .story-index-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 4px 10px 10px; }
   .story-index-scenes, .story-index-screen-list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
@@ -235,8 +294,9 @@ html:has(.mission-story-shell .story-dock-panel:modal) { overflow-y: hidden; }
     background: var(--presentation-bg);
     color: var(--story-ink);
   }
+  :is(.story-index-panel, .story-index-rail) :is(button, a) { font-size: var(--story-ui); }
   .story-index-panel .story-index-scene-toggle { display: grid; width: 100%; gap: 2px; padding: .35rem .5rem; text-align: start; }
-  .story-index-scene-content { padding: .25rem .4rem .55rem; font-size: .9rem; }
+  .story-index-scene-content { padding: .25rem .4rem .55rem; }
   .story-index-panel a { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; padding: .25rem .5rem; }
   :is(.story-index-panel, .story-index-rail) :is([aria-current], [data-current]) {
     border-color: var(--presentation-accent);
