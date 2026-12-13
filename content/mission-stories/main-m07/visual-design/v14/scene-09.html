@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-1 v1.4 시안 · 장면 9 장애와 경고 판정</title>
+<link rel="stylesheet" href="v14.css">
+</head>
+<body>
+<div class="mission-presentation" data-presentation-theme="dark">
+  <header class="gnb"><a href="#">← 미션</a><b>본과정 B4-1 · 미션 스토리</b>
+    <span class="gnb-right"><button type="button" data-theme-toggle>강의 테마</button><button type="button">학습자료 ▾</button></span></header>
+  <div class="mission-story-shell">
+    <div class="story-dock-frame">
+      <div class="story-index-slot" data-story-index="">
+        <nav class="story-index-rail" aria-label="학습 인덱스 레일" hidden>
+          <a href="#" aria-label="A 환경 구축">A</a><a href="#" aria-label="B 실행">B</a><a href="#" aria-label="C 모니터링 개발" aria-current="step">C</a><a href="#" aria-label="D 자동화">D</a><a href="#" aria-label="전체 정리">정리</a>
+        </nav>
+        <dialog id="story-index-dialog" class="story-dock-panel story-index-dialog" aria-labelledby="story-index-title">
+          <nav class="story-index-panel" aria-label="학습 인덱스">
+            <div class="story-index-head"><h2 id="story-index-title">학습 인덱스</h2>
+              <button type="button" data-switch="p">설명 (P)로 전환</button> <button type="button" data-close="index">닫기</button></div>
+            <ol>
+              <li class="grp">A 환경 구축 · STEP 0~4</li><li class="grp">B 실행 · STEP 5~6</li>
+              <li class="grp">C 모니터링 개발 · STEP 7~9</li>
+              <li><a href="#">STEP 7 · Bash 점검 스크립트 monitor.sh 작성</a></li><li><a href="#" aria-current="page">STEP 8 · 장애와 경고 판정</a></li><li><a href="#">STEP 9 · 점검 결과 기록</a></li>
+              <li class="grp">D 자동화 · STEP 10~11</li><li class="grp">전체 정리</li>
+            </ol>
+          </nav>
+        </dialog>
+      </div>
+      <div class="story-dock-stage">
+        <main class="story-slide">
+          <nav class="story-top-nav" aria-label="장면 이동 (위)">
+            <button type="button" data-index-toggle aria-expanded="false">학습 인덱스</button>
+            <span class="story-context">B4-1 미션 스토리</span><span class="story-progress">장면 9 / 13</span>
+            <div class="story-top-actions"><button type="button">← 이전</button><button type="button" class="story-next-button">다음 →</button><button type="button" data-p-toggle aria-expanded="false" aria-keyshortcuts="P">설명 (P)</button></div>
+          </nav>
+          <ol class="story-flow" aria-label="미션 흐름">
+            <li>A 환경 구축</li><li>B 실행</li><li aria-current="step">C 모니터링 개발<span class="flow-steps">STEP 7~9</span></li><li>D 자동화</li><li>전체 정리</li>
+          </ol>
+          <p class="story-scene-title">STEP 8 · 직접 개발</p>
+          <h1 tabindex="-1">장애와 경고 판정</h1>
+          <p class="story-lead story-text">모든 이상을 장애로 처리하면 정상 동작 중인 Agent를 고장으로 판단하게 되고, 모두 무시하면 위험 신호를 놓칩니다. 경고는 종료 코드에 영향을 주지 않습니다.</p>
+
+          <figure class="b41v-visual" aria-label="장면 시각화">
+            <div class="b41v-controls">
+              <div class="b41v-control-set"><span class="b41v-control-label">경고 조건</span><div class="b41v-seg" role="group" aria-label="경고 조건" id="conditions"></div></div>
+              <div class="b41v-control-set"><span class="b41v-control-label">Agent 상태</span><div class="b41v-seg" role="group" aria-label="Agent 상태" id="agents"></div></div>
+              <span class="b41v-note">방화벽 상태는 <code>agent-admin</code>의 조회 권한으로 확인(← STEP 3)</span>
+            </div>
+            <svg class="b41v-svg" id="diagram" viewBox="0 0 1280 640" role="img"
+              aria-label="CPU·메모리·디스크 사용률과 방화벽 상태를 점검하고, 경고와 별개로 장애와 오류의 우선순위에 따라 종료 코드를 판정합니다."></svg>
+            <p class="visually-hidden" role="status" id="live"></p>
+          </figure>
+          <p class="story-source">출처 · 6강 구조도 1·5강 구조도 2 · 기준·판정 순서 설정 monitor.sh · 값과 조합의 근거는 그림에 표시 — 장면 공통 출처와 근거 전문은 <button type="button" data-p-toggle>설명 (P)</button></p>
+          <p class="story-next story-text"><b>다음 단계</b> 판정 결과는 화면에만 출력되므로 따로 저장하지 않으면 남지 않습니다. 점검 결과를 파일에 기록합니다.</p>
+          <nav class="story-bottom-nav" aria-label="장면 이동 (아래)">
+            <button type="button">← 이전: Bash 점검 스크립트 monitor.sh 작성</button><span>9 / 13</span>
+            <button type="button" class="story-next-button">다음: 점검 결과 기록 →</button>
+            <button type="button" data-p-toggle aria-keyshortcuts="P">설명 보기 (P)</button>
+          </nav>
+        </main>
+      </div>
+      <dialog id="story-explanation" class="story-dock-panel story-explanation" aria-labelledby="story-explanation-title">
+        <header><h2 id="story-explanation-title">설명 — 장애와 경고 판정</h2>
+          <button type="button" data-switch="index">학습 인덱스로 전환</button><button type="button" data-close="p">닫기</button></header>
+        <div class="story-explanation-body" tabindex="0">
+          <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+          <ul class="moved">
+            <li><span class="moved-tag">이어받기</span>앞 단계의 <code>monitor.sh</code>는 Agent의 상태와 서버의 자원 사용률을 함께 수집합니다.</li>
+            <li><span class="moved-tag">설명 2</span>따라서 Agent 프로세스나 포트를 확인한 결과 문제가 있으면 장애(FAIL)로, 확인을 시도했지만 결과를 확정할 수 없으면(예: 포트를 사용하는 프로세스의 번호를 볼 수 없음) 확인 불가(PENDING)로, 방화벽이 비활성 상태이거나 CPU 20%, 메모리 10%, 디스크 80%를 초과하면 경고(WARNING)로 판정합니다.</li>
+            <li><span class="moved-tag">설명 4</span>FAIL과 PENDING은 모두 Agent가 정상이라고 말할 수 없는 상태이므로, 최종 종료 코드는 FAIL이나 PENDING이 하나라도 있으면 1, 없고 점검 자체의 오류(ERROR: 설정 파일·명령 도구·로그 쓰기 문제 등)가 있으면 2, 둘 다 없으면 0입니다.</li>
+          </ul>
+          <h3>출처와 근거 전문</h3>
+          <ul>
+            <li><a href="#">6강 구조도 1 · 자원 사용률과 경고</a></li><li><a href="#">실측 S6-A·S6-B 및 시험 입력 S7-C·S7-D</a></li>
+            <li><a href="#">회귀 기록 · UFW 비활성 + Agent 실행 중</a></li><li><a href="#">설정 · 반올림 전 값이 기준을 넘는지 비교</a></li><li><a href="#">설정 · 종료 코드 판정 순서</a></li>
+          </ul>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const choices = { none: '기준 이내', 'mem-equal': 'MEM 10.0%', 'mem-over': 'MEM 11.0%', 'cpu-rounded': 'CPU 20.04%', 'ufw-off': 'UFW 꺼짐' };
+const inputs = { none: { kind: 'baseline' }, 'mem-equal': { kind: 'memory', raw: 10, displayed: '10.0', basis: '시험 입력 S7-C' },
+  'mem-over': { kind: 'memory', raw: 11, displayed: '11.0', basis: '시험 입력 S7-C' },
+  'cpu-rounded': { kind: 'cpu', raw: 20.04, displayed: '20.0', basis: '시험 입력 S7-D' }, 'ufw-off': { kind: 'firewall' } };
+const thresholds = { cpu: 20, memory: 10, disk: 80 };
+const measured = { running: { cpu: 4.2, memory: 4.0, disk: 0.2 }, stopped: { cpu: 0.0, memory: 3.3, disk: 0.2 } };
+const measuredLabel = { running: '실측 S6-A', stopped: '실측 S6-B' };
+const health = { running: ['OK', 'OK'], stopped: ['FAIL', 'FAIL'] };
+const verdictLabels = { 0: 'HEALTHY', 1: 'UNHEALTHY', 2: 'MONITOR_ERROR' };
+let condition = q.get('cond') || 'none', agent = q.get('agent') || 'running';
+
+function result() {
+  const input = inputs[condition];
+  const resource = name => {
+    const trial = input.kind === name && 'raw' in input ? input : undefined;
+    const raw = trial ? trial.raw : measured[agent][name];
+    return { raw, display: trial ? trial.displayed : raw.toFixed(1), item: raw > thresholds[name] ? 'WARNING' : 'OK', basis: trial ? trial.basis : measuredLabel[agent] };
+  };
+  const resources = { cpu: resource('cpu'), memory: resource('memory'), disk: resource('disk') };
+  const firewall = input.kind === 'firewall' ? { active: false, item: 'WARNING', basis: '회귀 기록' } : { active: true, item: 'OK', basis: measuredLabel[agent] };
+  const warningCount = [...Object.values(resources), firewall].filter(c => c.item === 'WARNING').length;
+  const checks = health[agent];
+  const fail = checks.includes('FAIL');
+  const ladder = fail ? 'v1' : 'v3', exit = fail ? 1 : 0;
+  const basis = condition === 'none' ? measuredLabel[agent] : condition === 'ufw-off' && agent === 'running' ? '회귀 기록' : '해석';
+  return { resources, firewall, warningCount, checks, ladder, exit, basis };
+}
+const mark = item => item === 'WARNING' ? ['res-pe', 'WARNING'] : ['res-ok', '✓ OK'];
+function badge(x, y, w, h, cls, fill, text) {
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" class="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + 9}" text-anchor="middle" class="${cls} ${fill}-t">${text}</text>`;
+}
+function draw() {
+  const r = result();
+  let s = `<rect x="0" y="0" width="720" height="600" rx="14" class="zone-2"/>
+    <text x="20" y="36" class="u-sub faint" font-weight="700">경고 점검 — 기준을 <tspan class="t-sel">넘을 때만</tspan> WARNING</text>`;
+  [['cpu', 'CPU'], ['memory', 'MEM'], ['disk', 'DISK']].forEach(([k, label], i) => {
+    const m = r.resources[k], y = 80 + i * 100, tx = 140 + 340 * thresholds[k] / 100;
+    const [fill, text] = mark(m.item), trial = m.basis.startsWith('시험 입력');
+    s += `<text x="20" y="${y + 22}" class="u-key">${label}</text>
+      <rect x="140" y="${y}" width="340" height="26" rx="6" class="bar-bg"/>
+      <rect x="140" y="${y}" width="${m.raw ? Math.max(4, 340 * m.raw / 100) : 0}" height="26" rx="6" class="${m.item === 'WARNING' ? 'res-pe' : trial ? 'res-sel' : 'res-ok'}"/>
+      <path d="M${tx},${y - 6} V${y + 32}" class="threshold"/>
+      <text x="${tx}" y="${y - 12}" text-anchor="middle" class="u-sub faint">기준 ${thresholds[k]}%</text>
+      <text x="140" y="${y + 58}" class="u-code-key mono">${m.display}% (${m.basis})</text>
+      ${badge(520, y - 12, 180, 50, 'u-result', fill, text)}`;
+  });
+  const [ff, ft] = mark(r.firewall.item);
+  s += `<text x="20" y="402" class="u-key">방화벽</text><text x="140" y="402" class="u-code-key mono">${r.firewall.active ? 'active' : 'inactive'} (${r.firewall.basis})</text>${badge(520, 370, 180, 50, 'u-result', ff, ft)}`;
+  s += `<rect x="16" y="436" width="688" height="148" rx="12" class="zone"/>
+    <text x="36" y="470" class="u-sub" font-weight="700">경계 확대 <tspan font-weight="400" class="muted">— 반올림 전 값으로 비교, 같으면 OK</tspan></text>`;
+  const input = inputs[condition];
+  if ('raw' in input) {
+    const t = thresholds[input.kind], [lo, hi] = input.kind === 'cpu' ? [19.9, 20.2] : [9, 12], x0 = 56, w = 620;
+    const pos = v => x0 + (v - lo) / (hi - lo) * w, c = pos(t), warn = input.raw > t;
+    s += `<text x="36" y="508" class="u-code-key mono">실제 ${input.raw}% · 표시 ${input.displayed}% → <tspan class="${warn ? 't-pe' : 't-ok'}">${warn ? 'WARNING' : 'OK'}</tspan></text>
+      <rect x="${c}" y="532" width="${x0 + w - c}" height="14" class="res-pe"/><path d="M${x0},539 H${x0 + w}" class="edge thin"/>
+      <path d="M${c},526 V552" class="threshold"/><circle cx="${pos(input.raw)}" cy="539" r="11" class="point ${warn ? 'res-pe-t' : 'res-ok-t'}" style="fill:${warn ? 'var(--presentation-real)' : 'var(--presentation-app)'}"/>
+      <text x="${c}" y="574" text-anchor="middle" class="u-sub faint">기준 ${t}%</text><text x="${x0 + w}" y="574" text-anchor="end" class="u-sub t-pe">WARNING 구역</text>`;
+  } else {
+    s += `<text x="36" y="524" class="u-sub muted">${r.firewall.active ? '자원 사용률 기준 이내 · 경계 사례는 MEM·CPU 시험 입력으로 확인' : '방화벽 비활성 시 WARNING (회귀 기록)'}</text>`;
+  }
+  s += `<text x="750" y="36" class="u-sub faint" font-weight="700">최종 판정 — <tspan class="mono">verdict()</tspan> 순서</text>
+    <rect x="750" y="56" width="530" height="118" rx="14" class="node"/><text x="770" y="88" class="u-sub muted">Health Check (← STEP 7)</text>`;
+  r.checks.forEach((c, i) => { const l = i ? '포트' : '프로세스'; s += badge(770 + i * 254, 104, 240, 52, 'u-key', c === 'OK' ? 'res-ok' : 'res-no', c === 'OK' ? `✓ ${l} OK` : `✕ ${l} FAIL`); });
+  s += `<rect x="750" y="186" width="530" height="72" rx="14" class="node"/><text x="770" y="230" class="u-sub muted">경고 점검</text>
+    ${badge(960, 198, 300, 48, 'u-key', r.warningCount ? 'res-pe' : 'res-ok', `WARNING ${r.warningCount}건`)}`;
+  [['v1', '① FAIL·PENDING이 있나?', 1], ['v2', '② 없고 ERROR가 있나?', 2], ['v3', '③ 둘 다 없음', 0]].forEach(([k, label, exit], i) => {
+    const y = 274 + i * 64, on = r.ladder === k;
+    s += `<g class="${on ? '' : 'quiet'}"><rect x="750" y="${y}" width="530" height="56" rx="10" class="${on ? 'n-sel' : 'node'}"/>
+      <text x="770" y="${y + 37}" class="u-key">${label}</text><text x="1262" y="${y + 37}" text-anchor="end" class="u-code-key mono">→ exit ${exit}</text></g>`;
+  });
+  const vf = r.exit === 0 ? 'res-ok' : 'res-no';
+  s += `<rect x="750" y="482" width="530" height="102" rx="14" class="${vf}"/>
+    <text x="770" y="524" class="u-result mono ${vf}-t">${verdictLabels[r.exit]} · exit ${r.exit}${r.warningCount ? ' + WARNING' : ''}</text>
+    <text x="1262" y="562" text-anchor="end" class="u-sub ${r.basis === '해석' ? 't-sel' : 'muted'}">${r.basis === '해석' ? '해석 (조합)' : r.basis}</text>`;
+  // 수집 → 경고 점검 연결선, 판정 범례(원고 d3 · d5의 용어)
+  s += `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 Z" class="arrow-head"/></marker></defs>
+    <path d="M704,222 H746" class="edge" marker-end="url(#ah)"/>
+    <text x="0" y="626" class="u-sub muted"><tspan class="t-no">FAIL</tspan> 장애 · <tspan class="t-pe">PENDING</tspan> 확인 불가 · <tspan class="t-no">ERROR</tspan> 점검 자체의 오류 · <tspan class="t-pe">WARNING</tspan> 경고</text>`;
+  document.getElementById('diagram').innerHTML = s;
+  const res = r.resources;
+  document.getElementById('live').textContent = `${verdictLabels[r.exit]} · exit ${r.exit}${r.warningCount ? ' + WARNING' : ''} · ${r.basis === '해석' ? '해석 (조합)' : r.basis}. ` +
+    [['CPU', res.cpu], ['MEM', res.memory], ['DISK', res.disk]].map(([l, m]) => `${l} ${m.display}%, ${m.raw !== Number(m.display) ? '실제 ' + m.raw + '%, ' : ''}${m.item}, ${m.basis}`).join('. ') +
+    `. 방화벽 ${r.firewall.active ? 'active' : 'inactive'}, ${r.firewall.item}, ${r.firewall.basis}.`;
+  document.getElementById('conditions').innerHTML = Object.entries(choices).map(([k, l]) => `<button type="button" aria-pressed="${k === condition}" data-k="${k}">${l}</button>`).join('');
+  document.getElementById('agents').innerHTML = [['running', '실행 중'], ['stopped', '종료 후']].map(([k, l]) => `<button type="button" aria-pressed="${k === agent}" data-a="${k}">${l}</button>`).join('');
+}
+document.getElementById('conditions').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { condition = b.dataset.k; draw(); document.querySelector(`#conditions [data-k="${condition}"]`).focus(); } });
+document.getElementById('agents').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { agent = b.dataset.a; draw(); document.querySelector(`#agents [data-a="${agent}"]`).focus(); } });
+draw();
+</script>
+<style>.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}</style>
+<script src="v14.js"></script>
+</body>
+</html>
