@@ -1,7 +1,8 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { bootCopy, ui } from '../copy';
 import { bootLastStep, bootStatus, type BootStatus, type KeyPath } from '../simulation';
 import { usePlayback } from '../usePlayback';
+import { CurrentSource } from '../Provenance';
 import { Arrow, ArrowMarkers } from './SceneDiagramParts';
 import AfterReady from './AfterReady';
 
@@ -57,74 +58,53 @@ type DiagramProps = {
   lines: ConsoleLine[];
 };
 
-function DesktopDiagram({ path, statuses, outcome, lines }: DiagramProps) {
-  const id = useId();
-  const ready = outcome === 'ready';
-  const stopped = outcome === 'stopped';
-  const resultStyle = ready ? looks.pass : stopped ? looks.fail : looks.waiting;
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
-    role="img" aria-label={description}>
-    <ArrowMarkers id={id} size={20}/>
-    <text x="10" y="34" fontSize="26" className="muted"><tspan className="t-sel" fontWeight="800">제공 Agent에 구현된 시작 점검(Boot Sequence)</tspan> · 교육생은 검사 대상을 앞 단계에서 준비</text>
-    {gates.map(({ title, prompt, note }, index) => {
-      const x = 10 + index * 288;
-      const status = statuses[index];
-      const look = looks[status];
-      return <g key={title} data-boot-stage={index + 1} data-status={status}
-        className={status === 'waiting' || status === 'skipped' ? 'quiet' : undefined}>
-        <rect x={x} y="50" width="262" height="270" rx="14" className={status === 'checking' || status === 'fail' ? 'node n-sel' : 'node'}/>
-        <text x={x + 20} y="92" fontSize="26" className="mono faint">[{index + 1}/5]</text>
-        <text x={x + 20} y="138" fontSize="30" fontWeight="800">{title}</text>
-        <text x={x + 20} y="178" fontSize="26" className="muted">{prompt}</text>
-        <text x={x + 20} y="216" fontSize="26" className="faint">{note}</text>
-        <rect x={x + 16} y="240" width="230" height="62" rx="10" className={look.fill}/>
-        <text x={x + 131} y="281" fontSize="28" textAnchor="middle" className={look.ink}>{look.label}</text>
-        <Arrow id={id} path={index === 4 ? 'M1424,185 H1456' : `M${x + 262},185 H${x + 284}`}
-          selected={status === 'pass'} blocked={status === 'fail' || status === 'skipped'}/>
-      </g>;
-    })}
-    <g data-boot-outcome={outcome}>
-      <rect x="1462" y="50" width="328" height="270" rx="14" className={ready ? 'node n-sel' : 'node'}/>
-      <text x="1626" y="120" fontSize="32" fontWeight="800" textAnchor="middle" className={resultStyle.ink}>
-        {ready ? bootCopy.ready : stopped ? bootCopy.stopped : '결과 대기'}
-      </text>
-      <text x="1626" y="164" fontSize="26" textAnchor="middle" className="muted">
-        {ready ? bootCopy.evidence : stopped ? 'READY에 도달하지 못함' : '5단계 통과 후'}
-      </text>
-      <rect x="1478" y="200" width="296" height="102" rx="10" className={resultStyle.fill}/>
-      <text x="1626" y="244" fontSize="26" textAnchor="middle" className={'mono ' + resultStyle.ink}>
-        {ready ? '0.0.0.0:15034' : stopped ? 'LISTEN에 도달 못 함' : '대기'}
-      </text>
-      {(ready || stopped) && <text x="1626" y="282" fontSize="26" textAnchor="middle" className={ready ? 'mono res-ok-t' : 'muted'}>
-        {ready ? 'LISTEN' : '회귀 기록(시도 1)'}
-      </text>}
-    </g>
-
-    <g data-boot-console>
-      <rect x="10" y="350" width="1000" height="290" rx="14" className="zone-2 frame"/>
-      <text x="32" y="388" fontSize="26" fontWeight="700" className="faint">
-        Agent 실행 화면 — {path === 'file' ? '회귀 기록(시도 1)' : '실측 S5-A'}
-      </text>
-      {lines.length === 0 && <text x="32" y="430" fontSize="26" className="muted">대기</text>}
-      {lines.map(({ output, result, context }, index) => <g key={output}>
-        <text x="32" y={424 + index * 32} fontSize="26"
-          className={context ? 'muted' : stopped && !result ? 'k-no mono' : 'mono'}>{output}</text>
-        {result && <text x="990" y={424 + index * 32} fontSize="26" textAnchor="end"
-          className={result === 'FAIL' ? 'mono k-no' : 'mono k-ok'}>[{result}]</text>}
-      </g>)}
-    </g>
-
-    <rect x="1040" y="350" width="750" height="290" rx="14" className="node"/>
-    <text x="1062" y="388" fontSize="26" fontWeight="700" className="faint">환경변수 5개 — 설정 S4</text>
-    {environment(path).map(([name, value], index) => <g key={name}>
-      <text x="1062" y={420 + index * 40} fontSize="26" className={index === 3 ? 'mono t-sel' : 'mono'}>{name}</text>
-      <text x="1768" y={420 + index * 40} fontSize="26" textAnchor="end"
-        className={index === 3 && stopped ? 'mono k-no' : 'mono muted'}>{value}</text>
-    </g>)}
-    <text x="1062" y="626" fontSize="26" className={stopped ? 'k-no' : 'muted'}>
-      {stopped ? '✕ 파일 경로 — 2단계에서 멈춤 (회귀 기록)' : path === 'file' ? '파일 경로 — 과제 설명' : '✓ 디렉터리 경로 — 실제 Agent 요구'}
-    </text>
-  </svg>;
+function BootDiagram({ path, statuses, outcome, lines }: DiagramProps) {
+  const keyNote = outcome === 'stopped' ? '✕ 파일 경로 — 2단계에서 멈춤 (회귀 기록)'
+    : path === 'file' ? '파일 경로 — 과제 설명' : '✓ 디렉터리 경로 — 실제 Agent 요구';
+  return <>
+    <ol className="b41v-gates" aria-label={description}>
+      {gates.map((gate, index) => <li key={gate.title} className="b41v-gate" data-state={statuses[index]} data-boot-stage={index + 1} data-status={statuses[index]}>
+        <span className="gate-no">[{index + 1}/5]</span>
+        <span className="story-role-key">{gate.title}</span>
+        <span className="story-role-sub">{gate.prompt}</span>
+        <span className="story-role-sub gate-prep">{gate.note}</span>
+        <span className="gate-state story-role-result">{looks[statuses[index]].label}</span>
+      </li>)}
+    </ol>
+    <div className="b41v-ready" data-outcome={outcome} data-boot-outcome={outcome}>
+      {outcome === 'ready' ? <>
+        <span className="story-role-result">→ {bootCopy.ready}</span>
+        <span className="story-role-code-key">{bootCopy.listen}</span>
+        <span className="story-role-evidence">실측 S5-A·S5-B</span>
+      </> : outcome === 'stopped' ? <>
+        <span className="story-role-result">✕ 실행 중단</span>
+        <span className="story-role-key">READY·LISTEN에 도달 못 함</span>
+        <span className="story-role-evidence">회귀 기록(시도 1)</span>
+      </> : <>
+        <span className="story-role-result">대기</span>
+        <span className="story-role-sub">5단계 통과 후</span>
+      </>}
+    </div>
+    <div className="b41v-panels">
+      <section className="b41v-panel">
+        <h3>Agent 실행 화면 — {path === 'file' ? '회귀 기록(시도 1)' : '실측 S5-A'}</h3>
+        <div className="b41v-console story-output" data-boot-console>
+          {lines.length ? lines.map(line => <div className="line" key={line.output}>
+            <span className={line.context ? 'ctx' : line.output.startsWith('>>>') ? 'fail' : undefined}>{line.output}</span>
+            {line.result && <span className={line.result === 'OK' ? 'ok' : 'fail'}>[{line.result}]</span>}
+          </div>) : <div className="ctx">대기</div>}
+        </div>
+      </section>
+      <section className="b41v-panel">
+        <h3>환경변수 5개 — 설정 S4</h3>
+        <dl className="b41v-env">{environment(path).map(([key, value]) => <Fragment key={key}>
+          <dt className={key === 'AGENT_KEY_PATH' ? 'sel story-token' : 'story-token'}>{key}</dt>
+          <dd className="story-token">{value}</dd>
+        </Fragment>)}</dl>
+        <p className="story-role-sub">{keyNote}</p>
+      </section>
+    </div>
+  </>;
 }
 
 function MobileDiagram({ path, statuses, outcome, lines }: DiagramProps) {
@@ -132,9 +112,9 @@ function MobileDiagram({ path, statuses, outcome, lines }: DiagramProps) {
   const ready = outcome === 'ready';
   const stopped = outcome === 'stopped';
   const resultStyle = ready ? looks.pass : stopped ? looks.fail : looks.waiting;
-  return <div className="b41-narrow">
-    <p className="b41-boot-owner"><b>제공 Agent에 구현된 시작 점검</b> · 교육생은 검사 대상을 앞 단계에서 준비</p>
-    <svg className="b41-diagram b41-mobile-diagram" viewBox="0 0 328 541" role="img" aria-label={description} fontSize="14">
+  return <div className="b41v-narrow">
+    <p className="b41v-boot-owner"><b>제공 Agent에 구현된 시작 점검</b> · 교육생은 검사 대상을 앞 단계에서 준비</p>
+    <svg className="b41v-svg b41v-mobile-diagram" viewBox="0 0 328 541" role="img" aria-label={description} fontSize="14">
       <ArrowMarkers id={id} size={8}/>
       {gates.map(({ title, prompt, note }, index) => {
         const y = 6 + index * 85;
@@ -163,14 +143,14 @@ function MobileDiagram({ path, statuses, outcome, lines }: DiagramProps) {
         {(ready || stopped) && <text x="17" y="512" className="muted">{ready ? bootCopy.evidence : '회귀 기록(시도 1)'}</text>}
       </g>
     </svg>
-    <div className="b41-boot-details" data-boot-console>
+    <div className="b41v-boot-details" data-boot-console>
       <h2>Agent 실행 화면 — {path === 'file' ? '회귀 기록(시도 1)' : '실측 S5-A'}</h2>
       {lines.length === 0 ? <p>대기</p> : <ul>{lines.map(({ output, result, context }) => <li key={output}>
         {context ? output : <code>{output}</code>}
-        {result && <strong className={result === 'FAIL' ? 'b41-text-no' : 'b41-text-ok'}> [{result}]</strong>}
+        {result && <strong className={result === 'FAIL' ? 'b41v-text-no' : 'b41v-text-ok'}> [{result}]</strong>}
       </li>)}</ul>}
     </div>
-    <div className="b41-boot-details">
+    <div className="b41v-boot-details">
       <h2>환경변수 5개 — 설정 S4</h2>
       <dl>{environment(path).map(([name, value]) => <div key={name}>
         <dt><code>{name}</code></dt><dd><code>{value}</code></dd>
@@ -197,30 +177,36 @@ export default function Scene07() {
   }
 
   return <>
-    <div className="b41-stage-controls">
-      <div className="b41-control-set b41-key-choice">
-        <span className="b41-control-label">키 경로 <code>AGENT_KEY_PATH</code></span>
-        <div className="b41-seg" role="group" aria-label="키 경로 조건">
+    <CurrentSource>{path === 'file' ? '회귀 기록(시도 1) · 환경변수 설정 S4' : '폴더 실측 S5-A·S5-B · 환경변수 설정 S4'}</CurrentSource>
+    <div className="b41v-controls">
+      <div className="b41v-control-set b41v-key-choice">
+        <span className="b41v-control-label">키 경로 <code>AGENT_KEY_PATH</code></span>
+        <div className="b41v-seg" role="group" aria-label="키 경로 조건">
           <button type="button" aria-pressed={path === 'directory'} onClick={() => choose('directory')}>디렉터리 — Agent가 요구</button>
           <button type="button" aria-pressed={path === 'file'} onClick={() => choose('file')}>파일 — 과제 설명</button>
         </div>
       </div>
-      <div className="b41-actions" role="group" aria-label={ui.playback}>
-        <button type="button" className="b41-action" disabled={reduced}
+      <div className="b41v-actions" role="group" aria-label={ui.playback}>
+        <button type="button" className="b41v-action" disabled={reduced}
           onClick={() => dispatch({ type: playing ? 'pause' : atEnd ? 'replay' : 'play' })}>
           {playing ? 'Ⅱ 일시정지' : state.phase === 'paused' ? '▶ 재개' : '▶ 재생'}
         </button>
-        <button type="button" className="b41-action b41-action-secondary" disabled={atEnd}
+        <button type="button" className="b41v-action b41v-action-secondary" disabled={atEnd}
           onClick={() => dispatch({ type: 'step' })}>{ui.step}</button>
-        <button type="button" className="b41-action b41-action-secondary"
+        <button type="button" className="b41v-action b41v-action-secondary"
           onClick={() => dispatch({ type: 'reset' })}>{ui.reset}</button>
       </div>
-      <p className="b41-control-label">{bootCopy.manual}{reduced && ' · ' + ui.reduced}</p>
+      <p className="b41v-control-label">{bootCopy.manual}{reduced && ' · ' + ui.reduced}</p>
     </div>
-    <div className="b41-drawing" data-boot-step={state.step}>
-      <DesktopDiagram path={path} statuses={statuses} outcome={outcome} lines={lines}/>
+    <div className="b41v-drawing" data-boot-step={state.step}>
+      <div className="b41v-wide" data-story-diagram>
+        <div className="b41v-caption">
+          <span className="story-role-sub"><b>제공 Agent에 구현된 시작 점검(Boot Sequence)</b> · 교육생은 검사 대상을 앞 단계에서 준비</span>
+        </div>
+        <BootDiagram path={path} statuses={statuses} outcome={outcome} lines={lines}/>
+      </div>
       <MobileDiagram path={path} statuses={statuses} outcome={outcome} lines={lines}/>
-      <p className="b41-sr-only" role="status">
+      <p className="b41v-sr-only" role="status">
         {outcome === 'ready' ? bootCopy.ready + ' · ' + bootCopy.listen
           : outcome === 'stopped' ? '2단계 FAIL. 3~5단계 건너뜀. READY·LISTEN에 도달 못 함. ' + bootCopy.mismatch
             : state.step ? gates[state.step - 1].title + ' · OK' : '대기'}

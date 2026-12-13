@@ -3,9 +3,9 @@ import type { AgentState } from '../simulation';
 const agentChoices = { running: '실행 중', stopped: '종료 후' } as const;
 
 export function AgentChoice({ value, onChange }: { value: AgentState; onChange: (next: AgentState) => void }) {
-  return <div className="b41-control-set">
-    <span className="b41-control-label">Agent 상태</span>
-    <div className="b41-seg" role="group" aria-label="Agent 상태">
+  return <div className="b41v-control-set">
+    <span className="b41v-control-label">Agent 상태</span>
+    <div className="b41v-seg" role="group" aria-label="Agent 상태">
       {(Object.keys(agentChoices) as AgentState[]).map(option =>
         <button type="button" key={option} aria-pressed={option === value} onClick={() => onChange(option)}>
           {agentChoices[option]}

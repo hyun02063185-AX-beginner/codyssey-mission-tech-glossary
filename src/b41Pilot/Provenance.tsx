@@ -1,16 +1,21 @@
+import { createContext, useContext, useLayoutEffect } from 'react';
+
+export const SceneSourceContext = createContext<(source: string) => void>(() => {});
+
+export function CurrentSource({ children }: { children: string }) {
+  const setSource = useContext(SceneSourceContext);
+  useLayoutEffect(() => {
+    setSource(children);
+  }, [children, setSource]);
+  return null;
+}
+
 export function Evidence({ source, links }: { source: string; links: readonly (readonly [string, string])[] }) {
-  return <footer className="b41-source">
+  return <>
+    <h3>출처와 근거 전문</h3>
     <p>{source}</p>
-    <details className="b41-evidence" onKeyDown={event => {
-      if (event.key === 'Escape' && event.currentTarget.open) {
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector('summary')?.focus();
-      }
-    }}>
-      <summary>근거 열기</summary>
-      <ul>{links.map(([name, href]) =>
-        <li key={name}><a href={href} target="_blank" rel="noreferrer">{name}</a></li>
-      )}</ul>
-    </details>
-  </footer>;
+    <ul>{links.map(([name, href]) =>
+      <li key={name}><a href={href} target="_blank" rel="noreferrer">{name}</a></li>
+    )}</ul>
+  </>;
 }

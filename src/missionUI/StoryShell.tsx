@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useStoryDock } from './useStoryDock';
+import { useStoryDock, type StoryIndexStorage } from './useStoryDock';
 import './storyShell.css';
 
 const interactive = 'button,a,select,input,textarea,summary,[contenteditable],[tabindex="0"]';
@@ -24,6 +24,7 @@ type StoryShellProps = {
   deckData?: DataAttributes;
   screenKey: string;
   storageKey?: string;
+  storage?: StoryIndexStorage;
   ids?: { explanation: string; explanationTitle: string; index: string; indexTitle: string; indexDialog: string; indexGroupPrefix: string };
   navigation: {
     context: ReactNode;
@@ -61,14 +62,14 @@ const shellIds = {
 
 /** Mount beneath .mission-story-shell on the existing page root, after the shared navigation. */
 export default function StoryShell({
-  legacyClasses, deckData, screenKey, storageKey, ids = shellIds,
+  legacyClasses, deckData, screenKey, storageKey, storage, ids = shellIds,
   navigation, index, sceneTitle, question, flow, lead, visual, next, afterNavigation, explanationTitle, explanation,
 }: StoryShellProps) {
   const frame = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const indexScroll = useRef<HTMLDivElement>(null);
   const { currentScreen, currentGroup, groups, railItems } = index;
-  const dock = useStoryDock({ frame, screenKey, storageKey, railEnabled: Boolean(railItems?.length) });
+  const dock = useStoryDock({ frame, screenKey, storageKey, storage, railEnabled: Boolean(railItems?.length) });
   const [expanded, setExpanded] = useState(() => new Set([currentGroup]));
   const indexModal = dock.modal === 'index';
   const modalP = dock.modal === 'p';

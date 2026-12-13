@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { CurrentSource } from '../Provenance';
 import { connectionCaseCopy } from '../copy';
 import { connectionResult, ports, type AgentState, type Port } from '../simulation';
 
@@ -41,85 +42,88 @@ function DesktopDiagram({ port, result, copy }: DiagramProps) {
   const id = useId();
   const connected = result.tcp === 'connected';
   const rows = gateRows(port, result);
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
+  return <svg className="b41v-svg b41v-wide" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMin meet"
     role="img" aria-label={description}>
-    <ConnectionArrows id={id} size={20}/>
+    <ConnectionArrows id={id} size={14}/>
+    <text x="8" y="24" className="u-key t-sel">SSH 20022 ← STEP 1</text>
+    <g transform="translate(0 36)">
 
-    <rect x="10" y="40" width="230" height="380" rx="14" className="node"/>
-    <text x="32" y="88" fontSize="30" fontWeight="800">교육장 Mac</text>
-    <text x="32" y="128" fontSize="26" className="muted"><tspan className="mono">nc -z</tspan> 연결 시험</text>
-    <text x="32" y="250" fontSize="26" className="faint">접속 대상 포트</text>
-    <text x="32" y="304" fontSize="46" fontWeight="800" className="mono t-sel">→ {port}</text>
+      <rect x="7.1" y="28.4" width="163.6" height="270.2" rx="10" className="node"/>
+      <text x="22.8" y="62.6" fontSize="23" fontWeight="800">교육장 Mac</text>
+      <text x="22.8" y="91" fontSize="18" className="muted"><tspan className="mono">nc -z</tspan> 연결 시험</text>
+      <text x="22.8" y="177.8" fontSize="18" className="faint">접속 대상 포트</text>
+      <text x="22.8" y="216.2" fontSize="28" fontWeight="800" className="mono t-sel">→ {port}</text>
 
-    <text x="290" y="28" fontSize="26" className="muted">UFW 기본 정책(Default Deny) — 들어오는 새 연결 <tspan className="k-no">DENY</tspan> · 허용 목록만 예외 · 나가는 연결 <tspan className="k-ok">ALLOW</tspan></text>
-    <rect x="290" y="40" width="380" height="380" rx="14" className="node"/>
-    <text x="312" y="88" fontSize="30" fontWeight="800">① 방화벽(UFW)</text>
-    <text x="312" y="128" fontSize="26" className="muted">허용 여부</text>
-    {rows.map((row, index) => <g key={row.label} className={row.selected ? undefined : 'quiet'}>
-      <rect x="306" y={168 + index * 78} width="348" height="64" rx="10" className={row.selected ? 'zone n-sel' : 'zone'}/>
-      <text x="324" y={210 + index * 78} fontSize="28" className={row.allowed ? 'mono' : undefined}>
-        {row.allowed ? row.label + '/tcp' : row.label}
-      </text>
-      <text x="636" y={210 + index * 78} fontSize="26" textAnchor="end" className={row.allowed ? 'k-ok' : 'k-no'}>
-        {row.allowed ? 'ALLOW' : '기본 차단'}
-      </text>
-    </g>)}
-    <text x="312" y="407" fontSize="26" className="faint">실측 S2 <tspan className="mono sub">· ufw status</tspan></text>
+      <text x="206.2" y="19.9" fontSize="18" className="muted">UFW 기본 정책(Default Deny) — 들어오는 새 연결 <tspan className="k-no">DENY</tspan> · 허용 목록만 예외 · 나가는 연결 <tspan className="k-ok">ALLOW</tspan></text>
+      <rect x="206.2" y="28.4" width="270.2" height="270.2" rx="10" className="node"/>
+      <text x="221.9" y="62.6" fontSize="23" fontWeight="800">① 방화벽(UFW)</text>
+      <text x="221.9" y="91" fontSize="18" className="muted">허용 여부</text>
+      {rows.map((row, index) => <g key={row.label} className={row.selected ? undefined : 'quiet'}>
+        <rect x="217.6" y={119.5 + index * 55.5} width="247.5" height="45.5" rx="7.1" className={row.selected ? 'zone n-sel' : 'zone'}/>
+        <text x="230.4" y={149.3 + index * 55.5} fontSize="23" className={row.allowed ? 'mono' : undefined}>
+          {row.allowed ? row.label + '/tcp' : row.label}
+        </text>
+        <text x="452.3" y={149.3 + index * 55.5} fontSize="18" textAnchor="end" className={row.allowed ? 'k-ok' : 'k-no'}>
+          {row.allowed ? 'ALLOW' : '기본 차단'}
+        </text>
+      </g>)}
+      <text x="221.9" y="289.4" fontSize="17" className="faint">실측 S2 <tspan className="mono sub">· ufw status</tspan></text>
 
-    <rect x="710" y="40" width="380" height="380" rx="14" className={result.allowed ? 'node' : 'node quiet'}/>
-    <text x="732" y="88" fontSize="30" fontWeight="800">② 연결 대기(LISTEN)</text>
-    <text x="732" y="128" fontSize="26" className="muted">연결 대기 여부</text>
-    {rows.map((row, index) => {
-      const selected = row.selected && result.allowed;
-      return <g key={row.label} className={selected ? undefined : 'quiet'}>
-        <rect x="726" y={168 + index * 78} width="348" height="64" rx="10" className={selected ? 'zone n-sel' : 'zone'}/>
-        <text x="744" y={210 + index * 78} fontSize="28" className={row.allowed ? 'mono' : undefined}>{row.label}</text>
-        <text x="1056" y={210 + index * 78} fontSize="26" textAnchor="end"
-          className={row.listener.startsWith('없음') ? 'k-no' : row.allowed ? 'mono' : 'faint'}>{row.listener}</text>
-      </g>;
-    })}
-    <text x="732" y="407" fontSize="26" className="faint">실측 S1·S5-B <tspan className="mono sub">· ss -tlnp</tspan></text>
+      <rect x="504.9" y="28.4" width="270.2" height="270.2" rx="10" className={result.allowed ? 'node' : 'node quiet'}/>
+      <text x="520.5" y="62.6" fontSize="23" fontWeight="800">② 연결 대기(LISTEN)</text>
+      <text x="520.5" y="91" fontSize="18" className="muted">연결 대기 여부</text>
+      {rows.map((row, index) => {
+        const selected = row.selected && result.allowed;
+        return <g key={row.label} className={selected ? undefined : 'quiet'}>
+          <rect x="516.3" y={119.5 + index * 55.5} width="247.5" height="45.5" rx="7.1" className={selected ? 'zone n-sel' : 'zone'}/>
+          <text x="529.1" y={149.3 + index * 55.5} fontSize="23" className={row.allowed ? 'mono' : undefined}>{row.label}</text>
+          <text x="750.9" y={149.3 + index * 55.5} fontSize="18" textAnchor="end"
+            className={row.listener.startsWith('없음') ? 'k-no' : row.allowed ? 'mono' : 'faint'}>{row.listener}</text>
+        </g>;
+      })}
+      <text x="520.5" y="289.4" fontSize="18" className="faint">실측 S1·S5-B <tspan className="mono sub">· ss -tlnp</tspan></text>
 
-    <rect x="1130" y="40" width="270" height="380" rx="14" className="node"/>
-    <text x="1152" y="88" fontSize="30" fontWeight="800">TCP 연결</text>
-    <text x="1152" y="128" fontSize="26" className="muted">Mac에서 본 결과</text>
-    <rect x="1146" y="168" width="238" height="120" rx="12" className={connected ? 'res-ok' : 'res-no'}/>
-    <text x="1265" y="220" fontSize="30" textAnchor="middle" className={connected ? 'res-ok-t' : 'res-no-t'}>{tcpLabels[result.tcp]}</text>
-    <text x="1265" y="262" fontSize="26" textAnchor="middle" className="muted">{copy.basis}</text>
-    {result.tcp !== 'connected' && <text x="1152" y="330" fontSize="24" className="faint sub">
-      {result.tcp === 'failed' ? '실패 원인(시간 초과·거부)은' : '방화벽은 통과했지만'}
-      <tspan x="1152" y="362">{result.tcp === 'failed' ? '제출 화면에 없다' : '연결 대기 프로그램 없음'}</tspan>
-    </text>}
+      <rect x="803.6" y="28.4" width="192" height="270.2" rx="10" className="node"/>
+      <text x="819.2" y="62.6" fontSize="23" fontWeight="800">TCP 연결</text>
+      <text x="819.2" y="91" fontSize="18" className="muted">Mac에서 본 결과</text>
+      <rect x="814.9" y="119.5" width="169.2" height="85.3" rx="8.5" className={connected ? 'res-ok' : 'res-no'}/>
+      <text x="899.6" y="156.4" fontSize="28" textAnchor="middle" className={connected ? 'res-ok-t' : 'res-no-t'}>{tcpLabels[result.tcp]}</text>
+      <text x="899.6" y="186.3" fontSize="17" textAnchor="middle" className="muted">{copy.basis}</text>
+      {result.tcp !== 'connected' && <text x="819.2" y="234.7" fontSize="18" className="faint sub">
+        {result.tcp === 'failed' ? '실패 원인(시간 초과·거부)은' : '방화벽은 통과했지만'}
+        <tspan x="819.2" y="257.4">{result.tcp === 'failed' ? '제출 화면에 없다' : '연결 대기 프로그램 없음'}</tspan>
+      </text>}
 
-    <g className={result.banner ? undefined : 'quiet'}>
-      <rect x="1440" y="40" width="350" height="380" rx="14" className="node"/>
-      <text x="1462" y="88" fontSize="30" fontWeight="800">SSH 다음 단계</text>
-      <text x="1462" y="128" fontSize="26" className="muted">
-        {result.banner ? '20022 = SSH 서버' : port === 15034 ? '15034는 SSH 포트가 아닙니다.' : '연결 전에 멈춤'}
-      </text>
-      <rect x="1456" y="168" width="318" height="76" rx="10" className={result.banner ? 'res-ok' : 'zone'}/>
-      <text x="1474" y="200" fontSize="26">배너 응답</text>
-      <text x="1756" y="200" fontSize="26" textAnchor="end" className={result.banner ? 'res-ok-t' : 'faint'}>{result.banner ? '✓ 받음' : '—'}</text>
-      {result.banner && <text x="1474" y="232" fontSize="26" className="mono muted">OpenSSH_9.6p1</text>}
-      <g className="aside">
-        {['사용자 인증', '로그인 세션'].map((label, index) => <g key={label}>
-          <rect x="1456" y={256 + 76 * index} width="318" height="64" rx="10" className="zone frame dash"/>
-          <text x="1474" y={297 + 76 * index} fontSize="26">{label}</text>
-          <text x="1756" y={297 + 76 * index} fontSize="26" textAnchor="end">시험 안 함</text>
-        </g>)}
+      <g className={result.banner ? undefined : 'quiet'}>
+        <rect x="1024" y="28.4" width="248.9" height="270.2" rx="10" className="node"/>
+        <text x="1039.6" y="62.6" fontSize="23" fontWeight="800">SSH 다음 단계</text>
+        <text x="1039.6" y="91" fontSize="18" className="muted">
+          {result.banner ? '20022 = SSH 서버' : port === 15034 ? '15034는 SSH 포트가 아닙니다.' : '연결 전에 멈춤'}
+        </text>
+        <rect x="1035.4" y="119.5" width="226.1" height="54" rx="7.1" className={result.banner ? 'res-ok' : 'zone'}/>
+        <text x="1048.2" y="142.2" fontSize="18">배너 응답</text>
+        <text x="1248.7" y="142.2" fontSize="18" textAnchor="end" className={result.banner ? 'res-ok-t' : 'faint'}>{result.banner ? '✓ 받음' : '—'}</text>
+        {result.banner && <text x="1048.2" y="165" fontSize="18" className="mono muted">OpenSSH_9.6p1</text>}
+        <g className="aside">
+          {['사용자 인증', '로그인 세션'].map((label, index) => <g key={label}>
+            <rect x="1035.4" y={182 + 54 * index} width="226.1" height="45.5" rx="7.1" className="zone frame dash"/>
+            <text x="1048.2" y={211.2 + 54 * index} fontSize="18">{label}</text>
+            <text x="1248.7" y={211.2 + 54 * index} fontSize="18" textAnchor="end">시험 안 함</text>
+          </g>)}
+        </g>
       </g>
+
+      {['M170.7,68.3 H202', 'M476.4,68.3 H500.6', 'M775.1,68.3 H799.3', 'M995.6,68.3 H1019.7'].map((path, index) => {
+        const reached = index < result.reach;
+        return <path key={path} d={path} className={reached ? 'edge e-sel' : 'edge e-off'}
+          markerEnd={`url(#${id}-${reached ? 'on' : 'off'})`}/>;
+      })}
+
+      <rect x="7.1" y="327.1" width="1265.8" height="128" rx="10" className="zone"/>
+      <text x="28.4" y="364.1" fontSize="18" fontWeight="700" className="faint">이 포트의 결과</text>
+      <text x="28.4" y="402.5" fontSize="28" className={connected ? 'res-ok-t' : 'res-no-t'}>{copy.result}</text>
+      <text x="28.4" y="435.2" fontSize="18" className="muted">{copy.detail}</text>
     </g>
-
-    {['M240,96 H284', 'M670,96 H704', 'M1090,96 H1124', 'M1400,96 H1434'].map((path, index) => {
-      const reached = index < result.reach;
-      return <path key={path} d={path} className={reached ? 'edge e-sel' : 'edge e-off'}
-        markerEnd={`url(#${id}-${reached ? 'on' : 'off'})`}/>;
-    })}
-
-    <rect x="10" y="460" width="1780" height="180" rx="14" className="zone"/>
-    <text x="40" y="512" fontSize="26" fontWeight="700" className="faint">이 포트의 결과</text>
-    <text x="40" y="566" fontSize="32" className={connected ? 'res-ok-t' : 'res-no-t'}>{copy.result}</text>
-    <text x="40" y="612" fontSize="26" className="muted">{copy.detail}</text>
   </svg>;
 }
 
@@ -128,7 +132,7 @@ function MobileDiagram({ port, result, copy }: DiagramProps) {
   const connected = result.tcp === 'connected';
   const rows = gateRows(port, result);
   return <>
-    <svg className="b41-diagram b41-narrow" viewBox="0 0 328 626" role="img" aria-label={description} fontSize="14">
+    <svg className="b41v-svg b41v-narrow" viewBox="0 0 328 626" role="img" aria-label={description} fontSize="14">
       <ConnectionArrows id={id} size={8}/>
       <text x="316" y="75" textAnchor="end" className="muted">들어오는 연결 <tspan className="k-no">DENY</tspan> · 나가는 연결 <tspan className="k-ok">ALLOW</tspan></text>
       <rect x="6" y="6" width="316" height="52" rx="9" className="node"/>
@@ -186,9 +190,9 @@ function MobileDiagram({ port, result, copy }: DiagramProps) {
           markerEnd={`url(#${id}-${reached ? 'on' : 'off'})`}/>;
       })}
     </svg>
-    <div className="b41-connection-result b41-narrow">
-      <p className="b41-control-label">이 포트의 결과</p>
-      <p className={connected ? 'b41-text-ok' : 'b41-text-no'}><strong>{copy.result}</strong></p>
+    <div className="b41v-connection-result b41v-narrow">
+      <p className="b41v-control-label">이 포트의 결과</p>
+      <p className={connected ? 'b41v-text-ok' : 'b41v-text-no'}><strong>{copy.result}</strong></p>
       <p>{copy.detail}</p>
     </div>
   </>;
@@ -202,27 +206,28 @@ export default function Scene03() {
   const copy = connectionCaseCopy(port, agent);
 
   return <>
-    <div className="b41-stage-controls">
-      <div className="b41-control-set">
-        <span className="b41-control-label">접속 대상 포트</span>
-        <div className="b41-seg" role="group" aria-label="연결할 포트">
-          {ports.map(option => <button className="b41-mono" type="button" key={option} aria-pressed={port === option}
+    <CurrentSource>{copy.basis}</CurrentSource>
+    <div className="b41v-controls">
+      <div className="b41v-control-set">
+        <span className="b41v-control-label">접속 대상 포트</span>
+        <div className="b41v-seg" role="group" aria-label="연결할 포트">
+          {ports.map(option => <button className="b41v-mono" type="button" key={option} aria-pressed={port === option}
             onClick={() => setPort(option)}>{option}</button>)}
         </div>
       </div>
-      <div className="b41-control-set">
-        <span className="b41-control-label">Agent</span>
-        <div className="b41-seg" role="group" aria-label="Agent 상태" aria-describedby={reason}>
+      <div className="b41v-control-set">
+        <span className="b41v-control-label">Agent</span>
+        <div className="b41v-seg" role="group" aria-label="Agent 상태" aria-describedby={reason}>
           {agents.map(({ id, title }) => <button type="button" key={id} disabled={port !== 15034}
             aria-pressed={port === 15034 && agent === id} onClick={() => setAgent(id)}>{title}</button>)}
         </div>
       </div>
-      <p className="b41-control-label" id={reason}>Agent 실행 여부 — STEP 6 이후. 15034번 포트에만 영향을 줍니다.</p>
+      <p className="b41v-control-label" id={reason}>Agent 실행 여부 — STEP 6 이후. 15034번 포트에만 영향을 줍니다.</p>
     </div>
-    <div className="b41-drawing" data-reach={result.reach}>
+    <div className="b41v-drawing" data-reach={result.reach}>
       <DesktopDiagram port={port} result={result} copy={copy}/>
       <MobileDiagram port={port} result={result} copy={copy}/>
-      <p className="b41-sr-only" role="status">
+      <p className="b41v-sr-only" role="status">
         {copy.result} {copy.detail} {result.banner ? '배너는 OpenSSH_9.6p1입니다. 사용자 인증과 로그인 세션은 시험하지 않았습니다.'
           : !result.allowed ? '연결 대기 여부는 확인하지 않았습니다.' : 'SSH 포트가 아닙니다.'}
       </p>

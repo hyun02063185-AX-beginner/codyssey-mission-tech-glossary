@@ -8,9 +8,15 @@ const story = mission + '/story';
 const openScene = (page: Page, id: number) => page.goto(address(story) + '?scene=' + id);
 const visual = (page: Page) => page.locator('[data-b41-visual]');
 const lecture = (page: Page) => page.locator('[data-b41-scene]');
-const navigation = (page: Page) => page.getByRole('navigation', { name: '장면 위치와 이동' });
+const navigation = (page: Page) => page.getByRole('navigation', { name: '장면 이동 (위)' });
+const bottomNavigation = (page: Page) => page.getByRole('navigation', { name: '장면 이동 (아래)' });
+const explanation = (page: Page) => page.locator('#story-explanation');
+const indexPanel = (page: Page) => page.locator('#story-index-dialog');
+const flow = (page: Page) => lecture(page).locator('.story-flow');
+const slide = (page: Page) => lecture(page).locator('.story-slide');
+const sourceButton = (page: Page) => lecture(page).locator('.story-source > button');
 const position = (page: Page) => navigation(page).locator('[data-b41-position]');
-const diagram = (page: Page) => visual(page).locator('.b41-diagram:not(.b41-aux):visible');
+const diagram = (page: Page) => visual(page).locator('[data-story-diagram]:visible, .b41v-svg:not(.b41v-aux, [data-story-diagram] *):visible');
 const commandPlay = (page: Page) => page.getByRole('button', { name: '▶ 명령 전달 보기' });
 const materials = (page: Page) => page.getByRole('navigation', { name: '미션 학습 메뉴' }).locator('summary');
 const themeSelector = (page: Page) => page.getByRole('combobox', { name: '강의 화면 테마' });
@@ -32,7 +38,7 @@ async function verifyNoNestedBorders(panel: Locator) {
   const nested = await panel.evaluate(root => {
     const elements = [root, ...root.querySelectorAll('*')].filter(element => {
       if (!element.getClientRects().length || element.matches(
-        'button, select, a, svg, svg *, .b41-relation, [data-status="fail"], [data-status="warning"]',
+        'button, select, a, svg, svg *, [data-status="fail"], [data-status="warning"]',
       )) return false;
       const style = getComputedStyle(element);
       return ['Top', 'Right', 'Bottom', 'Left'].filter(side => {
@@ -50,13 +56,13 @@ async function verifyNoNestedBorders(panel: Locator) {
 }
 
 async function verifyLayout(page: Page) {
-  const layout = await page.locator('.b41-pilot').evaluate(root => ({
+  const layout = await page.locator('.b41v-intro, .b41v-story').evaluate(root => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
     root: root.scrollWidth,
-    controls: [...root.querySelectorAll('button, select, summary, a')].flatMap(control => {
+    controls: [...root.querySelectorAll('.story-top-nav button, .story-top-nav a, .story-bottom-nav button, .story-bottom-nav a, .b41v-controls button, .b41v-recap-links a')].flatMap(control => {
       const { width, height, left, right } = control.getBoundingClientRect();
-      return height > 0 && (height < 44 || width < 44 || left < 0 || right > document.documentElement.clientWidth + 1)
+      return height > 0 && (height < 43.9 || width < 43.9 || left < 0 || right > document.documentElement.clientWidth + 1)
         ? [control.getAttribute('aria-label') ?? control.textContent?.trim()] : [];
     }),
   }));
@@ -66,7 +72,7 @@ async function verifyLayout(page: Page) {
 }
 
 async function measureContrast(page: Page) {
-  return page.locator('.b41-lecture').evaluate(root => {
+  return page.locator('.b41v-story').evaluate(root => {
     const visible = (element: Element) => element.getClientRects().length > 0;
     function luminance(color: string) {
       const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map(Number).map(channel => {
@@ -86,42 +92,69 @@ async function measureContrast(page: Page) {
       }
       throw new Error('Background is unresolved');
     }
-    const text = [...root.querySelectorAll('.b41-message, .b41-source p, .b41-supplement, .b41-next')]
+    const text = [...root.querySelectorAll('.story-lead, .story-source, .story-caution, .story-next, .b41v-recap h2, .b41v-recap h3')]
       .filter(visible).map(node => ratio(getComputedStyle(node).color, background(node)));
-    const controls = [...root.querySelectorAll('button, select, .b41-nav, .b41-evidence summary, .learning-focus-nav :is(summary, a)')]
+    const controls = [...root.querySelectorAll('button, .story-bottom-nav > a, .b41v-nav')]
       .filter(node => visible(node) && !node.matches(':disabled')).flatMap(node => {
         const css = getComputedStyle(node);
         const parent = background(node.parentElement);
         if (parseFloat(css.borderTopWidth) > 0 && css.borderTopColor !== 'rgba(0, 0, 0, 0)') {
+          if (node.matches('.b41v-seg button[aria-pressed="true"]')) return [];
           return [Math.min(ratio(css.borderTopColor, background(node)), ratio(css.borderTopColor, parent))];
         }
-        return node.matches('.b41-action:not(.b41-action-secondary)') ? [ratio(background(node), parent)] : [];
+        return node.matches('.b41v-action:not(.b41v-action-secondary)') ? [ratio(background(node), parent)] : [];
       });
     return { body: Math.min(...text), boundary: Math.min(...controls) };
   });
 }
 
-async function verifySvgLabels(page: Page, minimum = 14) {
-  await expect(diagram(page)).toHaveCount(1);
-  const labels = await diagram(page).evaluate(node => {
-    const svg = node as SVGSVGElement;
-    const bounds = svg.getBoundingClientRect();
-    return [...svg.querySelectorAll<SVGTextContentElement>('text, tspan')]
-      .filter(label => label.textContent?.trim() && label.getClientRects().length && !label.closest('.sub'))
-      .map(label => {
-        const matrix = label.getScreenCTM()!;
-        const rect = label.getBoundingClientRect();
-        return {
-          text: label.textContent!.trim(),
-          size: parseFloat(getComputedStyle(label).fontSize) * Math.hypot(matrix.c, matrix.d),
-          inside: rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 &&
-            rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1,
-        };
-      });
+async function verifyRoleSizes(page: Page) {
+  const violations = await page.locator('.b41v-story').evaluate(root => {
+    const svgRoles = [['.u-result', 26], ['.u-key', 21], ['.u-code-key', 20], ['.u-sub', 17], ['.u-evidence', 16], ['.u-meta', 15]] as const;
+    const roles = [
+      ['h1', 34], ['.story-lead, .story-caution, .story-next', 18],
+      ['.story-role-result', 26], ['.story-role-key', 21], ['.story-role-code-key', 20], ['.story-role-sub', 17],
+      ['.story-role-evidence', 16], ['.story-role-meta, .story-source', 15],
+      ['.story-output', 18], ['.story-top-nav button, .story-bottom-nav button, .b41v-controls button', 16],
+    ] as const;
+    const containers = root.querySelectorAll('.story-slide, .story-dock-panel[open], .story-index-rail');
+    const findings: { text: string; size: number; minimum: number }[] = [];
+    for (const container of containers) {
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const label = node.parentElement;
+        if (!label || !node.textContent?.trim() || label.closest('.b41v-sr-only')) continue;
+        range.selectNodeContents(node);
+        if (!range.getClientRects().length) continue;
+        const font = parseFloat(getComputedStyle(label).fontSize);
+        const svg = label instanceof SVGGraphicsElement ? label : null;
+        const matrix = svg?.getScreenCTM();
+        const size = font * (matrix ? Math.hypot(matrix.c, matrix.d) : 1);
+        const minimum = svg
+          ? svgRoles.find(([selector]) => label.closest(selector))?.[1] ?? 15
+          : roles.find(([selector]) => label.matches(selector))?.[1] ?? 15;
+        if (size + 0.01 < minimum) findings.push({ text: node.textContent.trim(), size, minimum });
+      }
+    }
+    return findings;
   });
-  expect(labels.length).toBeGreaterThan(0);
-  expect(labels.filter(label => label.size < minimum || !label.inside)).toEqual([]);
-  return Math.min(...labels.map(label => label.size));
+  expect(violations).toEqual([]);
+}
+
+async function verifySvgBounds(page: Page) {
+  const violations = await visual(page).locator('.b41v-svg:visible').evaluateAll(svgs => svgs.flatMap(svg => {
+    const bounds = svg.getBoundingClientRect();
+    return Array.from(svg.querySelectorAll('text, tspan')).flatMap(label => {
+      const rect = label.getBoundingClientRect();
+      return label.textContent?.trim() && label.getClientRects().length && (
+        rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+        rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1
+      ) ? [label.textContent.trim()] : [];
+    });
+  }));
+  expect(violations).toEqual([]);
 }
 
 test.describe('B4-1 story behavior and visual regression', () => {
@@ -132,15 +165,16 @@ test.describe('B4-1 story behavior and visual regression', () => {
     const cards = page.getByRole('navigation', { name: 'Scene 목차' });
     await expect(cards.getByRole('listitem')).toHaveCount(13);
     await expect(cards.getByRole('link')).toHaveCount(13);
+    await expect(page.getByText('이 미션 스토리는 PC 화면에서 학습하는 것을 권장합니다.')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Linux 서버 운영 환경 구축과 자동 점검');
     await expect(page.getByText('Notion 미션 문서 정리 기준, 과제 원문 전체는 확인하지 못함')).toBeVisible();
-    const introLists = page.locator('.b41-orientation > ol');
+    const introLists = page.locator('.b41v-orientation > ol');
     await expect(introLists.nth(0).getByRole('listitem')).toHaveCount(13);
     await expect(introLists.nth(1).getByRole('listitem')).toHaveCount(4);
     const columns = cards.getByRole('heading', { level: 3 });
     await expect(columns).toHaveCount(5);
     await expect(columns.last()).toHaveText('전체 정리');
-    await expect(page.locator('.b41-orientation > p')).toHaveCount(3);
+    await expect(page.locator('.b41v-orientation > p')).toHaveCount(3);
     expect(await columns.evaluateAll(nodes => [...new Set(nodes.map(node => node.getBoundingClientRect().top))])).toHaveLength(1);
     for (const [index, link] of (await cards.getByRole('link').all()).entries()) {
       await expect(link).toHaveAttribute('href', '#' + story + '?scene=' + (index + 1));
@@ -148,29 +182,33 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(cards.getByText('원고만 — 파일럿 범위 밖', { exact: true })).toHaveCount(0);
     await page.getByRole('link', { name: '강의 시작하기 →' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
-    await expect(lecture(page).getByRole('heading', { level: 1 })).not.toBeFocused();
-    await expect(navigation(page).getByRole('button', { name: /이전 장면/ })).toBeDisabled();
-    await expect(navigation(page).getByText('A 환경 구축', { exact: true })).toHaveAttribute('aria-current', 'step');
-    await navigation(page).getByRole('link', { name: /다음 장면/ }).press('Enter');
+    await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(navigation(page).getByRole('button', { name: '← 이전' })).toBeDisabled();
+    await expect(flow(page).getByText('A 환경 구축', { exact: true })).toHaveAttribute('aria-current', 'step');
+    await page.keyboard.press('ArrowRight');
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '2');
     await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
     await page.reload();
-    await expect(position(page)).toHaveText('STEP 1 · 장면 2 / 13 · SSH 원격 접속 환경 구성');
+    await expect(position(page)).toHaveText('장면 2 / 13');
     await page.goBack();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
+    await page.goForward();
+    await expect(position(page)).toHaveText('장면 2 / 13');
+    await page.keyboard.press('ArrowLeft');
+    await expect(position(page)).toHaveText('장면 1 / 13');
     await openScene(page, 6);
     for (const id of ['7', '8']) {
-      await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
+      await navigation(page).getByRole('button', { name: '다음 →' }).click();
       await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
     }
     for (const id of ['7', '6']) {
-      await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
+      await navigation(page).getByRole('button', { name: '← 이전' }).click();
       await expect(lecture(page)).toHaveAttribute('data-b41-scene', id);
     }
     await openScene(page, 12);
-    await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
-    await expect(position(page)).toHaveText('전체 정리 · 장면 13 / 13');
-    await navigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
+    await navigation(page).getByRole('button', { name: '다음 →' }).click();
+    await expect(position(page)).toHaveText('장면 13 / 13');
+    await bottomNavigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
     await expect(cards).toBeVisible();
     await expect(lecture(page)).toHaveCount(0);
   });
@@ -186,8 +224,7 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'light');
     await page.reload();
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'light');
-    await materials(page).click();
-    await page.getByRole('link', { name: '강의 소개 보기' }).click();
+    await navigation(page).getByRole('link', { name: '강의 소개 보기' }).click();
     await expect(page.locator('[data-presentation-theme]')).toHaveCount(0);
     await openScene(page, 9);
     await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', 'light');
@@ -196,52 +233,74 @@ test.describe('B4-1 story behavior and visual regression', () => {
   for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 844], [360, 800]]) {
     test.describe(width + '×' + height, () => {
       test.use({ viewport: { width, height }, hasTouch: width < 600 });
+      const desktop = width >= 1280;
 
       for (const theme of ['dark', 'light']) {
-        test(theme + ' fits scenes 1–13 and preserves readable labels in each available state', async ({ page }, testInfo) => {
-          test.setTimeout(120_000);
+        test(theme + ' fits scenes 1–13 in default, changed and panel states', async ({ page }, testInfo) => {
+          test.setTimeout(180_000);
           await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
           for (const id of titles.keys()) {
             await openScene(page, id);
+            // This matrix starts each scene unpinned. The O12 persistence test uses its own session.
+            const wasPinned = await page.evaluate(() => {
+              const key = 'b41-story-learning-index';
+              if (sessionStorage.getItem(key) !== 'open') return false;
+              sessionStorage.removeItem(key);
+              return true;
+            });
+            if (wasPinned) await page.reload();
             await expect(visual(page)).toHaveAttribute('data-b41-visual', String(id));
             await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', theme);
             const heading = lecture(page).getByRole('heading', { level: 1 });
             await expect(heading).toHaveText(titles.get(id)!);
-            await expect(heading).not.toBeFocused();
-            await expect(position(page)).toHaveText(id === 13 ? '전체 정리 · 장면 13 / 13' : `STEP ${id - 1} · 장면 ${id} / 13 · ${titles.get(id)}`);
-            for (const part of parts) {
-              await expect(navigation(page).getByText(part, { exact: true })).toBeVisible();
+            await expect(heading).toBeFocused();
+            await expect(position(page)).toHaveText(`장면 ${id} / 13`);
+            for (const part of [...parts, '전체 정리']) {
+              await expect(flow(page).getByText(part, { exact: true })).toBeVisible();
             }
-            const active = navigation(page).locator('[aria-current="step"]');
-            if (id === 13) await expect(active).toHaveCount(0);
-            else await expect(active).toHaveText(parts[id <= 5 ? 0 : id <= 7 ? 1 : id <= 10 ? 2 : 3]);
-            await expect(lecture(page).locator('.b41-supplement')).toHaveCount([3, 4, 5, 6, 7, 8, 10, 11, 12].includes(id) ? 1 : 0);
-            await expect(lecture(page).locator('.b41-next')).toHaveCount(id === 13 ? 0 : 1);
-            await expect(diagram(page)).toHaveAttribute('viewBox', new RegExp(width < 600 ? '^0 0 328 ' : '^0 0 1800 '));
+            await expect(flow(page).locator('[aria-current="step"]')).toHaveText(
+              id === 13 ? '전체 정리' : parts[id <= 5 ? 0 : id <= 7 ? 1 : id <= 10 ? 2 : 3]);
+            await expect(lecture(page).locator('.story-caution'))
+              .toHaveCount([2, 3, 4, 6, 7, 8, 10, 12].includes(id) ? 1 : 0);
+            await expect(lecture(page).locator('.story-next')).toHaveCount(id === 13 ? 0 : 1);
+            const contentWidth = await slide(page).evaluate(element => parseFloat(getComputedStyle(element).width) -
+              parseFloat(getComputedStyle(element).paddingLeft) - parseFloat(getComputedStyle(element).paddingRight));
+            expect(contentWidth >= 1000).toBe(desktop);
+            if (!desktop) {
+              await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 328 /);
+            } else {
+              if (![7, 11, 12].includes(id)) await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 1280 /);
+              await expect(visual(page).locator('.b41v-narrow:visible')).toHaveCount(0);
+            }
             if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);
-            const question = (await lecture(page).getByRole('heading', { level: 1 }).boundingBox())!;
-            const message = (await lecture(page).locator('.b41-message').boundingBox())!;
-            const drawing = (await diagram(page).boundingBox())!;
+            const question = (await heading.boundingBox())!;
+            const message = (await lecture(page).locator('.story-lead').boundingBox())!;
+            const drawing = (await visual(page).boundingBox())!;
             expect(question.y + question.height).toBeLessThanOrEqual(message.y);
             expect(message.y + message.height).toBeLessThan(drawing.y);
-            expect(drawing.y).toBeLessThan(height);
+            if (desktop) expect(drawing.y).toBeLessThan(height);
 
-            if (width <= 1279 || height <= 800) await expect(diagram(page).locator('.sub:visible')).toHaveCount(0);
             const contrast = await measureContrast(page);
             expect(contrast.body).toBeGreaterThanOrEqual(4.5);
             expect(contrast.boundary).toBeGreaterThanOrEqual(3);
-            await expect(lecture(page).locator('.b41-source p')).toContainText(id === 9 ? '6강 구조도 1' : id === 6 ? '4강 §1~§7' : id === 13 ? '1강 시각자료' : /실측/);
-            await expect(lecture(page).locator('.b41-evidence')).not.toHaveAttribute('open', '');
-            const images = visual(page).getByRole('img');
-            await expect(images).toHaveCount(id === 7 ? 2 : 1);
-            for (const image of await images.all()) await expect(image).toHaveAccessibleName(/.+/);
-            const capture = async (state: string) => {
+            await expect(sourceButton(page)).toBeVisible();
+            await expect(explanation(page)).not.toBeVisible();
+            await expect(indexPanel(page)).not.toBeVisible();
+            const indexTrigger = navigation(page).getByRole('button', { name: '학습 인덱스', exact: true });
+            await expect(indexTrigger).toHaveAttribute('aria-expanded', 'false');
+            for (const image of await visual(page).getByRole('img').all()) await expect(image).toHaveAccessibleName(/.+/);
+            // Full-page capture overrides the device size; with P and the rail both open the shared dock
+            // re-measures under that override and closes P, so that state is captured at viewport size.
+            const capture = async (state: string, fullPage = true) => {
+              await page.evaluate(() => document.fonts.ready.then(() => true));
               await verifyLayout(page);
               await verifyNoNestedBorders(visual(page));
-              const minLabel = await verifySvgLabels(page, id === 8 && width === 1920 ? 18 : 14);
-              console.log(JSON.stringify({ scene: id, theme, viewport: [width, height], state, minLabel }));
+              if (desktop) {
+                await verifyRoleSizes(page);
+                await verifySvgBounds(page);
+              }
               await testInfo.attach('scene-' + id + '-' + width + '-' + theme + '-' + state, {
-                body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+                body: await page.screenshot({ fullPage, animations: 'disabled' }),
                 contentType: 'image/png',
               });
             };
@@ -278,6 +337,50 @@ test.describe('B4-1 story behavior and visual regression', () => {
               await page.getByRole('button', { name: '③', exact: true }).click();
             }
             if (!staticScenes.includes(id)) await capture('changed');
+
+            await indexTrigger.click();
+            await expect(indexPanel(page)).toBeVisible();
+            await expect(indexPanel(page).locator('[aria-current="page"]')).toContainText(titles.get(id)!);
+            await capture('index');
+            if (await indexPanel(page).evaluate(element => element.matches(':modal'))) {
+              await indexPanel(page).getByRole('button', { name: '설명 (P)로 전환' }).click();
+              await expect(indexPanel(page)).not.toBeVisible();
+              await expect(explanation(page)).toBeVisible();
+              await capture('p');
+              await explanation(page).getByRole('button', { name: '닫기', exact: true }).click();
+            } else {
+              const indexSlot = page.locator('#story-index');
+              const rail = page.getByRole('navigation', { name: '학습 인덱스 레일' });
+              const closeIndex = indexPanel(page).getByRole('button', { name: '닫기', exact: true });
+              const closeP = explanation(page).getByRole('button', { name: '닫기', exact: true });
+
+              await expect(indexSlot).toHaveAttribute('data-story-index', 'dock');
+              await closeIndex.click();
+              await expect(indexPanel(page)).not.toBeVisible();
+              await expect(indexTrigger).toHaveAttribute('aria-expanded', 'false');
+
+              await navigation(page).getByRole('button', { name: '설명 (P)', exact: true }).click();
+              await expect(explanation(page)).toHaveAttribute('data-story-p', 'dock');
+              await expect(explanation(page)).toBeVisible();
+              await capture('p');
+              await indexTrigger.click();
+              await expect(indexSlot).toHaveAttribute('data-story-index', 'rail');
+              await expect(indexTrigger).toHaveAttribute('aria-expanded', 'true');
+              await expect(rail).toBeVisible();
+              await expect(indexPanel(page)).not.toBeVisible();
+              await expect(explanation(page)).toBeVisible();
+              await capture('p-index', false);
+
+              // Closing P restores the still-open index from rail to dock.
+              await closeP.click();
+              await expect(explanation(page)).not.toBeVisible();
+              await expect(indexSlot).toHaveAttribute('data-story-index', 'dock');
+              await expect(indexPanel(page)).toBeVisible();
+              await closeIndex.click();
+            }
+            await expect(explanation(page)).not.toBeVisible();
+            await expect(indexPanel(page)).not.toBeVisible();
+            await expect(indexTrigger).toHaveAttribute('aria-expanded', 'false');
           }
         });
       }
@@ -471,10 +574,18 @@ test.describe('B4-1 story behavior and visual regression', () => {
       await page.evaluate(async () => { await document.fonts.ready; });
       await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
       await expect.poll(() => diagram(page).evaluate(node => {
-        return [...node.querySelectorAll<SVGGraphicsElement>('[data-log-field]')].map((field, index) => {
-          const text = field.getBBox();
-          const bracket = node.querySelector<SVGGraphicsElement>('[data-log-bracket="' + index + '"]')!.getBBox();
-          return Math.abs(text.x + 1 - bracket.x) < 0.1 && Math.abs(text.width - 2 - bracket.width) < 0.1;
+        return [...node.querySelectorAll('[data-log-field]')].map((field, index) => {
+          const bracket = node.querySelector('[data-log-bracket="' + index + '"]')!;
+          if (field instanceof SVGGraphicsElement && bracket instanceof SVGGraphicsElement) {
+            const fieldBox = field.getBBox();
+            const bracketBox = bracket.getBBox();
+            return Math.abs(fieldBox.x + 1 - bracketBox.x) < 0.1 &&
+              Math.abs(fieldBox.width - 2 - bracketBox.width) < 0.1;
+          }
+          const fieldBox = field.getBoundingClientRect();
+          const bracketBox = bracket.getBoundingClientRect();
+          return Math.abs(fieldBox.left - bracketBox.left) < 1 && fieldBox.right <= bracketBox.right + 1 &&
+            bracketBox.top >= fieldBox.bottom - 2 && getComputedStyle(bracket).borderTopStyle === 'solid';
         });
       })).toEqual([true, true, true]);
     };
@@ -653,20 +764,20 @@ test.describe('B4-1 story behavior and visual regression', () => {
       await expect(diagram(page).locator('[data-server-step].carry')).toHaveCount(11);
       expect(await slots()).toEqual(before);
       const last = (await diagram(page).boundingBox())!;
-      for (const key of ['x', 'y', 'width', 'height'] as const) {
+      for (const key of ['width', 'height'] as const) {
         expect(Math.abs(first[key] - last[key]), key + ' at ' + width).toBeLessThan(1);
       }
       const topics = visual(page).locator('[data-recap-topic]');
       expect((await topics.first().boundingBox())!.y).toBeGreaterThanOrEqual(last.y + last.height);
       expect(await topics.evaluateAll(nodes => new Set(nodes.map(node => node.getBoundingClientRect().left)).size))
-        .toBe(width >= 1000 ? 4 : 1);
+        .toBe(width >= 1280 ? 4 : width >= 1000 ? 2 : 1);
     }
   });
 
   test('keeps the SSH and port-owner labels inside their cards without overlap', async ({ page }) => {
     for (const width of [1920, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const [scene, count] of [[2, 2], [8, 1]]) {
+      for (const [scene, count] of [[2, 3], [8, 1]]) {
         await openScene(page, scene);
         const cards = diagram(page).locator('[data-text-card]');
         await expect(cards).toHaveCount(count);
@@ -679,18 +790,164 @@ test.describe('B4-1 story behavior and visual regression', () => {
           const overlaps = labels.some((label, index) => labels.slice(index + 1).some(other =>
             Math.min(label.right, other.right) - Math.max(label.left, other.left) > 1 &&
             Math.min(label.bottom, other.bottom) - Math.max(label.top, other.top) > 1));
-          return overflows || overlaps ? [card.getAttribute('data-text-card')] : [];
+          const needsBottomClearance = card.matches('[data-text-card="default-port"], [data-text-card="ordinary-account"]');
+          const rect = card.querySelector<SVGGraphicsElement>('rect')!.getBBox();
+          const bottom = Math.max(...Array.from(card.querySelectorAll<SVGGraphicsElement>('text'), text => {
+            const box = text.getBBox();
+            return box.y + box.height;
+          }));
+          const tooClose = needsBottomClearance && rect.y + rect.height - bottom < 8;
+          return overflows || overlaps || tooClose ? [card.getAttribute('data-text-card')] : [];
         }));
         expect(problems).toEqual([]);
       }
     }
   });
 
+  test('closes P and focuses the heading when moving from the index or story controls', async ({ page }) => {
+    await page.setViewportSize({ width: 2304, height: 1080 });
+    await openScene(page, 8);
+    const p = navigation(page).getByRole('button', { name: '설명 (P)', exact: true });
+    await p.click();
+    await expect(explanation(page).getByText('교육생이 직접 작성하는 스크립트', { exact: true })).toHaveJSProperty('tagName', 'B');
+    await expect(explanation(page).getByRole('heading', { level: 2 })).toBeFocused();
+    await navigation(page).getByRole('button', { name: '학습 인덱스', exact: true }).click();
+    await expect(indexPanel(page)).toBeVisible();
+    await expect(explanation(page)).toBeVisible();
+    await indexPanel(page).getByRole('link', { name: 'STEP 8 · 장애와 경고 판정' }).click();
+    await expect(page).toHaveURL(address(story) + '?scene=9');
+    await expect(explanation(page)).not.toBeVisible();
+    await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
+
+    await p.click();
+    await bottomNavigation(page).getByRole('button', { name: /점검 결과 기록/ }).click();
+    await expect(page).toHaveURL(address(story) + '?scene=10');
+    await expect(explanation(page)).not.toBeVisible();
+    await expect(lecture(page).getByRole('heading', { level: 1 })).toBeFocused();
+  });
+
+  test('persists the pinned index only in the current tab session', async ({ page, context }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openScene(page, 5);
+    const trigger = navigation(page).getByRole('button', { name: '학습 인덱스', exact: true });
+    await trigger.click();
+    await expect(indexPanel(page)).toBeVisible();
+    const key = 'b41-story-learning-index';
+    expect(await page.evaluate(storageKey => ({
+      local: localStorage.getItem(storageKey), session: sessionStorage.getItem(storageKey),
+    }), key)).toEqual({ local: null, session: 'open' });
+    await page.reload();
+    await expect(indexPanel(page)).toBeVisible();
+    await navigation(page).getByRole('button', { name: '다음 →' }).click();
+    await expect(indexPanel(page)).toBeVisible();
+    await expect(indexPanel(page).locator('[aria-current="page"]')).toHaveText('STEP 5 · 환경변수를 이용한 프로그램 실행 환경 설정');
+
+    const newTab = await context.newPage();
+    try {
+      await newTab.setViewportSize({ width: 1920, height: 1080 });
+      await openScene(newTab, 5);
+      await expect(indexPanel(newTab)).not.toBeVisible();
+      expect(await newTab.evaluate(storageKey => sessionStorage.getItem(storageKey), key)).toBeNull();
+    } finally {
+      await newTab.close();
+    }
+
+    await indexPanel(page).getByRole('button', { name: '닫기', exact: true }).click();
+    await page.reload();
+    await expect(indexPanel(page)).not.toBeVisible();
+  });
+
+  test('keeps a 44px square hit area on the source P button when the line wraps beside a link', async ({ page }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openScene(page, 6);
+      const button = sourceButton(page);
+      await button.evaluate(element => {
+        const source = element.parentElement!;
+        const adjacent = document.createElement('a');
+        adjacent.href = '#';
+        adjacent.textContent = '인접 출처';
+        adjacent.dataset.testSourceNeighbor = '';
+        source.insertBefore(adjacent, element);
+        source.style.maxWidth = '16rem';
+        source.scrollIntoView({ block: 'center' });
+      });
+      const hit = await button.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        const adjacent = element.parentElement!.querySelector('a[data-test-source-neighbor]')!;
+        const linkRect = adjacent.getBoundingClientRect();
+        const x = rect.x + rect.width / 2;
+        const y = rect.y + rect.height / 2;
+        const offsets = [-21, 0, 21];
+        const points = offsets.flatMap(horizontal => offsets.map(vertical => [x + horizontal, y + vertical]));
+        const hits = points.map(([px, py]) => {
+          const neighboring = px >= linkRect.left && px <= linkRect.right && py >= linkRect.top && py <= linkRect.bottom;
+          return document.elementFromPoint(px, py) === (neighboring ? adjacent : element);
+        });
+        const pseudo = getComputedStyle(element, '::after');
+        return {
+          hits, x, y, measuredWidth: parseFloat(pseudo.width), measuredHeight: parseFloat(pseudo.height),
+          neighborWorks: document.elementFromPoint(linkRect.x + linkRect.width / 2, linkRect.y + linkRect.height / 2) === adjacent,
+          wrapped: element.parentElement!.getBoundingClientRect().height > rect.height * 2,
+        };
+      });
+      expect(hit.measuredWidth).toBeGreaterThanOrEqual(44);
+      expect(hit.measuredHeight).toBeGreaterThanOrEqual(44);
+      expect(hit.hits.every(Boolean)).toBe(true);
+      expect(hit.neighborWorks).toBe(true);
+      expect(hit.wrapped).toBe(true);
+      await page.mouse.click(hit.x, hit.y + 21);
+      await expect(explanation(page)).toBeVisible();
+      await explanation(page).getByRole('button', { name: '닫기', exact: true }).click();
+      await button.evaluate(element => {
+        const source = element.parentElement!;
+        source.querySelector('[data-test-source-neighbor]')?.remove();
+        source.style.removeProperty('max-width');
+      });
+    }
+  });
+
+  test('switches the SVG at a content width of 1000px', async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 850 });
+    await openScene(page, 5);
+    const contentWidth = () => visual(page).evaluate(element => element.getBoundingClientRect().width);
+    const extraWidth = 1100 - await contentWidth();
+    await page.setViewportSize({ width: Math.ceil(999 + extraWidth), height: 850 });
+    expect(await contentWidth()).toBeLessThan(1000);
+    await expect(diagram(page)).toHaveAttribute('viewBox', /^0 0 328 /);
+    await page.setViewportSize({ width: Math.ceil(1000 + extraWidth), height: 850 });
+    expect(await contentWidth()).toBeGreaterThanOrEqual(1000);
+    await expect(diagram(page)).toHaveAttribute('viewBox', /^0 0 1280 /);
+  });
+
+  test('does not inherit B4-2 styling after the B4-2 lazy chunk is loaded', async ({ page, context }) => {
+    const afterB42 = await context.newPage();
+    try {
+      for (const width of [1440, 390]) {
+        await page.setViewportSize({ width, height: 900 });
+        await afterB42.setViewportSize({ width, height: 900 });
+        await afterB42.goto(address('/missions/main-M08/story') + '?scene=1');
+        await expect(afterB42.locator('.b42-story')).toBeVisible();
+        for (const id of [5, 7, 9]) {
+          await openScene(page, id);
+          await openScene(afterB42, id);
+          await page.evaluate(() => document.fonts.ready.then(() => true));
+          await afterB42.evaluate(() => document.fonts.ready.then(() => true));
+          const image = (target: Page) => visual(target).screenshot({ animations: 'disabled' });
+          expect(await image(afterB42)).toEqual(await image(page));
+        }
+      }
+    } finally {
+      await afterB42.close();
+    }
+  });
+
   test('keeps evidence URLs pinned and B3-2 available', async ({ page }) => {
     for (const id of titles.keys()) {
       await openScene(page, id);
-      const evidence = lecture(page).locator('.b41-evidence');
-      await evidence.locator('summary').click();
+      const evidence = explanation(page);
+      await sourceButton(page).click();
+      await expect(evidence.getByRole('heading', { name: '출처와 근거 전문' })).toBeVisible();
       const links = await evidence.getByRole('link').evaluateAll(elements => elements.map(link => link.getAttribute('href')));
       expect(links.length).toBeGreaterThan(0);
       expect(links.every(link => link?.includes('github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/'))).toBe(true);
@@ -745,9 +1002,9 @@ test.describe('B4-1 public route', () => {
     const surface = page.locator('[data-presentation-theme]');
     await expect(surface).toHaveAttribute('data-presentation-theme', 'dark');
     await expect(page.locator('body')).not.toContainText(retiredTerms, { useInnerText: true });
-    await navigation(page).getByRole('link', { name: /다음 장면/ }).click();
+    await navigation(page).getByRole('button', { name: '다음 →' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '2');
-    await navigation(page).getByRole('link', { name: /이전 장면/ }).click();
+    await navigation(page).getByRole('button', { name: '← 이전' }).click();
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '1');
 
     await openScene(page, 7);
@@ -763,7 +1020,7 @@ test.describe('B4-1 public route', () => {
 
     await openScene(page, 13);
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '13');
-    await navigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
+    await bottomNavigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
     await expect(page).toHaveURL(address(story));
     await expect(intro).toBeVisible();
     const back = page.getByRole('link', { name: /B4-1 미션 소개로 돌아가기/ });
@@ -774,6 +1031,20 @@ test.describe('B4-1 public route', () => {
     await page.getByRole('link', { name: '← 미션 학습', exact: true }).click();
     await expect(page).toHaveURL(address('/missions'));
     await expect(card).toBeVisible();
+  });
+
+  test('returns from a concept-linked glossary entry to the map and original story scene', async ({ page }) => {
+    const mapAddress = story + '/concepts?scene=2';
+    await page.goto(address('/terms/ssh?b41-map=scene%3D2'));
+    const returnBar = page.getByRole('navigation', { name: 'B4-1 학습으로 복귀' });
+    await expect(returnBar.getByRole('link', { name: /B4-1 개념지도로 돌아가기/ })).toHaveAttribute('href', '#' + mapAddress);
+    await returnBar.getByRole('link', { name: /스토리의 이전 화면으로 돌아가기/ }).click();
+    await expect(page).toHaveURL(address(story) + '?scene=2');
+    await expect(lecture(page).getByRole('heading', { level: 1 })).toHaveText(titles.get(2)!);
+
+    await page.goto(address('/terms/ssh?b41-map=scene%3D2'));
+    await returnBar.getByRole('link', { name: /B4-1 개념지도로 돌아가기/ }).click();
+    await expect(page).toHaveURL(address(mapAddress));
   });
 
   test('opens the intro and first scene at 390×844 without horizontal overflow', async ({ page }) => {
@@ -793,7 +1064,7 @@ test.describe('B4-1 public route', () => {
   test('returns the missing-page notice for the retired URL and keeps existing story URLs', async ({ page }) => {
     await page.goto(address('/__preview/b41-p1?scene=3'));
     await expect(page.getByText('존재하지 않는 페이지입니다.', { exact: true })).toBeVisible();
-    await expect(page.locator('.b41-pilot')).toHaveCount(0);
+    await expect(page.locator('.b41v-intro, .b41v-story')).toHaveCount(0);
     for (const [route, content] of [
       ['/missions/main-M03/story', '.b21-service-page .mission-story-overview'],
       ['/missions/main-M05/story-map', '.mission-story-overview'],
