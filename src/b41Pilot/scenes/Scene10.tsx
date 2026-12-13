@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { CurrentSource } from '../Provenance';
 import { recordExamples, verdictLabels } from '../copy';
 import { AgentChoice, Arrow, ArrowMarkers } from './SceneDiagramParts';
 import type { AgentState } from '../simulation';
@@ -7,10 +8,9 @@ const description = 'monitor.sh 한 번 실행하면 콘솔 출력, monitor.log 
 const consoleNotes = ['사람이 바로 읽는다', '스크롤백에는 보이지만', '저장 안 하면 영구 기록 아님'] as const;
 
 type RecordExample = typeof recordExamples[AgentState];
-type FieldLayout = 'desktop' | 'mobile' | 'compact';
+type FieldLayout = 'mobile' | 'compact';
 type FieldBounds = { x: number; width: number };
 const fieldLayouts = {
-  desktop: { xs: [652, undefined, undefined], ys: [324, 324, 324], size: 26, drop: 14, depth: 12, label: 64 },
   mobile: { xs: [34, 220, 34], ys: [496, 496, 550], size: 14, drop: 6, depth: 6, label: 32 },
   compact: { xs: [34, 34, 34], ys: [496, 550, 604], size: 14, drop: 6, depth: 6, label: 32 },
 } as const;
@@ -52,7 +52,7 @@ function RecordFields({ example, layout }: { example: RecordExample; layout: Fie
   return <g data-log-record>
     <text ref={fields} fontSize={size} fontWeight="700" className="mono" xmlSpace="preserve">
       {example.fields.map((field, index) => <tspan key={index} x={xs[index]} y={ys[index]}
-        dx={layout === 'desktop' && index > 0 ? 34 : undefined} data-log-field={index}
+        data-log-field={index}
         className={index === 1 ? example.exit === 0 ? 't-sel' : 'k-no' : undefined}>{field}</tspan>)}
     </text>
     {bounds.map(({ x, width }, index) => {
@@ -70,70 +70,67 @@ function RecordFields({ example, layout }: { example: RecordExample; layout: Fie
 function ConsoleExcerpt({ line }: { line: string }) {
   const split = line.indexOf(' ') + 1;
   const ink = line.startsWith('[FAIL]') ? 'no' : line.startsWith('[OK]') ? 'ok' : 'info';
-  return <><span className={`b41-console-${ink}`}>{line.slice(0, split)}</span>{line.slice(split)}</>;
+  return <><span className={`b41v-console-${ink}`}>{line.slice(0, split)}</span>{line.slice(split)}</>;
 }
 
 function DesktopDiagram({ example }: { example: RecordExample }) {
   const id = useId();
-  const fill = example.exit === 0 ? 'res-ok' : 'res-no';
-  return <svg className="b41-diagram b41-wide" viewBox="0 0 1800 650" preserveAspectRatio="xMidYMin meet"
-    role="img" aria-label={description}>
-    <ArrowMarkers id={id} size={20}/>
-    <rect x="10" y="240" width="240" height="170" rx="14" className="node n-sel"/>
-    <text x="130" y="306" fontSize="32" fontWeight="800" textAnchor="middle" className="mono">monitor.sh</text>
-    <text x="130" y="348" fontSize="26" textAnchor="middle" className="muted">한 번 실행</text>
-    <Arrow id={id} path="M250,300 C285,300 280,110 314,110"/>
-    <Arrow id={id} path="M250,325 H314"/>
-    <Arrow id={id} path="M250,350 C285,350 280,570 314,570"/>
-
-    <rect x="320" y="20" width="300" height="180" rx="14" className="node"/>
-    <text x="334" y="70" fontSize="30" fontWeight="800">① 화면(콘솔)</text>
-    {consoleNotes.map((line, index) => <text key={line} x="334" y={112 + index * 32} fontSize="26" className="muted">{line}</text>)}
-    <rect x="630" y="20" width="1160" height="180" rx="14" className="zone-2 frame"/>
-    <g data-console-excerpt>
-      {example.console.map((line, index) => {
-        const split = line.indexOf(' ') + 1;
-        const ink = line.startsWith('[FAIL]') ? 'k-no' : line.startsWith('[OK]') ? 'k-ok' : 'faint';
-        return <text key={line} x="652" y={62 + index * 38} fontSize="26" className="mono" xmlSpace="preserve">
-          <tspan className={ink}>{line.slice(0, split)}</tspan><tspan className="muted">{line.slice(split)}</tspan>
-        </text>;
-      })}
-    </g>
-    <text x="1768" y="46" fontSize="24" textAnchor="end" className="faint sub">{example.basis} 화면 발췌</text>
-
-    <rect x="320" y="230" width="280" height="250" rx="14" className="node"/>
-    <text x="342" y="280" fontSize="30" fontWeight="800">② <tspan className="mono" fontSize="27">monitor.log</tspan></text>
-    <text x="342" y="322" fontSize="26" className="muted">파일에 남는 기록</text>
-    <text x="342" y="360" fontSize="26" className="faint">로그 디렉터리 권한</text>
-    <text x="342" y="392" fontSize="26" className="faint">← STEP 4</text>
-    <text x="342" y="432" fontSize="26" className="muted"><tspan className="mono">monitor.sh</tspan>가 기록</text>
-    <text x="342" y="466" fontSize="26" className="faint">Agent 로그와 별개</text>
-    <rect x="630" y="230" width="1160" height="250" rx="14" className="node n-sel"/>
-    <text x="652" y="270" fontSize="26" className="faint">
-      {example.basis} — 임시 로그 파일에 쓴 줄 · 운영 파일과 같은 형식
-    </text>
-    <RecordFields example={example} layout="desktop"/>
-    <text x="652" y="436" fontSize="26" className="muted">
-      {example.exit === 0 ? '확인된 Agent 프로세스 번호를 PID에 기록합니다.' : 'Agent를 찾지 못하면 PID:N/A로 기록합니다.'}
-    </text>
-    <text x="652" y="468" fontSize="26" className="faint">점검 전 중단 또는 쓰기 실패 시 로그 미기록</text>
-
-    <rect x="320" y="510" width="280" height="130" rx="14" className="node"/>
-    <text x="342" y="558" fontSize="30" fontWeight="800">③ 종료 코드</text>
-    <text x="342" y="600" fontSize="26" className="muted">실행을 요청한 쪽에 전달</text>
-    <rect x="630" y="510" width="1160" height="130" rx="14" className="zone-2"/>
-    <rect x="652" y="535" width="330" height="80" rx="12" className={fill}/>
-    <text x="817" y="587" fontSize="32" textAnchor="middle" className={`mono ${fill}-t`}>MONITOR_EXIT={example.exit}</text>
-    <text x="1010" y="568" fontSize="26" className="muted">실행을 요청한 쪽에 전달 · 판정 기준 ← STEP 8</text>
-    <text x="1010" y="604" fontSize="26" className="faint">{example.basis} — {verdictLabels[example.exit]}</text>
-  </svg>;
+  const healthy = example.exit === 0;
+  const labels = ['시각', healthy ? '← STEP 7' : 'Agent 없음', '측정값 ← STEP 8'];
+  return <div className="b41v-wide" data-story-diagram>
+    <svg className="b41v-svg b41v-wide" viewBox="0 0 1280 174" role="img" aria-label={description}>
+      <ArrowMarkers id={id} size={12}/>
+      <rect x="2" y="42" width="230" height="84" rx="12" className="node"/>
+      <text x="20" y="76" className="u-code-key mono">monitor.sh</text>
+      <text x="20" y="104" className="u-sub muted">한 번 실행 · 점검값 수집</text>
+      <Arrow id={id} path="M232,84 H270" selected/>
+      <rect x="276" y="42" width="320" height="84" rx="12" className="node n-sel"/>
+      <text x="296" y="76" className="u-key">① 파일에 한 줄 기록</text>
+      <text x="296" y="104" className="u-sub muted">판정 · 경고 · 종료 코드 미기록</text>
+      <Arrow id={id} path="M596,84 H635" selected/>
+      <rect x="642" y="42" width="258" height="84" rx="12" className="node"/>
+      <text x="661" y="76" className="u-key">최종 판정</text>
+      <text x="661" y="104" className="u-sub muted">판정 기준 ← STEP 8</text>
+      <Arrow id={id} path="M116,42 V15 H940 V44 H971"/>
+      <Arrow id={id} path="M900,94 H940 V133 H971"/>
+      <rect x="977" y="8" width="301" height="72" rx="12" className="node"/>
+      <text x="996" y="42" className="u-key">② 화면(콘솔)</text>
+      <text x="996" y="66" className="u-sub muted">점검과 판정 중 출력</text>
+      <rect x="977" y="96" width="301" height="72" rx="12" className="node"/>
+      <text x="996" y="141" className="u-key">③ 종료 코드</text>
+    </svg>
+    <section className="b41v-panel b41v-record-file" aria-label="파일에 남은 기록">
+      <h3><code>monitor.log</code> · {example.basis} — 임시 로그 파일에 쓴 줄 · 운영 파일과 같은 형식</h3>
+      <div className="b41v-record-output story-output" data-log-record>
+        {example.fields.map((field, index) => <div key={index}>
+          <code data-log-field={index}>{field}</code>
+          <span className="story-role-sub" data-log-bracket={index}>{labels[index]}</span>
+        </div>)}
+      </div>
+      <p className="story-role-sub">로그 디렉터리 권한 ← STEP 4 · Agent 로그와 별개 · 점검 전 중단 또는 쓰기 실패 시 로그 미기록</p>
+    </section>
+    <div className="b41v-panels">
+      <section className="b41v-panel" aria-label="콘솔 출력">
+        <h3>{example.basis} 화면 발췌</h3>
+        <div className="b41v-console story-output" data-console-excerpt>
+          {example.console.map(line => <div key={line}><ConsoleExcerpt line={line}/></div>)}
+        </div>
+        <p className="story-role-sub">{consoleNotes.join(' · ')}</p>
+      </section>
+      <section className="b41v-panel" aria-label="종료 코드">
+        <h3>실행을 요청한 쪽에 전달 · 판정 기준 ← STEP 8</h3>
+        <p className={healthy ? 'story-role-result b41v-text-ok' : 'story-role-result b41v-text-no'}>MONITOR_EXIT={example.exit}</p>
+        <p className="story-role-evidence">{example.basis} — {verdictLabels[example.exit]}</p>
+      </section>
+    </div>
+  </div>;
 }
 
 function MobileDiagram({ example, compact = false }: { example: RecordExample; compact?: boolean }) {
   const id = useId();
   const extra = compact ? 54 : 0;
   const fill = example.exit === 0 ? 'res-ok' : 'res-no';
-  return <svg className={`b41-diagram b41-narrow ${compact ? 'b41-record-compact' : 'b41-record-mobile'}`}
+  return <svg className={`b41v-svg b41v-narrow ${compact ? 'b41v-record-compact' : 'b41v-record-mobile'}`}
     viewBox={`0 0 328 ${794 + extra}`} role="img" aria-label={description} fontSize="14">
     <ArrowMarkers id={id} size={8}/>
     <rect x="6" y="6" width="316" height="54" rx="9" className="node n-sel"/>
@@ -149,7 +146,7 @@ function MobileDiagram({ example, compact = false }: { example: RecordExample; c
     <text x="310" y="102" textAnchor="end" className="faint">{example.basis}</text>
     {consoleNotes.map((line, index) => <text key={line} x="38" y={125 + index * 20} className="muted">{line}</text>)}
     <foreignObject x="38" y="177" width="274" height="183" data-console-excerpt>
-      <ul className="b41-record-console">
+      <ul className="b41v-record-console">
         {example.console.map(line => <li key={line}><ConsoleExcerpt line={line}/></li>)}
       </ul>
     </foreignObject>
@@ -178,15 +175,17 @@ export default function Scene10() {
   const [agent, setAgent] = useState<AgentState>('running');
   const example = recordExamples[agent];
   return <>
-    <div className="b41-stage-controls">
+    <CurrentSource>{example.basis + ' · 임시 로그'}</CurrentSource>
+    <div className="b41v-controls">
       <AgentChoice value={agent} onChange={setAgent}/>
-      <p className="b41-control-label">monitor.sh 한 번 실행의 결과</p>
+      <p className="b41v-control-label">monitor.sh 한 번 실행의 결과</p>
     </div>
-    <div className="b41-drawing">
+    <div className="b41v-drawing">
       <DesktopDiagram example={example}/>
+      <p className="b41v-narrow story-role-sub">한 번 실행 → 파일에 한 줄 기록 → 최종 판정 → 콘솔·종료 코드</p>
       <MobileDiagram example={example}/>
       <MobileDiagram example={example} compact/>
-      <p className="b41-sr-only" role="status">{example.basis} 임시 로그. {example.fields.join(' ')}. MONITOR_EXIT={example.exit}.</p>
+      <p className="b41v-sr-only" role="status">{example.basis} 임시 로그. {example.fields.join(' ')}. MONITOR_EXIT={example.exit}.</p>
     </div>
   </>;
 }

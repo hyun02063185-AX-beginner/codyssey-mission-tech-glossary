@@ -5,15 +5,15 @@ import { Arrow, ArrowMarkers } from './SceneDiagramParts';
 
 export function StaticScene({ hint, children }: { hint: string; children: ReactNode }) {
   return <>
-    <p className="b41-control-label">{hint}</p>
-    <div className="b41-static-drawing">{children}</div>
+    <p className="b41v-control-label">{hint}</p>
+    <div className="b41v-static-drawing">{children}</div>
   </>;
 }
 
 type MobileProps = { description: string };
 
 function MobileDiagram({ description, height, children }: MobileProps & { height: number; children: ReactNode }) {
-  return <svg className="b41-diagram b41-narrow" viewBox={`0 0 328 ${height}`} fontSize="14" role="img" aria-label={description}>
+  return <svg className="b41v-svg b41v-narrow" viewBox={`0 0 328 ${height}`} fontSize="14" role="img" aria-label={description}>
     {children}
   </svg>;
 }

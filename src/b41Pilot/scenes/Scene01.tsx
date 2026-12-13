@@ -25,31 +25,31 @@ export default function Scene01() {
   }
 
   return <>
-    <div className="b41-stage-controls">
-      <div className="b41-control-set b41-command-choice">
-        <span className="b41-control-label">보기</span>
-        <div className="b41-seg b41-command-views" role="group" aria-label="파트 보기">
+    <div className="b41v-controls">
+      <div className="b41v-control-set b41v-command-choice">
+        <span className="b41v-control-label">보기</span>
+        <div className="b41v-seg b41v-command-views" role="group" aria-label="파트 보기">
           <button type="button" aria-pressed={view === 'all'} onClick={() => selectView('all')}>전체</button>
           {commandZones.map((zone, index) => <button type="button" key={zone} aria-pressed={view === zone}
             onClick={() => selectView(zone)}>{acts[index].title}</button>)}
         </div>
       </div>
-      <div className="b41-actions" role="group" aria-label={ui.playback}>
-        <button className="b41-action" type="button" disabled={reduced || atEnd}
+      <div className="b41v-actions" role="group" aria-label={ui.playback}>
+        <button className="b41v-action" type="button" disabled={reduced || atEnd}
           onClick={() => dispatch({ type: playing ? 'pause' : 'play' })}>
           {playing ? 'Ⅱ 일시정지' : state.phase === 'paused' ? '▶ 재개' : '▶ 명령 전달 보기'}
         </button>
-        <button className="b41-action b41-action-secondary" type="button" disabled={atEnd}
+        <button className="b41v-action b41v-action-secondary" type="button" disabled={atEnd}
           onClick={() => dispatch({ type: 'step' })}>{ui.step}</button>
-        <button className="b41-action b41-action-secondary" type="button"
+        <button className="b41v-action b41v-action-secondary" type="button"
           onClick={() => dispatch({ type: 'reset' })}>{ui.reset}</button>
       </div>
-      {reduced && <p className="b41-control-label">{ui.reduced}</p>}
+      {reduced && <p className="b41v-control-label">{ui.reduced}</p>}
     </div>
-    <div className="b41-static-drawing" data-command-step={state.step}>
+    <div className="b41v-static-drawing" data-command-step={state.step}>
       <ServerDiagram selected={selected} commandStep={state.step}/>
       <ServerDiagram narrow selected={selected} commandStep={state.step}/>
-      <p className="b41-sr-only" role="status">{commandSteps[state.step - 1]}</p>
+      <p className="b41v-sr-only" role="status">{commandSteps[state.step - 1]}</p>
     </div>
   </>;
 }

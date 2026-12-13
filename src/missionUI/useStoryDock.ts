@@ -23,14 +23,21 @@ function settle(frame: Frame, wanted: Panels): Panels {
   return wanted.expandedRail && mode.index !== 'rail' ? { ...wanted, expandedRail: false } : wanted;
 }
 
+export type StoryIndexStorage = 'local' | 'session';
+
+export function storyIndexStorage(storage: StoryIndexStorage = 'local') {
+  return storage === 'session' ? window.sessionStorage : window.localStorage;
+}
+
 type StoryDockOptions = {
   frame: RefObject<HTMLDivElement | null>;
   screenKey: string;
   storageKey?: string;
+  storage?: StoryIndexStorage;
   railEnabled: boolean;
 };
 
-export function useStoryDock({ frame, screenKey, storageKey, railEnabled }: StoryDockOptions) {
+export function useStoryDock({ frame, screenKey, storageKey, storage, railEnabled }: StoryDockOptions) {
   const pDialog = useRef<HTMLDialogElement>(null);
   const indexDialog = useRef<HTMLDialogElement>(null);
   const pTitle = useRef<HTMLHeadingElement>(null);
@@ -68,7 +75,7 @@ export function useStoryDock({ frame, screenKey, storageKey, railEnabled }: Stor
           return { ...previous, frame: next, panels: settle(next, previous.panels) };
         }
         let pinned = false;
-        try { pinned = storageKey !== undefined && localStorage.getItem(storageKey) === 'open'; } catch { /* Storage is optional. */ }
+        try { pinned = storageKey !== undefined && storyIndexStorage(storage).getItem(storageKey) === 'open'; } catch { /* Storage is optional. */ }
         return { frame: next, screen: screenKey, panels: { ...closed,
           index: pinned && planStoryDock(next, false, true).index === 'dock' } };
       });
@@ -77,7 +84,7 @@ export function useStoryDock({ frame, screenKey, storageKey, railEnabled }: Stor
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [frame, railEnabled, screenKey, storageKey]);
+  }, [frame, railEnabled, screenKey, storageKey, storage]);
 
   useLayoutEffect(() => {
     const p = pDialog.current;
@@ -141,7 +148,7 @@ export function useStoryDock({ frame, screenKey, storageKey, railEnabled }: Stor
 
   function savePinned(open: boolean) {
     if (storageKey === undefined) return;
-    try { localStorage.setItem(storageKey, open ? 'open' : 'closed'); } catch { /* Storage is optional. */ }
+    try { storyIndexStorage(storage).setItem(storageKey, open ? 'open' : 'closed'); } catch { /* Storage is optional. */ }
   }
 
   function open(panel: Panel, opener: HTMLElement | null) {

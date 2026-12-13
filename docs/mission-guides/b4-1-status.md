@@ -22,8 +22,8 @@
 | 단계 | 상태 |
 | --- | --- |
 | 설계 | 13장면 계획 · 대표 시안(장면 5 · 7 · 9) · Codex 독립 검토 2회 — [design-plan.md](../../reports/b41-story-v14/design-plan.md). **Owner 승인 2026-12-13, 커밋 `d4624bc`, O1~O12 권고안 채택, `VISUAL_DESIGN_GATE = PASS`** |
-| 공통 셸 보완 C1~C9 | 브랜치 `refactor/story-shell-c1-c9`(O7 = 공통 PR 먼저). 기록 [reports/story-shell-c1-c9](../../reports/story-shell-c1-c9/RESUME.md). 병합은 GPT 검토 · Owner 승인 뒤 |
-| B4-1 본편 적용 | 대기 — 공통 보완 병합 뒤 별도 승인. 그때까지 공개 B4-1은 v1.3 화면 유지 |
+| 공통 셸 보완 C1~C9 | PR #66 병합(`deca0e3`) |
+| B4-1 본편 적용 | **구현 · 독립 QA 완료, Owner 화면 승인 대기** — 브랜치 `feat/b41-story-v14`(기준 `deca0e3`). `CONTENT_GATE = PASS` · `VISUAL_QA_GATE = PASS`(Claude 독립 QA) · 신규 회귀 실패 0. 기록 [reports/b41-story-v14-impl](../../reports/b41-story-v14-impl/RESUME.md). 병합은 GPT 검토 · Owner 화면 승인 뒤 |
 
 ### START_GATE 판정 근거 (2026-12-01)
 
