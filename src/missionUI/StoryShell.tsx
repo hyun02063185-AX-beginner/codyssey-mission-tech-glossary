@@ -32,6 +32,7 @@ type StoryShellProps = {
     position: ReactNode;
     previousTitle?: string;
     nextTitle?: string;
+    finalAction?: ReactNode;
     move: (offset: -1 | 1) => void;
   };
   index: {
@@ -129,7 +130,7 @@ export default function StoryShell({
       aria-expanded={Boolean(dock.mode.p)} aria-controls={ids.explanation}
       aria-keyshortcuts={placement === 'source' ? undefined : 'P'}
       onClick={event => dock.toggle('p', event.currentTarget)}>{label}</button>;
-  const { previousTitle, nextTitle, move } = navigation;
+  const { previousTitle, nextTitle, finalAction, move } = navigation;
 
   return (
     <div className="story-dock-frame" ref={frame}>
@@ -207,7 +208,8 @@ export default function StoryShell({
             <nav className={part('bottomNav', 'story-bottom-nav')} aria-label="장면 이동 (아래)">
               <button type="button" disabled={previousTitle === undefined} onClick={() => move(-1)}>← 이전{previousTitle !== undefined && `: ${previousTitle}`}</button>
               <span>{navigation.position}</span>
-              <button type="button" className="story-next-button" disabled={nextTitle === undefined} onClick={() => move(1)}>다음{nextTitle !== undefined && `: ${nextTitle}`} →</button>
+              {(nextTitle === undefined ? finalAction : undefined) ??
+                <button type="button" className="story-next-button" disabled={nextTitle === undefined} onClick={() => move(1)}>다음{nextTitle !== undefined && `: ${nextTitle}`} →</button>}
               {pButton('설명 보기 (P)', 'bottom')}
             </nav>
             {afterNavigation}

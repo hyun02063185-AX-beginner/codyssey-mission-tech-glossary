@@ -17,6 +17,14 @@
 | Push / 병합 / 공개 | B4-1 PR #56 **병합 완료**(2026-12-02 14:47 UTC, merge `f146015`, head `db1e9b6`) · Pages 배포 run `46906761710` 성공(배포 SHA `f146015`) · 표준 PR #57 병합(`b637ce9`) · **S8 기록 커밋은 Owner push 대기**(branch `docs/b41-s8-release-record`) |
 | GPT·Owner 검토 | 전체 기록은 아래 S6 "검토 기록 정리" |
 
+### v1.4 공통 디자인 적용 (2026-12-13~, 유지보수)
+
+| 단계 | 상태 |
+| --- | --- |
+| 설계 | 13장면 계획 · 대표 시안(장면 5 · 7 · 9) · Codex 독립 검토 2회 — [design-plan.md](../../reports/b41-story-v14/design-plan.md). **Owner 승인 2026-12-13, 커밋 `d4624bc`, O1~O12 권고안 채택, `VISUAL_DESIGN_GATE = PASS`** |
+| 공통 셸 보완 C1~C9 | 브랜치 `refactor/story-shell-c1-c9`(O7 = 공통 PR 먼저). 기록 [reports/story-shell-c1-c9](../../reports/story-shell-c1-c9/RESUME.md). 병합은 GPT 검토 · Owner 승인 뒤 |
+| B4-1 본편 적용 | 대기 — 공통 보완 병합 뒤 별도 승인. 그때까지 공개 B4-1은 v1.3 화면 유지 |
+
 ### START_GATE 판정 근거 (2026-12-01)
 
 PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/b4-1-final-evidence.md` 필수 13항목 PASS·S1~S10 PNG 20장), Notion S0 페이지, 두 저장소, 현행 정책(AGENTS·게이트·UI v1.2·workflow·학습 운영 정책 v1.1), Owner 목표(S0 중심 질문)가 연결됨. Notion S0가 S0 기획 착수를 PASS로 판정했고 이 S1 초안 작성을 지시함.
