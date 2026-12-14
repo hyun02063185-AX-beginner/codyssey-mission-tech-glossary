@@ -474,3 +474,5 @@
 .b42v-visual .b42-table-stacked .b42v-row-model { border: 1.5px dashed var(--presentation-line); border-radius: 6px; background: var(--presentation-chip); }
 .b42v-visual .b42v-matrix tbody th .b42-tag { margin-inline-end: 2px; }
 .b42v-visual .b42-decisive { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* P: inline code keeps the 18px code role inside 17px body text (final QA). */
+.b42v-story .story-explanation :is(code, kbd, samp) { font-size: var(--story-code); }

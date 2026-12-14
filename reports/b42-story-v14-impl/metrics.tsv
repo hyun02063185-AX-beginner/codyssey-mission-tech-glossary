@@ -15,7 +15,7 @@ screen	viewport	theme	state	panel	frame	content	docOverflow	small<15	roleShort	c
 3-1	1920x1080	dark	initial	P	1328	1280	-15	0	0	0	0	0	0	0	335	1216
 3-1	1920x1080	dark	initial	index	1328	1280	-15	0	0	0	0	0	0	0	335	1216
 3-2	1920x1080	dark	initial	-	1328	1280	-15	0	0	0	0	0	0	0	335	1080
-3-2	1920x1080	dark	initial	P	1328	1280	-15	0	0	0	0	0	0	0	335	1090
+3-2	1920x1080	dark	initial	P	1328	1280	-15	0	0	0	0	0	0	0	335	1133
 3-2	1920x1080	dark	initial	index	1328	1280	-15	0	0	0	0	0	0	0	335	1080
 3-3	1920x1080	dark	initial	-	1328	1280	-15	0	0	0	0	0	0	0	335	1235
 3-3	1920x1080	dark	last	-	1328	1280	-15	0	0	0	0	0	0	0	335	1238

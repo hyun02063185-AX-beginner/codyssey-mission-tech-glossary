@@ -1,0 +1,2830 @@
+{
+ "report": {
+  "panels": [
+   {
+    "viewport": "1920x1080",
+    "order": "P→index",
+    "afterFirst": {
+     "p": "open",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterBoth": {
+     "p": "open",
+     "index": "rail",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "»"
+    },
+    "afterEsc1": {
+     "p": "open",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    }
+   },
+   {
+    "viewport": "1920x1080",
+    "order": "index→P",
+    "afterFirst": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterBoth": {
+     "p": "open",
+     "index": "rail",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1920x1080",
+    "order": "close buttons",
+    "afterBoth": {
+     "p": "open",
+     "index": "rail",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "»"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    }
+   },
+   {
+    "viewport": "1440x900",
+    "order": "P→index",
+    "afterFirst": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    }
+   },
+   {
+    "viewport": "1440x900",
+    "order": "index→P",
+    "afterFirst": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterBoth": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1440x900",
+    "order": "index drawer → 설명 (P)로 전환",
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1280x720",
+    "order": "P→index",
+    "afterFirst": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    }
+   },
+   {
+    "viewport": "1280x720",
+    "order": "index→P",
+    "afterFirst": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterBoth": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1280x720",
+    "order": "index drawer → 설명 (P)로 전환",
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1000x720",
+    "order": "P→index",
+    "afterFirst": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 (P)"
+    }
+   },
+   {
+    "viewport": "1000x720",
+    "order": "index→P",
+    "afterFirst": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterBoth": {
+     "p": "closed",
+     "index": "panel",
+     "modal": [
+      "story-index-dialog"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc1": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   },
+   {
+    "viewport": "1000x720",
+    "order": "index drawer → 설명 (P)로 전환",
+    "afterBoth": {
+     "p": "open",
+     "index": "closed",
+     "modal": [
+      "story-explanation"
+     ],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "설명 — 메모리 한도를 높이면 누수가 해결될"
+    },
+    "afterEsc2": {
+     "p": "closed",
+     "index": "closed",
+     "modal": [],
+     "overlapPI": false,
+     "overlapPS": false,
+     "overlapIS": false,
+     "overflow": -15,
+     "focus": "학습 인덱스"
+    }
+   }
+  ],
+  "contrast": [
+   {
+    "theme": "dark",
+    "id": "1-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "1-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "1-1",
+    "el": "문제 인식",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "1-1",
+    "el": "다음: B4-1 관제에서 B4-2 분석으",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "1-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "1-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "1-2",
+    "el": "문제 인식",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "1-2",
+    "el": "다음: 프로그램과 프로세스, 그리고 잴 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "2-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-1",
+    "el": "실행 자원",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-1",
+    "el": "다음: 프로세스와 스레드 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "2-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-2",
+    "el": "실행 자원",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "2-2",
+    "el": "다음: 실행 조건과 장애를 고르는 환경변",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "3-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-1",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-1",
+    "el": "다음: 실행·관찰·기록의 역할 나누기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "3-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-2",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-2",
+    "el": "다음: 첫 실행: 부모만 본 관측 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "3-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-3",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "3-3",
+    "el": "1/7실행",
+    "tag": "li",
+    "border": 1,
+    "outline": 10.24
+   },
+   {
+    "theme": "dark",
+    "id": "3-3",
+    "el": "다음: 할당과 해제, 그리고 누수 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "4-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-1",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-1",
+    "el": "다음: Heap 로그와 RSS 관측 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "4-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-2",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-2",
+    "el": "다음: MemoryGuard와 OOM K",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "4-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-3",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-3",
+    "el": "다음: MEMORY_LIMIT 변경 전후",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-4",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "4-4",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-4",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "4-4",
+    "el": "200",
+    "tag": "button",
+    "border": 2,
+    "outline": 7.13
+   },
+   {
+    "theme": "dark",
+    "id": "4-4",
+    "el": "다음: CPU 코어와 실행 시간 나누기 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "5-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-1",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-1",
+    "el": "A · CPU 1 / 작업 3",
+    "tag": "button",
+    "border": 2,
+    "outline": 7.13
+   },
+   {
+    "theme": "dark",
+    "id": "5-1",
+    "el": "다음: 앱이 기록한 부하와 운영체제가 잰",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "5-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2",
+    "el": "다음: CPU_MAX_OCCUPY 변경 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "5-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-3",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-3",
+    "el": "다음: 공유 자원과 락 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "6-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-1",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-1",
+    "el": "다음: 순환 대기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "6-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-2",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-2",
+    "el": "다음: 살아 있지만 멈춘 프로세스 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "6-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-3",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-3",
+    "el": "다음: MULTI_THREAD_ENABL",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-4",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "6-4",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-4",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "6-4",
+    "el": "다음: 세 장애 비교 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "7-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-1",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-1",
+    "el": "다음: 증거 기반 기술 리포트 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "7-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-2",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-2",
+    "el": "다음: 처음 질문에 답하기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "7-3",
+    "el": "다음 →",
+    "tag": "button",
+    "disabled": true,
+    "outline": null
+   },
+   {
+    "theme": "dark",
+    "id": "7-3",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "7-3",
+    "el": "강의 소개로 →",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-1",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-1",
+    "el": "다음: FCFS · Round-Robin",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-2",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-2",
+    "el": "Round-Robin",
+    "tag": "button",
+    "border": 2,
+    "outline": 7.13
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-2",
+    "el": "다음: 장단점과 어울리는 서비스 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-3",
+    "el": "다음 →",
+    "tag": "button",
+    "disabled": true,
+    "outline": null
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-3",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "SQ-3",
+    "el": "본편 마무리로 돌아가기 →",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2 index",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "5-2 index",
+    "el": "5-2 · 앱이 기록한 부하와 운영체제가",
+    "tag": "a",
+    "border": 1,
+    "outline": 8.29
+   },
+   {
+    "theme": "dark",
+    "id": "5-2 index",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2 index",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 15.78
+   },
+   {
+    "theme": "dark",
+    "id": "5-2 index",
+    "el": "다음: CPU_MAX_OCCUPY 변경 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 9.78
+   },
+   {
+    "theme": "light",
+    "id": "1-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "1-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "1-1",
+    "el": "문제 인식",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "1-1",
+    "el": "다음: B4-1 관제에서 B4-2 분석으",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "1-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "1-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "1-2",
+    "el": "문제 인식",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "1-2",
+    "el": "다음: 프로그램과 프로세스, 그리고 잴 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "2-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "2-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "2-1",
+    "el": "실행 자원",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "2-1",
+    "el": "다음: 프로세스와 스레드 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "2-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "2-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "2-2",
+    "el": "실행 자원",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "2-2",
+    "el": "다음: 실행 조건과 장애를 고르는 환경변",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "3-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-1",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "3-1",
+    "el": "다음: 실행·관찰·기록의 역할 나누기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "3-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-2",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "3-2",
+    "el": "다음: 첫 실행: 부모만 본 관측 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "3-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "3-3",
+    "el": "관제 시스템",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "3-3",
+    "el": "1/7실행",
+    "tag": "li",
+    "border": 1,
+    "outline": 5.84
+   },
+   {
+    "theme": "light",
+    "id": "3-3",
+    "el": "다음: 할당과 해제, 그리고 누수 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "4-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-1",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "4-1",
+    "el": "다음: Heap 로그와 RSS 관측 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "4-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-2",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "4-2",
+    "el": "다음: MemoryGuard와 OOM K",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "4-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-3",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "4-3",
+    "el": "다음: MEMORY_LIMIT 변경 전후",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-4",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "4-4",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "4-4",
+    "el": "Memory Leak",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "4-4",
+    "el": "200",
+    "tag": "button",
+    "border": 2,
+    "outline": 5.16
+   },
+   {
+    "theme": "light",
+    "id": "4-4",
+    "el": "다음: CPU 코어와 실행 시간 나누기 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "5-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-1",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "5-1",
+    "el": "A · CPU 1 / 작업 3",
+    "tag": "button",
+    "border": 2,
+    "outline": 5.16
+   },
+   {
+    "theme": "light",
+    "id": "5-1",
+    "el": "다음: 앱이 기록한 부하와 운영체제가 잰",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "5-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-2",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "5-2",
+    "el": "다음: CPU_MAX_OCCUPY 변경 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "5-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-3",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "5-3",
+    "el": "다음: 공유 자원과 락 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "6-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-1",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "6-1",
+    "el": "다음: 순환 대기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "6-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-2",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "6-2",
+    "el": "다음: 살아 있지만 멈춘 프로세스 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "6-3",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-3",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "6-3",
+    "el": "다음: MULTI_THREAD_ENABL",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-4",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "6-4",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "6-4",
+    "el": "Deadlock",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "6-4",
+    "el": "다음: 세 장애 비교 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "7-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "7-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "7-1",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "7-1",
+    "el": "다음: 증거 기반 기술 리포트 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "7-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "7-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "7-2",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "7-2",
+    "el": "다음: 처음 질문에 답하기 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "7-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "7-3",
+    "el": "다음 →",
+    "tag": "button",
+    "disabled": true,
+    "outline": null
+   },
+   {
+    "theme": "light",
+    "id": "7-3",
+    "el": "비교와 분석",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "7-3",
+    "el": "강의 소개로 →",
+    "tag": "a",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "SQ-1",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "SQ-1",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "SQ-1",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "SQ-1",
+    "el": "다음: FCFS · Round-Robin",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "SQ-2",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "SQ-2",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "SQ-2",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "SQ-2",
+    "el": "Round-Robin",
+    "tag": "button",
+    "border": 2,
+    "outline": 5.16
+   },
+   {
+    "theme": "light",
+    "id": "SQ-2",
+    "el": "다음: 장단점과 어울리는 서비스 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "SQ-3",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "SQ-3",
+    "el": "다음 →",
+    "tag": "button",
+    "disabled": true,
+    "outline": null
+   },
+   {
+    "theme": "light",
+    "id": "SQ-3",
+    "el": "Side Quest",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "SQ-3",
+    "el": "본편 마무리로 돌아가기 →",
+    "tag": "a",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-2 index",
+    "el": "미션 스토리",
+    "tag": "a",
+    "border": 1,
+    "outline": 9.58
+   },
+   {
+    "theme": "light",
+    "id": "5-2 index",
+    "el": "5-2 · 앱이 기록한 부하와 운영체제가",
+    "tag": "a",
+    "border": 1,
+    "outline": 5.66
+   },
+   {
+    "theme": "light",
+    "id": "5-2 index",
+    "el": "다음 →",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   },
+   {
+    "theme": "light",
+    "id": "5-2 index",
+    "el": "CPU Spike",
+    "tag": "li",
+    "border": 1,
+    "outline": 17.35
+   },
+   {
+    "theme": "light",
+    "id": "5-2 index",
+    "el": "다음: CPU_MAX_OCCUPY 변경 ",
+    "tag": "button",
+    "border": 1,
+    "outline": 5.42
+   }
+  ],
+  "code": [
+   {
+    "id": "1-1",
+    "count": 2,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "1-2",
+    "count": 3,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "2-1",
+    "count": 1,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "2-2",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "3-1",
+    "count": 2,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "3-2",
+    "count": 10,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "3-3",
+    "count": 5,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "4-1",
+    "count": 1,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "4-2",
+    "count": 4,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "4-3",
+    "count": 1,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "4-4",
+    "count": 4,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "5-1",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "5-2",
+    "count": 6,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "5-3",
+    "count": 4,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "6-1",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "6-2",
+    "count": 7,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "6-3",
+    "count": 4,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "6-4",
+    "count": 12,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "7-1",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "7-2",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "7-3",
+    "count": 0,
+    "sizes": [],
+    "under18": []
+   },
+   {
+    "id": "SQ-1",
+    "count": 2,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "SQ-2",
+    "count": 2,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   },
+   {
+    "id": "SQ-3",
+    "count": 1,
+    "sizes": [
+     18
+    ],
+    "under18": []
+   }
+  ],
+  "focus": [
+   {
+    "viewport": "1280x720",
+    "id": "4-4",
+    "stops": 18,
+    "ringMin": 6.81,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "128",
+     "200",
+     "256",
+     "초기화",
+     "Heap과 종료 사건 자세히 · 4-2",
+     "설명 (P)",
+     "Workaround",
+     "Before/After Experiment",
+     "Root Cause Analysis",
+     "Memory Leak",
+     "← 이전: MemoryGuard와 OOM Kil",
+     "다음: CPU 코어와 실행 시간 나누기 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "1280x720",
+    "id": "4-4 keyboard operate",
+    "result": "reached 17.467"
+   },
+   {
+    "viewport": "1280x720",
+    "id": "5-2",
+    "stops": 16,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "설명 (P)",
+     "CPU Spike",
+     "CPU",
+     "Watchdog",
+     "top",
+     "top -H",
+     "ps -L",
+     "Verification",
+     "← 이전: CPU 코어와 실행 시간 나누기",
+     "다음: CPU_MAX_OCCUPY 변경 전후 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "1280x720",
+    "id": "6-2",
+    "stops": 17,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "한 단계",
+     "▶ 재생",
+     "끝으로",
+     "초기화",
+     "설명 (P)",
+     "Deadlock",
+     "Lock",
+     "Mutex",
+     "Thread",
+     "← 이전: 공유 자원과 락",
+     "다음: 살아 있지만 멈춘 프로세스 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "1280x720",
+    "id": "SQ-2",
+    "stops": 20,
+    "ringMin": 6.81,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "본편으로 돌아가기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "FCFS",
+     "Round-Robin",
+     "Priority",
+     "한 단계",
+     "▶ 재생",
+     "끝으로",
+     "초기화",
+     "설명 (P)",
+     "FCFS",
+     "Round-Robin",
+     "Priority",
+     "Scheduler",
+     "← 이전: 실제 로그의 실행 순서",
+     "다음: 장단점과 어울리는 서비스 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "1280x720",
+    "id": "7-1",
+    "stops": 30,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "4-4 화면 보기",
+     "5-3 화면 보기",
+     "6-3 화면 보기",
+     "4-2 화면 보기",
+     "6-3 화면 보기",
+     "5-2 화면 보기",
+     "6-3 화면 보기",
+     "4-2 화면 보기",
+     "5-2 화면 보기",
+     "6-2 화면 보기",
+     "6-3 화면 보기",
+     "4-3 화면 보기",
+     "5-2 화면 보기",
+     "6-3 화면 보기",
+     "4-4 화면 보기",
+     "5-3 화면 보기",
+     "6-4 화면 보기",
+     "설명 (P)",
+     "Observability",
+     "Root Cause Analysis",
+     "Workaround",
+     "Verification",
+     "← 이전: MULTI_THREAD_ENABLE ",
+     "다음: 증거 기반 기술 리포트 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "640x360",
+    "id": "4-4",
+    "stops": 18,
+    "ringMin": 6.81,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "128",
+     "200",
+     "256",
+     "초기화",
+     "Heap과 종료 사건 자세히 · 4-2",
+     "설명 (P)",
+     "Workaround",
+     "Before/After Experiment",
+     "Root Cause Analysis",
+     "Memory Leak",
+     "← 이전: MemoryGuard와 OOM Kil",
+     "다음: CPU 코어와 실행 시간 나누기 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "640x360",
+    "id": "5-2",
+    "stops": 16,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "설명 (P)",
+     "CPU Spike",
+     "CPU",
+     "Watchdog",
+     "top",
+     "top -H",
+     "ps -L",
+     "Verification",
+     "← 이전: CPU 코어와 실행 시간 나누기",
+     "다음: CPU_MAX_OCCUPY 변경 전후 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "640x360",
+    "id": "6-2",
+    "stops": 17,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "한 단계",
+     "▶ 재생",
+     "끝으로",
+     "초기화",
+     "설명 (P)",
+     "Deadlock",
+     "Lock",
+     "Mutex",
+     "Thread",
+     "← 이전: 공유 자원과 락",
+     "다음: 살아 있지만 멈춘 프로세스 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "640x360",
+    "id": "SQ-2",
+    "stops": 20,
+    "ringMin": 6.81,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "본편으로 돌아가기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "FCFS",
+     "Round-Robin",
+     "Priority",
+     "한 단계",
+     "▶ 재생",
+     "끝으로",
+     "초기화",
+     "설명 (P)",
+     "FCFS",
+     "Round-Robin",
+     "Priority",
+     "Scheduler",
+     "← 이전: 실제 로그의 실행 순서",
+     "다음: 장단점과 어울리는 서비스 →",
+     "설명 보기 (P)"
+    ]
+   },
+   {
+    "viewport": "640x360",
+    "id": "7-1",
+    "stops": 30,
+    "ringMin": 9.78,
+    "bad": [],
+    "order": [
+     "학습 인덱스",
+     "강의 소개 보기",
+     "← 이전",
+     "다음 →",
+     "설명 (P)",
+     "4-4 화면 보기",
+     "4-2 화면 보기",
+     "4-2 화면 보기",
+     "4-3 화면 보기",
+     "4-4 화면 보기",
+     "5-3 화면 보기",
+     "5-2 화면 보기",
+     "5-2 화면 보기",
+     "5-2 화면 보기",
+     "5-3 화면 보기",
+     "6-3 화면 보기",
+     "6-3 화면 보기",
+     "6-3 화면 보기",
+     "6-2 화면 보기",
+     "6-3 화면 보기",
+     "6-3 화면 보기",
+     "6-4 화면 보기",
+     "설명 (P)",
+     "Observability",
+     "Root Cause Analysis",
+     "Workaround",
+     "Verification",
+     "← 이전: MULTI_THREAD_ENABLE ",
+     "다음: 증거 기반 기술 리포트 →",
+     "설명 보기 (P)"
+    ]
+   }
+  ],
+  "zoom": [
+   {
+    "zoom": "1920@200%",
+    "id": "4-4",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1920@200%",
+    "id": "5-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1920@200%",
+    "id": "6-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1920@200%",
+    "id": "SQ-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1920@200%",
+    "id": "7-1",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1440@200%",
+    "id": "4-4",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1440@200%",
+    "id": "5-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1440@200%",
+    "id": "6-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1440@200%",
+    "id": "SQ-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1440@200%",
+    "id": "7-1",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1280@200%",
+    "id": "4-4",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1280@200%",
+    "id": "5-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1280@200%",
+    "id": "6-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1280@200%",
+    "id": "SQ-2",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   },
+   {
+    "zoom": "1280@200%",
+    "id": "7-1",
+    "overflow": -15,
+    "outside": 0,
+    "outsideSample": [],
+    "clipped": 0,
+    "svgTextUnder15": 0,
+    "controls": 1,
+    "pDrawer": true,
+    "indexDrawer": true
+   }
+  ]
+ },
+ "fail": []
+}
