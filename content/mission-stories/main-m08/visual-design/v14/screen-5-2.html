@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 v1.4 시안 · 5-2 앱이 기록한 부하와 운영체제가 잰 CPU</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<template id="figure">
+  <figure class="v-figure" aria-label="화면 시각화">
+    <svg class="v-svg" id="chart" viewBox="0 0 1280 870" role="img"
+      aria-label="512 / 100 / false 실행에서 앱 로그의 Current Load와 운영체제가 잰 worker CPU 사용률을 같은 시간축에 나란히 놓고, 위반 기록과 부모 종료 시각을 표시합니다."></svg>
+  </figure>
+</template>
+<script src="b42-data.js"></script>
+<script>
+window.SCREEN = {
+  id: '5-2', pos: 13, short: '앱이 기록한 부하와 운영체제가 잰 CPU',
+  eyebrow: '5 CPU Spike · 앱이 기록한 부하와 운영체제가 잰 CPU',
+  title: '앱의 부하와 OS CPU 사용률은 왜 다를까?',
+  lead: '앱의 부하와 운영체제가 잰 CPU는 다른 지표입니다. 이번 실행에서 OS 측정 CPU 급상승은 관측하지 못했습니다.',
+  caution: '로그에 <code>Watchdog</code> 명칭이 없으므로 이를 과제의 Watchdog 종료 로그로 볼지는 확인이 필요합니다 <span class="tag">확인 필요</span>.',
+  source: '출처 · Codyssey_B4-2@6659f45 · <span class="tag">실측</span> E-CPU-100 · E-CPU-ALL · E-INDEX',
+  terms: ['cpu-spike', 'cpu-usage', 'watchdog', 'top', 'top-h', 'ps-l', 'verification'],
+  next: '그렇다면 <code>CPU_MAX_OCCUPY</code>를 바꾸면 무엇이 달라지고, 그 비교로 무엇을 말할 수 있을까요?',
+  prevTitle: 'CPU 코어와 실행 시간 나누기', nextTitle: '다음: CPU_MAX_OCCUPY 변경 전후 →',
+  moved: [
+    ['도입 1', '<code>512 / 100 / false</code> 실행에서 앱 로그의 <code>Current Load</code>는 5%에서 약 3초마다 올라 50.61%에 이르렀고, 약 0.1초 뒤 <code>CPU Threshold Violated!</code>를 남긴 직후 프로세스가 끝났습니다 <span class="tag">실측</span>.'],
+    ['도입 2', '같은 시간 운영체제가 잰 worker의 CPU 사용률은 1초 표본 최대 4.01(코어 1개 = 100 기준)이었습니다 <span class="tag">실측</span>.'],
+    ['보충 1', '감시 로직(Watchdog 역할)은 작업의 자원 사용이나 응답을 살펴 멈추거나 다시 시작합니다 <span class="tag">개념</span>. 이 앱의 종료는 자체 부하 지표의 기준 위반으로 보입니다 <span class="tag">해석</span>.'],
+    ['보충 2 (앞)', '<code>Current Load</code> 계산 방식은 확인하지 못했습니다 <span class="tag">미확인</span>.'],
+    ['보충 3', '부모 프로세스가 <code>SIGTERM</code>(→ 4-3)으로 끝났고, 래퍼는 신호를 보내지 않았습니다.'],
+  ],
+  detail: '<p>앱 부하 로그는 5%에서 50.61%까지 올라간 뒤 위반을 기록했습니다. 같은 실행에서 운영체제의 worker CPU 표본은 최대 4.01이었으며, 부모가 종료됐습니다.</p>',
+  evidence: [["E-CPU-100", "ev/cpu-threshold.txt", 113, 207], ["E-CPU-ALL", "docs/reports/issue-2-cpu-threshold.md", 12, 56], ["E-LIVE", "ev/live-samples.txt", 1, 69], ["E-INDEX", "docs/mission/evidence.md", 7, 20]],
+  log: '2026-12-04 12:10:30,951 [INFO] [CpuWorker] Current Load: 5.00%\n…\n2026-12-04 12:10:52,774 [INFO] [CpuWorker] Current Load: 50.61%\n2026-12-04 12:10:52,876 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.61000000000001%).',
+  notes: '"왜 다를까?"의 답을 확정하지 않는다 — 관측된 사실(두 지표의 차이)과 미확인(앱 지표의 계산 방식)만 말한다. …',
+};
+</script>
+<script src="shell.js"></script>
+<script>
+const c = B42.cpu, X0 = 150, X1 = 1180, T = 25;
+const x = t => X0 + (X1 - X0) * t / T;
+function plot(top, h, title, sub, evid) {
+  const y = v => top + h - h * v / 100;
+  let s = `<text x="0" y="${top - 46}" class="u-key">${title}</text><text x="70" y="${top - 18}" class="u-sub muted">${sub}</text>`;
+  s += `<rect x="0" y="${top - 38}" width="56" height="27" rx="4" class="tag-box"/><text x="28" y="${top - 18}" class="u-ev muted" text-anchor="middle">${evid}</text>`;
+  for (let v = 0; v <= 100; v += 50) s += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${X0 - 14}" y="${y(v) + 6}" class="u-sub muted" text-anchor="end">${v}</text>`;
+  s += `<line x1="${X0}" x2="${X1}" y1="${y(0)}" y2="${y(0)}" class="axis"/><line x1="${X0}" x2="${X0}" y1="${y(0)}" y2="${y(100)}" class="axis"/>`;
+  return { s, y };
+}
+let s = `<text x="0" y="24" class="u-sub muted">실행 조건 <tspan class="mono">512 / 100 / false</tspan> · 두 그래프 = 대표 실행 1회 (전체 관측은 아래)</text>`;
+// 위: 앱 로그 Current Load — 계단선(다음 기록까지 값 유지)
+const A = plot(110, 190, '앱 로그 <tspan class="mono" font-weight="600">Current Load</tspan> (%)', '앱이 계산해 기록한 값 · 계산 방식 미확인', '실측');
+s += A.s;
+let d = '';
+c.load.forEach(([t, v], i) => { const nx = i + 1 < c.load.length ? c.load[i + 1][0] : c.violation.t; d += (i ? ' L' : 'M') + x(t) + ',' + A.y(v) + ' L' + x(nx) + ',' + A.y(v); });
+s += `<path d="${d}" class="line-a"/>`;
+c.load.forEach(([t, v]) => s += `<circle cx="${x(t)}" cy="${A.y(v)}" r="5" class="pt"/>`);
+s += `<text x="${x(c.load[0][0])}" y="${A.y(5) - 14}" class="u-sub">5%</text>`;
+s += `<text x="${x(23.941) - 12}" y="${A.y(50.61) - 14}" class="u-result" text-anchor="end">50.61%</text>`;
+// 아래: 운영체제가 잰 worker CPU (/proc)
+const B = plot(470, 150, '운영체제가 잰 worker CPU <tspan class="u-sub muted" font-weight="500">(/proc · 1초 표본)</tspan>', '논리 CPU 1개 = 100 · 같은 0~100 눈금이지만 위와 같은 지표가 아님', '실측');
+s += B.s;
+const pts = c.workerCpu.filter(([, v]) => v !== null);
+s += `<polyline class="line-a" points="${pts.map(([t, v]) => x(t) + ',' + B.y(v)).join(' ')}"/>`;
+pts.forEach(([t, v]) => s += `<circle cx="${x(t)}" cy="${B.y(v)}" r="4.5" class="pt"/>`);
+const mx = pts.reduce((a, b) => b[1] > a[1] ? b : a);
+s += `<text x="${x(mx[0])}" y="${B.y(mx[1]) - 18}" class="u-result" text-anchor="middle">최대 ${mx[1]}</text>`;
+// 같은 시각선: 위반 기록 24.043초 · 부모 종료 24.046초
+s += `<line x1="${x(c.violation.t)}" x2="${x(c.violation.t)}" y1="96" y2="${B.y(0)}" style="stroke:var(--presentation-accent)" stroke-width="2.5" class="dash"/>`;
+s += `<text x="${x(c.violation.t) - 12}" y="${A.y(100) - 2}" class="u-key t-fail" text-anchor="end">${c.violation.t}초 <tspan class="mono" font-weight="600">CPU Threshold Violated!</tspan></text>`;
+s += `<path d="M${x(c.endS) - 10},${B.y(0) - 10} l20,20 m0,-20 l-20,20" stroke-width="4" style="stroke:var(--presentation-accent)"/>`;
+for (let t = 0; t <= T; t += 5) s += `<text x="${x(t)}" y="${B.y(0) + 34}" class="u-sub muted" text-anchor="middle">${t}초</text>`;
+s += `<text x="${X1}" y="${B.y(0) + 72}" class="u-sub" text-anchor="end"><tspan class="t-fail" font-weight="700">✕ ${c.endS}초</tspan> 부모 종료 · <tspan class="mono">SIGTERM</tspan> · 래퍼 신호 없음</text>`;
+// 판정: MC4 PARTIAL — 확인 불가 의미색(real) + 점선 + 문구
+s += `<rect x="0" y="${B.y(0) + 96}" width="1280" height="56" rx="10" class="node-warn" stroke-dasharray="7 5"/>`;
+s += `<text x="20" y="${B.y(0) + 132}" class="u-key">OS 측정 CPU 급상승 미관측 <tspan class="u-sub" font-weight="500"> — 공식 요구 “특정 프로세스의 CPU 급상승을 관제 도구로 확인”은 </tspan><tspan class="t-warn">PARTIAL</tspan><tspan class="u-sub" font-weight="500">로 남습니다</tspan></text>`;
+s += `<rect x="0" y="${B.y(0) + 168}" width="50" height="27" rx="4" class="tag-box"/><text x="25" y="${B.y(0) + 188}" class="u-ev muted" text-anchor="middle">실측</text><text x="62" y="${B.y(0) + 188}" class="u-sub">전체 관측 · 위반 6회 · 앱 Load 50.61–54.52% · worker 표본 최대 4–5 · 시스템 최대 1.17% <tspan class="muted">(E-CPU-ALL)</tspan></text>`;
+s += `<text x="0" y="${B.y(0) + 228}" class="u-meta muted">${c.run} · cpu-threshold.txt ${c.sourceLines[0]}–${c.sourceLines[1]}행 · 시간 = 부모 시작 기준 초</text>`;
+document.getElementById('chart').innerHTML = s;
+</script>
+</body>
+</html>

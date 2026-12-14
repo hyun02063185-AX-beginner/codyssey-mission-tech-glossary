@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 v1.4 시안 · SQ-2 FCFS · Round-Robin · Priority 비교</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<template id="figure">
+  <figure class="v-figure" aria-label="화면 시각화">
+    <div class="v-controls">
+      <div class="v-control-set"><span class="v-control-label" id="m-label">스케줄링 방식</span>
+        <div class="v-seg" role="group" aria-labelledby="m-label" id="methods"></div></div>
+      <div class="v-actions" id="actions"><button type="button" class="v-action primary" data-act="play">▶ 재생</button><button type="button" class="v-action" data-act="step">한 단계</button><button type="button" class="v-action" data-act="end">끝으로</button><button type="button" class="v-action" data-act="reset">초기화</button></div>
+    </div>
+    <svg class="v-svg" id="chart" viewBox="0 0 1280 700" role="img"
+      aria-label="같은 세 작업을 FCFS · Round-Robin · Priority로 실행한 개념 모델 시간축과, SQ-1 실제 로그의 실행 순서를 위아래로 나누어 비교합니다."></svg>
+    <p class="v-status" role="status" id="status"></p>
+  </figure>
+</template>
+<script src="b42-data.js"></script>
+<script>
+window.SCREEN = {
+  id: 'SQ-2', pos: 2, short: 'FCFS · Round-Robin · Priority 비교',
+  eyebrow: 'Side Quest · 스케줄링 추론 · FCFS · Round-Robin · Priority 비교',
+  title: '스케줄링 세 방식의 시간축은 어떻게 다를까?',
+  lead: '같은 세 작업의 실행 순서와 한 차례의 몫을 비교하면 방식별 차이가 보입니다.',
+  caution: 'Priority의 그림은 C &gt; B &gt; A라는 가정의 예입니다.',
+  source: '출처 · Codyssey_B4-2@6659f45 · <span class="tag">개념도</span> 실행 규칙 비교 · <span class="tag">계산</span> 시간 결과 · E-SCHED',
+  terms: ['first-come-first-served', 'round-robin-scheduling', 'priority-scheduling', 'scheduler'],
+  next: 'Round-Robin은 어떤 서비스에 어울리고, 다른 방식은 언제 쓰일까요?',
+  prevTitle: '실제 로그의 실행 순서', nextTitle: '다음: 장단점과 어울리는 서비스 →',
+  moved: [
+    ['도입 1', 'FCFS는 먼저 도착한 작업을 끝까지 실행합니다.'],
+    ['도입 2', 'Round-Robin은 고정된 몫만큼 번갈아 실행하고 Priority는 우선순위가 높은 작업을 먼저 실행합니다.'],
+    ['보충 1', '로그에서 A가 끝나기 전에 B가 시작됐고, 작업마다 같은 몫을 받았습니다. 고정된 몫과 순환 순서는 Round-Robin과 가장 잘 맞습니다. <span class="tag">해석</span>'],
+    ['보충 2 (나머지)', '같은 우선순위에서 Round-Robin을 쓰는 혼합 방식은 로그로 배제할 수 없습니다. <span class="tag">해석</span>'],
+  ],
+  detail: '<p><strong>FCFS(First-Come, First-Served)</strong>는 먼저 도착한 작업을 끝까지 실행한 뒤 다음 작업을 실행합니다. … 같은 세 작업을 세 방식으로 그린 시간축을 SQ-1의 실제 로그와 <strong>순서와 한 차례의 몫</strong>으로 비교하면, 고정된 몫과 순환 순서가 보이는 Round-Robin과 가장 잘 맞습니다 <code>[해석]</code>.</p>',
+  evidence: [["E-SCHED", "ev/scheduler-bonus.txt", 4, 28], ["E-BONUS", "docs/reports/bonus-scheduling.md"]],
+  log: null,
+  notes: 'Priority 가정(C > B > A)은 비교를 위한 연출 가정이며 앱의 실제 우선순위가 아님을 강조한다.',
+};
+</script>
+<script src="shell.js"></script>
+<script>
+// src/b42Story/sq2.ts schedule()을 그대로 옮김 (개념 모델 · 계산)
+const methods = ['FCFS', 'Round-Robin', 'Priority'];
+const jobs = [{ id: 'A', burst: 5, priority: 1 }, { id: 'B', burst: 5, priority: 2 }, { id: 'C', burst: 5, priority: 3 }];
+function schedule(method) {
+  const queue = jobs.map(j => ({ ...j, remaining: j.burst }));
+  if (method === 'Priority') queue.sort((a, b) => b.priority - a.priority);
+  const slots = [], firstRun = {}, completion = {};
+  while (queue.length) {
+    const job = queue.shift(), slice = method === 'Round-Robin' ? Math.min(job.remaining, 2) : job.remaining;
+    firstRun[job.id] ??= slots.length;
+    for (let i = 0; i < slice; i++) slots.push(job.id);
+    job.remaining -= slice;
+    if (job.remaining > 0) queue.push(job); else completion[job.id] = slots.length;
+  }
+  const results = jobs.map(({ id, burst }) => ({ job: id, completion: completion[id], waiting: completion[id] - burst, response: firstRun[id] }));
+  const avg = k => results.reduce((s, r) => s + r[k], 0) / results.length;
+  return { slots, completion: results.map(r => r.completion), avgWaiting: avg('waiting'), avgResponse: avg('response') };
+}
+const plans = Object.fromEntries(methods.map(m => [m, schedule(m)]));
+// schedulingVisuals.tsx와 같은 규칙: 처음 = FCFS 강조 · 0/15칸, 세 방식이 같은 단계로 진행,
+// 방식 버튼은 강조만 바꿈(단계 유지). 캡처용 ?method=…&step=0~15
+const comparison = { // schedulingVisuals.tsx 원문 그대로
+  'FCFS': '실제 로그에서는 A가 끝나기 전에 B가 시작됐습니다.',
+  'Round-Robin': '실제 로그와 순환 순서 및 한 차례의 몫이 같은 모양입니다.',
+  'Priority': '이 가정과 달리 실제 로그에서는 세 작업이 같은 몫을 번갈아 받았습니다. 우선순위 방식 전체를 판정할 수는 없습니다.',
+};
+const q = new URLSearchParams(location.search);
+let method = methods.includes(q.get('method')) ? q.get('method') : 'FCFS';
+let step = Math.max(0, Math.min(15, Number(q.get('step') ?? 0))), timer = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rule = { 'FCFS': '먼저 도착한 작업을 끝까지', 'Round-Robin': '몫 2칸씩 번갈아', 'Priority': '우선순위 높은 작업 먼저' };
+const GX = 300, CW = 46, RH = 96;
+const segEl = document.getElementById('methods');
+segEl.innerHTML = methods.map(m => `<button type="button" aria-pressed="false" data-m="${m}">${m}</button>`).join('');
+segEl.querySelectorAll('button').forEach(b => b.onclick = () => { method = b.dataset.m; draw(); });
+if (reduce) document.getElementById('actions').insertAdjacentHTML('afterend', '<p class="v-note">동작 줄이기 설정: 자동 재생 대신 "한 단계"로 진행</p>');
+
+function draw() {
+  let s = '';
+  const done = step >= 15;
+  // 위: 개념 모델 영역
+  s += `<rect x="0" y="0" width="1280" height="372" rx="14" class="model-zone"/>`;
+  s += `<rect x="20" y="18" width="92" height="28" rx="4" class="tag-box"/><text x="66" y="38" class="u-ev muted" text-anchor="middle">개념 모델</text>`;
+  s += `<text x="124" y="38" class="u-sub">실측값 아님 · 앱과 연결되지 않음 — 작업 A · B · C 동시 도착, 각 5칸</text>`;
+  s += `<text x="1260" y="38" class="u-sub muted" text-anchor="end">완료 A·B·C │ 대기·응답 <tspan class="u-ev">(계산)</tspan></text>`;
+  methods.forEach((m, r) => {
+    const y = 64 + r * RH, sel = m === method, p = plans[m];
+    if (sel) s += `<rect x="12" y="${y - 6}" width="1256" height="${RH - 8}" rx="10" class="fill-sel" style="stroke:none"/>`;
+    s += `<text x="24" y="${y + 30}" class="u-key ${sel ? 't-sel' : ''}">${m}${sel ? ' · 강조' : ''}</text><text x="24" y="${y + 58}" class="u-sub ${sel ? '' : 'muted'}">${rule[m]}</text>` + (m === 'Priority' ? `<text x="24" y="${y + 82}" class="u-sub t-warn" font-weight="700">가정의 예 · C &gt; B &gt; A</text>` : '');
+    p.slots.forEach((job, i) => {
+      const x = GX + i * CW, shown = i < step;
+      s += `<rect x="${x}" y="${y + 8}" width="${CW - 4}" height="56" rx="5" class="${shown ? (sel ? 'node-sel' : 'fill-quiet') : 'node'}"${shown ? '' : ' style="fill:none;stroke-opacity:.45"'}/>`;
+      if (shown) s += `<text x="${x + (CW - 4) / 2}" y="${y + 45}" class="u-key" text-anchor="middle">${job}</text>`;
+    });
+    s += `<text x="1260" y="${y + 34}" class="${done ? 'u-result' : 'u-sub muted'}" text-anchor="end">${done ? p.avgWaiting + ' · ' + p.avgResponse : '—'}</text>`;
+    s += `<text x="1260" y="${y + 60}" class="u-meta muted" text-anchor="end">${done ? '완료 ' + p.completion.join('·') + ' │ 칸' : '재생 후 계산'}</text>`;
+  });
+  for (let t = 0; t <= 15; t += 5) s += `<text x="${GX + t * CW - 2}" y="${64 + 3 * RH + 4}" class="u-sub muted" text-anchor="middle">${t}</text>`;
+  s += `<text x="${GX - 16}" y="${64 + 3 * RH + 4}" class="u-sub muted" text-anchor="end">시간 (칸)</text>`;
+  // 아래: 실측 로그 영역 (실선 테두리) — 로그 사건 = 점, 점 사이 선 = 같은 차례로 본 해석
+  const Y = 400, X0 = GX, X1 = GX + 15 * CW - 4, T = 1.081, xt = t => X0 + (X1 - X0) * t / T;
+  s += `<rect x="0" y="${Y}" width="1280" height="290" rx="14" class="ev-box"/>`;
+  s += `<rect x="20" y="${Y + 18}" width="56" height="28" rx="4" class="tag-box"/><text x="48" y="${Y + 38}" class="u-ev muted" text-anchor="middle">실측</text>`;
+  s += `<text x="88" y="${Y + 38}" class="u-sub">SQ-1 실제 로그 <tspan class="mono">scheduler-bonus.txt</tspan> — 순서와 한 차례의 몫만 비교 · 시간 단위가 다름(초)</text>`;
+  const ev = B42.scheduler.events.filter(e => /^Thread-/.test(e.who)), lane = { A: 0, B: 1, C: 2 };
+  const LY = id => Y + 80 + lane[id] * 44;
+  ['A', 'B', 'C'].forEach(id => s += `<text x="${GX - 16}" y="${LY(id) + 6}" class="u-key" text-anchor="end">Thread-${id}</text><line x1="${X0}" x2="${X1}" y1="${LY(id)}" y2="${LY(id)}" class="grid"/>`);
+  let prev = null;
+  ev.forEach(e => {
+    const id = e.who.slice(-1), x = xt(e.t);
+    if (prev && prev.who === e.who) s += `<line x1="${xt(prev.t)}" x2="${x}" y1="${LY(id)}" y2="${LY(id)}" stroke-width="6" stroke-linecap="round" class="line-quiet" stroke-dasharray="2 6"/>`;
+    const pre = /Preempted/.test(e.text), resumed = /Resumed|Started/.test(e.text);
+    s += pre ? `<rect x="${x - 7}" y="${LY(id) - 7}" width="14" height="14" class="node" style="fill:var(--presentation-panel)"/>`
+      : resumed ? `<path d="M${x},${LY(id) - 9} l9,9 l-9,9 l-9,-9z" class="pt"/>` : `<circle cx="${x}" cy="${LY(id)}" r="6" class="pt"/>`;
+    prev = e;
+  });
+  [0, 0.5, 1.081].forEach(t => s += `<text x="${xt(t)}" y="${Y + 206}" class="u-sub muted" text-anchor="middle">${t}초</text>`);
+  s += `<text x="${X1 + 24}" y="${LY('A') + 6}" class="u-sub muted">◇ 시작·재개</text><text x="${X1 + 24}" y="${LY('B') + 6}" class="u-sub muted">● 계산 중</text><text x="${X1 + 24}" y="${LY('C') + 6}" class="u-sub muted">□ 중단(Preempted)</text>`;
+  s += `<rect x="20" y="${Y + 222}" width="50" height="28" rx="4" class="tag-box"/><text x="45" y="${Y + 242}" class="u-ev muted" text-anchor="middle">해석</text>`;
+  s += `<text x="82" y="${Y + 243}" class="u-sub">점선 = 같은 차례로 본 구간 · A → B → C 순환 · 앞 두 차례는 두 단계씩, 마지막 차례는 한 단계</text>`;
+  s += `<text x="82" y="${Y + 273}" class="u-sub muted">앱 로그만으로 본 순서이며 Linux 커널의 스케줄링 방식은 판단할 수 없음</text>`;
+  document.getElementById('chart').innerHTML = s;
+  segEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === method)));
+  document.getElementById('status').innerHTML = `<span class="tag">개념 모델</span> <b>${step} / 15칸</b> · 강조 ${method}.` + (done ? ` <span class="tag">해석</span> ${comparison[method]}` : '');
+  const [play, one, end] = document.querySelectorAll('#actions button');
+  one.disabled = end.disabled = done; play.disabled = done || reduce; play.textContent = timer ? 'Ⅱ 일시정지' : '▶ 재생';
+}
+function stop() { clearInterval(timer); timer = null; }
+function advance() { step = Math.min(15, step + 1); if (step >= 15) stop(); draw(); }
+document.getElementById('actions').addEventListener('click', e => {
+  const a = e.target.dataset.act; if (!a) return;
+  if (a === 'play') { if (timer) stop(); else timer = setInterval(advance, 850); draw(); }
+  if (a === 'step') { stop(); advance(); }
+  if (a === 'end') { stop(); step = 15; draw(); }
+  if (a === 'reset') { stop(); step = 0; draw(); }
+});
+draw();
+</script>
+</body>
+</html>

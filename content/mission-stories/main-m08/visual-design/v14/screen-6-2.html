@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 v1.4 시안 · 6-2 순환 대기</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+.dl-log { list-style: none; margin: 12px 0 0; padding: 0; }
+.dl-log li { display: grid; grid-template-columns: 13.5em 1fr; gap: 12px; padding: 6px 12px; border-inline-start: 4px solid transparent; font: var(--story-code)/1.5 var(--font-mono); overflow-wrap: anywhere; color: var(--presentation-faint); }
+.dl-log li.done { color: var(--presentation-ink); }
+.dl-log li[aria-current] { border-color: var(--presentation-python); background: var(--presentation-python-soft); color: var(--presentation-ink); font-weight: 700; }
+.dl-log .when { font-variant-numeric: tabular-nums; }
+.dl-log .blocked { color: var(--presentation-accent); }
+</style>
+</head>
+<body>
+<template id="figure">
+  <figure class="v-figure" aria-label="화면 시각화">
+    <div class="v-controls">
+      <div class="v-actions" id="actions"><button type="button" class="v-action primary" data-act="play">▶ 재생</button><button type="button" class="v-action" data-act="step">한 단계</button><button type="button" class="v-action" data-act="end">끝으로</button><button type="button" class="v-action" data-act="reset">초기화</button></div>
+      <span class="v-control-label" id="stepno"></span>
+    </div>
+    <svg class="v-svg" id="chart" viewBox="0 0 1280 520" role="img"
+      aria-label="실제 로그 네 줄을 차례로 재생해 두 스레드와 두 자원 사이의 점유·대기 화살표가 원을 이루는 과정을 보이고, 오른쪽에 같은 순서로 잡는 개념도를 둡니다."></svg>
+    <ol class="dl-log" id="log" aria-label="실제 로그 네 줄 (deadlock.txt 59–68행)"></ol>
+    <p class="v-status" role="status" id="status"></p>
+  </figure>
+</template>
+<script src="b42-data.js"></script>
+<script>
+window.SCREEN = {
+  id: '6-2', pos: 16, short: '순환 대기',
+  eyebrow: '6 Deadlock · 순환 대기',
+  title: '두 스레드는 왜 서로를 기다리며 멈출까?',
+  lead: '두 스레드가 반대 순서로 자원을 잡으면 대기 화살표가 원을 이룰 수 있습니다. 각자 자원을 하나씩 쥐고 상대가 가진 자원을 기다려 둘 다 진행하지 못하는 상태를 교착상태(Deadlock)라 합니다.',
+  caution: '앱 내부의 실제 락 구현은 확인하지 못했고, 같은 순서로 잡는 해결책은 제공 앱에서 시험하지 않았습니다. <span class="tag">미확인</span>',
+  source: '출처 · Codyssey_B4-2@6659f45 · <span class="tag">실측</span> E-DL1 · E-DL2 · <span class="tag">개념도</span> 같은 순서로 락 잡기',
+  terms: ['deadlock', 'lock', 'mutex', 'thread'],
+  next: '로그는 멈췄지만 프로세스는 살아 있었습니다. 이것이 정상이 아니라는 것을 무엇으로 증명할까요?',
+  prevTitle: '공유 자원과 락', nextTitle: '다음: 살아 있지만 멈춘 프로세스 →',
+  moved: [
+    ['도입 2', '실측 로그의 순서와 같은 순서로 잡는 개념도를 비교합니다.'],
+    ['보충 1', '교착상태의 네 조건은 상호 배제, 점유 대기, 비선점, 순환 대기입니다. <span class="tag">개념</span>'],
+    ['보충 2', '식사하는 철학자들 문제에서 다섯 철학자는 양옆 포크 두 개를 모두 쥐어야 먹을 수 있으며, 모두 왼쪽부터 쥐면 서로의 오른쪽 포크를 기다리며 멈출 수 있습니다 <span class="tag">개념</span>.'],
+    ['보충 3', '<code>MULTI_THREAD_ENABLE=true</code>(<code>512 / 30 / true</code>)로 실행하자 시작 약 7초 뒤 작업 스레드 두 개가 생겼습니다. 자원을 하나씩 획득하고 약 2초 뒤 각자 상대가 가진 자원을 기다린다는 <code>BLOCKED</code> 로그를 남겼습니다 <span class="tag">실측</span>.'],
+  ],
+  detail: '<p>작업 스레드는 <code>Shared_Memory_A</code>와 <code>Socket_Pool_B</code>를 하나씩 획득했습니다. 이후 각자 상대가 가진 자원을 요청했으며 마지막 <code>BLOCKED</code> 로그 뒤 추가 출력이 없었습니다. 반대 순서의 순환 대기는 로그에서 끌어낸 해석입니다.</p>',
+  evidence: [["E-DL1", "ev/deadlock.txt", 59, 68], ["E-DL2", "ev/deadlock.txt", 171, 310], ["E-README-DL", "README.md", 431, 497]],
+  log: '2026-12-04 12:16:43,865 [INFO] [AgentWorker][Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)\n2026-12-04 12:16:43,866 [INFO] [AgentWorker][Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)\n2026-12-04 12:16:45,876 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)\n2026-12-04 12:16:45,877 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)',
+  notes: '네 조건의 예방·회피·탐지 알고리즘은 용어사전으로. 두 번째 실행(60초 제한)도 같은 순서·같은 결과였음을 근거 접힘에서 가리킨다.',
+};
+</script>
+<script src="shell.js"></script>
+<script>
+// SIM-3 동작 흉내(src/b42Story/sim3.ts): 0 = 시작, 1~4 = 로그 한 줄씩. 화살표 = 로그에서 끌어낸 관계(원은 해석).
+const steps = B42.deadlock.steps;
+// 처음 = 0/4 (sim3.ts · DeadlockScene과 같음). 캡처용 ?step=0~4
+let step = Math.min(4, Number(new URLSearchParams(location.search).get('step') ?? 0)), timer = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const endS = Math.round(B42.deadlock.endS);
+const N = { T1: [40, 96, 'Thread-1', 'Worker-Thread-1'], A: [500, 96, '자원 A', 'Shared_Memory_A'], B: [40, 326, '자원 B', 'Socket_Pool_B'], T2: [500, 326, 'Thread-2', 'Worker-Thread-2'] };
+const W = 240, H = 84;
+const edges = [ // [step, from, to, kind, label, path, labelPos]
+  [1, 'A', 'T1', 'hold', '점유', `M500,138 L${40 + W + 8},138`, [390, 124]],
+  [2, 'B', 'T2', 'hold', '점유', `M${40 + W},368 L492,368`, [390, 354]],
+  [3, 'T1', 'B', 'wait', '대기 (BLOCKED)', `M160,180 L160,318`, [176, 206]],
+  [4, 'T2', 'A', 'wait', '대기 (BLOCKED)', `M620,326 L620,188`, [636, 300]],
+];
+function head(path, cls) { // arrow head at path end
+  const [, x1, y1, x2, y2] = path.match(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+)/).map(Number);
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 16, w = 8;
+  const p = (dx, dy) => `${x2 - L * Math.cos(a) + dx},${y2 - L * Math.sin(a) + dy}`;
+  return `<polygon class="${cls}" points="${x2},${y2} ${p(-w * Math.sin(a), w * Math.cos(a))} ${p(w * Math.sin(a), -w * Math.cos(a))}"/>`;
+}
+function draw() {
+  let s = '';
+  s += `<text x="0" y="28" class="u-key">실제 로그 재생 <tspan class="mono u-code" font-weight="600">512 / 30 / true</tspan></text>`;
+  s += `<rect x="0" y="44" width="78" height="27" rx="4" class="tag-box"/><text x="39" y="64" class="u-ev muted" text-anchor="middle">실측 로그</text>`;
+  s += `<rect x="88" y="44" width="50" height="27" rx="4" class="tag-box"/><text x="113" y="64" class="u-ev muted" text-anchor="middle">해석</text><text x="150" y="64" class="u-sub muted">화살표가 이루는 원</text>`;
+  edges.forEach(([k, , , kind, label, path, [lx, ly]]) => {
+    const on = step >= k, cur = step === k;
+    s += `<path d="${path}" class="${on ? (kind === 'hold' ? 'arrow-hold' : 'arrow-fail') : 'arrow-quiet'}"${on && kind === 'wait' ? ' stroke-dasharray="10 7"' : ''}${cur ? ' stroke-width="5"' : ''}/>`;
+    s += head(path, on ? (kind === 'hold' ? 'head-hold' : 'head-fail') : 'head-quiet');
+    if (on) s += `<text x="${lx}" y="${ly}" class="u-sub ${kind === 'hold' ? 't-ok' : 't-fail'}" font-weight="700" text-anchor="${kind === 'hold' ? 'middle' : 'start'}">${label}</text>`;
+  });
+  Object.entries(N).forEach(([id, [x, y, name, real]]) => {
+    const busy = (id === 'T1' && step >= 3) || (id === 'T2' && step >= 4);
+    s += `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12" class="${busy ? 'node-fail' : 'node'}"/>`;
+    s += `<text x="${x + W / 2}" y="${y + 36}" class="u-key" text-anchor="middle">${name}</text><text x="${x + W / 2}" y="${y + 66}" class="u-sub mono muted" text-anchor="middle">${real}</text>`;
+  });
+  if (step >= 4) s += `<text x="390" y="262" class="u-result t-fail" text-anchor="middle">↻ 원이 닫힘</text><text x="390" y="294" class="u-sub" text-anchor="middle">둘 다 진행 못 함 · 이후 로그 없음(${endS}초 시간 제한까지)</text>`;
+  // 네 조건 줄 (개념)
+  const conds = ['상호 배제', '점유 대기', '비선점', '순환 대기'];
+  // 실측 재생과 분리된 개념 띠(점선 면) — 마지막 단계에서만 공개(DeadlockScene과 같음)
+  s += `<rect x="0" y="424" width="780" height="72" rx="12" class="model-zone"/>`;
+  s += `<rect x="16" y="446" width="50" height="27" rx="4" class="tag-box"/><text x="41" y="466" class="u-ev muted" text-anchor="middle">개념</text>`;
+  if (step >= 4) { s += `<text x="78" y="466" class="u-sub muted">교착 네 조건</text>`;
+    conds.forEach((c, i) => s += `<text x="${230 + i * 140}" y="466" class="u-sub" font-weight="${i === 3 ? 750 : 500}">✓ ${c}</text>`); }
+  else s += `<text x="78" y="466" class="u-sub faint">교착 네 조건은 마지막 단계에서 표시</text>`;
+  // 오른쪽: 개념도 영역 — 다른 면 + 점선 테두리 + 표식
+  const R = 830;
+  s += `<rect x="${R - 20}" y="0" width="${1280 - R + 20}" height="500" rx="14" class="model-zone"/>`;
+  s += `<text x="${R}" y="36" class="u-key">같은 순서(A → B)로 잡으면</text>`;
+  s += `<rect x="${R}" y="50" width="300" height="27" rx="4" class="tag-box"/><text x="${R + 150}" y="70" class="u-ev muted" text-anchor="middle">개념도 · 제공 앱에서 시험하지 않음</text>`;
+  const cx = R + 20, cw = 150, ch = 60;
+  const box = (x, y, t, cls = 'node') => `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="10" class="${cls}"/><text x="${x + cw / 2}" y="${y + 38}" class="u-key" text-anchor="middle">${t}</text>`;
+  s += box(cx, 120, 'Thread-1') + box(cx + 250, 120, '자원 A') + box(cx, 250, '자원 B') + box(cx + 250, 250, 'Thread-2');
+  const e1 = `M${cx + 250},150 L${cx + cw + 8},150`, e2 = `M${cx + 75},250 L${cx + 75},188`, e3 = `M${cx + 325},250 L${cx + 325},188`;
+  s += `<path d="${e1}" class="arrow-hold"/>` + head(e1, 'head-hold') + `<text x="${cx + 200}" y="138" class="u-sub t-ok" font-weight="700" text-anchor="middle">점유</text>`;
+  s += `<path d="${e2}" class="arrow-hold"/>` + head(e2, 'head-hold') + `<text x="${cx + 88}" y="226" class="u-sub t-ok" font-weight="700">점유</text>`;
+  s += `<path d="${e3}" class="line-warn" stroke-dasharray="10 7"/>` + head(e3, 'head-ink') + `<text x="${cx + 338}" y="226" class="u-sub t-warn" font-weight="700">대기</text>`;
+  s += `<text x="${cx}" y="342" class="u-sub">① T1이 A와 B를 모두 점유 · T2는 A를 기다림</text>`;
+  // ② 해제 후 상태
+  const ry = 362, sw = 120, sh = 44;
+  s += `<rect x="${cx + 250}" y="${ry}" width="${sw}" height="${sh}" rx="10" class="node"/><text x="${cx + 310}" y="${ry + 30}" class="u-sub" font-weight="700" text-anchor="middle">자원 A</text>`;
+  s += `<rect x="${cx + 60}" y="${ry}" width="${sw}" height="${sh}" rx="10" class="node"/><text x="${cx + 120}" y="${ry + 30}" class="u-sub" font-weight="700" text-anchor="middle">Thread-2</text>`;
+  const e4 = `M${cx + 250},${ry + 22} L${cx + sw + 68},${ry + 22}`;
+  s += `<path d="${e4}" class="arrow-hold"/>` + head(e4, 'head-hold');
+  s += `<text x="${cx}" y="${ry + 30}" class="u-sub muted">②</text><text x="${cx}" y="${ry + 76}" class="u-sub">T1이 둘 다 해제하면 T2가 A를 획득</text>`;
+  s += `<text x="${cx}" y="476" class="u-key">기다림은 생겨도 원은 생기지 않음</text>`;
+  document.getElementById('chart').innerHTML = s;
+  // 재생한 줄까지만 보인다(다음 로그를 미리 보이지 않음)
+  document.getElementById('log').innerHTML = steps.slice(0, step).map((st, i) => `<li class="${step > i ? 'done' : ''}"${step === i + 1 ? ' aria-current="step"' : ''}><span class="when">${st.clock} · ${st.t}s</span><span>${st.text.replace(/(BLOCKED)/, '<span class="blocked">$1</span>')}</span></li>`).join('') || '<li class="done"><span class="when">—</span><span>재생하면 로그가 한 줄씩 나타남</span></li>';
+  document.getElementById('stepno').textContent = `${step}/4`;
+  const msg = ['두 스레드 시작 · 점유한 자원 없음', 'Thread-1이 자원 A를 점유', 'Thread-2가 자원 B를 점유', 'Thread-1이 B를 기다림 (BLOCKED)', 'Thread-2가 A를 기다림 (BLOCKED) — 대기 화살표가 원을 이룸 (해석)'][step];
+  document.getElementById('status').innerHTML = `<b>${step}/4</b> · ${msg}${step ? ' · <time>' + steps[step - 1].clock + '</time>' : ''}${step >= 4 ? ` · 이후 로그 없음(${endS}초 시간 제한까지)` : ''} · <span class="mono">${B42.deadlock.run}</span> · deadlock.txt 59–68행`;
+  const [play, one, end] = document.querySelectorAll('#actions button');
+  one.disabled = end.disabled = step >= 4; play.disabled = step >= 4 || reduce; play.textContent = timer ? 'Ⅱ 일시정지' : '▶ 재생';
+}
+function stop() { clearInterval(timer); timer = null; }
+function advance() { step = Math.min(4, step + 1); if (step >= 4) stop(); draw(); }
+document.getElementById('actions').addEventListener('click', e => {
+  const a = e.target.dataset.act; if (!a) return;
+  if (a === 'play') { if (timer) stop(); else timer = setInterval(advance, 850); draw(); }
+  if (a === 'step') { stop(); advance(); }
+  if (a === 'end') { stop(); step = 4; draw(); }
+  if (a === 'reset') { stop(); step = 0; draw(); }
+});
+draw();
+</script>
+</body>
+</html>

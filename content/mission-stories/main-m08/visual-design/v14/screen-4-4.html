@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 v1.4 시안 · 4-4 MEMORY_LIMIT 변경 전후</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<template id="figure">
+  <figure class="v-figure" aria-label="화면 시각화">
+    <div class="v-controls">
+      <div class="v-control-set"><span class="v-control-label" id="lim-label">보호 한도 (<code>MEMORY_LIMIT</code>)</span>
+        <div class="v-seg" role="group" aria-labelledby="lim-label" aria-describedby="lim-note" id="limits"></div></div>
+      <div class="v-actions" id="actions">
+        <button type="button" class="v-action primary" data-act="play">▶ 재생</button><button type="button" class="v-action" data-act="step">한 단계</button><button type="button" class="v-action" data-act="end">끝으로</button><button type="button" class="v-action" data-act="reset">초기화</button></div>
+      <p class="v-note" id="lim-note">300 · 512: 같은 조건(80 / false)에서 누수가 아니라 CPU 부하 시나리오가 시작됨 — 5장</p>
+    </div>
+    <svg class="v-svg" id="chart" viewBox="0 0 1280 560" role="img"
+      aria-label="MEMORY_LIMIT 128·200·256 실행의 worker RSS 1초 표본과 부모 생존 시간을 같은 시간축에 비교합니다."></svg>
+    <div class="v-log" id="applog" aria-label="앱 로그 · 앱이 계산한 Heap(MB)"></div>
+    <p class="v-status" role="status" id="status"></p>
+    <p class="v-note" id="runsrc"></p>
+  </figure>
+</template>
+<script src="b42-data.js"></script>
+<script>
+window.SCREEN = {
+  id: '4-4', pos: 11, short: 'MEMORY_LIMIT 변경 전후',
+  eyebrow: '4 Memory Leak과 OOM · MEMORY_LIMIT 변경 전후',
+  title: '메모리 한도를 높이면 누수가 해결될까?',
+  lead: '보호 한도는 메모리가 늘어나는 기울기보다 끝나는 시점을 바꿉니다.',
+  caution: '한도를 높인 것은 끝나는 시점을 늦춘 임시 조치입니다 <span class="tag">해석</span>.',
+  source: '출처 · Codyssey_B4-2@6659f45 · <span class="tag">실측</span> E-OOM-128/200/256 · E-CPU-300',
+  terms: ['workaround', 'before-after-experiment', 'root-cause-analysis', 'memory-leak'],
+  next: '한도를 올린 것이 장애를 없앤 것이 아니라 앱이 다른 장애로 넘어간 것입니다. 이번에는 CPU를 봅니다.',
+  prevTitle: 'MemoryGuard와 OOM Killer', nextTitle: '다음: CPU 코어와 실행 시간 나누기 →',
+  moved: [
+    ['도입 1', '다른 값(<code>CPU_MAX_OCCUPY=80</code>, <code>MULTI_THREAD_ENABLE=false</code>)을 그대로 두고 <code>MEMORY_LIMIT</code>만 128·200·256으로 바꿔 각각 한 번씩 실행했습니다.'],
+    ['도입 2', 'worker RSS 선의 기울기와 부모의 종료 시점을 비교합니다.'],
+    ['보충 1', '생존 시간은 17.5초, 23.5초, 32.7초로 한도가 클수록 길어졌습니다 <span class="tag">실측</span>.'],
+    ['보충 2', '한도별로 한 번씩, 128–256 구간에서만 측정했습니다. 256과 300 사이는 시험하지 않았습니다 <span class="tag">미확인</span>.'],
+    ['보충 3', '같은 조건에서 300·512는 CPU 부하 시나리오를 시작했습니다. <span class="tag">실측</span>'],
+    ['보충 4 (나머지)', '메모리를 해제하지 않는 코드의 수정 효과는 제공 앱에서 시험하지 않았습니다.'],
+  ],
+  detail: '<p>보존된 세 실행의 생존 시간은 17.5 · 23.5 · 32.7초입니다. worker의 메모리가 늘어나는 속도는 비슷했고, 보호 한도에 따라 프로세스가 끝나는 시점이 달랐습니다.</p>',
+  evidence: [["E-OOM-128", "ev/oom-memoryguard.txt", 3, 90], ["E-OOM-200", "ev/oom-memoryguard.txt", 91, 185], ["E-OOM-256", "ev/oom-memoryguard.txt", 186, 293], ["E-CPU-300", "ev/oom-memoryguard.txt", 294, 386]],
+  log: '2026-12-04 12:09:27,117 [CRITICAL] [MemoryGuard] Memory limit exceeded (150MB >= 128MB) / (Recommend Over 256MB)\n2026-12-04 12:09:27,117 [CRITICAL] [MemoryGuard] Self-terminating process 44521 to prevent system instability.\n2026-12-04 12:09:51,797 [CRITICAL] [MemoryGuard] Memory limit exceeded (200MB >= 200MB) / (Recommend Over 256MB)\n…',
+  notes: '세 곡선을 차례로 재생해 기울기가 같다는 것을 먼저 보게 한 뒤 질문: "한도를 1,000으로 올리면요?" — 시험하지 않았다고 답한다. … 공식 허용 범위는 50~512이며 〔공식〕, 512를 넘는 값은 실행 래퍼의 검증 규칙이 거부하고, 앱 자체가 그 값을 어떻게 다루는지는 확인하지 않았다.',
+};
+</script>
+<script src="shell.js"></script>
+<script>
+// SIM-1 동작 흉내(src/b42Story/sim1.ts · MemoryScene.tsx와 같은 규칙): 처음 = 선택 없음 · 0표본.
+// 한도 선택 → 0단계, 재생 끝 → 비교선으로 누적, 같은 한도 다시 누르면 유지, 초기화 = 모두 지움.
+// 캡처용 상태: ?limit=256&done=128,200 (끝난 상태) · ?limit=200&step=0
+const runs = B42.sim1, options = [128, 200, 256, 300, 512];
+const runOf = l => runs.find(r => r.limit === l);
+const q = new URLSearchParams(location.search);
+let limit = runOf(Number(q.get('limit'))) ? Number(q.get('limit')) : null;
+let completed = (q.get('done') ?? '').split(',').map(Number).filter(l => runOf(l));
+let step = limit ? (q.get('step') === '0' ? 0 : runOf(limit).samples.length) : 0;
+if (limit && step >= runOf(limit).samples.length && !completed.includes(limit)) completed.push(limit);
+let timer = null;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lines = { 128: '1–88', 200: '89–183', 256: '184–291' };
+const X0 = 118, X1 = 820, Y0 = 452, Y1 = 92, T = 35, M = 300000;
+const x = t => X0 + (X1 - X0) * t / T, y = v => Y0 - (Y0 - Y1) * v / M;
+const dashOf = { 128: '3 7', 200: '14 8', 256: '' };
+const fmt = n => n.toLocaleString('en-US'), sec = ms => (ms / 1000).toFixed(1);
+// 조작 버튼은 한 번만 만들고 상태만 바꾼다(키보드 초점 유지)
+const seg = document.getElementById('limits');
+seg.innerHTML = options.map(l => `<button type="button" aria-pressed="false" ${runOf(l) ? '' : 'disabled'} data-l="${l}">${l}</button>`).join('');
+seg.querySelectorAll('button:not(:disabled)').forEach(b => b.onclick = () => { const l = Number(b.dataset.l); if (l !== limit) { limit = l; step = 0; stop(); draw(); } });
+if (reduce) document.getElementById('lim-note').insertAdjacentText('beforeend', ' · 동작 줄이기 설정: 자동 재생 대신 "한 단계"로 진행');
+
+function draw() {
+  const run = runOf(limit), finished = run && step >= run.samples.length;
+  let s = '';
+  s += `<text x="0" y="28" class="u-key">worker RSS <tspan class="u-sub muted" font-weight="500">(KiB) — 운영체제가 잰 1초 표본</tspan></text>`;
+  s += `<rect x="408" y="9" width="50" height="26" rx="4" class="tag-box"/><text x="433" y="28" class="u-ev muted" text-anchor="middle">실측</text>`;
+  s += `<text x="0" y="62" class="u-sub muted">같은 조건 <tspan class="mono">CPU_MAX_OCCUPY=80 · MULTI_THREAD_ENABLE=false</tspan> — <tspan font-weight="700" class="t-sel">MEMORY_LIMIT만 변경</tspan> · 한도별 1회 · 128–256만</text>`;
+  for (let v = 0; v <= M; v += 100000) s += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${X0 - 12}" y="${y(v) + 6}" class="u-sub muted" text-anchor="end">${fmt(v)}</text>`;
+  for (let t = 0; t <= T; t += 5) s += `<text x="${x(t)}" y="${Y0 + 30}" class="u-sub muted" text-anchor="middle">${t}초</text>`;
+  s += `<line x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}" class="axis"/><line x1="${X0}" x2="${X0}" y1="${Y0}" y2="${Y1 - 6}" class="axis"/>`;
+  const shownRuns = [];
+  if (run && step) {
+    const pts = run.samples.slice(0, step);
+    s += `<polyline class="line-sel" stroke-dasharray="${dashOf[run.limit]}" points="${pts.map(([t, v]) => x(t) + ',' + y(v)).join(' ')}"/>`;
+    const [t, v] = pts.at(-1); s += `<circle cx="${x(t)}" cy="${y(v)}" r="6" style="fill:var(--presentation-python)"/>`;
+  }
+  // 끝난 다른 한도 = 비교선(가라앉힘, 선택선 위에 얇게 — 같은 기울기가 겹쳐 보이게)
+  runs.filter(r => r.limit !== limit && completed.includes(r.limit)).forEach(r => {
+    s += `<polyline class="line-quiet" stroke-dasharray="${dashOf[r.limit]}" points="${r.samples.map(([t, v]) => x(t) + ',' + y(v)).join(' ')}"/>`;
+    shownRuns.push([r, false]);
+  });
+  if (finished) shownRuns.push([run, true]);
+  // 부모 종료 = 시간축 위 사건 표식(RSS 값이 아님)
+  shownRuns.sort((a, b) => a[0].endS - b[0].endS).forEach(([r, sel], i) => {
+    const cx = x(r.endS), col = sel ? '--presentation-python' : '--presentation-faint', ly = Y0 - 42 - (i % 2) * 32;
+    s += `<line x1="${cx}" x2="${cx}" y1="${ly + 8}" y2="${Y0}" style="stroke:var(${col})" stroke-width="2" stroke-dasharray="4 4"/>`;
+    s += `<path d="M${cx - 8},${Y0 - 8} l16,16 m0,-16 l-16,16" stroke-width="${sel ? 4 : 3}" style="stroke:var(${col})"/>`;
+    s += `<text x="${cx - 6}" y="${ly}" class="${sel ? 'u-sub t-sel' : 'u-sub muted'}" font-weight="700" text-anchor="end">${r.limit} 종료 ${sec(r.durationMs)}초</text>`;
+  });
+  // 범례 (선 모양 = 한도, 색 = 지금 재생/끝난 실행 — 모두 실측)
+  const LY = Y0 + 72;
+  s += `<text x="0" y="${LY}" class="u-sub muted">선 모양</text>`;
+  [[128, 90], [200, 230], [256, 370]].forEach(([l, lx]) => s += `<line x1="${lx}" x2="${lx + 44}" y1="${LY - 6}" y2="${LY - 6}" class="line-a" stroke-dasharray="${dashOf[l]}"/><text x="${lx + 52}" y="${LY}" class="u-sub">${l}</text>`);
+  s += `<text x="520" y="${LY}" class="u-sub muted"><tspan class="t-sel" font-weight="700">파란 선</tspan> 지금 재생 · <tspan font-weight="700">회색 선</tspan> 끝난 실행 · <tspan font-weight="700">×</tspan> 부모 종료 시각</text>`;
+  // 오른쪽: 부모 생존 시간
+  const BX = 900, BW = 380, maxMs = 35000;
+  s += `<text x="${BX}" y="28" class="u-key">부모 생존 시간</text>`;
+  runs.forEach((r, i) => {
+    const yy = 104 + i * 118, shown = completed.includes(r.limit) || (finished && r.limit === limit), sel = r.limit === limit;
+    s += `<text x="${BX}" y="${yy}" class="u-key ${sel ? 't-sel' : ''}">${r.limit} MB</text>`;
+    s += `<text x="${BX + BW}" y="${yy}" class="${shown ? 'u-result' : 'u-sub muted'}" text-anchor="end">${shown ? sec(r.durationMs) + '초' : '재생 전'}</text>`;
+    s += `<rect x="${BX}" y="${yy + 14}" width="${BW}" height="18" rx="9" class="bar-bg"/>`;
+    if (shown) s += `<rect x="${BX}" y="${yy + 14}" width="${BW * r.durationMs / maxMs}" height="18" rx="9" class="${sel ? 'bar-sel' : 'bar-fg'}"/>`;
+    s += `<text x="${BX}" y="${yy + 60}" class="u-sub ${shown ? 'muted' : 'faint'}">${shown ? `MemoryGuard 종료 로그 · 부모 SIG${r.signal}` : '한도를 골라 재생하면 채워짐'}</text>`;
+  });
+  s += `<text x="${BX}" y="${Y0 + 30}" class="u-sub muted">막대 눈금 = 왼쪽 시간축과 같은 0–35초</text>`;
+  document.getElementById('chart').innerHTML = s;
+  seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.l) === limit)));
+  document.getElementById('applog').innerHTML = `<span class="t" style="font-family:var(--font-body)">앱 로그 · 앱이 계산한 Heap(MB)</span>\nMEMORY_LIMIT=${run ? run.limit : '—'}` + (finished ? run.guard.map(g => `\n<span class="crit">[MemoryGuard] ${g.text}</span>`).join('') : '');
+  const last = run && step ? run.samples[step - 1] : null;
+  document.getElementById('status').innerHTML = `<span class="tag">실측 재생</span> ` + (!run ? '한도를 하나 고르세요'
+    : finished ? `<b>${run.limit} MB</b> · 마지막 표본 ${fmt(last[1])} KiB · 부모 생존 <b>${sec(run.durationMs)}초</b>`
+    : `<b>${run.limit} MB</b> · ${step}/${run.samples.length} 표본${last ? ' · ' + fmt(last[1]) + ' KiB' : ''}`);
+  document.getElementById('runsrc').innerHTML = run ? `<span class="mono">${run.run}</span> · oom-memoryguard.txt ${lines[run.limit]}행 · <a href="#">Heap과 종료 사건 자세히 · 4-2</a>` : '<a href="#">Heap과 종료 사건 자세히 · 4-2</a>';
+  const [play, one, end] = document.querySelectorAll('#actions button');
+  one.disabled = end.disabled = !run || finished; play.disabled = !run || finished || reduce;
+  play.textContent = timer ? 'Ⅱ 일시정지' : '▶ 재생';
+}
+function advance() { const run = runOf(limit); if (!run) return; step = Math.min(run.samples.length, step + 1); if (step >= run.samples.length) { stop(); if (!completed.includes(limit)) completed.push(limit); } draw(); }
+function stop() { clearInterval(timer); timer = null; }
+document.getElementById('actions').addEventListener('click', e => {
+  const act = e.target.dataset.act; if (!act) return;
+  if (act === 'play') { if (timer) stop(); else timer = setInterval(advance, 850); draw(); }
+  if (act === 'step') { stop(); advance(); }
+  if (act === 'end') { stop(); step = runOf(limit).samples.length - 1; advance(); }
+  if (act === 'reset') { stop(); limit = null; step = 0; completed = []; draw(); }
+});
+draw();
+</script>
+</body>
+</html>
