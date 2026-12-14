@@ -2,7 +2,7 @@
 
 - **Environment:** macOS (Darwin 24.6) · zsh · Herdr TUI 0.9.5 · Codex CLI 0.177.4 (`gpt-6.2-sol` high, `-s read-only -a never --no-daemon`) · Claude Opus 5.5 Medium · Node 24.24 · Playwright Chromium(headless shell) — `node_modules`는 `~/codyssey-mission-tech-glossary`(main 복제본)에만 설치
 - **Git:** 기준 `origin/main` = `db6efb9` (PR #67). 브랜치 `design/b42-story-v14`, worktree `~/b42-story-design`. 이 Mac에는 이전 B4-2 작업 worktree가 없었다
-- **단계:** 설계 r2(Codex 2차 지적 반영). `START_GATE = PASS`, `VISUAL_DESIGN_GATE = PARTIAL`(Owner 승인 대기)
+- **단계:** 설계 r2 승인(`a3822d7`, `VISUAL_DESIGN_GATE = PASS`) → 전체 구현 완료, 이어서 [../b42-story-v14-impl/RESUME.md](../b42-story-v14-impl/RESUME.md)
 - **금지:** Owner 디자인 승인 전 제품 코드(`src/**`) 구현 · main 병합
 
 ## 산출물

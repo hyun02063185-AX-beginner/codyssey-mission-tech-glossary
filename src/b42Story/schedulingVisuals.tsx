@@ -24,50 +24,60 @@ const timeline = workers.map(worker => {
 });
 
 const firstTurn = timeline[0].turns[0];
+const firstTurnMs = Math.round((firstTurn.end - firstTurn.start) * 1000 / 10) * 10;
+
+/** Log events are points; the dashed span between a turn's first and last calculation is an interpretation. */
+function SchedulerTimeline({ compact = false }: { compact?: boolean }) {
+  const rowGap = compact ? 60 : 76;
+  const firstRow = compact ? 34 : 64;
+  const axisY = firstRow + rowGap * 2 + 46;
+  return <ResponsiveSvg height={axisY + 40} label="Thread A, B, C가 같은 순서로 두 단계씩 실행하고 마지막 차례에 한 단계씩 마칩니다.">{width => {
+    const narrow = width < 560;
+    const left = narrow ? 40 : 120;
+    const x = (time: number) => left + (width - left - 44) * time / logEnd;
+    const ticks = narrow ? [0, .5, logEnd] : [0, .25, .5, .75, logEnd];
+    return <>
+      {!compact && <>
+        <path className="b42-axis-base" d={`M ${x(firstTurn.start)} 30 v -8 H ${x(firstTurn.end)} v 8`} />
+        <text x={x(firstTurn.end) + 8} y={30} className="b42-svg-note">(첫 차례 약 {firstTurnMs} ms · 계산)</text>
+      </>}
+      {timeline.map(({ worker, points, turns }, index) => {
+        const y = firstRow + index * rowGap;
+        return <g key={worker}>
+          <text x={0} y={y} className="b42-node-label" dominantBaseline="central">{narrow ? worker.at(-1) : worker}</text>
+          <line className="b42-axis-base" x1={x(0)} x2={x(logEnd)} y1={y} y2={y} />
+          {turns.map(turn => <line key={turn.start} className="b42v-turn" x1={x(turn.start)} x2={x(turn.lastCalculation)} y1={y - 14} y2={y - 14} />)}
+          {points.map(({ t, text, clock, line }) => {
+            const progress = text.match(/\d+%/)?.[0];
+            const paused = text.startsWith('Preempted');
+            const resumed = text.startsWith('Resumed') || text.startsWith('Task Started');
+            const cx = x(t);
+            const r = 6;
+            return <g key={line} className="b42-scheduler-point">
+              <title>{clock + ' · ' + text}</title>
+              {paused ? <rect x={cx - r} y={y - r} width={r * 2} height={r * 2} />
+                : resumed ? <path d={`M ${cx} ${y - r - 2} l ${r + 2} ${r + 2} l ${-r - 2} ${r + 2} l ${-r - 2} ${-r - 2} z`} />
+                : <circle cx={cx} cy={y} r={r - 1} />}
+              {!compact && (paused || progress === '100%') && <text className="b42-svg-note" x={cx} y={y + 28}
+                textAnchor="middle">{progress}</text>}
+            </g>;
+          })}
+        </g>;
+      })}
+      <g className="b42-axis">
+        <path className="b42-axis-base" d={`M ${x(0)} ${axisY} H ${x(logEnd)}`} />
+        {ticks.map(t => <g key={t}><line x1={x(t)} x2={x(t)} y1={axisY - 5} y2={axisY + 5} />
+          <text x={x(t)} y={axisY + 26} textAnchor="middle">{t}초</text></g>)}
+      </g>
+    </>;
+  }}</ResponsiveSvg>;
+}
 
 export function SchedulingEvidenceScene() {
   return <figure className="b42-figure">
-    <Legend><Tag>실측</Tag> ● 단계 로그 · □ 중단(Preempted) · ◇ 재개(Resumed) <Tag>해석</Tag> 옅은 띠는 같은 차례 안의 실행 구간 <Tag>계산</Tag> 괄호는 첫 차례 길이</Legend>
-    <ResponsiveSvg height={246} label="Thread A, B, C가 같은 순서로 두 단계씩 실행하고 마지막 차례에 한 단계씩 마칩니다.">{width => {
-      const narrow = width < 560;
-      const left = narrow ? 34 : 108;
-      const x = (time: number) => left + (width - left - 37) * time / logEnd;
-      const ticks = narrow ? [0, .5, logEnd] : [0, .25, .5, .75, logEnd];
-      return <>
-        <path className="b42-axis-base" d={`M ${x(firstTurn.start)} 22 v -5 H ${x(firstTurn.end)} v 5`} />
-        <text x={x(firstTurn.end) + 5} y={22} className="b42-svg-note">한 차례 약 {Math.round((firstTurn.end - firstTurn.start) * 1000 / 10) * 10} ms</text>
-        {timeline.map(({ worker, points, turns }, index) => {
-          const y = 58 + index * 58;
-          return <g key={worker}>
-            <text x={3} y={y} className="b42-node-label" dominantBaseline="central">{narrow ? worker.at(-1) : worker}</text>
-            <line className="b42-axis-base" x1={x(0)} x2={x(logEnd)} y1={y} y2={y} />
-            {turns.map(turn => <rect key={turn.start} className="b42-band" x={x(turn.start)} y={y - 8}
-              width={x(turn.lastCalculation) - x(turn.start)} height={16} />)}
-            {points.map(({ t, text, clock, line }) => {
-              const progress = text.match(/\d+%/)?.[0];
-              const paused = text.startsWith('Preempted');
-              const resumed = text.startsWith('Resumed');
-              const cx = x(t);
-              const r = 4;
-              return <g key={line} className="b42-scheduler-point">
-                <title>{clock + ' · ' + text}</title>
-                {paused ? <rect x={cx - r} y={y - r} width={r * 2} height={r * 2} />
-                  : resumed ? <path d={`M ${cx} ${y - r - 1} l ${r + 1} ${r + 1} l ${-r - 1} ${r + 1} l ${-r - 1} ${-r - 1} z`} />
-                  : <circle cx={cx} cy={y} r={r - 1} />}
-                {(paused || progress === '100%') && <text className="b42-svg-note" x={cx} y={y + 21}
-                  textAnchor="middle">{progress}</text>}
-              </g>;
-            })}
-          </g>;
-        })}
-        <g className="b42-axis">
-          <path className="b42-axis-base" d={`M ${x(0)} 209 H ${x(logEnd)}`} />
-          {ticks.map(t => <g key={t}><line x1={x(t)} x2={x(t)} y1={205} y2={214} />
-            <text x={x(t)} y={230} textAnchor="middle">{t}초</text></g>)}
-        </g>
-      </>;
-    }}</ResponsiveSvg>
-    <p className="b42-graph-note">첫 차례 길이는 Thread-A의 시작·진행·중단 로그 세 줄(7–9행)에서 첫 시각과 마지막 시각의 차이로 계산했습니다.</p>
+    <Legend><Tag>실측</Tag> 로그 사건 · ◇ 시작·재개 · ● 단계 진행 · □ 중단(Preempted) <Tag>해석</Tag> 점선 = 같은 차례로 본 구간 <Tag>계산</Tag> 괄호 = 첫 차례 길이</Legend>
+    <SchedulerTimeline />
+    <p className="b42-graph-note">첫 차례 길이는 Thread-A의 시작·진행·중단 로그 세 줄(7–9행)에서 첫 시각과 마지막 시각의 차이로 계산했습니다. 관측 범위 = 정상 실행 3회 중 대표 1회.</p>
     <p className="b42-source">{run} · {file} {events[0].line}–{events.at(-1)!.line}행 · 첫 로그 {events[0].clock}</p>
   </figure>;
 }
@@ -87,20 +97,22 @@ export function SchedulingModelScene() {
   const { step } = playback.state;
 
   return <>
-    <div className="b41-stage-controls b42-stage-controls">
-      <div className="b41-seg" role="group" aria-label="스케줄링 방식 강조">
+    <div className="b42v-controls b42-stage-controls">
+      <div className="b42v-seg" role="group" aria-label="스케줄링 방식 강조">
         {schedulingMethods.map(method => <button key={method} type="button" aria-pressed={highlight === method}
           onClick={() => setHighlight(method)}>{method}</button>)}
       </div>
       <PlaybackControls playback={playback} />
     </div>
     <figure className="b42-figure">
+      <div className="b42v-model">
       <Legend><Tag>개념 모델</Tag> 실측값 아님 · 앱과 연결되지 않음 <Tag>계산</Tag> 실행·대기·응답</Legend>
       <p>작업 A·B·C는 동시에 도착하고 각각 {jobs[0].burst}칸을 실행합니다. Round-Robin의 몫은 {roundRobinQuantum}칸이며 비선점 Priority의 우선순위 가정은 C &gt; B &gt; A입니다.</p>
       <div className="b42-schedule-model">
         {schedules.map(({ method, segments }) => <div key={method} className="b42-schedule-row"
           data-active={highlight === method}>
-          <b>{method}{highlight === method && <span className="b42-method-indicator"> · 강조</span>}</b>
+          <b>{method}{highlight === method && <span className="b42-method-indicator"> · 강조</span>}
+            {method === 'Priority' && <span className="b42v-assumption">가정의 예 · C &gt; B &gt; A</span>}</b>
           <div className="b42-schedule-slots" role="img" aria-label={method + ' · ' + segments.filter(seg => seg.start < step).map(seg =>
             seg.job + ' ' + seg.start + '–' + Math.min(step, seg.end)).join(', ')}>
             {segments.filter(seg => seg.start < step).map(({ job, start, end }) => <span key={start} data-job={job}
@@ -123,6 +135,12 @@ export function SchedulingModelScene() {
         </table>
         <p className="b42-graph-note">대기 시간은 완료 시각에서 실행 시간을 뺀 값이며, 응답 시간은 첫 실행까지 걸린 시간입니다. 각 방식에서 세 작업의 평균을 표시합니다.</p>
       </>}
+      </div>
+      <div className="b42v-measured">
+        <p className="b42v-zone-head"><Tag>실측</Tag> SQ-1 앱 로그 사건 · <code>{file}</code> <Tag>해석</Tag> 점선 = 같은 차례로 본 구간</p>
+        <SchedulerTimeline compact />
+        <p><Tag>해석</Tag> A → B → C 순환 · 앞 두 차례는 두 단계씩, 마지막 차례는 한 단계 · 앱 로그만으로 본 순서이며 Linux 커널의 스케줄링 방식은 판단할 수 없음</p>
+      </div>
     </figure>
   </>;
 }

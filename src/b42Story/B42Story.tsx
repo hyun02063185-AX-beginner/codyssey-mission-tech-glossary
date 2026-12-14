@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef, type MouseEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import MissionStoryOverview from '../missionUI/MissionStoryOverview';
-import { PresentationSurface } from '../missionUI/PresentationTheme';
+import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import { B42Frame, StoryContents } from './B42Frame';
 import { introCopy } from './introCopy';
 import { resolveScreen, screenHref, type ScreenId } from './navigation';
-import { b42StoryPath } from './paths';
 import { Tag } from './screenCopy';
 import { FirstRunScene } from './FirstRunScene';
 import { MemoryScene } from './MemoryScene';
@@ -19,8 +17,7 @@ import { LockScene, DeadlockEvidenceScene, DeadlockBeforeAfterScene } from './de
 import { FailureMatrixScene, ReportScene, ObservationScene } from './caseSummaryVisuals';
 import { SchedulingEvidenceScene, SchedulingModelScene, ScheduleTradeoffsScene } from './schedulingVisuals';
 import { WorkTypes } from './visualLayout';
-import '../b41Pilot/pilot.css';
-import './story.css';
+import './b42Story.css';
 
 const visuals = {
   '1-1': RebootScene, '1-2': SamplingScene,
@@ -49,50 +46,23 @@ function Orientation() {
 export default function B42Story() {
   const [params] = useSearchParams();
   const id = resolveScreen(params.get('screen'));
-  const root = useRef<HTMLDivElement>(null);
-  const keyboardArrival = useRef(false);
-  const focusNext = useCallback(() => { keyboardArrival.current = true; }, []);
-
-  function rememberNavigation(event: MouseEvent<HTMLDivElement>) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!(link instanceof HTMLAnchorElement) || link.target) return;
-    const url = new URL(link.href);
-    if (url.origin !== window.location.origin) return;
-    const route = url.hash.startsWith('#/') ? new URL(url.hash.slice(1), url.origin) : url;
-    if (route.pathname.toLowerCase() !== b42StoryPath.toLowerCase()) return;
-    const destination = resolveScreen(route.searchParams.get('screen'));
-    keyboardArrival.current = event.detail === 0 && destination !== id;
-  }
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (keyboardArrival.current) {
-      keyboardArrival.current = false;
-      const heading = root.current?.querySelector('h1');
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
-    }
-  }, [id]);
 
   if (id !== null) {
     const Visual = visuals[id];
     return <PresentationSurface>
-      <div className="b42-story b41-lecture" ref={root} onClickCapture={rememberNavigation}>
-        <LearningFocusNav missionId="main-m08" active="story" />
-        <B42Frame id={id} focusNext={focusNext}>
-          <Visual />
-        </B42Frame>
+      <div className="mission-story-shell b42v-story">
+        <LearningFocusNav missionId="main-m08" active="story">
+          <PresentationThemeSelector/>
+        </LearningFocusNav>
+        <B42Frame id={id}><Visual key={id}/></B42Frame>
       </div>
     </PresentationSurface>;
   }
 
-  return <div className="b42-story b42-overview" ref={root} onClickCapture={rememberNavigation}>
+  return <div className="b42-story b42-overview">
     <LearningFocusNav missionId="main-m08" active="story" />
     <MissionStoryOverview missionCode={introCopy.code} title={introCopy.title} subtitle={introCopy.lead}
-      question={introCopy.question} scenes={[]} openOrientation orientation={<Orientation />}
+      question={introCopy.question} scenes={[]} pcRecommendation openOrientation orientation={<Orientation />}
       entryActions={<Link className="mission-story-start" to={screenHref('1-1')}>강의 시작하기 →</Link>} />
   </div>;
 }

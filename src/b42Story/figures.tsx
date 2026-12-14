@@ -34,8 +34,9 @@ const formatNumber = new Intl.NumberFormat('en-US');
 export const numberLabel = (value: number) => formatNumber.format(value);
 export const durationLabel = (milliseconds: number) => (milliseconds / 1000).toFixed(3);
 
-export function plotScale(width: number, top: number, bottom: number, xMax: number, yMax: number, left = 68) {
-  const right = width - 23;
+// Margins fit 16px axis labels up to "300,000" and a centred last time label (role px, scale 1).
+export function plotScale(width: number, top: number, bottom: number, xMax: number, yMax: number, left = 84) {
+  const right = width - 30;
   const x: Scale = value => left + (right - left) * value / xMax;
   const y: Scale = value => bottom - (bottom - top) * value / yMax;
   return { x, y, left, right, top, bottom };
@@ -53,11 +54,11 @@ export function Axes({ scale, xTicks, yTicks, showTime = true }: {
   return <g className="b42-axis">
     {yTicks.map(value => <g key={value}>
       <line x1={left} x2={right} y1={y(value)} y2={y(value)} />
-      <text x={left - 9} y={y(value)} dominantBaseline="central" textAnchor="end">{numberLabel(value)}</text>
+      <text x={left - 10} y={y(value)} dominantBaseline="central" textAnchor="end">{numberLabel(value)}</text>
     </g>)}
     {xTicks.map(value => <g key={value}>
       <line x1={x(value)} x2={x(value)} y1={top} y2={bottom + (showTime ? 4 : 0)} />
-      {showTime && <text x={x(value)} y={bottom + 19} textAnchor="middle">{value}초</text>}
+      {showTime && <text x={x(value)} y={bottom + 24} textAnchor="middle">{value}초</text>}
     </g>)}
     <path d={`M ${left} ${top} V ${bottom} H ${right}`} className="b42-axis-base" />
   </g>;
@@ -66,12 +67,13 @@ export function Axes({ scale, xTicks, yTicks, showTime = true }: {
 type ComparisonVariant = `comparison-${MemoryLimit}`;
 type SeriesVariant = 'measured' | 'fixed' | 'app' | ComparisonVariant;
 
-export function Series({ samples, scale, variant = 'measured', stairs = false, dots = false }: {
+export function Series({ samples, scale, variant = 'measured', stairs = false, dots = false, className }: {
   samples: readonly Sample[];
   scale: PlotScale;
   variant?: SeriesVariant;
   stairs?: boolean;
   dots?: boolean;
+  className?: string;
 }) {
   const { x, y } = scale;
   const path = samples.map(([time, value], index) => {
@@ -79,7 +81,7 @@ export function Series({ samples, scale, variant = 'measured', stairs = false, d
     return stairs ? `H ${x(time)} V ${y(value)}` : `L ${x(time)} ${y(value)}`;
   }).join(' ');
 
-  return <g className={`b42-series b42-series-${variant}`}>
+  return <g className={`b42-series b42-series-${variant}` + (className ? ' ' + className : '')}>
     {variant.startsWith('comparison-') && <path className="b42-series-underlay" d={path} />}
     <path d={path} />
     {(dots || samples.length === 1) && samples.map(([time, value]) =>
@@ -108,31 +110,31 @@ export function RssChart({ label, series, duration = memoryXAxisEnd, compact = f
   note?: string;
   marker?: Sample;
 }) {
-  const height = compact ? 195 : 242;
+  const height = compact ? 250 : 300;
   const fixedSample = series.find(({ variant }) => variant === 'fixed')?.samples[0];
   const accessibleLabel = [label, ...series.flatMap(({ termination }) => termination
     ? [`${termination.limit} · 부모 종료 ${durationLabel(termination.durationMs)}초`] : [])].join('. ');
 
   return <ResponsiveSvg label={accessibleLabel} height={height}>{width => {
     const noteLines = note?.split(' — ');
-    const splitNote = (noteLines?.length ?? 0) > 1 && width < 500;
-    const scale = plotScale(width, marker ? 35 : 15, height - (splitNote ? 61 : note ? 45 : 25), duration, rssTicks[3]);
+    const splitNote = (noteLines?.length ?? 0) > 1 && width < 560;
+    const scale = plotScale(width, marker ? 42 : 16, height - (splitNote ? 82 : note ? 60 : 32), duration, rssTicks[3]);
     const { x, y, right, left, top } = scale;
     const xTicks = width < 440 ? [0, 20, duration] : [0, 10, 20, 30, duration];
     return <>
       <Axes scale={scale} xTicks={xTicks} yTicks={rssTicks} />
       {series.map(({ samples, variant }, index) =>
         <Series key={index} samples={samples} scale={scale} variant={variant} />)}
-      {fixedSample && <text x={left + 8} y={y(fixedSample[1]) - 11} className="b42-end-label">
+      {fixedSample && <text x={left + 10} y={y(fixedSample[1]) - 12} className="b42-end-label">
         부모 RSS ≈ {numberLabel(fixedSample[1])} KiB · 고정값
       </text>}
-      {note && <text x={splitNote ? 8 : left} y={height - (splitNote ? 22 : 6)} className="b42-svg-note">
-        {splitNote ? <>{noteLines![0]}<tspan x={8} dy={16}>{noteLines![1]}</tspan></> : note}
+      {note && <text x={splitNote ? 0 : left} y={height - (splitNote ? 26 : 6)} className="b42-svg-note">
+        {splitNote ? <>{noteLines![0]}<tspan x={0} dy={21}>{noteLines![1]}</tspan></> : note}
       </text>}
       {marker && <g className="b42-rss-marker">
         <line x1={x(marker[0])} x2={x(marker[0])} y1={y(marker[1])} y2={scale.bottom} />
         <circle cx={x(marker[0])} cy={y(marker[1])} r={4.5} />
-        <text x={right} y={top - 13} textAnchor="end">ru_maxrss {numberLabel(marker[1])} KiB</text>
+        <text x={right} y={top - 16} textAnchor="end">ru_maxrss {numberLabel(marker[1])} KiB · 래퍼가 받은 최대 기록</text>
       </g>}
       {series.map(({ samples, termination, variant, selected }) => {
         const lastSample = samples.at(-1);
