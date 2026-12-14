@@ -23,8 +23,8 @@ const workerEnd = numberLabel(worker256.samples.at(-1)![1]);
 
 function ProcessDiagram({ step }: { step: number }) {
   const foundWorker = step >= 5;
-  return <ResponsiveSvg height={step >= 2 ? 94 : 55} label={`래퍼가 부모를 실행합니다. ${foundWorker ? '부모가 worker를 생성합니다.' : '자식 프로세스는 아직 관찰하지 않았습니다.'}`}>{width => {
-    const box = Math.min(180, (width - 64) / 3);
+  return <ResponsiveSvg height={step >= 2 ? 122 : 66} label={`래퍼가 부모를 실행합니다. ${foundWorker ? '부모가 worker를 생성합니다.' : '자식 프로세스는 아직 관찰하지 않았습니다.'}`}>{width => {
+    const box = Math.min(220, (width - 64) / 3);
     const parent = width / 2;
     const worker = width - box / 2 - 8;
     const wrapper = box / 2 + 8;
@@ -38,27 +38,27 @@ function ProcessDiagram({ step }: { step: number }) {
           <path d="M 0 0 L 7 3.5 L 0 7 Z" className="b42-watch-head" />
         </marker>
       </defs>
-      <path className="b42-flow" d={`M ${wrapper + box / 2} 27 H ${parent - box / 2 - 4}`}
+      <path className="b42-flow" d={`M ${wrapper + box / 2} 32 H ${parent - box / 2 - 4}`}
         markerEnd="url(#b42-flow-arrow)" />
-      {foundWorker && <path className="b42-flow" d={`M ${parent + box / 2} 27 H ${worker - box / 2 - 4}`}
+      {foundWorker && <path className="b42-flow" d={`M ${parent + box / 2} 32 H ${worker - box / 2 - 4}`}
         markerEnd="url(#b42-flow-arrow)" />}
       <g textAnchor="middle">
-        <rect className="b42-node" x={wrapper - box / 2} y={3} width={box} height={48} rx={8} />
-        <text className="b42-node-label" x={wrapper} y={32}>래퍼</text>
-        <rect className={`b42-node ${step >= 2 ? 'b42-node-selected' : ''}`} x={parent - box / 2} y={3} width={box} height={48} rx={8} />
-        <text className="b42-node-label" x={parent} y={32}>부모 프로세스</text>
+        <rect className="b42-node" x={wrapper - box / 2} y={3} width={box} height={58} rx={8} />
+        <text className="b42-node-label" x={wrapper} y={38}>래퍼</text>
+        <rect className={`b42-node ${step >= 2 ? 'b42-node-selected' : ''}`} x={parent - box / 2} y={3} width={box} height={58} rx={8} />
+        <text className="b42-node-label" x={parent} y={38}>부모 프로세스</text>
         <rect className={`b42-node ${foundWorker ? '' : 'b42-node-unknown'} ${step >= 6 ? 'b42-node-selected' : ''}`}
-          x={worker - box / 2} y={3} width={box} height={48} rx={8} />
-        <text className="b42-node-label" x={worker} y={23}>{foundWorker ? '자식 프로세스' : '자식 자리'}</text>
-        <text className="b42-svg-note" x={worker} y={42}>{foundWorker ? 'worker' : '아직 보지 않음'}</text>
+          x={worker - box / 2} y={3} width={box} height={58} rx={8} />
+        <text className="b42-node-label" x={worker} y={27}>{foundWorker ? '자식 프로세스' : '자식 자리'}</text>
+        <text className="b42-svg-note" x={worker} y={50}>{foundWorker ? 'worker' : '아직 보지 않음'}</text>
       </g>
       {step >= 2 && <g className="b42-watch">
-        <path d={`M ${parent} 70 V 55`} markerEnd="url(#b42-watch-arrow)" />
-        <text className="b42-node-label" x={parent} y={88} textAnchor="middle">watch · 부모</text>
+        <path d={`M ${parent} 88 V 66`} markerEnd="url(#b42-watch-arrow)" />
+        <text className="b42-node-label" x={parent} y={112} textAnchor="middle">watch · 부모</text>
       </g>}
       {step >= 6 && <g className="b42-watch">
-        <path d={`M ${worker} 70 V 55`} markerEnd="url(#b42-watch-arrow)" />
-        <text className="b42-node-label" x={worker} y={88} textAnchor="middle">watch · worker</text>
+        <path d={`M ${worker} 88 V 66`} markerEnd="url(#b42-watch-arrow)" />
+        <text className="b42-node-label" x={worker} y={112} textAnchor="middle">watch · worker</text>
       </g>}
     </>;
   }}</ResponsiveSvg>;
@@ -71,10 +71,10 @@ export function FirstRunScene() {
   const [title, caption, tag] = steps[index];
 
   return <>
-    <div className="b41-stage-controls b42-first-controls">
+    <div className="b42v-controls b42-first-controls">
       <ol className="b42-progress" aria-label="일곱 단계">
-        {steps.map(([name], i) => <li key={name} aria-current={i === index ? 'step' : undefined}>
-          <span>{i + 1}</span>{name}
+        {steps.map(([name], i) => <li key={name} aria-current={i === index ? 'step' : undefined} data-done={i < index || undefined}>
+          <span>{i + 1}/{steps.length}</span><b className="b42v-step-name">{name}</b>
         </li>)}
       </ol>
       <p className="b42-progress-compact" aria-label={`${steps.length}단계 중 ${step}단계`}>{step}/{steps.length} · {title}</p>
@@ -89,12 +89,13 @@ export function FirstRunScene() {
           note={step >= 3 ? fixedNote : undefined}
           marker={step >= 4 ? [firstRun.durationS, firstRun.ruMaxrssKiB] : undefined} />
       </> : <>
-        <p className="b42-graph-note">RSS (KiB) · 각 실행의 부모 시작 시각 기준</p>
+        <p className="b42-graph-note">RSS (KiB) · 세로 눈금 0–300,000 · 시간축 0–34초 · 각 실행의 부모 시작 시각 기준 — 두 그래프 같은 눈금</p>
         <div className="b42-comparison">
           <div>
             <h2>첫 실행 · 부모만 관측</h2>
             <RssChart label={`부모 RSS 약 ${numberLabel(firstRun.parentRssKiB)} KiB. ${fixedNote}`}
-              duration={34} note={fixedNote} series={[{ samples: fixedSamples, variant: 'fixed' }]} />
+              duration={34} note={fixedNote} series={[{ samples: fixedSamples, variant: 'fixed' }]}
+              marker={[firstRun.durationS, firstRun.ruMaxrssKiB]} />
           </div>
           <div>
             <h2>재실행 <code>m12-oom-limit256</code> · worker 관측</h2>

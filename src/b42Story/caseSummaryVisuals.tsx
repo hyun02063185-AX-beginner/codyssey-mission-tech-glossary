@@ -4,6 +4,7 @@ import { numberLabel } from './figures';
 import { screenHref, type ScreenId } from './navigation';
 import { Tag } from './screenCopy';
 import { ComparisonTable, failureColumns, FlowNode, Legend, WorkTypes } from './visualLayout';
+import { RecapQuestions } from './B42Frame';
 
 const { cpu, guard256, sim1, worker256 } = b42Evidence;
 
@@ -12,42 +13,44 @@ function SceneReferences({ ids }: { ids: readonly ScreenId[] }) {
     aria-label={id + ' 화면 보기'}>{id}</Link>)}</span>;
 }
 
+const refs = (...ids: ScreenId[][]) => ids.map((list, index) =>
+  list.length ? <SceneReferences key={index} ids={list} /> : null) as unknown as [React.ReactNode, React.ReactNode, React.ReactNode];
+
 function Decisive({ children }: { children: React.ReactNode }) {
   return <span className="b42-decisive"><Tag>판별</Tag> {children}</span>;
 }
 
 export function FailureMatrixScene() {
   return <figure className="b42-figure">
-    <Legend><Tag>실측</Tag> 관찰 결과 <Tag>해석</Tag> 종료 주체 <Tag>개념</Tag> 근본 해결 방향</Legend>
-    <ComparisonTable label="세 장애의 여덟 가지 관찰 기준" columns={failureColumns} rows={[
-      { label: '프로세스 생존', cells: [
+    <Legend><Tag>실측</Tag> 관찰 결과 <Tag>해석</Tag> 종료 주체 <Tag>개념</Tag> 근본 해결 방향(점선 행) · 셀 끝 화면 번호 = 그 칸의 근거 화면</Legend>
+    <ComparisonTable className="b42v-matrix" label="세 장애의 여덟 가지 관찰 기준" columns={failureColumns} rows={[
+      { label: '프로세스 생존', kind: '실측', after: refs(['4-4'],['5-3'],['6-3']), cells: [
         '끝남(17.5–32.7초)',
         '끝남(24.0–36.5초)',
         <Decisive>시간 제한까지 살아 있음</Decisive>,
       ] },
-      { label: '메모리 변화 (RSS)', cells: [<Decisive>계속 증가(약 25 MiB/3초)</Decisive>, '약 18 MiB 근처', '평평(약 18 MiB)'] },
-      { label: 'CPU 변화 (OS 측정)', cells: ['핵심 지표 아님', '낮음 — worker 최대 4–5, 시스템 최대 1.17%', '0'] },
-      { label: '로그 변화', cells: [
+      { label: '메모리 변화 (RSS)', kind: '실측', after: refs(['4-2'],[],['6-3']), cells: [<Decisive>계속 증가(약 25 MiB/3초)</Decisive>, '약 18 MiB 근처', '평평(약 18 MiB)'] },
+      { label: 'CPU 변화 (OS 측정)', kind: '실측', after: refs([],['5-2'],['6-3']), cells: ['핵심 지표 아님', '낮음 — worker 최대 4–5, 시스템 최대 1.17%', '0'] },
+      { label: '로그 변화', kind: '실측', after: refs(['4-2'],['5-2'],['6-2']), cells: [
         <>Heap 증가 → <code>MemoryGuard</code></>,
         <Decisive>Load 상승 → <code>CPU Threshold Violated!</code></Decisive>,
         <Decisive><code>BLOCKED</code> 뒤 멈춤</Decisive>,
       ] },
-      { label: '스레드 상태', cells: ['핵심 지표 아님', '핵심 지표 아님', <>작업 스레드 <code>futex_wait</code></>] },
-      { label: '종료 주체 (판단)', cells: [
+      { label: '스레드 상태', kind: '실측', after: refs([],[],['6-3']), cells: ['핵심 지표 아님', '핵심 지표 아님', <>작업 스레드 <code>futex_wait</code></>] },
+      { label: '종료 주체 (판단)', kind: '해석', after: refs(['4-3'],['5-2'],['6-3']), cells: [
         '앱 MemoryGuard · 부모 SIG' + b42Evidence.oomEnd256.signal + ' · 커널 OOM 기록 없음',
         '앱 감시 로직(Watchdog 역할) · 부모 SIG' + cpu.signal + ' · 래퍼 신호 없음',
         '래퍼 시간 제한 · 스스로 종료하지 않음',
       ] },
-      { label: '임시 조치 (실측 전후)', cells: [
+      { label: '임시 조치 (실측 전후)', kind: '실측', after: refs(['4-4'],['5-3'],['6-4']), cells: [
         <><code>MEMORY_LIMIT</code> 128 → 200 → 256 (<code>80 / false</code>, 각 1회) → 늦게 끝남</>,
         <><code>CPU_MAX_OCCUPY</code> 낮춤 → 150초까지 생존</>,
         <><code>MULTI_THREAD_ENABLE=false</code> · 교착 시나리오 회피</>,
       ] },
-      { label: '근본 해결 방향 (미시험)', cells: [
+      { label: '근본 해결 방향 (미시험)', kind: '개념', cells: [
         '메모리를 해제하지 않는 코드 수정', '속도 조절 · 작업 분할', '일관된 락 획득 순서',
       ] },
     ]} />
-    <figcaption className="b42-caption">근거 화면 <SceneReferences ids={['4-2', '4-3', '4-4', '5-2', '5-3', '6-3', '6-4']} /></figcaption>
   </figure>;
 }
 
@@ -103,11 +106,19 @@ const observationSteps = [
 
 export function ObservationScene() {
   return <figure className="b42-figure">
-    <h2>관찰 순서</h2>
-    <ol className="b42-observation">{observationSteps.map(({ prompt, ids }) => <li key={prompt}>
-      <span>{prompt}</span> {ids.length > 0 && <SceneReferences ids={ids} />}
-    </li>)}</ol>
-    <h3>이번 미션에서 하는 일의 종류</h3>
-    <WorkTypes />
+    <div className="b42v-recap">
+      <div>
+        <h2>관찰 순서</h2>
+        <ol className="b42-observation">{observationSteps.map(({ prompt, ids }) => <li key={prompt}>
+          <span>{prompt}</span> {ids.length > 0 && <SceneReferences ids={ids} />}
+        </li>)}</ol>
+      </div>
+      <div>
+        <h2>스스로 점검</h2>
+        <RecapQuestions />
+        <h3>이번 미션에서 하는 일의 종류</h3>
+        <WorkTypes />
+      </div>
+    </div>
   </figure>;
 }

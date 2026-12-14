@@ -926,8 +926,9 @@ test.describe('B4-1 story behavior and visual regression', () => {
       for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await afterB42.setViewportSize({ width, height: 900 });
-        await afterB42.goto(address('/missions/main-M08/story') + '?scene=1');
-        await expect(afterB42.locator('.b42-story')).toBeVisible();
+        // A real B4-2 lecture screen (not the intro) so B4-2 lecture CSS is loaded before B4-1 renders.
+        await afterB42.goto(address('/missions/main-M08/story') + '?screen=4-4');
+        await expect(afterB42.locator('.b42v-story [data-b42-visual="4-4"]')).toBeVisible();
         for (const id of [5, 7, 9]) {
           await openScene(page, id);
           await openScene(afterB42, id);

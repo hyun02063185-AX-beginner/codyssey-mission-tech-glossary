@@ -20,9 +20,9 @@ export function LockScene() {
   const secondHolds = step === 4;
 
   return <>
-    <PlaybackControls playback={playback} />
-    <figure className="b42-figure">
-      <Concept>실선 · 점유 / 점선 · 대기</Concept>
+    <div className="b42v-controls"><PlaybackControls playback={playback} /></div>
+    <figure className="b42-figure b42v-model">
+      <Concept>실선 · 점유 / 점선 · 대기 · 6-2와 같은 표기</Concept>
       <div className="b42-lock-flow">
         <FlowNode><b>스레드 1</b><span>{firstHolds ? '점유' : step >= 3 ? '해제 완료' : '준비'}</span></FlowNode>
         <span className={firstHolds ? 'b42-lock-arrow b42-is-held' : 'b42-lock-arrow'}>
@@ -30,7 +30,7 @@ export function LockScene() {
         </span>
         <FlowNode><b>공유 자원</b><span>{firstHolds || secondHolds ? '락 획득 상태' : '사용 가능'}</span></FlowNode>
         <span className={secondHolds ? 'b42-lock-arrow b42-is-held' : step === 2 ? 'b42-lock-arrow b42-is-waiting' : 'b42-lock-arrow'}>
-          {secondHolds ? '점유 →' : step === 2 ? '⇠ 대기' : '—'}
+          {secondHolds ? '점유 →' : step === 2 ? '⇠ 대기' : step === 3 ? '차례 기다림' : '—'}
         </span>
         <FlowNode><b>스레드 2</b><span>{secondHolds ? '점유' : step === 2 ? '대기 · 잠듦' : '준비'}</span></FlowNode>
       </div>
@@ -56,27 +56,28 @@ const waitRows = deadlock.threads.filter(row => row.wchan === 'futex_wait').slic
 export function DeadlockEvidenceScene() {
   return <figure className="b42-figure">
     <Legend><Tag>실측</Tag> 부모 시작 기준 · 점선은 마지막 <code>BLOCKED</code> 로그</Legend>
-    <ResponsiveSvg height={338} label="마지막 BLOCKED 로그 뒤 시간 제한까지 PID가 유지되었고 로그 누적·worker CPU·RSS가 정체합니다.">{width => {
+    <ResponsiveSvg height={456} label="마지막 BLOCKED 로그 뒤 시간 제한까지 PID가 유지되었고 로그 누적·worker CPU·RSS가 정체합니다.">{width => {
       const xMax = deadlock.endS;
       const rows = [
-        { label: '앱 로그 누적', top: 37, max: logCounts.at(-1)![1], samples: logCounts, stairs: true },
-        { label: 'PID · 시간 제한까지 유지', top: 113, max: 2, samples: [[0, 1], [xMax, 1]] as const, stairs: false },
-        { label: 'worker CPU (%)', top: 189, max: 5, samples: deadlockCpu, stairs: false },
-        { label: 'worker RSS (KiB)', top: 265, max: 20_000, samples: deadlock.rss, stairs: false },
+        { label: '앱 로그 누적 (줄)', top: 40, max: logCounts.at(-1)![1], samples: logCounts, stairs: true },
+        { label: 'PID · 시간 제한까지 유지', top: 140, max: 2, samples: [[0, 1], [xMax, 1]] as const, stairs: false },
+        { label: 'worker CPU (%)', top: 240, max: 5, samples: deadlockCpu, stairs: false },
+        { label: 'worker RSS (KiB)', top: 340, max: 20_000, samples: deadlock.rss, stairs: false },
       ];
-      const ticks = width < 500 ? [0, 45, 90] : [0, 15, 30, 45, 60, 75, 90];
-      const anchor = plotScale(width, 37, 307, xMax, 1);
+      const ticks = width < 560 ? [0, 45, 90] : [0, 15, 30, 45, 60, 75, 90];
+      const anchor = plotScale(width, 40, 396, xMax, 1);
       return <>
         {rows.map(({ label, top, max, samples, stairs }, index) => {
-          const scale = plotScale(width, top, top + 42, xMax, max);
+          const scale = plotScale(width, top, top + 56, xMax, max);
           return <g key={label}>
-            <text className="b42-node-label" x={9} y={top - 10}>{label}</text>
+            <text className="b42-node-label" x={0} y={top - 12}>{label}</text>
             <Axes scale={scale} xTicks={ticks} yTicks={index === 1 ? [] : [0, max]} showTime={index === 3} />
             <Series samples={samples} scale={scale} stairs={stairs} variant={index === 0 ? 'app' : 'measured'} />
             {index === 1 && <EndMark x={scale.x(xMax)} y={scale.y(1)} />}
           </g>;
         })}
-        <line className="b42-event-guide" x1={anchor.x(lastLog)} x2={anchor.x(lastLog)} y1={34} y2={307} />
+        <line className="b42-event-guide" x1={anchor.x(lastLog)} x2={anchor.x(lastLog)} y1={34} y2={396} />
+        <text className="b42-end-label" x={anchor.x(lastLog) + 10} y={34}>마지막 BLOCKED +{lastLog}초</text>
       </>;
     }}</ResponsiveSvg>
     <p className="b42-caption">마지막 로그 +{lastLog}초 · 종료 +{deadlock.endS}초 (<code>{deadlock.stopReason}</code>) · RSS {numberLabel(rssRange.min)}–{numberLabel(rssRange.max)} KiB</p>

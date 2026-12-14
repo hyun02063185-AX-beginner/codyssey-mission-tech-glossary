@@ -1,0 +1,211 @@
+/* B4-2 v1.4 시안 전용 CSS — 구현 코드가 아니다 (가이드 §8-1).
+   1부: B4-1 승인 시안(main-m07/visual-design/v14/v14.css 4~131행 = 공통 셸 storyShell.css 값)을 그대로 복사.
+   2부: B4-2 그림 전용(미션 소유). 그림 안 색은 --presentation-* 토큰만 쓴다. */
+@font-face { font-family: "Pretendard VF"; src: url("../../../../../src/assets/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: block; }
+
+:root {
+  --font-body: "Pretendard VF", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+html { scrollbar-gutter: stable; }
+body { margin: 0; }
+
+/* Presentation 토큰 — src/missionUI/presentationTheme.css 값 그대로 */
+.mission-presentation {
+  --presentation-bg:#fbfaf7;--presentation-panel:#fff;--presentation-ink:#14161a;--presentation-muted:#5e626b;--presentation-faint:#62666f;--presentation-line:#d9d7d0;--presentation-chip:#eeece6;--presentation-chip-hover:#e4e1d8;
+  --presentation-accent:#b83d0b;--presentation-accent-soft:#fdebe1;--presentation-python:#1f5fbf;--presentation-python-soft:#e3ecfa;--presentation-app:#0b7a55;--presentation-app-soft:#ddf2e9;--presentation-real:#6b4e16;--presentation-real-soft:#f6eedc;--presentation-on-strong:#fff;
+  min-height: 100dvh; background: var(--presentation-bg); color: var(--presentation-ink); color-scheme: light;
+  font-family: var(--font-body);
+}
+.mission-presentation { --accent-focus: var(--presentation-python); }
+.mission-presentation[data-presentation-theme=dark] {
+  --accent-focus: #a8caff;
+  --presentation-bg:#111827;--presentation-panel:#1d2736;--presentation-ink:#eef2f7;--presentation-muted:#bdc8d7;--presentation-faint:#9cabbf;--presentation-line:#64748b;--presentation-chip:#293549;--presentation-chip-hover:#344359;
+  --presentation-accent:#ffad86;--presentation-accent-soft:#4b2c26;--presentation-python:#9cc8ff;--presentation-python-soft:#203957;--presentation-app:#86dfb0;--presentation-app-soft:#183f32;--presentation-real:#edcf8e;--presentation-real-soft:#403622;--presentation-on-strong:#111827;
+  color-scheme: dark;
+}
+
+/* 공통 GNB (LearningFocusNav 52px) — 시안 표현 */
+.gnb { display: flex; align-items: center; gap: 8px; min-height: 52px; box-sizing: border-box; padding: 4px 12px; border-bottom: 1px solid var(--presentation-line); font: 15px/1.4 var(--font-body); }
+.gnb { --gnb-line: var(--presentation-line); }
+[data-presentation-theme=light] .gnb { --gnb-line: #858279; }
+.gnb a, .gnb button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--gnb-line); border-radius: 8px; background: transparent; color: var(--presentation-ink); font: inherit; text-decoration: none; cursor: pointer; }
+.gnb b { font-weight: 750; }
+.gnb .gnb-right { margin-inline-start: auto; display: flex; gap: 8px; }
+
+/* ───── 1부: 공통 셸 (storyShell.css 값 그대로) ───── */
+.mission-story-shell {
+  --story-page: 1328px; --story-gutter: 24px; --story-gap: 12px; --story-dock-min: 1280px;
+  --story-p-width: 440px; --story-index-width: 288px; --story-rail-width: 56px; --story-bar-height: 52px;
+  --story-title: 34px; --story-lead: 18px; --story-key: 21px; --story-code-key: 20px; --story-code: 18px;
+  --story-sub: 17px; --story-ui: 16px; --story-evidence: 16px; --story-meta: 15px; --story-result: 26px;
+  --story-surface: var(--presentation-panel); --story-ink: var(--presentation-ink);
+  --story-line-soft: var(--story-theme-line-soft, var(--presentation-line));
+  --story-line-control: var(--story-required-line, var(--presentation-line));
+  color: var(--story-ink);
+}
+[data-presentation-theme="light"] .mission-story-shell { --story-required-line: #858279; }
+[data-presentation-theme="dark"] .mission-story-shell { --story-theme-line-soft: var(--presentation-chip-hover); }
+
+.story-dock-frame { display: flex; align-items: flex-start; min-width: 0; }
+.story-dock-stage { flex: 1 1 0; min-width: 0; }
+.story-slide { box-sizing: border-box; container: page / inline-size; width: 100%; max-width: var(--story-page); margin-inline: auto; padding: 16px var(--story-gutter) 48px; word-break: keep-all; overflow-wrap: break-word; }
+.story-index-slot { flex: 0 0 auto; min-width: 0; }
+.story-index-slot[data-story-index="dock"] { width: var(--story-index-width); }
+.story-index-slot[data-story-index="rail"] { width: var(--story-rail-width); }
+.story-index-slot:is([data-story-index="dock"], [data-story-index="rail"]) { position: sticky; top: 0; }
+
+.story-top-nav, .story-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.story-top-nav { margin-bottom: 14px; font-size: var(--story-ui); line-height: 1.35; }
+.story-top-actions { margin-inline-start: auto; }
+.story-top-nav .story-context { font-weight: 700; }
+.story-top-nav .story-progress { color: var(--presentation-muted); font-variant-numeric: tabular-nums; }
+.mission-story-shell button { min-height: 44px; padding: .4rem .7rem; border: 1px solid var(--story-line-control); border-radius: .45rem; background: var(--story-surface); color: var(--story-ink); font: inherit; font-size: var(--story-ui); cursor: pointer; }
+.mission-story-shell button[aria-expanded="true"] { background: var(--presentation-chip); border-color: var(--story-ink); }
+.mission-story-shell button:disabled { color: var(--presentation-faint); border-color: var(--story-line-soft); cursor: default; }
+.mission-story-shell button.story-next-button:not(:disabled) { color: var(--presentation-accent); border-color: var(--presentation-accent); }
+.mission-story-shell :is(button, a, summary, [tabindex]):focus-visible, .gnb :is(a, button):focus-visible { outline: 3px solid var(--accent-focus); outline-offset: 2px; }
+.mission-story-shell a { color: var(--presentation-accent); text-underline-offset: .19em; }
+
+.story-slide > .story-scene-title { margin: 20px 0 6px; font-size: var(--story-ui); color: var(--presentation-muted); font-weight: 650; }
+.story-slide > h1 { margin: 0 0 12px; font-size: var(--story-title); line-height: 1.25; color: var(--story-ink); }
+.story-slide > .story-lead { margin: 0 0 22px; max-width: 62ch; font-size: var(--story-lead); line-height: 1.65; }
+.story-slide > .story-source { margin-top: 8px; color: var(--presentation-faint); font-size: var(--story-meta); line-height: 1.55; }
+.story-source > button { position: relative; display: inline; min-height: 0; margin-inline-start: 4px; padding: 0; background: transparent; border: 0; color: var(--presentation-accent); text-decoration: underline; font-size: inherit; vertical-align: baseline; }
+/* [보완 후보 C5] 줄 높이를 바꾸지 않고 누름 영역을 44×44 이상으로 */
+.story-source > button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100% + 16px, 44px); height: 44px; transform: translate(-50%, -50%); }
+.story-slide > p.story-next { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--story-line-soft); font-size: var(--story-lead); line-height: 1.6; }
+.story-bottom-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; justify-content: flex-end; margin-top: 16px; font-size: var(--story-ui); }
+.story-bottom-nav > span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.story-code-block { display: block; overflow: auto; white-space: pre; font: var(--story-code)/1.55 var(--font-mono); }
+.story-text { word-break: keep-all; overflow-wrap: break-word; }
+.story-token { overflow-wrap: anywhere; word-break: normal; }
+.story-output { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* [보완 후보 C1] 흐름 띠 — 공통 역할 클래스가 없음(Codex §2). UI 16, 위치만, 장면 번호 없음 */
+.story-flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--story-ui); }
+.story-flow li { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 99px; color: var(--presentation-muted); background: transparent; border: 1px solid var(--story-line-soft); }
+.story-flow li[aria-current] { color: var(--story-ink); background: var(--presentation-chip); border-color: var(--story-ink); font-weight: 750; }
+.story-flow li .flow-steps { margin-inline-start: 6px; font-weight: 500; color: var(--presentation-muted); }
+/* [보완 후보 C2] 주의 한 줄 — 리드 크기 · 카드 없음 */
+.story-slide > .story-caution { margin: 14px 0 0; font-size: var(--story-lead); line-height: 1.6; }
+.story-caution > b { color: var(--presentation-real); margin-inline-end: .5em; }
+/* [보완 후보 C3] 그림 HTML 안 글자 역할 */
+.story-role-result { font-size: var(--story-result); font-weight: 800; line-height: 1.2; }
+.story-role-key { font-size: var(--story-key); font-weight: 750; line-height: 1.3; }
+.story-role-code-key { font-size: var(--story-code-key); font-family: var(--font-mono); line-height: 1.35; }
+.story-role-sub { font-size: var(--story-sub); line-height: 1.45; }
+.story-role-evidence { font-size: var(--story-evidence); line-height: 1.4; color: var(--presentation-muted); }
+
+/* P · 인덱스 (dock / 서랍) */
+.story-dock-panel { box-sizing: border-box; flex: 0 0 auto; margin: 0; padding: 0; border: 0; background: var(--story-surface); color: var(--story-ink); overscroll-behavior: contain; }
+.story-dock-panel[open] { display: flex; flex-direction: column; }
+.story-dock-panel:not([open]) { display: none; }
+.story-dock-panel[open]:not(:modal) { position: sticky; inset: auto; top: 0; max-height: 100dvh; }
+.story-explanation[data-story-p="dock"] { width: var(--story-p-width); border-inline-start: 1px solid var(--story-line-soft); }
+.story-dock-panel:modal { position: fixed; inset: var(--story-bar-height) 0 0 auto; width: min(var(--story-p-width), 100%); height: auto; max-height: none; max-width: none; box-shadow: 0 0 0 1px var(--story-line-soft), 0 18px 48px color-mix(in srgb, var(--story-ink) 24%, transparent); }
+.story-index-dialog:modal { inset-inline: 0 auto; }
+.story-dock-panel::backdrop { background: color-mix(in srgb, var(--presentation-bg) 65%, transparent); }
+.story-dock-panel > header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 12px 16px; border-block-end: 1px solid var(--story-line-soft); }
+.story-dock-panel > header > h2 { flex: 1 1 14em; margin: 0; font-size: 19px; color: var(--story-ink); }
+.story-explanation-body { overflow: auto; padding: 6px 16px 24px; font-size: var(--story-sub); line-height: 1.65; overflow-wrap: anywhere; word-break: keep-all; }
+.story-explanation-body h3 { margin: 18px 0 6px; font-size: var(--story-ui); color: var(--story-ink); }
+.story-explanation-body p { margin: .4rem 0; }
+.story-explanation-body ul { margin: .3rem 0; padding-inline-start: 1.2em; }
+.story-explanation-body code { font-family: var(--font-mono); }
+.moved { margin: 0; padding: 0; list-style: none; }
+.moved li { padding: 10px 0; border-bottom: 1px solid var(--story-line-soft); }
+.moved .moved-tag { display: block; font-size: var(--story-meta); color: var(--presentation-muted); font-weight: 700; }
+.story-index-panel { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--story-line-soft); background: var(--story-surface); font-size: var(--story-ui); }
+.story-index-head { padding: 10px; }
+.story-index-head h2 { margin: 0 0 6px; font-size: 19px; }
+.story-index-panel ol { display: grid; gap: 5px; margin: 0; padding: 4px 10px 10px; list-style: none; }
+.story-index-panel a { display: flex; align-items: center; min-height: 44px; padding: 0 .5rem; border: 1px solid var(--story-line-control); border-radius: 8px; color: var(--story-ink); text-decoration: none; }
+.story-index-panel a[aria-current] { border-color: var(--presentation-accent); background: var(--presentation-accent-soft); font-weight: 750; }
+.story-index-panel .grp { margin-top: 6px; color: var(--presentation-muted); font-weight: 700; }
+.story-index-rail[hidden] { display: none; }
+.story-index-rail { display: grid; gap: 4px; padding: 4px; border: 1px solid var(--story-line-soft); background: var(--story-surface); }
+.story-index-rail :is(a, button) { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--story-line-control); border-radius: 8px; color: var(--story-ink); text-decoration: none; font-size: var(--story-meta); }
+.story-index-rail a[aria-current] { border-color: var(--presentation-accent); background: var(--presentation-accent-soft); font-weight: 750; }
+
+
+/* ───── 1부 보충: B4-2에서 쓰는 셸 요소 (공통 셸에 이미 있는 역할만 사용) ───── */
+.story-top-actions a.story-return { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .7rem; font-size: var(--story-ui); }
+.story-flow li.flow-side { border-style: dashed; }
+.story-terms { margin: 10px 0 0; font-size: var(--story-ui); line-height: 1.6; color: var(--presentation-muted); }
+.story-terms b { color: var(--story-ink); margin-inline-end: .6em; }
+.story-terms a { display: inline-flex; align-items: center; min-height: 44px; margin-inline-end: .9em; }
+.story-explanation-body details { margin-top: 18px; border-top: 1px solid var(--story-line-soft); padding-top: 8px; }
+.story-explanation-body summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.story-explanation-body pre { overflow: auto; font: 15px/1.5 var(--font-mono); background: var(--presentation-chip); padding: 8px 10px; border-radius: 6px; }
+.tag { display: inline-block; padding: 0 .4em; border: 1px solid var(--story-line-control); border-radius: 4px; font-size: var(--story-evidence); font-weight: 650; line-height: 1.45; color: var(--presentation-muted); vertical-align: .08em; white-space: nowrap; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ───── 2부: B4-2 그림 (미션 소유) ───── */
+.v-figure { margin: 0; }
+.v-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 12px; font-size: var(--story-ui); }
+.v-control-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.v-control-label { color: var(--presentation-muted); }
+.v-control-label code { font-family: var(--font-mono); }
+.v-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--presentation-chip); }
+.mission-story-shell .v-seg button { min-height: 44px; padding: .25em 1em; border: 2px solid transparent; border-radius: 9px; background: transparent; color: var(--presentation-muted); font-variant-numeric: tabular-nums; }
+.mission-story-shell .v-seg button[aria-pressed="true"] { border-color: var(--presentation-python); background: var(--presentation-python-soft); color: var(--presentation-ink); font-weight: 750; }
+.mission-story-shell .v-seg button:disabled { border: 2px dashed var(--story-line-soft); color: var(--presentation-faint); }
+.v-actions { display: flex; gap: 6px; }
+.mission-story-shell .v-action { border-color: transparent; background: var(--presentation-chip); font-weight: 650; }
+.mission-story-shell .v-action.primary { background: var(--presentation-ink); color: var(--presentation-bg); }
+.mission-story-shell .v-action:disabled { background: transparent; color: var(--presentation-faint); }
+.v-note { flex-basis: 100%; margin: 0; color: var(--presentation-muted); font-size: var(--story-sub); }
+.v-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v-status { margin: 6px 0 0; font-size: var(--story-sub); line-height: 1.5; }
+.v-status b { font-size: var(--story-key); }
+/* SVG 단위: viewBox 폭 1280, 역할 px × 1.052 올림 (B4-1 승인 O2와 같은 표) */
+.v-svg text { fill: var(--presentation-ink); font-family: var(--font-body); }
+.v-svg .u-result { font-size: 28px; font-weight: 800; }
+.v-svg .u-key { font-size: 23px; font-weight: 750; }
+.v-svg .u-code { font-size: 22px; font-family: var(--font-mono); }
+.v-svg .u-sub { font-size: 18px; }
+.v-svg .u-ev { font-size: 17px; font-weight: 650; }
+.v-svg .u-meta { font-size: 16px; }
+.v-svg .mono { font-family: var(--font-mono); }
+.v-svg .muted { fill: var(--presentation-muted); }
+.v-svg .faint { fill: var(--presentation-faint); }
+.v-svg .t-ok { fill: var(--presentation-app); }
+.v-svg .t-fail { fill: var(--presentation-accent); }
+.v-svg .t-warn { fill: var(--presentation-real); }
+.v-svg .t-sel { fill: var(--presentation-python); }
+.v-svg .grid { stroke: var(--story-line-soft); stroke-width: 1; }
+.v-svg .axis { stroke: var(--presentation-muted); stroke-width: 1.5; }
+.v-svg .panel { fill: var(--presentation-panel); }
+.v-svg .model-zone { fill: var(--presentation-chip); stroke: var(--presentation-faint); stroke-width: 1.5; stroke-dasharray: 8 6; }
+.v-svg .ev-box { fill: none; stroke: var(--story-line-control); stroke-width: 1.5; }
+.v-svg .line-a { fill: none; stroke: var(--presentation-ink); stroke-width: 3; }
+.v-svg .line-quiet { fill: none; stroke: var(--presentation-faint); stroke-width: 2; }
+.v-svg .line-sel { fill: none; stroke: var(--presentation-python); stroke-width: 4; }
+.v-svg .line-warn { fill: none; stroke: var(--presentation-real); stroke-width: 3; }
+.v-svg .line-ok { fill: none; stroke: var(--presentation-app); stroke-width: 3; }
+.v-svg .dash { stroke-dasharray: 7 6; }
+.v-svg .node { fill: var(--presentation-panel); stroke: var(--story-line-control); stroke-width: 2; }
+.v-svg .node-sel { fill: var(--presentation-python-soft); stroke: var(--presentation-python); stroke-width: 3; }
+.v-svg .node-fail { fill: var(--presentation-accent-soft); stroke: var(--presentation-accent); stroke-width: 3; }
+.v-svg .node-ok { fill: var(--presentation-app-soft); stroke: var(--presentation-app); stroke-width: 2; }
+.v-svg .node-warn { fill: var(--presentation-real-soft); stroke: var(--presentation-real); stroke-width: 2; }
+.v-svg .fill-sel { fill: var(--presentation-python-soft); stroke: var(--presentation-python); stroke-width: 2; }
+.v-svg .fill-quiet { fill: var(--presentation-chip); stroke: var(--story-line-soft); stroke-width: 1; }
+.v-svg .bar-bg { fill: var(--presentation-chip); }
+.v-svg .bar-fg { fill: var(--presentation-ink); }
+.v-svg .bar-sel { fill: var(--presentation-python); }
+.v-svg .arrow-fail { fill: none; stroke: var(--presentation-accent); stroke-width: 3.5; }
+.v-svg .arrow-hold { fill: none; stroke: var(--presentation-app); stroke-width: 3.5; }
+.v-svg .arrow-quiet { fill: none; stroke: var(--presentation-faint); stroke-width: 2; stroke-dasharray: 6 6; }
+.v-svg .head-fail { fill: var(--presentation-accent); }
+.v-svg .head-hold { fill: var(--presentation-app); }
+.v-svg .head-ink { fill: var(--presentation-ink); }
+.v-svg .head-quiet { fill: var(--presentation-faint); }
+.v-svg .pt { fill: var(--presentation-ink); }
+.v-svg .pt-warn { fill: var(--presentation-real); }
+.v-svg .tag-box { fill: none; stroke: var(--story-line-control); stroke-width: 1.2; }
+/* 로그 한 줄 — 끝까지 읽는 출력이므로 칸 안 줄바꿈(UI §7 줄바꿈 ③ 예외 아님) */
+.v-log { margin: 10px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--presentation-chip); font: var(--story-code)/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-log .t { color: var(--presentation-muted); }
+.v-log .crit { color: var(--presentation-accent); font-weight: 700; }

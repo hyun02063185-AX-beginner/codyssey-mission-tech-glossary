@@ -3,6 +3,7 @@ import { b42Evidence } from './evidenceData';
 import { numberLabel, durationLabel } from './figures';
 import { cpuLog, deadlockLog, memoryLog } from './logExcerpts';
 import type { ScreenId as StoryScreenId } from './navigation';
+import { Tag } from './tag';
 
 type ScreenCopy = {
   part: string;
@@ -19,9 +20,7 @@ type ScreenCopy = {
   terms: readonly string[];
 };
 
-export function Tag({ children }: { children: ReactNode }) {
-  return <span className="b42-tag">{children}</span>;
-}
+export { Tag };
 
 const { firstRun, commit, evidenceDir, repo } = b42Evidence;
 const sourceRoot = 'https://github.com/' + repo + '/blob/' + commit + '/';

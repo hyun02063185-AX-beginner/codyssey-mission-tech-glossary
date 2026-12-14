@@ -1,0 +1,511 @@
+
+  >_ OpenAI Codex (v0.177.4)
+     ~/b42-story-design
+
+
+› reports/b42-story-v14/codex-brief.md 파일을 읽고 그 지시대로 읽기 전용 독립 검토를 수행
+  하라. 파일을 만들거나 고치지 말 것. 결과는 RESULT_BEGIN … RESULT_END 블록 하나로 출력.
+
+
+▸ Worked for 6m 28s • 11:31 AM
+
+• Permission selection requested: Full Access
+
+• RESULT_BEGIN
+
+  ## 1. StoryShell 적용 방식 재사용
+
+  B4-2는 db6efb9의 StoryShell에 비레거시 모드로 연결할 수 있습니다. 권장 범위는 B4-2 주소
+  어댑터, 원고 배치 데이터, 그림 CSS입니다. B4-1은 강의 화면에서만 PresentationSurface
+  와 .mission-story-shell을 사용하고, SceneFrame에서 주소·이동·인덱스·본문을 연결합니다.
+  B4-2도 이 구조를 쓰고, 인트로에는 기존 MissionStoryOverview와 pcRecommendation을 사용하면
+  됩니다. PresentationThemeSelector는 B4-1처럼 학습자료 메뉴에 연결할 수 있습니다. (src/
+  b41Pilot/B41Story.tsx:62–83, src/b41Pilot/SceneFrame.tsx:15–100, src/b42Story/
+  B42Story.tsx:49–97, src/missionUI/MissionStoryOverview.tsx:5–16)
+
+   기존 B4-2 동작                               셸 연결 방법
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   /missions/main-M08/story?screen=1-1…SQ-3,    resolveScreen·screenHref를 재사용합니다.
+   빈 값·미등록 값은 인트로                     screenKey에는 기존 ID, deckData에는 data-
+                                                b42-screen을 전달합니다. 그림의 data-b42-
+                                                visual과 화면 ID 기준 재마운트도 유지합니
+                                                다. 공개 라우트와 미션 소개 진입점은 현재
+                                                주소를 사용합니다. (src/b42Story/
+                                                navigation.ts:3–18, src/b42Story/
+                                                B42Frame.tsx:119–121, src/b42Story/
+                                                paths.ts:1, src/App.tsx:103, src/
+                                                missionLearning.ts:46–48)
+  ───────────────────────────────────────────  ────────────────────────────────────────────
+   화면 n / 21, Side Quest n / 3                screenNavigation의 position, total, side에
+                                                서 표시 문자열을 한 번 만들고, 위 progress
+                                                와 아래 position에 전달합니다. 인덱스는
+                                                screenGroups의 본편 7개 묶음과 SQ 1개 묶음
+                                                을 쓰고, 현재 링크에 aria-current="page"를
+                                                줍니다. 레일 항목은 묶음 첫 화면으로 연결
+                                                합니다. (src/b42Story/navigation.ts:20–30,
+                                                src/b42Story/screenCopy.tsx:43–52, src/
+                                                missionUI/StoryShell.tsx:29–46, 89–101,
+                                                138–180)
+  ───────────────────────────────────────────  ────────────────────────────────────────────
+   7-3에서 강의 소개 또는 SQ-1                  기본 전진 목적지 null은 소개입니다. 아래
+                                                finalAction에 강의 소개로, next 슬롯의 다
+                                                음 단계 문장 옆에 Side Quest 시작 → 링크를
+                                                둡니다. move(1)은 소개로 연결하고 move(-1)
+                                                은 7-2로 연결합니다. (src/b42Story/
+                                                navigation.ts:20–26, src/b42Story/
+                                                B42Frame.tsx:128–133, src/b42Story/
+                                                screenCopy.tsx:529–544, src/missionUI/
+                                                StoryShell.tsx:207–215)
+  ───────────────────────────────────────────  ────────────────────────────────────────────
+   모든 SQ에서 본편 복귀, SQ-3의 끝 동작        SQ 화면의 hub에 본편으로 돌아가기를 두고
+                                                7-3으로 연결합니다. SQ-3 아래 finalAction
+                                                은 본편 마무리로 돌아가기, move(1)은 7-3입
+                                                니다. SQ-1의 이전도 7-3입니다. 일반 화면의
+                                                nextTitle은 목적 화면의 짧은 제목을 씁니
+                                                다. (src/b42Story/navigation.ts:20–30,
+                                                src/b42Story/B42Frame.tsx:79–84, 100–111,
+                                                src/b42Story/navigation.test.ts:17–22)
+
+  상단 끝 동작의 정확한 위치가 공통 API의 차이입니다. nextTitle이 없으면 위 다음 →은 비활성
+  화되고 아래에서만 finalAction이 나타납니다. nextTitle을 채우면 아래 finalAction도 사라집
+  니다. 기존 목적지와 명칭을 위 hub와 아래 finalAction으로 제공할 수 있습니다. Owner가 7-
+  3·SQ-3의 상단 ‘다음’ 버튼 자리까지 기존 동작으로 요구하면, 미지정 시 기존 렌더링을 유지하
+  는 선택적 상단 끝 동작 슬롯 하나가 최소 변경입니다. 주소 판단은 B4-2 어댑터에 둡니다.
+  (src/missionUI/StoryShell.tsx:192–215, src/missionUI/storyShell.test.tsx:36–54)
+
+  B4-1의 placement 방식은 재사용할 수 있습니다. B4-2의 intro·supplement·source·detail에는
+  JSX, <code>, 증거 태그가 있으므로, 화면별 문장 ID와 자리 배정만 추가하고 기존 노드와 서식
+  을 보존하는 편이 안전합니다. flow, sceneTitle, question, lead, visual, next를 연결하고, P
+  맨 위의 **화면에서 옮긴 문장 (원고 그대로)**은 대상 문장이 있을 때 표시합니다. 기존
+  screenCopy.test.ts는 24개 ID 순서와 필드 존재를 확인하므로, 문장·서식·자리 대조는 별도 검
+  증이 필요합니다. (src/b41Pilot/SceneFrame.tsx:72–99, src/b41Pilot/ScreenText.tsx:1–9,
+  src/b42Story/screenCopy.tsx:7–20, 546–564, src/b42Story/screenCopy.test.ts:6–23, docs/
+  mission-guides/mission-story-production-guide.md:210–233)
+
+  ## 2. pilot.css 의존 구조
+
+  B4-2의 JSX와 story.css에서 확인한 .b41-* 클래스는 13개입니다.
+
+   선택자                                              B4-2에서의 실제 효과와 근거
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   .b41-lecture                                        강의 루트와 main에 적용됩니다. 사이
+                                                       트 색 토큰을 Presentation 색으로 연
+                                                       결하고, 표면색·기본 글자/여백 변수
+                                                       ·GNB 간격과 버튼 높이를 공급합니다.
+                                                       Dark에서 zone/frame 색도 선언합니
+                                                       다. B4-2는 이 클래스가 붙은 루트에
+                                                       --heading-color를 추가합니다. (src/
+                                                       b42Story/B42Story.tsx:82–85, src/
+                                                       b42Story/B42Frame.tsx:78, src/
+                                                       b41Pilot/pilot.css:9–49, 296–312,
+                                                       src/b42Story/story.css:2)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-scene                                          폭·여백·줄바꿈·뷰포트 비례 기본 글
+                                                       자, 제목·문단·목록 등의 마진 초기
+                                                       화, code 모노 글꼴, small 색, 3px
+                                                       포커스 링을 공급합니다. 그리드와 최
+                                                       소 높이는 B4-2의 .b42-preview가 덮
+                                                       습니다. (src/b42Story/
+                                                       B42Frame.tsx:78, src/b41Pilot/
+                                                       pilot.css:51–66, 186–189, src/
+                                                       b42Story/story.css:6–17, 397–398)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-scene-links                                    위·아래 이동을 가로 flex로 정렬합니
+                                                       다. 좁은 화면에 간격·버튼 규칙이 있
+                                                       고 B4-2가 위치줄 간격을 다시 정합니
+                                                       다. (src/b42Story/B42Frame.tsx:61–
+                                                       75, src/b41Pilot/pilot.css:76–87,
+                                                       317–318, src/b42Story/
+                                                       story.css:619–622)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-nav                                            이동·목차·발표자 노트 버튼과 링크의
+                                                       테두리·최소 너비·정렬
+                                                       ·hover·disabled를 공급합니다. B4-2
+                                                       가 높이를 40px로 낮추고, 패딩·글자
+                                                       ·disabled 투명도를 덮습니다. 일반
+                                                       링크 색 규칙의 제외 조건에도 쓰입니
+                                                       다. (src/b42Story/B42Frame.tsx:64–
+                                                       104, 132, src/b42Story/
+                                                       InstructorNotes.tsx:8–15, src/
+                                                       b41Pilot/pilot.css:89–107, src/
+                                                       b42Story/story.css:55–61, 410, 622)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-qa                                             질문·설명 블록에 경계선, 색·굵기·줄
+                                                       높이, 질문의 프로그램 포커스 스타일
+                                                       을 공급합니다. B4-2가 여백·제목 글
+                                                       자·문장 배치·코드 줄바꿈을 덮습니
+                                                       다. (src/b42Story/B42Frame.tsx:114–
+                                                       118, src/b41Pilot/pilot.css:109–
+                                                       127, 296–299, 460–463, src/
+                                                       b42Story/story.css:62–66, 399–404)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-stage                                          무대의 최소 너비와 기본 배치를 공급
+                                                       합니다. B4-2의 .b42-stage가 열 방향
+                                                       flex·간격·여백·경계선을 정합니다.
+                                                       pilot.css에는 .b41-stage .sub 숨김
+                                                       규칙도 있으며 현재 B4-2 JSX에는
+                                                       그 .sub 대상이 없습니다. (src/
+                                                       b42Story/B42Frame.tsx:119, src/
+                                                       b41Pilot/pilot.css:132–139, 306–
+                                                       308, 320–323, 379–383, src/
+                                                       b42Story/story.css:67–73)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-stage-controls                                 조작 줄의 flex·줄바꿈·정렬·간격
+                                                       ·44px 최소 줄 높이를 공급합니다. 3-
+                                                       3·4-4·5-1·6-2·SQ-2에서 사용합니다.
+                                                       (src/b41Pilot/pilot.css:141–150,
+                                                       321, src/b42Story/
+                                                       FirstRunScene.tsx:74, src/b42Story/
+                                                       MemoryScene.tsx:50, src/b42Story/
+                                                       Sim2Scene.tsx:22, src/b42Story/
+                                                       DeadlockScene.tsx:91, src/b42Story/
+                                                       schedulingVisuals.tsx:90)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-control-set, .b41-control-label                메모리 한도 조작의 정렬과, 선택 불
+                                                       가·동작 줄이기 설명의 색 및
+                                                       max(14px, .85em) 글자를 공급합니다.
+                                                       한도 그룹은 B4-2 CSS가 grid로 배치
+                                                       합니다. (src/b41Pilot/
+                                                       pilot.css:141–151, 322, src/
+                                                       b42Story/MemoryScene.tsx:50–59,
+                                                       src/b42Story/playback.tsx:32, src/
+                                                       b42Story/story.css:196–208, 378–
+                                                       379)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-seg                                            한도·CPU 상황·스케줄링 방식의 세그
+                                                       먼트 외곽, 버튼 목표 크기, 선택 테
+                                                       두리·채움, hover·disabled를 공급합
+                                                       니다. 한도 버튼에는 B4-2의 40px 높
+                                                       이·별도 패딩이 적용됩니다. (src/
+                                                       b41Pilot/pilot.css:152–181, 323,
+                                                       src/b42Story/MemoryScene.tsx:53–59,
+                                                       src/b42Story/Sim2Scene.tsx:22–29,
+                                                       src/b42Story/
+                                                       schedulingVisuals.tsx:90–99, src/
+                                                       b42Story/story.css:203–208)
+  ──────────────────────────────────────────────────  ─────────────────────────────────────
+   .b41-actions, .b41-action, .b41-action-secondary    재생 버튼 그룹의 정렬, 기본·보조·비
+                                                       활성 버튼의 채움, 버튼 크기와 글자
+                                                       를 공급합니다. B4-2가 그룹 줄바꿈·
+                                                       간격과 버튼 높이 40px·패딩을 정합니
+                                                       다. (src/b42Story/playback.tsx:16–
+                                                       30, src/b41Pilot/pilot.css:141–148,
+                                                       161–184, 333–334, src/b42Story/
+                                                       story.css:76–77)
+
+  story.css에서 직접 참조하는 선택자는 .b41-lecture, .b41-nav와 :disabled·:not(.b41-
+  nav), .b41-actions, .b41-action입니다. PR #67 이후 pilot.css의 런타임 import는 B4-2 한 곳
+  입니다. B4-1은 b41Story.css·b41v-*로 전환했습니다. B4-2의 CSS 의존을 걷어낸 뒤 pilot.css
+  를 정리할 수 있습니다. 재생에는 b41Pilot/usePlayback과 simulation의 코드 의존이 별도로 있
+  습니다. (src/b42Story/story.css:2, 55–61, 76–77, 410, src/b42Story/B42Story.tsx:22–23,
+  src/b41Pilot/B41Story.tsx:23, 69–74, src/b42Story/sim2.ts:1–12, reports/b41-story-v14-
+  impl/visual-qa-r1.md:90–101)
+
+  ## 3. 미션 전용 CSS 분리 계획
+
+  • (a) 공통 셸로 대체. .b42-preview의 전체 폭·기본 글자, .b42-location과 모바일 메
+    뉴, .b42-intro 질문/리드, 무대의 바깥 여백·경계, .b42-next와 이동 버튼, 장면 목차·노트
+    대화상자 외곽, 근거 접힘 외곽을 정리합니다. story-lead, story-caution, story-source,
+    story-next, P와 인덱스에 연결하고, 줄바꿈은 .story-text·.story-token·.story-
+    output·.story-code-block으로 의도에 맞게 지정합니다. 인트로 목차·작업 유형에 필요한 스
+    타일은 소개 루트에 둡니다. (src/b42Story/story.css:6–73, 313–373, 397–434, 607–625,
+    646–647, src/missionUI/storyShell.css:28–40, 112–167, 260–306)
+
+  • (b) B4-2 그림에 유지. 예를 들어 .b42v-story 아래 b42Story.css에 SVG 기하·선·시계열 표
+    식, 플롯과 표·격자, 선택/실행 조작 줄, 로그·범례·판정 표현을 둡니다. pilot.css에서 실제
+    쓰는 조작 모양만 B4-2 클래스로 옮기고 역할 글자·44×44 조작 영역·포커스를 적용합니다. 그
+    림과 출처의 의미 색은 --presentation-*, 글자는 --story-* 역할을 사용합니다. PC 그림과
+    한 열 배치 전환은 .story-slide의 page 내용 컨테이너 1000px 미만을 기준으로 합니다. 현재
+    780·768·460px 뷰포트 분기에서 그림이 담당하던 재배치와 대체 표시를 이 기준으로 다시 연
+    결해야 합니다. (src/b42Story/story.css:74–311, 375–394, 435–605, 607–644, src/
+    missionUI/storyShell.css:4–39, 234–241, docs/mission-guides/mission-ui-standard.md:146–
+    170, 226–243)
+
+  • (c) 공통 수정. 현 범위에서 필수 CSS 변경은 없습니다. C1~C9에 필요한 역할 클래스·출처 P·
+    패널이 있습니다. 상태 선택·재생 버튼의 그림 내부 배치는 미션 CSS로 처리할 수 있습니다.
+    상단 끝 동작의 자리 보존이 승인되면 선택적 슬롯과 해당 버튼 스타일만 검토합니다. (docs/
+    mission-guides/mission-ui-standard.md:220–243, src/missionUI/storyShell.tsx:192–215,
+    src/missionUI/storyShell.css:189–258)
+
+  교체할 글자 규칙 목록
+
+   규칙                               현재 위치와 적용 대상
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   뷰포트 비례                        pilot.css의 --b41-font: clamp(14px, calc(.55vw +
+                                      8px), 22px)가 장면 기본 글자입니다. story.css 질문은
+                                      clamp(25px, 2.45vw, 45px) 뒤에 clamp(25px, 2.35vw,
+                                      43px)가 적용됩니다. SVG 일반 clamp(13px, .88vw,
+                                      17px), 제목 clamp(14px, .91vw, 18px), 노드
+                                      max(16px, .88vw)를 각각 역할 크기로 바꿉니다. --b42-
+                                      gutter: clamp(14px, 3.2vw, 64px)는 레이아웃 여백입니
+                                      다. (src/b41Pilot/pilot.css:24–25, 51–62, src/
+                                      b42Story/story.css:7, 63, 138–144, 404, 508–509)
+  ─────────────────────────────────  ──────────────────────────────────────────────────────
+   --b42-small: max(13px, .82em)      위치·테마·이동, 진행 및 축약 진행, 출처·그래프 주석·
+                                      범례, 앱 로그, 생존시간 설명, RSS 범례, CPU 사건 라
+                                      벨, 같은 순서 모형 설명, 교착 조건, 근거 pre, 관제
+                                      자체 시험, 해제 목록, CPU 셀 설명, 방식 표시, 좁은
+                                      결과 표 헤더에서 사용합니다. UI 16·보조 17·출처 15·
+                                      코드 18 등 용도에 따라 치환합니다. (src/b42Story/
+                                      story.css:8, 37–58, 79–103, 131–134, 214–263, 294,
+                                      310, 332–339, 503, 515, 524, 590, 640)
+  ─────────────────────────────────  ──────────────────────────────────────────────────────
+   그림의 12~14px 규칙과 유사 하한    .b42-tag의 max(12px, .78em) → 증거 16. SVG note/axis
+                                      의 초기 clamp(12px, .74vw, 14px)와 후행
+                                      clamp(13px, .74vw, 14px), 락 간선의
+                                      clamp(12px, .74vw, 14px) → 보조 17 또는 역할에 맞는
+                                      크기. .b42-partial의 max(13px, .91em)도 역할 지정이
+                                      필요합니다. RSS 표지 15와 순환 대기 17은 각각 방법
+                                      표식인지 핵심 결과인지 판정해 크기를 배정합니다. 파
+                                      일럿의 버튼·설명 14px 하한과 모바일 이동 12px 선언도
+                                      새 화면에 가져오지 않습니다. (src/b42Story/
+                                      story.css:121–144, 181, 267–272, 300–307, 508–509,
+                                      src/b41Pilot/pilot.css:89–103, 151–169, 318)
+
+  ## 4. SVG 좌표계
+
+  B4-2는 측정형 ResponsiveSvg를 유지하는 편이 적합합니다. 실제 구현은 visualLayout.tsx가 담
+  당하는 표·범례와 별개로, figures.tsx가 ResizeObserver로 개별 SVG 상자 폭을 재고 그 폭을
+  viewBox와 좌표 계산에 같이 전달합니다. 데이터 그래프와 작은 분할 도식 모두 이 방식으로 실
+  제 폭에서 역할별 26·21·20·17·15px를 직접 적용할 수 있습니다. 눈금의 좌우 여백, 행 높이,
+  라벨 간격과 줄바꿈은 새 크기로 다시 계산해야 합니다. (src/b42Story/figures.tsx:7–31, 37–
+  63, 111–149, src/b42Story/visualLayout.tsx:7–39, docs/mission-guides/mission-ui-
+  standard.md:146–169)
+
+  B4-1의 1280 고정 좌표와 28·23·22·18·16 단위표는 SVG 자체가 약 1209px 이상일 때 성립합니
+  다. 내용 폭 1217~1280px에서도 B4-2의 각 SVG는 그림 안쪽 여백과 2·3열 분할로 더 좁습니다.
+  기존 1280×720 기록에서 1-1은 약 347px, 4-1은 약 462px씩, 4-4는 약 804px, 6-2는 약
+  694/215/215px이며 축척은 모두 약 1입니다. 고정 좌표가 필요한 개별 그림은 실제 SVG 최저 폭
+  을 기준으로 단위표를 계산하고, 최종 크기는 fontSize × getScreenCTM()으로 확인합니다.
+  (src/b41Pilot/b41Story.css:37–46, reports/b41-story-v14/design-plan.md:39–42, reports/
+  b42-story-v14/current/current-metrics.tsv:50–65, reports/b42-story-v14/measure-
+  current.mjs:23–33)
+
+  아래 수치는 기존 v1.3의 1280×720 기본 상태에서 그림 영역의 SVG·HTML 텍스트 요소 합계 / 최
+  소 px입니다. 재생 중간·종료 상태의 라벨과 v1.4 배치 결과는 별도 검증 대상입니다.
+  (reports/b42-story-v14/measure-current.mjs:15–33, 36–49, reports/b42-story-v14/current/
+  current-metrics.tsv:50–73)
+
+   화면                                              수치    확대 시 우선 확인
+  ━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   1-1 · 1-2                                23/12 · 20/12    1-1의 좁은 순환도 112px 노드
+                                                             와 옆 표, 1-2의 60초 축 양 끝
+                                                             ·가까운 종료값 세 개. 좁을 때
+                                                             축 눈금을 줄여도 종료값 세 개
+                                                             는 캡션에서 확인할 수 있어야
+                                                             합니다. (src/b42Story/
+                                                             setupVisuals.tsx:6–28, 35–57)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   2-1 · 2-2 · 3-1 · 3-2    18/12 · 22/12 · 39/12 · 38/12    HTML 노드·PID/스레드·환경변수
+                                                             ·관제 역할 라벨의 셀 안 줄바
+                                                             꿈과 높이. (src/b42Story/
+                                                             setupVisuals.tsx:61–104, 106–
+                                                             175)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   3-3 · 4-1 · 4-2                  38/12 · 41/12 · 36/12    3-3의 7단계와 마지막 두 RSS
+                                                             그래프, ru_maxrss·watch·긴 주
+                                                             석. 4-1의 좁은 두 플롯에 6자
+                                                             리 숫자가 들어갈 왼쪽 여백.
+                                                             4-2의 RSS/Heap 단위·근접한 종
+                                                             료 사건 번호와 범례. (src/
+                                                             b42Story/
+                                                             FirstRunScene.tsx:26–64, 67–
+                                                             112, src/b42Story/
+                                                             figures.tsx:116–135, src/
+                                                             b42Story/
+                                                             memoryCpuVisuals.tsx:12–27,
+                                                             35–58, 62–105)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   4-3 · 4-4 · 5-1                  29/12 · 40/12 · 24/12    4-3의 증거 비교표와 긴 식별
+                                                             자. 4-4의 3개 종료 라벨을 동
+                                                             시에 표시한 상태와 조작 줄·로
+                                                             그·그래프/생존시간 열. 5-1의
+                                                             6열 및 CPU 6행과 대기 목록.
+                                                             (src/b42Story/
+                                                             memoryCpuVisuals.tsx:107–124,
+                                                             src/b42Story/figures.tsx:137–
+                                                             149, src/b42Story/
+                                                             MemoryScene.tsx:50–110, src/
+                                                             b42Story/Sim2Scene.tsx:22–60)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   5-2 · 5-3                                39/12 · 22/12    5-2는 두 그래프가 시간축을 공
+                                                             유하며 축 왼쪽이 39px입니다.
+                                                             17px 눈금, 위반·피크·종료 라
+                                                             벨에 맞춰 여백과 높이를 먼저
+                                                             검증합니다. 5-3은 종료 라벨과
+                                                             150초 끝점, 다른 조건의 해석
+                                                             이 잘리지 않는지 확인합니다.
+                                                             (src/b42Story/
+                                                             CpuScene.tsx:11–58, src/
+                                                             b42Story/
+                                                             memoryCpuVisuals.tsx:125–155)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   6-1 · 6-2 · 6-3 · 6-4    17/12 · 40/12 · 33/12 · 26/12    6-1 조작·점유/대기 상태. 6-2
+                                                             의 주 도식과 소형 두 도식에서
+                                                             간선 이름·순환 대기·39px 소형
+                                                             노드. 6-3의 4개 축과 RSS 눈금
+                                                             ·대기 집계. 6-4의 전후 표와
+                                                             긴 옵션명. (src/b42Story/
+                                                             deadlockVisuals.tsx:16–37,
+                                                             56–109, src/b42Story/
+                                                             DeadlockScene.tsx:23–74, 91–
+                                                             125)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   7-1 · 7-2 · 7-3                  64/12 · 43/12 · 28/12    7-1은 가장 밀도가 높은 3장애
+                                                             ×8기준 표입니다. 7-2는 리포트
+                                                             예시·체크리스트, 7-3은 관찰
+                                                             순서와 해당 화면 복귀 링크의
+                                                             가독성·누름 영역을 확인합니
+                                                             다. (src/b42Story/
+                                                             caseSummaryVisuals.tsx:10–
+                                                             112)
+  ───────────────────────  ───────────────────────────────  ───────────────────────────────
+   SQ-1 · SQ-2 · SQ-3               27/12 · 24/12 · 20/12    SQ-1 3줄 시간축의 진행률·중
+                                                             단/재개·끝 눈금, SQ-2 15칸 시
+                                                             간축과 결과 표, SQ-3 장단점
+                                                             표의 줄바꿈. (src/b42Story/
+                                                             schedulingVisuals.tsx:28–71,
+                                                             75–149)
+
+  ## 5. 보존 항목
+
+   항목                    v1.4 배치와 유실 위험
+  ━━━━━━━━━━━━━━━━━━━━━━  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   시뮬레이션·재생         **화면의 visual**에 sim1/2/3·sq2와 공용 재생 훅을 유지합니다.
+                           장면을 옮길 때만 그림을 ID로 재마운트해 재생·타이머를 정리하고,
+                           P·인덱스 열기나 resize 중에는 상태를 보존합니다. SIM-1의 완료
+                           곡선 누적·미완료 전환·초기화, SIM-2 상황 변경 초기화, SIM-3의
+                           실측 순환 대기와 정적 같은 순서 비교, SQ-2 결과·강조를 검증합니
+                           다. 재생 850ms, 일시정지·한 단계·끝으로·초기화, reduced motion
+                           의 자동 재생 차단과 수동 조작, aria-live를 그대로 시험합니다.
+                           (src/b42Story/B42Frame.tsx:119–121, src/b42Story/
+                           playback.tsx:3–32, src/b41Pilot/usePlayback.ts:6–30, src/
+                           b42Story/sim1.test.ts:52–113, src/b42Story/sim2.test.ts:25–41,
+                           src/b42Story/sim3.test.ts:24–48, src/b42Story/sq2.test.ts:4–21)
+  ──────────────────────  ─────────────────────────────────────────────────────────────────
+   용어사전·화면 복귀      용어 모음은 P 본체에 두고 termTitles[slug] ?? slug와 /terms/
+                           <slug>를 보존합니다. 화면에서 즉시 필요한 용어 링크와 7-3 관찰
+                           순서의 화면 복귀 링크는 본문에서 접근할 수 있게 합니다. 7-3의
+                           복귀 링크는 모두 기존 ?screen= 주소를 사용합니다. P에서 용어 진
+                           입 후 브라우저 뒤로 가기가 같은 B4-2 화면으로 돌아오는지 확인합
+                           니다. (src/b42Story/B42Frame.tsx:126–127, src/b42Story/
+                           screenCopy.tsx:54–89, src/b42Story/caseSummaryVisuals.tsx:10–
+                           12, 94–109, playwright/b42-story.spec.ts:112–119)
+  ──────────────────────  ─────────────────────────────────────────────────────────────────
+   근거·로그               화면 출처 한 줄에 현재 경우·실측/해석/개념 구분과 셸이 제공하는
+                           P 버튼을 둡니다. P 본체에 장면 공통 출처와 evidence를 옮기고
+                           References의 6659f45 고정 링크·파일·#L… 범위, logExcerpts와 데
+                           이터에서 조합하는 로그의 문자·줄 순서를 보존합니다.
+                           screen.source와 그림 안 .b42-source를 대조해 출처가 중복되거나
+                           3-3의 단계별 파일·행 정보가 빠지는 일을 막아야 합니다. 줄 위치
+                           가 중요한 원문에는 코드 블록 내부 스크롤, 계속 읽어야 할 출력에
+                           는 셀 안 줄바꿈을 적용합니다. (src/b42Story/screenCopy.tsx:26–
+                           41, 321–326, 366–371, 429–456, 560–564, src/b42Story/
+                           evidenceData.ts:1–7, src/b42Story/logExcerpts.ts:1–17, src/
+                           b42Story/FirstRunScene.tsx:107–112, src/missionUI/
+                           storyShell.css:149–163)
+  ──────────────────────  ─────────────────────────────────────────────────────────────────
+   발표자 노트             P 본체의 발표자 노트 항목에 notes 인용과 detail의 상세 설명을
+                           모두 둡니다. InstructorNotes의 내용 렌더링은 활용할 수 있고, 열
+                           기·Esc·닫기·포커스 복귀는 셸 P가 담당합니다. detail에 있는 코드
+                           ·강조·제목을 원문 대조에 포함합니다. (src/b42Story/
+                           InstructorNotes.tsx:3–21, src/b42Story/B42Frame.tsx:91–109,
+                           src/b42Story/screenCopy.tsx:579–580, src/missionUI/
+                           StoryShell.tsx:220–229)
+  ──────────────────────  ─────────────────────────────────────────────────────────────────
+   ← → 이동·학습 인덱스    기존 인트로 목차는 유지하고, 장면의 목차는 셸 인덱스로 연결합니
+                           다. 그룹 열기·현재 링크·레일·Esc·복귀 포커스는 셸에서 처리합니
+                           다. B4-2는 현재 window에서 화살표를 받고 열린 대화상자·조작 중
+                           입력·반복·보조키를 제외합니다. 셸은 main에서만 받고 링크를 제외
+                           하며 PageUp/Down도 사용합니다. 기존 spec의 바깥 body 클릭 후 화
+                           살표 동작을 보존하려면 B4-2에서 미처리된 바깥 이벤트만 받고, 중
+                           복 이동과 패널 활성 중 이동을 막아야 합니다. 화면 진입 시 P 닫
+                           기와 질문 포커스는 공통 동작을 쓰고, 인트로 복귀의 질문 포커스
+                           는 B4-2에서 확인합니다. (src/b42Story/B42Frame.tsx:10–21, 35–
+                           59, src/b42Story/B42Story.tsx:56–78, src/missionUI/
+                           StoryShell.tsx:82–115, 138–195, src/missionUI/
+                           useStoryDock.ts:57–87, 98–137, playwright/b42-story.spec.ts:73–
+                           110)
+
+  ## 6. 회귀 검증 계획
+
+  1. B4-2 단위·브라우저. 기존 navigation·screenCopy·sim1/2/3·sq2 단위 시험과 b42-
+     story.spec.ts의 기존 시나리오를 재사용합니다. 구형 .b42-location·목차/노트 모달 선택자
+     는 셸 역할과 B4-2 데이터 속성으로 바꾸고, 모바일 상단 64px 단언은 v1.4의 메뉴·이동·조
+     작 접근성과 가로 넘침 기준으로 갱신합니다. 새 시험은 전체 24개 딥링크·새로고침·앞/뒤,
+     잘못된 ID, 두 분모, 양쪽 끝 링크와 화살표, SQ 세 화면의 복귀, P/인덱스에서 화면 이동과
+     포커스, 24개 배치 원문 대조, 용어 및 고정 근거 링크와 로그 원문입니다. 공개 Pages 기본
+     경로에서도 진입·직접 주소·새로고침을 확인합니다. (src/b42Story/navigation.test.ts:5–
+     31, playwright/b42-story.spec.ts:3–11, 21–170)
+
+  2. B4-1·지연 로딩. B4-1의 13장면·공개 진입·재생·P·테마·인덱스 세션 시험을 재사용합니다.
+     양쪽 단독 진입과 같은 문서에서 B4-1→B4-2→B4-1 및 반대 순서를 검증합니다. 기존 격리 시
+     험은 B4-2 주소에 ?scene=1을 사용해 인트로를 엽니다. ?screen=4-4 등 실제 강의 장면으로
+     바꾸고 문서가 유지된 상태에서 CSS와 캡처를 비교해야 새 강의 스타일의 누출을 검증할 수
+     있습니다. (playwright/b41-story.spec.ts:807–859, 910–944, 967–1064, src/b42Story/
+     B42Story.tsx:49–51, 80–97)
+
+  3. B3-2와 보호 화면. V08 Main의 b32-story-v08.spec.ts와 b32-public-release.spec.ts를 재사
+     용합니다. 공통 코드 변경 시 PR #65의 PC 312상태와 V07·V08 비Main 보호 120화면 비교를
+     영향 범위에 맞게 재실행합니다. 보호 미션은 B1-1 b11-three-pillars, B2-1 b2-1-learning-
+     story, B3-1 b31-story-map, B6-1 b61-story-web, 공통 mission-story-ui-v12를 비교합니다.
+     기존 42건은 기준과 시험 이름까지 대조해 신규 실패를 판정합니다. 보고서를 쓰는 spec은
+     구현 QA에서 검증용 경로를 사용합니다. (src/b32Story/B32StoryV08.tsx:261–287, reports/
+     b32-story-shell/visual-qa-r1.md:6–30, 37–55, reports/b41-story-v14-impl/visual-qa-
+     r1.md:79–103, playwright/b61-story-web.spec.ts:2–6)
+
+  4. 셸 경계·저장. 브라우저 설정 폭 대신 실제 프레임 W를 재서 1567/1568/1569,
+     1719/1720/1721, 1775/1776/1777, 2007/2008/2009를 검사합니다. P만, 인덱스만, 두 개의 열
+     림 순서와 resize 왕복에서 도킹/레일/서랍, 본문 폭·위치·최소 간격 12px, 모달 1개·배경
+     비활성, 전환·Esc·포커스 복귀, P·인덱스 단축키와 입력 중 예외를 확인합니다. B4-2는 저장
+     키를 생략하면 기존과 같은 비영속 동작입니다. 세션 고정을 채택하면 B4-2 전용 키로 장면·
+     새로고침·새 탭, 좁은 화면 서랍 자동 열림 여부를 시험합니다. (src/missionUI/
+     useStoryDock.test.ts:6–25, playwright/story-shell-defaults.spec.ts:203–305, src/
+     missionUI/useStoryDock.ts:26–30, 57–87, 149–178, 191–211, src/missionUI/
+     storyIndexStorage.test.ts:6–20)
+
+  5. 실제 화면. 24화면을 1920×1080·1440×900·1280×720 × Dark/Light × 기본·P·인덱스·동시 지원
+     상태에서 확인합니다. 글자 역할별 실제 CSS px, SVG fontSize × getScreenCTM(), 겹침·클리
+     핑·잘린 원문·가로 넘침·대비·44×44 조작을 검사합니다. 3-3 마지막, 4-4 종료 3개 중첩, 5-
+     1 상황 A/B, 6-2 순환 대기, SQ-2 방식별 표를 별도 상태로 포함합니다. 1920에서 P+레일 전
+     체 페이지 캡처가 P를 닫은 선례가 있으므로 뷰포트 캡처와 실제 스크롤로 패널 전후 상태를
+     확인합니다. 1000×720·390×844·360×800에서는 한 열·넘침 0·조작·모달 스크롤·복귀를 검증하
+     고, 내용 폭 999/1000/1001 경계와 대표 터치·PC 200% 확대를 추가합니다. 구현 담당 외 검
+     토자가 승인 시안과 실제 화면을 판정하고 Owner가 확인합니다. (docs/mission-guides/
+     mission-ui-standard.md:146–170, 209–218, docs/mission-guides/mission-story-production-
+     guide.md:476–491, reports/b41-story-v14-impl/visual-qa-r1.md:59–77)
+
+  ## 위험 · Owner 결정 필요 후보
+
+  • 7-3·SQ-3의 상단 끝 동작 위치. 기존 명칭과 목적지를 위 hub·아래 finalAction에 두는 안을
+    권장합니다. 상단 다음 자리까지 동일하게 제공하는 결정이면 작은 공통 API 변경과 B4-1·B3-
+    2 회귀가 생깁니다. 인덱스 세션 고정도 채택 시에만 B4-2에 추가할 동작입니다. (src/
+    missionUI/StoryShell.tsx:192–215, src/missionUI/useStoryDock.ts:77–80, 149–170)
+
+  • 대표 시안에서 먼저 판정할 그림. 4-4·5-2·6-2·SQ-1은 라벨 충돌, 7-1은 표 밀도가 주된 위험
+    입니다. 1217px 내용 폭에서 여백·높이·줄바꿈을 늘리는 안을 먼저 검증합니다. 가변 무대가
+    필요한 경우 해당 장면의 교육적 필요와 실제 크기 시안으로 Owner 승인 범위를 정합니다. 가
+    변 무대에도 글자 역할과 최소 크기 기준은 적용됩니다. (docs/mission-guides/mission-ui-
+    standard.md:146–170, reports/b42-story-v14/current/current-metrics.tsv:60–72)
+
+  • 원고·근거 승인 경계. 기존 S2 착수 승인과 PR #62 병합 이력을 기준으로 삼았습니다. 이번
+    v1.4에서는 24화면의 배치 대응과 대표 시안이 승인 대상입니다. 특히 5-2의 MC4 PARTIAL,
+    SQ-1 앱 로그의 해석 범위, 7-3에서 앞 화면 근거로 돌아가는 링크를 원고·그림·P 대조 항목
+    에 포함해야 합니다. (content/mission-stories/main-m08/story-s2-gate-record-v0.1.md:47–
+    65, src/b42Story/CpuScene.tsx:53–63, src/b42Story/screenCopy.tsx:529–564, docs/mission-
+    guides/mission-ui-standard.md:93–97, 243)
+
+  검토 기준은 design/b42-story-v14의 HEAD 및 로컬 origin/main인 db6efb9입니다. Notion 운영
+  표준과 B4-2 카드, Git 기록, 소스, 기존 시험·측정 자료를 대조했습니다. 이번 결과는 정적
+  기술 검토입니다. 브라우저와 시험은 미실행 상태이며, 파일 작성·수정·커밋은 없었습니다.
+  (reports/b42-story-v14/codex-brief.md:1–12, AGENTS.md:3–12) Notion 미션 운영 표준 v1.4
+  (https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) · B4-2 미션 카드
+  (https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b)
+
+  RESULT_END
+
+
+› Ask Codex to do anything
+
+  GPT-6.2-Sol high · ~/b42-story-design · 검토 지시 읽기
+  ← for agents · ? for shortcuts
