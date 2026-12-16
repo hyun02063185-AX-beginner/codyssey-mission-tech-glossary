@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 r1 · 사전 학습 1 · HTTP란 무엇인가?</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* 장면 1 — 하나의 왕복 고리가 시각 중심. 클라이언트 | 연결 | 서버 쪽(서버 + 저장소) */
+.s1 .loop { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(0, 560px); gap: 0 20px; align-items: stretch; }
+.s1 .actor .role { display: block; font-size: var(--story-sub); color: var(--muted); font-weight: 700; }
+.s1 .actor strong { display: block; font-size: var(--rest-actor); line-height: 1.25; margin: 2px 0 8px; }
+.s1 .actor p { margin: 0; font-size: var(--story-sub); line-height: 1.55; color: var(--muted); }
+.s1 .actor { border-top: 4px solid var(--tone); padding-top: 14px; }
+.s1 .client { --tone: var(--client); }
+.s1 .client strong { color: var(--client); }
+/* 서버 쪽은 테두리 대신 바탕 한 장으로 묶는다 */
+.s1 .side { background: var(--panel); border-radius: 16px; padding: 18px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.25fr); gap: 0 12px; }
+.s1 .side > .cap { grid-column: 1 / -1; font-size: var(--story-meta); color: var(--muted); margin: 0 0 10px; font-weight: 700; }
+.s1 .server { --tone: var(--server); }
+.s1 .server strong { color: var(--server); }
+.s1 .server .api { margin-top: 12px; color: var(--ink); }
+.s1 .store { --tone: var(--store); }
+.s1 .store strong { color: var(--store); }
+.s1 .hop { align-self: center; text-align: center; font-size: var(--story-sub); color: var(--muted); font-weight: 700; }
+.s1 .hop span { display: block; font-size: 26px; color: var(--store); line-height: 1; margin-top: 4px; }
+.s1 .memo { font-size: var(--story-sub); line-height: 1.5; padding: 10px 12px; border-radius: 10px; margin-top: 8px; background: var(--bg); }
+.s1 .memo b { font-weight: 800; }
+.s1 .memo.hit { outline: 2px dashed var(--accent); outline-offset: 0; }
+.s1 .store .coll { margin-top: 10px; }
+.s1 code { font-size: var(--story-code-key); }
+
+/* 연결: 요청은 위에서 오른쪽, 응답은 아래에서 왼쪽 */
+.s1 .wire { display: flex; flex-direction: column; justify-content: center; gap: 30px; padding: 8px 0; }
+.s1 .lane .step { display: block; font-size: var(--rest-label); font-weight: 800; }
+.s1 .lane.req .step { color: var(--client); }
+.s1 .lane.res .step { color: var(--server); }
+.s1 .lane .say { display: block; font-size: var(--story-sub); color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.s1 .lane code.msg { display: inline-block; margin-top: 6px; font-weight: 700; }
+.s1 .arrow { display: block; height: 3px; margin: 10px 0 4px; position: relative; background: var(--tone); }
+.s1 .arrow::after { content: ""; position: absolute; top: -7px; border: 8px solid transparent; }
+.s1 .arrow.r { --tone: var(--client); margin-right: 10px; }
+.s1 .arrow.r::after { right: -14px; border-left: 12px solid var(--client); }
+.s1 .arrow.l { --tone: var(--server); margin-left: 10px; }
+.s1 .arrow.l::after { left: -14px; border-right: 12px solid var(--server); }
+.s1 .ok200 { color: var(--ok); }
+.s1 pre.rep { margin: 10px 0 0; font-size: var(--story-code); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg);
+  border-radius: 10px; padding: 10px 14px; outline: 2px dashed var(--accent); }
+
+/* 자원 ↔ 표현 · 직접 접근 없음: 그림 아래 한 줄 */
+.s1 .under { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 18px; }
+.s1 .twin { margin: 0; font-size: var(--story-lead); }
+.s1 .twin .t { display: inline-flex; align-items: center; font-size: var(--story-evidence); font-weight: 800; border-radius: 6px; padding: 1px 8px; margin: 0 6px 0 0;
+  color: var(--accent); border: 2px dashed var(--accent); }
+.s1 .twin .eq { color: var(--accent); font-weight: 900; margin: 0 10px; }
+.s1 .noaccess { font-size: var(--story-sub); color: var(--stop); font-weight: 750; display: inline-flex; align-items: center; gap: 10px; }
+.s1 .noaccess::before { content: ""; width: 64px; border-top: 3px dashed var(--stop); }
+
+/* HTTPS: 같은 메시지, 다른 연결 — 두 줄로만 */
+.s1 .secure { margin-top: 44px; }
+.s1 .secure h2 { margin: 0 0 16px; font-size: var(--story-key); line-height: 1.4; }
+.s1 .tube { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 12px; }
+.s1 .tube .scheme { font-family: var(--font-mono); font-size: var(--story-code-key); font-weight: 800; }
+.s1 .tube .pipe { border-radius: 999px; padding: 10px 22px; font-size: var(--story-code); display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.s1 .tube .pipe .say { font-family: var(--font-body); font-size: var(--story-sub); color: var(--muted); }
+.s1 .tube.plain .pipe { border: 2px solid var(--line); }
+.s1 .tube.tls .scheme { color: var(--ok); }
+.s1 .tube.tls .pipe { border: 4px solid var(--ok); background: var(--ok-soft); }
+.s1 .tube.tls .lock { font-family: var(--font-body); font-weight: 800; color: var(--ok); }
+.s1 .mission { margin: 18px 0 0; font-size: var(--story-sub); line-height: 1.6; max-width: 62em; }
+.s1 .mission b { color: var(--client); }
+
+@container (max-width: 999px) {
+  .s1 .loop, .s1 .side, .s1 .under, .s1 .tube { grid-template-columns: minmax(0, 1fr); }
+  .s1 .hop span { transform: rotate(90deg); display: inline-block; }
+}
+</style>
+<script src="shell.js"></script>
+</head>
+<body data-scene="1">
+<header class="gnb"><span>← 미션</span><b>본과정 B3-2 · 미션 스토리</b><span class="sp"></span>
+  <span class="themes" aria-label="강의 테마"><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></span></header>
+<div id="rail" class="rail"></div>
+<aside id="i-panel" class="panel" aria-label="학습 인덱스"><button class="btn close" data-close="i" aria-label="닫기">✕</button>
+  <h2>학습 인덱스</h2><p>사전 필수 학습 · HTTP와 REST의 이해</p><nav id="i-list" class="idx"></nav></aside>
+
+<main class="stage"><div class="page">
+  <nav class="navline" aria-label="장면 이동">
+    <button class="btn" data-open="i" aria-expanded="false">학습 인덱스</button>
+    <span class="pill">관점: 전체</span><span class="where" id="pos"></span><a class="hub" href="#">학습 허브</a>
+    <span class="sp"></span>
+    <a class="btn" href="#">← 학습 허브</a><a class="btn go" href="#">다음 →</a><button class="btn" data-open="p" aria-expanded="false">설명 (P)</button>
+  </nav>
+  <div class="flow" id="flow" aria-label="학습 단계"></div>
+
+  <p class="eyebrow"><span class="tag">사전 필수 학습</span> · HTTP 기초 · HTTP란 무엇인가?</p>
+  <h1 tabindex="-1">메모 앱이 “메모 1을 보여 줘”라고 할 때, 앱과 서버는 어떤 약속으로 대화할까?</h1>
+  <p class="lead"><b>HTTP</b>는 클라이언트와 서버가 <b>요청</b>과 <b>응답</b>을 주고받는 방법을 정한 통신 규약이다.</p>
+
+  <figure class="fig s1" aria-label="메모 앱이 HTTP 요청을 보내고, 서버가 저장소에서 메모 1을 찾아 JSON 표현을 응답으로 돌려주는 흐름">
+    <div class="loop">
+      <div class="actor client"><span class="role">클라이언트</span><strong>메모 앱</strong>
+        <p>요청을 보내는 쪽. 서버에 요청을 보내고 응답을 받아 화면에 보여 준다.</p></div>
+
+      <div class="wire">
+        <div class="lane req"><span class="step">① HTTP 요청</span>
+          <code class="msg"><span class="m-get">GET</span> /memos/1</code>
+          <span class="arrow r" aria-hidden="true"></span>
+          <span class="say">메모 1의 표현을 보내 달라</span></div>
+        <div class="lane res"><span class="step">③ HTTP 응답</span>
+          <span class="arrow l" aria-hidden="true"></span>
+          <code class="msg ok200">200 OK</code>
+          <pre class="rep" aria-label="표현: 메모 1의 JSON">{"id": 1, "text": "실습 메모: AI가 작성한 초안은 사람이 검토한다.", "done": false}</pre>
+          <span class="say">메모 1을 JSON(데이터를 이름과 값으로 적는 글 형식)으로 적은 글</span></div>
+      </div>
+
+      <div class="side">
+        <p class="cap">서버 쪽 · 클라이언트는 이 안을 직접 열 수 없다</p>
+        <div class="actor server"><span class="role">서버</span><strong>메모 API</strong>
+          <p>요청에 답하는 쪽. 주소가 가리키는 자원을 찾아 응답을 만든다.</p>
+          <p class="api"><b>API</b> · 프로그램이 다른 프로그램의 기능을 쓰도록 열어 둔 창구와 약속</p></div>
+        <div class="hop" aria-label="② 저장소에서 자원 찾기">② 찾기<span aria-hidden="true">⇄</span></div>
+        <div class="actor store"><span class="role">서버 안쪽</span><strong>메모 저장소</strong>
+          <div class="memo hit"><b>메모 1</b> · 실습 메모: AI가 작성한 초안은 사람이 검토한다. · done 아님</div>
+          <div class="memo"><b>메모 2</b> · 커밋 전에 git diff 확인 · done 아님</div>
+          <p class="coll">메모 모음(<code>/memos</code>)도 하나의 자원이다.</p></div>
+      </div>
+    </div>
+    <div class="under">
+      <p class="twin"><span class="t">자원</span>저장소의 메모 1<span class="eq" aria-label="와">⟷</span><span class="t">표현</span>응답의 JSON · 점선으로 묶은 같은 메모의 두 모습</p>
+      <span class="noaccess">클라이언트 → 저장소 직접 접근 없음</span>
+    </div>
+
+    <section class="secure" aria-label="같은 요청을 HTTP와 HTTPS로 보내면">
+      <h2>HTTPS는 같은 HTTP 메시지를 암호화된 연결 위로 보내는 방식이다.</h2>
+      <div class="tube plain"><span class="scheme">http://</span>
+        <div class="pipe"><code>GET /memos/1 HTTP/1.1 · Host: memo.example</code><span class="say">메시지가 연결 위를 그대로 지나가므로, 중간에서 엿보거나 바꿀 수 있다.</span></div></div>
+      <div class="tube tls"><span class="scheme">https://</span>
+        <div class="pipe"><span class="lock">🔒 TLS</span><code>GET /memos/1 HTTP/1.1 …</code><span class="say">메서드 · 주소 · 상태 코드 같은 HTTP의 약속은 같고, 메시지를 나르는 연결만 암호화된다.</span></div></div>
+      <p class="mission"><b>B3-2와의 연결</b> · B3-2 프로그램은 설정한 API 주소가 <code>https://</code>로 시작하지 않으면 요청을 보내기 전에 멈춘다. API 키가 헤더에 실려 가므로 암호화된 연결이 필요하다.
+        <span class="ev">사실 · 소스 ai_client.py 주소 검사</span> <span class="ev">해석 · 키와 암호화</span></p>
+    </section>
+  </figure>
+
+  <p class="source">출처 · 교육용 예시 · 가상 메모 서비스, <code>memo.example</code>은 예시용 이름 · 사실 · HTTP 의미 RFC 9110, B3-2 소스 194a96c — 근거 전문은 <button data-open="p">설명 (P)</button></p>
+  <p class="next"><b>다음 단계</b> · 요청과 응답 안에는 정확히 무엇이 들어 있을까? 실제 HTTP 메시지를 열어 본다.</p>
+  <nav class="bottomnav" aria-label="아래 이동"><a class="btn" href="#">← 학습 허브</a><button class="btn" data-open="p">설명 보기</button><a class="btn go" href="#">HTTP 요청과 응답의 구조 →</a></nav>
+</div></main>
+
+<aside id="p-panel" class="panel" aria-label="설명 (P)"><button class="btn close" data-close="p" aria-label="닫기">✕</button>
+  <h2>설명 (P) · HTTP란 무엇인가?</h2>
+  <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+  <ul class="moved"><li><b>리드 2</b> 클라이언트가 요청을 보내면, 서버는 저장소에서 <b>자원</b>을 찾아 그 <b>표현</b>을 응답에 담아 돌려준다. <i>(그림 ① ② ③이 같은 내용을 맡는다)</i></li>
+    <li><b>리드 3</b> → 아래 HTTPS 띠의 제목으로 화면에 그대로 남김</li></ul>
+  <details open><summary>이해 확인 · 메모 앱이 http:// 대신 https:// 주소를 쓰면, 메서드나 상태 코드도 달라질까?</summary>
+    <details><summary>답 보기</summary><p>달라지지 않는다. HTTPS는 같은 HTTP 메시지를 암호화된 연결로 나를 뿐이라, <code>GET</code> · <code>200 OK</code> 같은 약속은 그대로다. 달라지는 것은 중간에서 메시지를 읽거나 바꾸기 어려워진다는 점이다.</p></details></details>
+  <h3>깊이 보기 · 자원과 표현, 그리고 HTTP의 여러 버전</h3>
+  <p>서버는 메모를 데이터베이스의 행이나 파일 등 어떤 형태로든 저장할 수 있다. 클라이언트는 그 형태를 알 필요가 없고, 서버가 약속한 형식(여기서는 JSON)으로 만든 표현만 받는다. 그래서 받은 JSON을 지워도 서버의 메모는 그대로다.</p>
+  <p>HTTP에는 HTTP/1.1 · HTTP/2 · HTTP/3 같은 버전이 있다. …(원고 그대로)</p>
+  <h3>근거</h3><ul><li>교육용 예시 (가상 메모 서비스)</li><li>구현 · 소스 194a96c (ai_client.py 주소 검사)</li><li>해석 (키가 헤더에 실리므로 암호화 필요)</li></ul>
+  <h3>용어</h3><ul><li>http · https · http-request-response · json · tls-certificate</li></ul>
+  <details><summary>발표자 노트</summary><ul><li>Main Story보다 먼저 보는 장면이다. “웹 브라우저가 페이지를 여는 것도, B3-2가 AI에게 요청하는 것도 HTTP”라는 말로 시작한다.</li><li>…(원고 그대로)</li></ul></details>
+</aside>
+</body>
+</html>
