@@ -12,23 +12,20 @@
     const W = html.clientWidth;               // 스크롤바를 뺀 프레임 폭
     const body = document.body;
     body.classList.remove('p-dock', 'p-drawer', 'i-dock', 'i-rail', 'i-drawer');
+    // src/missionUI/useStoryDock.ts planStoryDock 과 같은 식 (인덱스가 열렸을 때만 dock / rail / drawer)
     const pDock = state.p && W - P >= MIN;
     const left = W - (pDock ? P : 0);
-    let iMode = 'none';
-    if (state.i) iMode = left - I >= MIN ? 'dock' : (pDock && left - R >= MIN) ? 'rail-open' : 'drawer';
-    else if (pDock && left - R >= MIN) iMode = 'rail';
-    // 서랍은 한 번에 하나: 둘 다 서랍이면 마지막에 연 것만
+    const iMode = !state.i ? null : left - I >= MIN ? 'dock' : pDock && left - R >= MIN ? 'rail' : 'drawer';
+    // settle: 둘 다 서랍이면 마지막에 연 것만
     let pOpen = state.p, iOpen = state.i;
     if (state.p && !pDock && iMode === 'drawer') { if (state.last === 'p') iOpen = false; else pOpen = false; }
     if (pOpen) body.classList.add(pDock ? 'p-dock' : 'p-drawer');
-    if (iOpen && iMode === 'dock') body.classList.add('i-dock');
-    else if (iOpen && (iMode === 'drawer' || iMode === 'rail-open')) body.classList.add('i-drawer');
-    if (iMode === 'rail' || iMode === 'rail-open') body.classList.add('i-rail');
+    if (iOpen) body.classList.add(iMode === 'dock' ? 'i-dock' : iMode === 'rail' ? 'i-rail' : 'i-drawer');
     document.getElementById('p-panel').classList.toggle('open', pOpen);
     document.getElementById('i-panel').classList.toggle('open', iOpen && iMode !== 'rail');
     document.querySelectorAll('[data-open="p"]').forEach(b => b.setAttribute('aria-expanded', String(pOpen)));
     document.querySelectorAll('[data-open="i"]').forEach(b => b.setAttribute('aria-expanded', String(iOpen)));
-    body.dataset.frame = `W=${W} P=${pOpen ? (pDock ? 'dock' : 'drawer') : 'closed'} I=${iOpen ? iMode : iMode === 'rail' ? 'rail' : 'closed'}`;
+    body.dataset.frame = `W=${W} P=${pOpen ? (pDock ? 'dock' : 'drawer') : 'closed'} I=${iOpen ? iMode : 'closed'}`;
   }
   function toggle(which) { state[which] = !state[which]; if (state[which]) state.last = which; layout(); }
   document.addEventListener('click', e => {
@@ -44,7 +41,7 @@
   // 사전 학습 8장면 · 단계 4개 (learning-v0.8.md `### rest` 그대로)
   const stages = ['HTTP 기초', 'HTTP 메서드', 'REST', '시뮬레이션과 미션 연결'];
   const scenes = [
-    [0, 'HTTP란 무엇인가?', 's1-http.html'], [0, 'HTTP 요청과 응답의 구조'], [1, '대표 HTTP 메서드 9개의 기능'], [1, '안전성과 멱등성'],
+    [0, 'HTTP란 무엇인가?', 's1-http.html'], [0, 'HTTP 요청과 응답의 구조'], [1, '대표 HTTP 메서드 9개의 기능'], [1, '안전성과 멱등성', 's4-repeat.html'],
     [2, 'REST의 자원 중심 API 설계', 's5-resource.html'], [2, 'REST와 CRUD'], [3, 'REST CRUD 시뮬레이션', 's7-sim.html'], [3, 'B3-2의 AI API 요청'],
   ];
   function chrome() {

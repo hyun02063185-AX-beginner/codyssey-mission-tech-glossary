@@ -9,9 +9,9 @@ const { chromium } = require('playwright');
 const dir = path.join(root, 'reports/b32-rest-visual-r1/mockup');
 const out = path.join(dir, 'captures');
 fs.mkdirSync(out, { recursive: true });
-const files = process.argv.slice(3).length ? process.argv.slice(3) : ['s1-http.html', 's5-resource.html', 's7-sim.html'];
+const files = process.argv.slice(3).length ? process.argv.slice(3) : ['s1-http.html', 's4-repeat.html', 's5-resource.html', 's7-sim.html'];
 const viewports = [[1920, 1080], [1440, 900], [1280, 720]];
-const extra = { 's7-sim.html': ['case=post', 'case=put400', 'case=del-twice'] };
+const extra = { 's7-sim.html': ['case=post', 'case=put400', 'case=del-twice', 'case=patch-same'], 's4-repeat.html': ['run=post:3,put:2,delete:2,get:2'] };
 const browser = await chromium.launch();
 const rows = [];
 async function shoot(file, [w, h], theme, state, tag) {
@@ -55,7 +55,7 @@ for (const file of files) {
   await shoot(file, [1920, 1080], 'dark', 'p=open&index=open', 'p-index');
   await shoot(file, [1440, 900], 'light', 'p=open', 'p');
   await shoot(file, [1280, 720], 'dark', 'index=open', 'index');
-  for (const s of extra[file] ?? []) for (const vp of [[1920, 1080], [1280, 720]]) await shoot(file, vp, 'dark', s, s.replace('case=', ''));
+  for (const s of extra[file] ?? []) for (const vp of [[1920, 1080], [1280, 720]]) await shoot(file, vp, 'dark', s, s.startsWith('run=') ? 'sent' : s.replace('case=', ''));
   await shoot(file, [1000, 720], 'dark', '', 'w1000');
 }
 await browser.close();

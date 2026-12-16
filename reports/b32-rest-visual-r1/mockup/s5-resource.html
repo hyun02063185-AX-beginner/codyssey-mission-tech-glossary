@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시안 r1 · 사전 학습 5 · REST의 자원 중심 API 설계</title>
+<title>시안 r2 · 사전 학습 5 · REST의 자원 중심 API 설계</title>
 <link rel="stylesheet" href="shell.css">
 <style>
 /* 장면 5 — 시각 중심: 같은 일 세 줄에서 "할 일"이 주소 안에서 메서드 칸으로 옮겨 가는 해부 */
@@ -14,12 +14,12 @@
 .s5 .axis { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; font-size: var(--story-meta); color: var(--muted); font-weight: 700;
   padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
 .s5 .axis.blank { border-bottom: 1px solid var(--line); align-self: stretch; }
-.s5 .rowlbl { font-size: var(--rest-label); font-weight: 800; padding: 18px 0; }
+.s5 .rowlbl { font-size: var(--rest-label); font-weight: 800; padding: 12px 0; }
 .s5 .req { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 12px; align-items: center; font-family: var(--font-mono);
-  font-size: var(--story-code-key); font-weight: 700; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  font-size: var(--story-code-key); font-weight: 700; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .s5 .anat .rowlbl { border-bottom: 1px solid var(--line); align-self: stretch; display: flex; align-items: center; }
 .s5 .anat .mid { border-bottom: 1px solid var(--line); align-self: stretch; display: flex; align-items: center; justify-content: center;
-  color: var(--accent); font-size: 28px; font-weight: 900; }
+  color: var(--accent); font-size: var(--rest-label); font-weight: 900; }
 .s5 .slot-m { padding: 6px 10px; border-radius: 8px; text-align: center; }
 .s5 .fn .slot-m { color: var(--muted); background: var(--chip); }
 .s5 .rs .slot-m { color: var(--accent); background: var(--accent-soft); outline: 2px solid var(--accent); }
@@ -32,7 +32,10 @@
 .s5 .legend .sw.v { background: var(--accent-soft); outline: 2px solid var(--accent); }
 .s5 .legend .sw.n { background: var(--store-soft); }
 
-.s5 .caution { margin-top: 26px; }
+.s5 .caution { margin-top: 20px; }
+.s5 .figcap { margin: 0 0 6px; font-size: var(--story-meta); color: var(--muted); font-weight: 700; }
+.s5 .axis .v { color: var(--accent); } .s5 .axis .n { color: var(--store); }
+.s5 .partial { font-size: var(--story-meta); color: var(--muted); margin-left: 4px; }
 
 /* 보조 1: 주소 밖의 두 제약 — 카드 없이 두 열 */
 .s5 .rules { margin-top: 48px; }
@@ -46,7 +49,7 @@
 .s5 .same .no { color: var(--stop); font-weight: 800; }
 .s5 .stateless code { font-size: var(--story-code); }
 .s5 .call { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-start; margin-bottom: 8px; }
-.s5 .call.ghost { opacity: .5; }
+.s5 .call.ghost code { color: var(--muted); font-weight: 500; }
 .s5 .call .who { font-size: var(--story-sub); font-weight: 800; color: var(--muted); min-width: 64px; padding-top: 2px; }
 .s5 .part { display: inline-flex; flex-direction: column; gap: 2px; }
 .s5 .part code { background: var(--code-bg); border-radius: 6px; padding: 3px 8px; font-weight: 700; }
@@ -95,6 +98,7 @@
   <p class="lead">자원 중심 설계에서는 주소로 <b>대상</b>만 가리키고, 할 일은 HTTP 메서드의 뜻을 살려 나타낸다.</p>
 
   <figure class="fig s5" aria-label="같은 기능의 두 가지 API 설계: 기능 중심은 동사가 주소 안에, 자원 중심은 동사가 메서드로 옮겨 가고 주소에는 명사만 남는다">
+    <p class="figcap">같은 기능의 두 API 설계 예 · 교육용 메모 서비스</p>
     <div class="anat" role="table" aria-label="같은 기능의 두 가지 API 설계">
       <div role="row" style="display:contents">
         <span class="colh" role="columnheader">하려는 일</span>
@@ -102,8 +106,8 @@
         <span role="columnheader" aria-label="바꾸면"></span>
         <span class="colh rs" role="columnheader">자원 중심 API<small>대상은 명사 주소, 할 일은 메서드</small></span>
       </div>
-      <span class="axis blank" aria-hidden="true"></span><span class="axis" aria-hidden="true"><span>메서드</span><span>주소</span></span>
-      <span class="axis blank" aria-hidden="true"></span><span class="axis" aria-hidden="true"><span>메서드 = 할 일</span><span>주소 = 대상</span></span>
+      <span class="axis blank" aria-hidden="true"></span><span class="axis" aria-hidden="true"><span>메서드</span><span>주소 (<span class="v">할 일</span> + 대상)</span></span>
+      <span class="axis blank" aria-hidden="true"></span><span class="axis" aria-hidden="true"><span class="v">메서드 = 할 일</span><span class="n">주소 = 대상</span></span>
 
       <div role="row" style="display:contents">
         <span class="rowlbl" role="rowheader">메모 1 읽기</span>
@@ -124,7 +128,6 @@
         <span class="req rs" role="cell"><span class="slot-m">DELETE</span><span>/<span class="noun">memos</span>/1</span></span>
       </div>
     </div>
-    <p class="legend"><span><i class="sw v"></i>할 일 (동사) — 왼쪽은 주소 안에, 오른쪽은 메서드 칸에</span><span><i class="sw n"></i>대상 (명사) — 자원 주소</span></p>
 
     <p class="caution"><b>주의</b><span><b style="color:inherit">주소 모양 ≠ REST 판정</b> · 자원 중심 주소는 REST가 권하는 설계에 가깝지만, REST는 주소 규칙이 아니라 설계 제약 전체다.</span></p>
 
@@ -136,14 +139,14 @@
           <div class="same">
             <code><span class="m-get">GET</span> /memos</code><span aria-hidden="true">→</span><span class="say">“보여 달라”</span>
             <code><span class="m-get">GET</span> /memos/1</code><span aria-hidden="true">→</span><span class="say">“보여 달라” · 어느 주소에서나 같은 뜻</span>
-            <code><span class="m-del">DELETE</span> /memos</code><span aria-hidden="true">→</span><span class="say"><span class="no">405</span> · 모든 자원이 모든 메서드를 받지는 않는다 (장면 7)</span>
+            <code><span class="m-del">DELETE</span> /memos</code><span aria-hidden="true">→</span><span class="say">이 가상 API에서 <span class="no">405</span> · 모든 자원이 모든 메서드를 받지는 않는다 (장면 7)</span>
           </div></div>
         <div class="rule stateless"><h3>무상태</h3>
           <p>요청 하나에 처리에 필요한 정보를 모두 담는다.</p>
           <div class="call ghost"><span class="who">요청 ①</span><span class="part"><code>GET /memos/1</code></span><span class="part"><code>Authorization: Bearer ••••</code></span></div>
           <div class="call"><span class="who">요청 ②</span>
-            <span class="part"><code>PATCH</code><small>어떻게</small></span><span class="part"><code>/memos/1</code><small>어느 메모를</small></span>
-            <span class="part"><code>Authorization: Bearer ••••</code><small>누가</small></span><span class="part"><code>{"done": true}</code><small>어떻게</small></span></div>
+            <span class="part"><code>PATCH</code><small>메서드</small></span><span class="part"><code>/memos/1</code><small>대상 자원</small></span>
+            <span class="part"><code>Authorization: Bearer ••••</code><small>자격 증명</small></span><span class="part"><code>{"done": true}</code><small>변경 내용</small></span><span class="partial">(요청 일부)</span></div>
           <p class="cap">요청 ②만 보고도 누가 · 어느 메모를 · 어떻게 바꾸려는지 알 수 있다. 메모 저장소는 계속 남는다 — 무상태는 “아무것도 저장하지 않는다”가 아니다.</p></div>
       </div>
     </section>
@@ -168,16 +171,20 @@
 <aside id="p-panel" class="panel" aria-label="설명 (P)"><button class="btn close" data-close="p" aria-label="닫기">✕</button>
   <h2>설명 (P) · REST의 자원 중심 API 설계</h2>
   <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
-  <ul class="moved"><li><b>리드 1</b> → 화면 아래 「REST는 어디에 있나」 띠의 제목으로 그대로 남김</li>
-    <li><b>리드 3</b> 자원 주소와 HTTP 메서드를 쓴다는 사실만으로 REST를 모두 지켰다고 할 수는 없다. <i>(같은 뜻의 판정 띠 문장이 화면의 주의 줄을 맡는다)</i></li>
-    <li><b>일관된 인터페이스 (그림에서 옮김)</b> 자원은 주소로 가리키고, GET은 어느 주소에서나 “보여 달라”는 같은 뜻이며, 응답은 같은 규칙(상태 코드 · 헤더 · 표현)으로 읽는다. 모든 자원이 모든 메서드를 받아야 한다는 뜻은 아니다 — /memos는 DELETE를 받지 않는다(장면 7의 405).</li>
-    <li><b>무상태 (그림에서 옮김)</b> 서버는 “이 클라이언트가 방금 무엇을 했는지”를 기억하지 않아도 각 요청을 처리할 수 있다.</li></ul>
+  <ul class="moved">
+    <li>자원 주소와 HTTP 메서드를 쓴다는 사실만으로 REST를 모두 지켰다고 할 수는 없다.</li>
+  </ul>
   <details open><summary>이해 확인 · 어떤 API가 GET /memos/1처럼 깔끔한 자원 주소를 쓴다. 이것만으로 REST API라고 할 수 있을까?</summary>
-    <details><summary>답 보기</summary><p>할 수 없다. REST는 무상태, 일관된 인터페이스 같은 설계 제약의 묶음이고 주소 모양은 그 일부만 보여 준다. …(원고 그대로)</p></details></details>
-  <h3>깊이 보기 · REST의 여섯 제약과 “REST API”라는 말</h3><p>Roy Fielding이 2000년 박사 논문에서 정리한 REST의 제약은 … (원고 그대로 · 비교 표 6행 포함)</p>
+    <details><summary>답 보기</summary><p>할 수 없다. REST는 무상태, 일관된 인터페이스 같은 설계 제약의 묶음이고 주소 모양은 그 일부만 보여 준다. 예를 들어 서버가 직전 요청을 기억해야만 다음 요청을 처리할 수 있다면, 주소가 깔끔해도 무상태 제약을 어긴다.</p></details></details>
+  <h3>깊이 보기 · REST의 여섯 제약과 “REST API”라는 말</h3>
+  <p>Roy Fielding이 2000년 박사 논문에서 정리한 REST의 제약은 클라이언트-서버 분리 · 무상태 · 캐시 가능 · 일관된 인터페이스 · 계층화된 시스템 · (선택) 코드 온 디맨드이다. 일관된 인터페이스는 다시 자원 식별 · 표현을 통한 조작 · 스스로 설명하는 메시지 · 하이퍼미디어(응답이 다음에 할 수 있는 요청을 링크로 알려 줌)로 나뉜다.</p>
+  <p>현장에서는 이 제약을 모두 지키지 않아도 HTTP와 JSON으로 자원 주소에 요청하는 API를 넓게 “REST API”라고 부르는 경우가 많다. 공식 목표의 “REST API”도 이 넓은 뜻일 가능성이 있다(추정). 기능 중심 주소(RPC 방식)도 널리 쓰이는 설계이며 틀린 것이 아니다. 두 방식은 주소와 메서드에 역할을 나누는 방법이 다를 뿐이다.</p>
+  <h3>비교 표</h3><table class="ptable"><tr><th>이름</th><th>무엇인가</th><th>종류</th><th>B3-2에서</th></tr><tr><td>API</td><td>프로그램이 다른 프로그램의 기능을 쓰도록 정해 둔 창구와 약속</td><td>개념</td><td>코디세이 AI API (외부 서비스의 창구)</td></tr><tr><td>REST</td><td>자원을 주소로 가리키고, 정해진 방식으로 그 자원의 표현을 주고받게 하는 아키텍처 스타일(설계 제약의 묶음)</td><td>설계 스타일 · 프로토콜 아님</td><td>주소가 자원을 가리키는 형식. 엄밀한 REST 제약을 모두 지키는지는 미확인</td></tr><tr><td>HTTP</td><td>클라이언트와 서버가 요청과 응답을 주고받는 통신 규약. 메서드·상태 코드·헤더를 정함</td><td>프로토콜</td><td><code>POST</code> 요청, <code>200</code>·<code>400</code> 상태 코드</td></tr><tr><td>HTTPS</td><td>HTTP를 TLS 암호화 연결 위에서 주고받는 방식</td><td>프로토콜 (보안 연결)</td><td><code>https://</code> 주소만 허용</td></tr><tr><td>JSON</td><td>객체·배열·문자열·숫자로 데이터를 적는 글 형식</td><td>데이터 형식</td><td>요청 본문과 응답 본문</td></tr><tr><td>CRUD</td><td>데이터에 하는 네 가지 기본 조작: 만들기·읽기·고치기·지우기</td><td>데이터 조작 분류</td><td>B3-2 요청은 저장된 자원의 CRUD라기보다 “초안을 생성해 달라”는 작업 요청에 가까움</td></tr></table>
   <h3>근거</h3><ul><li>교육용 예시 (주소 비교 · 요청 예)</li><li>미확인 (코디세이 API의 엄밀한 REST 제약 충족 여부)</li></ul>
   <h3>용어</h3><ul><li>rest-api · http · https · json · crud</li></ul>
-  <details><summary>발표자 노트</summary><ul><li>왼쪽 열을 “틀렸다”고 말하지 않는다. …</li><li>무상태 그림에서 요청 ①을 가리고 “서버가 요청 ②만 받아도 처리할 수 있나?”를 묻는다.</li></ul></details>
+  <details><summary>발표자 노트</summary><ul>
+    <li>왼쪽 열을 “틀렸다”고 말하지 않는다. 요점은 자원 중심 방식은 주소와 메서드가 역할을 나눈다는 것, 그리고 REST는 주소 규칙이 아니라 설계 제약 전체라는 것이다.</li>
+    <li>무상태 그림에서 요청 ①을 가리고 “서버가 요청 ②만 받아도 처리할 수 있나?”를 묻는다.</li></ul></details>
 </aside>
 </body>
 </html>

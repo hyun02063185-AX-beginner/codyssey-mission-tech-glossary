@@ -1,10 +1,10 @@
-// 시안 s7-sim.html 안의 runCrud 가 src/b32Story/restCrudV06.ts 와 같게 동작하는지 무작위 순서로 대조한다.
+// 시안 공용 crud.js(장면 4 · 7)의 runCrud 가 src/b32Story/restCrudV06.ts 와 같게 동작하는지 무작위 순서로 대조한다.
 // 실행 (저장소 루트, Node 24 — .ts 타입 제거 실행): node reports/b32-rest-visual-r1/verify-crud-port.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
-const html = fs.readFileSync('reports/b32-rest-visual-r1/mockup/s7-sim.html', 'utf8');
+const html = fs.readFileSync('reports/b32-rest-visual-r1/mockup/crud.js', 'utf8');
 const code = html.slice(html.indexOf('const statusText'), html.indexOf('const memoTargets')) + '\nexport { runCrud, initialStore };';
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'crud-')), 'mock.mjs');
 fs.writeFileSync(tmp, code);
