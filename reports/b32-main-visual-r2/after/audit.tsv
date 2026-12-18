@@ -1,0 +1,186 @@
+human-judgment-1280-dark-base	1217	496	ok
+human-judgment-1280-dark-both	1217	496	ok	P: locator.click: Timeout 5000ms exceeded.
+human-judgment-1280-dark-index	1217	496	ok
+human-judgment-1280-dark-p	1217	496	ok
+human-judgment-1280-light-base	1217	496	ok
+human-judgment-1280-light-both	1217	496	ok	P: locator.click: Timeout 5000ms exceeded.
+human-judgment-1280-light-index	1217	496	ok
+human-judgment-1280-light-p	1217	496	ok
+human-judgment-1440-dark-base	1280	496	ok
+human-judgment-1440-dark-both	1280	496	ok	P: locator.click: Timeout 5000ms exceeded.
+human-judgment-1440-dark-index	1280	496	ok
+human-judgment-1440-dark-p	1280	496	ok
+human-judgment-1440-light-base	1280	496	ok
+human-judgment-1440-light-both	1280	496	ok	P: locator.click: Timeout 5000ms exceeded.
+human-judgment-1440-light-index	1280	496	ok
+human-judgment-1440-light-p	1280	496	ok
+human-judgment-1920-dark-base	1280	496	ok
+human-judgment-1920-dark-both	1280	496	ok
+human-judgment-1920-dark-index	1280	496	ok
+human-judgment-1920-dark-p	1280	496	ok
+human-judgment-1920-light-base	1280	496	ok
+human-judgment-1920-light-both	1280	496	ok
+human-judgment-1920-light-index	1280	496	ok
+human-judgment-1920-light-p	1280	496	ok
+intro-1280-dark-base	1217	604	ok
+intro-1280-dark-base-open	1217	1089	ok
+intro-1280-dark-both	1217	604	ok	P: locator.click: Timeout 5000ms exceeded.
+intro-1280-dark-index	1217	604	ok
+intro-1280-dark-p	1217	604	ok
+intro-1280-light-base	1217	604	ok
+intro-1280-light-base-open	1217	1089	ok
+intro-1280-light-both	1217	604	ok	P: locator.click: Timeout 5000ms exceeded.
+intro-1280-light-index	1217	604	ok
+intro-1280-light-p	1217	604	ok
+intro-1440-dark-base	1280	577	ok
+intro-1440-dark-base-open	1280	1062	ok
+intro-1440-dark-both	1280	577	ok	P: locator.click: Timeout 5000ms exceeded.
+intro-1440-dark-index	1280	577	ok
+intro-1440-dark-p	1280	577	ok
+intro-1440-light-base	1280	577	ok
+intro-1440-light-base-open	1280	1062	ok
+intro-1440-light-both	1280	577	ok	P: locator.click: Timeout 5000ms exceeded.
+intro-1440-light-index	1280	577	ok
+intro-1440-light-p	1280	577	ok
+intro-1920-dark-base	1280	577	ok
+intro-1920-dark-base-open	1280	1062	ok
+intro-1920-dark-both	1280	577	ok
+intro-1920-dark-index	1280	577	ok
+intro-1920-dark-p	1280	577	ok
+intro-1920-light-base	1280	577	ok
+intro-1920-light-base-open	1280	1062	ok
+intro-1920-light-both	1280	577	ok
+intro-1920-light-index	1280	577	ok
+intro-1920-light-p	1280	577	ok
+max-tokens-1280-dark-base	1217	530	ok
+max-tokens-1280-dark-base-52	1217	695	ok
+max-tokens-1280-dark-base-80	1217	695	ok
+max-tokens-1280-dark-both	1217	530	ok	P: locator.click: Timeout 5000ms exceeded.
+max-tokens-1280-dark-index	1217	530	ok
+max-tokens-1280-dark-p	1217	530	ok
+max-tokens-1280-light-base	1217	530	ok
+max-tokens-1280-light-base-52	1217	695	ok
+max-tokens-1280-light-base-80	1217	695	ok
+max-tokens-1280-light-both	1217	530	ok	P: locator.click: Timeout 5000ms exceeded.
+max-tokens-1280-light-index	1217	530	ok
+max-tokens-1280-light-p	1217	530	ok
+max-tokens-1440-dark-base	1280	500	ok
+max-tokens-1440-dark-base-52	1280	667	ok
+max-tokens-1440-dark-base-80	1280	667	ok
+max-tokens-1440-dark-both	1280	500	ok	P: locator.click: Timeout 5000ms exceeded.
+max-tokens-1440-dark-index	1280	500	ok
+max-tokens-1440-dark-p	1280	500	ok
+max-tokens-1440-light-base	1280	500	ok
+max-tokens-1440-light-base-52	1280	667	ok
+max-tokens-1440-light-base-80	1280	667	ok
+max-tokens-1440-light-both	1280	500	ok	P: locator.click: Timeout 5000ms exceeded.
+max-tokens-1440-light-index	1280	500	ok
+max-tokens-1440-light-p	1280	500	ok
+max-tokens-1920-dark-base	1280	500	ok
+max-tokens-1920-dark-base-52	1280	667	ok
+max-tokens-1920-dark-base-80	1280	667	ok
+max-tokens-1920-dark-both	1280	500	ok
+max-tokens-1920-dark-index	1280	500	ok
+max-tokens-1920-dark-p	1280	500	ok
+max-tokens-1920-light-base	1280	500	ok
+max-tokens-1920-light-base-52	1280	667	ok
+max-tokens-1920-light-base-80	1280	667	ok
+max-tokens-1920-light-both	1280	500	ok
+max-tokens-1920-light-index	1280	500	ok
+max-tokens-1920-light-p	1280	500	ok
+prompt-1280-dark-base	1217	528	ok
+prompt-1280-dark-base-pr	1217	610	ok
+prompt-1280-dark-both	1217	528	ok	P: locator.click: Timeout 5000ms exceeded.
+prompt-1280-dark-index	1217	528	ok
+prompt-1280-dark-p	1217	528	ok
+prompt-1280-light-base	1217	528	ok
+prompt-1280-light-base-pr	1217	610	ok
+prompt-1280-light-both	1217	528	ok	P: locator.click: Timeout 5000ms exceeded.
+prompt-1280-light-index	1217	528	ok
+prompt-1280-light-p	1217	528	ok
+prompt-1440-dark-base	1280	528	ok
+prompt-1440-dark-base-pr	1280	610	ok
+prompt-1440-dark-both	1280	528	ok	P: locator.click: Timeout 5000ms exceeded.
+prompt-1440-dark-index	1280	528	ok
+prompt-1440-dark-p	1280	528	ok
+prompt-1440-light-base	1280	528	ok
+prompt-1440-light-base-pr	1280	610	ok
+prompt-1440-light-both	1280	528	ok	P: locator.click: Timeout 5000ms exceeded.
+prompt-1440-light-index	1280	528	ok
+prompt-1440-light-p	1280	528	ok
+prompt-1920-dark-base	1280	528	ok
+prompt-1920-dark-base-pr	1280	610	ok
+prompt-1920-dark-both	1280	528	ok
+prompt-1920-dark-index	1280	528	ok
+prompt-1920-dark-p	1280	528	ok
+prompt-1920-light-base	1280	528	ok
+prompt-1920-light-base-pr	1280	610	ok
+prompt-1920-light-both	1280	528	ok
+prompt-1920-light-index	1280	528	ok
+prompt-1920-light-p	1280	528	ok
+response-extract-1280-dark-base	1217	780	ok
+response-extract-1280-dark-both	1217	780	ok	P: locator.click: Timeout 5000ms exceeded.
+response-extract-1280-dark-index	1217	780	ok
+response-extract-1280-dark-p	1217	780	ok
+response-extract-1280-light-base	1217	780	ok
+response-extract-1280-light-both	1217	780	ok	P: locator.click: Timeout 5000ms exceeded.
+response-extract-1280-light-index	1217	780	ok
+response-extract-1280-light-p	1217	780	ok
+response-extract-1440-dark-base	1280	780	ok
+response-extract-1440-dark-both	1280	780	ok	P: locator.click: Timeout 5000ms exceeded.
+response-extract-1440-dark-index	1280	780	ok
+response-extract-1440-dark-p	1280	780	ok
+response-extract-1440-light-base	1280	780	ok
+response-extract-1440-light-both	1280	780	ok	P: locator.click: Timeout 5000ms exceeded.
+response-extract-1440-light-index	1280	780	ok
+response-extract-1440-light-p	1280	780	ok
+response-extract-1920-dark-base	1280	780	ok
+response-extract-1920-dark-both	1280	780	ok
+response-extract-1920-dark-index	1280	780	ok
+response-extract-1920-dark-p	1280	780	ok
+response-extract-1920-light-base	1280	780	ok
+response-extract-1920-light-both	1280	780	ok
+response-extract-1920-light-index	1280	780	ok
+response-extract-1920-light-p	1280	780	ok
+temperature-1280-dark-base	1217	522	ok
+temperature-1280-dark-base-0.2	1217	522	ok
+temperature-1280-dark-base-0에 	1217	559	ok
+temperature-1280-dark-base-2.0	1217	522	ok
+temperature-1280-dark-both	1217	522	ok	P: locator.click: Timeout 5000ms exceeded.
+temperature-1280-dark-index	1217	522	ok
+temperature-1280-dark-p	1217	522	ok
+temperature-1280-light-base	1217	522	ok
+temperature-1280-light-base-0.2	1217	522	ok
+temperature-1280-light-base-0에 	1217	559	ok
+temperature-1280-light-base-2.0	1217	522	ok
+temperature-1280-light-both	1217	522	ok	P: locator.click: Timeout 5000ms exceeded.
+temperature-1280-light-index	1217	522	ok
+temperature-1280-light-p	1217	522	ok
+temperature-1440-dark-base	1280	522	ok
+temperature-1440-dark-base-0.2	1280	522	ok
+temperature-1440-dark-base-0에 	1280	559	ok
+temperature-1440-dark-base-2.0	1280	522	ok
+temperature-1440-dark-both	1280	522	ok	P: locator.click: Timeout 5000ms exceeded.
+temperature-1440-dark-index	1280	522	ok
+temperature-1440-dark-p	1280	522	ok
+temperature-1440-light-base	1280	522	ok
+temperature-1440-light-base-0.2	1280	522	ok
+temperature-1440-light-base-0에 	1280	559	ok
+temperature-1440-light-base-2.0	1280	522	ok
+temperature-1440-light-both	1280	522	ok	P: locator.click: Timeout 5000ms exceeded.
+temperature-1440-light-index	1280	522	ok
+temperature-1440-light-p	1280	522	ok
+temperature-1920-dark-base	1280	522	ok
+temperature-1920-dark-base-0.2	1280	522	ok
+temperature-1920-dark-base-0에 	1280	559	ok
+temperature-1920-dark-base-2.0	1280	522	ok
+temperature-1920-dark-both	1280	522	ok
+temperature-1920-dark-index	1280	522	ok
+temperature-1920-dark-p	1280	522	ok
+temperature-1920-light-base	1280	522	ok
+temperature-1920-light-base-0.2	1280	522	ok
+temperature-1920-light-base-0에 	1280	559	ok
+temperature-1920-light-base-2.0	1280	522	ok
+temperature-1920-light-both	1280	522	ok
+temperature-1920-light-index	1280	522	ok
+temperature-1920-light-p	1280	522	ok
