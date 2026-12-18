@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const otherEditions = ['B32_V07', 'B32_V06', 'B32_V05', 'B32_V04', 'B32_V02', 'B32_REVIEW', 'B32_PUBLIC_RELEASE'];
 test.skip(otherEditions.some(name => process.env[name] === '1'), 'Run against the default dev server or with B32_V08=1.');
@@ -82,7 +83,7 @@ test('PC Intro는 여덟 노드를 두 줄의 U자로 배치한다', async ({ pa
   for (const width of [1920, 1440, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await openUnit(page, 'intro');
-    const nodes = visual(page).locator('.loop > [data-flow-stage]');
+    const nodes = visual(page).locator('.r2-overview-flow > [data-flow-stage]');
     await expect(nodes).toHaveCount(8);
     const boxes = await nodes.evaluateAll(elements => elements.map(element => {
       const { x, y, right, bottom, width, height } = element.getBoundingClientRect();
@@ -99,7 +100,10 @@ test('PC Intro는 여덟 노드를 두 줄의 U자로 배치한다', async ({ pa
     expect(response.x).toBeGreaterThan(verify.x);
     expect(verify.x).toBeGreaterThan(judge.right);
     expect(judge.width).toBeGreaterThan(user.width + git.width);
-    for (const draft of await visual(page).locator('.io .outs pre').all()) {
+    await visual(page).getByText('실제 출력 전체 보기', { exact: true }).click();
+    const drafts = visual(page).locator('.r2-intro-full pre[data-output="commit"], .r2-intro-full pre[data-output="pr"]');
+    await expect(drafts).toHaveCount(2);
+    for (const draft of await drafts.all()) {
       await expect(draft).toHaveCSS('white-space', 'pre-wrap');
       expect(await draft.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
     }
@@ -212,10 +216,10 @@ test('temperature와 max_tokens의 기존 조작을 유지한다', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openUnit(page, 'temperature');
   const temperature = visual(page);
-  const base = await temperature.locator('.v07-probabilities li strong').first().textContent();
+  const base = await temperature.locator('.r2-probabilities li strong').first().textContent();
   await temperature.getByRole('button', { name: '0.2', exact: true }).click();
   await expect(temperature.getByRole('slider', { name: 'temperature' })).toHaveValue('0.2');
-  await expect(temperature.locator('.v07-probabilities li strong').first()).not.toHaveText(base!);
+  await expect(temperature.locator('.r2-probabilities li strong').first()).not.toHaveText(base!);
   await temperature.getByRole('button', { name: '0에 가까워지면' }).click();
   await expect(temperature.locator('output')).toHaveText('0 · 가장 높은 후보만');
   await expect(temperature.getByRole('slider')).toHaveAttribute('aria-valuetext', '0 · 가장 높은 후보만');
@@ -231,7 +235,123 @@ test('temperature와 max_tokens의 기존 조작을 유지한다', async ({ page
   await tokens.getByRole('button', { name: '80', exact: true }).click();
   await tokens.getByRole('button', { name: '생성 시작' }).click();
   await expect(tokens.locator('dd')).toContainText(['57 / 80', '답변 완성', '통과 · How to Test를 정해진 문구로 교체']);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await tokens.getByRole('button', { name: '20', exact: true }).click();
+  await tokens.getByRole('button', { name: '생성 시작' }).click();
+  await expect(validation).toHaveText('생성 중');
+  await expect(validation).toContainText('거부');
 });
+
+const promptSource = readFileSync('src/b32Story/prompts-v04.txt', 'utf8');
+const introSource = readFileSync('content/mission-stories/main-m06/assets/evidence/lab-v0.3-owner-2026-11-25.txt', 'utf8').replace(/\r\n/g, '\n');
+const diffSource = readFileSync('content/mission-stories/main-m06/lab-guide-v0.3-r1.md', 'utf8').replace(/\r\n/g, '\n');
+const lab03 = diffSource.split('\n## Lab 03.')[1].split('\n## Lab 04.')[0];
+const fullIntroDiff = lab03.match(/===== git status =====\n[^\n]*\n===== git diff =====\n([\s\S]*?)\n?===== git diff --cached =====/)![1]
+  .split('\n').filter(line => /^\+(?!\+\+)/.test(line)).join('\n');
+const lab08 = introSource.split('## Lab 08 ·')[1];
+const mainR2 = ['intro', 'prompt', 'temperature', 'max-tokens', 'response-extract', 'human-judgment'];
+
+for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+  test(`${width}px Main 개선 6장면의 글자, 넘침, 실제 출력과 조작 결과`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const root = visual(page).locator('.b32-main-r2');
+    const checkLayout = async (id: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), id).toBeLessThanOrEqual(0);
+      const metrics = await root.evaluate(element => ({
+        tiny: [...element.querySelectorAll<HTMLElement>('*')].filter(node => node.getClientRects().length > 0 &&
+          [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.trim()) &&
+          parseFloat(getComputedStyle(node).fontSize) < 15).map(node => node.textContent),
+        smallControls: [...element.querySelectorAll<HTMLElement>('button, summary, input[type="range"]')]
+          .filter(node => node.getClientRects().length > 0 && (node.getBoundingClientRect().width < 44 || node.getBoundingClientRect().height < 44))
+          .map(node => node.textContent || node.getAttribute('aria-label')),
+      }));
+      expect(metrics.tiny, id).toEqual([]);
+      expect(metrics.smallControls, id).toEqual([]);
+    };
+    const noInternalScroll = async (selector: string) => {
+      const code = root.locator(selector);
+      await expect(code).toHaveCSS('white-space', 'pre-wrap');
+      const overflow = await code.evaluate(element => [element.scrollWidth - element.clientWidth, element.scrollHeight - element.clientHeight]);
+      expect(overflow[0]).toBeLessThanOrEqual(0);
+      expect(overflow[1]).toBeLessThanOrEqual(0);
+    };
+    for (const id of mainR2) {
+      await openUnit(page, id);
+      await expect(root).toBeVisible();
+      await checkLayout(id);
+      if (id === 'intro') {
+        await expect(root.locator('details')).not.toHaveAttribute('open');
+        await root.getByText('실제 출력 전체 보기', { exact: true }).click();
+        await expect(root.locator('[data-output="diff"]')).toHaveText(' (기존 마지막 줄 …)\n' + fullIntroDiff);
+        expect(await root.locator('[data-output="diff"]').textContent()).toBe(' (기존 마지막 줄 …)\n' + fullIntroDiff);
+        for (const kind of ['commit', 'pr']) {
+          const opening = `=== 검토용 초안: ${kind.toUpperCase()} ===`;
+          const start = lab08.indexOf(opening);
+          const end = lab08.indexOf('AI API 요청 횟수: 1', start) + 'AI API 요청 횟수: 1'.length;
+          expect(await root.locator(`[data-output="${kind}"]`).textContent()).toBe(lab08.slice(start, end));
+          await noInternalScroll(`[data-output="${kind}"]`);
+        }
+        await checkLayout(id + ' 실제 출력');
+      } else if (id === 'prompt') {
+        for (const kind of ['commit', 'pr']) {
+          await root.getByRole('radio', { name: kind === 'commit' ? '커밋' : 'PR', exact: true }).click();
+          const original = promptSource.match(new RegExp(`${kind.toUpperCase()}_SYSTEM = """([\\s\\S]*?)"""`))![1];
+          const rows = root.locator('.r2-rule-list button');
+          await expect(rows).toHaveCount(kind === 'commit' ? 5 : 6);
+          for (const row of await rows.all()) {
+            await row.click();
+            await expect(row).toHaveAttribute('aria-pressed', 'true');
+            expect(await root.locator('.r2-prompt').textContent()).toBe(original);
+            await noInternalScroll('.r2-prompt');
+            if ((await row.textContent())!.includes('프롬프트에 없음')) {
+              await expect(root.locator('.r2-prompt mark')).toHaveCount(0);
+              await expect(root.locator('.r2-match-note')).toContainText('프롬프트에 없음');
+            } else await expect(root.locator('.r2-prompt mark')).toHaveCount(1);
+          }
+        }
+      } else if (id === 'temperature') {
+        const tracks = root.locator('.r2-probability-track');
+        await expect(tracks).toHaveCount(4);
+        for (const track of await tracks.all()) expect((await track.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+        await expect(root.locator('[data-unsupported]')).toContainText('변경에 없는 내용');
+        const [axis, bar] = [(await root.locator('.r2-scale').boundingBox())!, (await tracks.first().boundingBox())!];
+        expect([axis.x, axis.width], '0~100% 눈금과 막대의 시작 · 폭').toEqual([bar.x, bar.width]);
+      } else if (id === 'max-tokens') {
+        const controlsTop = () => root.locator('.r2-controls').evaluate(element => element.getBoundingClientRect().top - element.closest('.b32-main-r2')!.getBoundingClientRect().top);
+        const initialTop = await controlsTop();
+        for (const [limit, count, state, verdict] of [[20, 20, 'cut', 'reject'], [52, 52, 'cut', 'pass'], [80, 57, 'complete', 'pass']] as const) {
+          await root.getByRole('button', { name: String(limit), exact: true }).click();
+          await root.getByRole('button', { name: '생성 시작' }).click();
+          await expect(root.getByRole('slider')).toHaveAttribute('aria-valuetext', `${limit} 교육용 단위`);
+          await expect(root.locator('.r2-token-summary dd')).toContainText(`${count} / ${limit}`);
+          await expect(root.locator('.r2-token-status dd').first()).toHaveAttribute('data-state', state);
+          await expect(root.locator('.r2-token-status dd').first()).toHaveText(state === 'cut' ? '한도 도달' : '답변 완성');
+          await expect(root.locator('dd[role="status"]')).toHaveAttribute('data-state', verdict);
+          await expect(root.locator('dd[role="status"]')).toContainText(verdict === 'reject' ? '거부' : '통과');
+          await expect(root.locator(state === 'cut' ? '.r2-cut' : '.r2-finished')).toBeVisible();
+          expect(await controlsTop()).toBeCloseTo(initialTop, 0);
+          await checkLayout(id + ' ' + limit);
+        }
+      } else if (id === 'response-extract') {
+        await noInternalScroll('.r2-response-json');
+        const parsed = JSON.parse((await root.locator('.r2-response-json').textContent())!);
+        expect(parsed.choices[0].message.content).toBe('안녕하세요! 저는 AI 어시스턴트입니다. …');
+        expect(parsed.choices[0].finish_reason).toBe('stop');
+        expect(parsed.usage.total_tokens).toBe(109);
+        await expect(root.locator('[data-path-mark]')).toHaveCount(4);
+        await expect(root.locator('[data-unused]')).toHaveCount(2);
+      } else {
+        await expect(root.locator('.r2-draft-rows li')).toHaveCount(3);
+        await expect(root.locator('.r2-draft-rows li[data-verdict="grounded"]')).toContainText('diff에 근거 있음');
+        await expect(root.locator('.r2-draft-rows li[data-verdict="guess"]')).toContainText('AI의 추측');
+        await expect(root.locator('.r2-draft-rows li[data-verdict="inserted"]')).toContainText('테스트 기록 아님');
+      }
+      await checkLayout(id + ' 조작 후');
+    }
+  });
+}
 
 test('P 패널의 비교 그림과 발표자 노트, 요청 규칙 및 포커스를 검증한다', async ({ page }) => {
   await openUnit(page, 'git-result');

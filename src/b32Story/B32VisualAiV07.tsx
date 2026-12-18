@@ -9,11 +9,11 @@ import { Choice, ExchangeBand, Inline, Sample, VisualCard, VisualFrame } from '.
 import type { Lens } from './parseLearningV07';
 
 type Reply = { model: string; choices: [{ message: { content: string }; finish_reason: string }]; usage: Record<string, number> };
-const reply = JSON.parse(evidenceOutput('S4-7').split('\n').slice(1).join('\n')) as Reply;
-const drafts = evidenceOutput('S5-1');
-const pr = drafts.split('=== 검토용 초안: PR ===\n')[1].split('\n=== 끝:')[0];
+export const reply = JSON.parse(evidenceOutput('S4-7').split('\n').slice(1).join('\n')) as Reply;
+export const drafts = evidenceOutput('S5-1');
+export const pr = drafts.split('=== 검토용 초안: PR ===\n')[1].split('\n=== 끝:')[0];
 
-const verification = {
+export const verification = {
   commit: ['Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12 · 50자 권장: 검사하지 않음',
     '사람이 확인 · 장면 13', '프롬프트에 없음', '검사하지 않음'],
   pr: ['Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12', 'Python이 다시 검사 · 장면 12',
