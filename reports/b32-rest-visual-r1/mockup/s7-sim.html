@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 r2 · 사전 학습 7 · REST CRUD 시뮬레이션</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+/* 장면 7 — 시각 중심: 보낸 요청 → 응답 상태 → 저장소 변화가 한 줄로 이어진다. 접힘 없음 */
+.s7 .badge { margin: 0 0 18px; }
+.s7 .ctl { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding: 16px 20px; background: var(--panel); border-radius: 14px; }
+.s7 .ctl .grp { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.s7 .ctl .lbl { font-size: var(--story-sub); color: var(--muted); font-weight: 700; }
+.s7 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.s7 .seg button { min-height: 44px; min-width: 64px; border: 0; background: transparent; border-radius: 9px; padding: 0 12px; cursor: pointer;
+  font-family: var(--font-mono); font-size: var(--story-code-key); font-weight: 800; }
+.s7 .seg button[aria-pressed="true"] { background: var(--panel); outline: 2px solid currentColor; }
+.s7 select, .s7 input[type="text"] { min-height: 44px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 0 10px;
+  font-family: var(--font-mono); font-size: var(--story-code); }
+.s7 input[type="text"] { width: 18em; }
+.s7 input[type="text"]:disabled, .s7 select:disabled { opacity: .45; }
+.s7 .ctl label.chk { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: var(--story-sub); cursor: pointer; }
+.s7 .ctl input[type="checkbox"] { width: 20px; height: 20px; }
+.s7 .acts { margin-left: auto; display: flex; gap: 8px; }
+.s7 .acts .send { background: var(--accent); color: var(--on-strong); border-color: var(--accent); font-weight: 800; }
+
+.s7 .run { display: grid; grid-template-columns: minmax(0, .85fr) 112px minmax(0, 2.15fr); margin-top: 26px; align-items: start; }
+.s7 .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 32px; }
+.s7 .verdict { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 32px; align-items: start;
+  padding: 0 0 14px; margin-bottom: 16px; border-bottom: 2px solid var(--line); }
+.s7 .verdict .k { display: block; font-size: var(--story-meta); color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+.s7 .forkcap { grid-column: 1 / -1; margin: 0 0 10px; font-size: var(--story-meta); color: var(--muted); font-weight: 700; }
+.s7 .col h3 { margin: 0 0 12px; font-size: var(--rest-label); }
+.s7 .col h3 small { display: block; font-size: var(--story-meta); color: var(--muted); font-weight: 600; margin-top: 2px; }
+.s7 .col.req h3 { color: var(--client); }
+.s7 .col.res h3 { color: var(--server); }
+.s7 .col.store h3 { color: var(--store); }
+.s7 .hop { padding-top: 64px; text-align: center; color: var(--muted); font-size: var(--story-meta); font-weight: 700; line-height: 1.35; }
+.s7 .hop b { display: block; font-size: var(--rest-label); color: var(--faint); line-height: 1; margin-bottom: 6px; }
+.s7 pre { margin: 0; font-size: var(--story-code); line-height: 1.5; background: var(--code-bg); border-radius: 10px; padding: 12px 14px;
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+.s7 .reqline { font-weight: 800; }
+.s7 .smalllbl { display: block; font-size: var(--story-meta); color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
+
+.s7 .status { font-size: var(--rest-status); font-weight: 850; font-family: var(--font-mono); letter-spacing: -.01em; line-height: 1.2; }
+.s7 .status.ok { color: var(--ok); } .s7 .status.bad { color: var(--stop); } .s7 .status.idle { color: var(--faint); font-family: var(--font-body); font-size: var(--story-key); }
+.s7 .sum { margin: 6px 0 0; font-size: var(--story-sub); line-height: 1.5; }
+.s7 .crud { display: inline-block; margin-top: 10px; font-size: var(--story-evidence); font-weight: 800; border-radius: 999px; padding: 3px 12px; background: var(--chip); }
+
+.s7 table { width: 100%; border-collapse: collapse; font-size: var(--story-sub); }
+.s7 th, .s7 td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.s7 thead th { font-size: var(--story-meta); color: var(--muted); }
+.s7 tbody th { font-family: var(--font-mono); font-size: var(--story-code); color: var(--store); width: 2.2em; }
+.s7 td.dn { font-family: var(--font-mono); font-size: var(--story-code); width: 4.4em; }
+.s7 tr.new td, .s7 tr.new th { background: var(--ok-soft); }
+.s7 tr.chg td, .s7 tr.chg th { background: var(--accent-soft); }
+.s7 tr.gone td, .s7 tr.gone th { color: var(--stop); text-decoration: line-through; opacity: .85; }
+.s7 .mark { display: inline-block; margin-left: 6px; font-size: var(--story-evidence); font-weight: 800; text-decoration: none; }
+.s7 tr.new .mark { color: var(--ok); } .s7 tr.chg .mark { color: var(--accent); } .s7 tr.gone .mark { color: var(--stop); }
+.s7 .stamp { margin: 0; font-size: var(--story-key); font-weight: 800; line-height: 1.35; }
+.s7 .stamp.idle { color: var(--faint); }
+.s7 .stamp.same { color: var(--muted); } .s7 .stamp.diff { color: var(--ok); }
+.s7 .caution { margin-top: 28px; }
+
+@container (max-width: 999px) {
+  .s7 .run { grid-template-columns: minmax(0, 1fr); }
+  .s7 .hop { padding: 8px 0; } .s7 .hop b { transform: rotate(90deg); display: inline-block; }
+  .s7 .acts { margin-left: 0; }
+}
+</style>
+<script src="shell.js"></script>
+</head>
+<body data-scene="7">
+<header class="gnb"><span>← 미션</span><b>본과정 B3-2 · 미션 스토리</b><span class="sp"></span>
+  <span class="themes" aria-label="강의 테마"><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></span></header>
+<div id="rail" class="rail"></div>
+<aside id="i-panel" class="panel" aria-label="학습 인덱스"><button class="btn close" data-close="i" aria-label="닫기">✕</button>
+  <h2>학습 인덱스</h2><p>사전 필수 학습 · HTTP와 REST의 이해</p><nav id="i-list" class="idx"></nav></aside>
+
+<main class="stage"><div class="page">
+  <nav class="navline" aria-label="장면 이동">
+    <button class="btn" data-open="i" aria-expanded="false">학습 인덱스</button>
+    <span class="pill">관점: 전체</span><span class="where" id="pos"></span><a class="hub" href="#">학습 허브</a>
+    <span class="sp"></span>
+    <a class="btn" href="#">← 이전</a><a class="btn go" href="#">다음 →</a><button class="btn" data-open="p" aria-expanded="false">설명 (P)</button>
+  </nav>
+  <div class="flow" id="flow" aria-label="학습 단계"></div>
+
+  <p class="eyebrow"><span class="tag">사전 필수 학습</span> · 시뮬레이션과 미션 연결 · REST CRUD 시뮬레이션</p>
+  <h1 tabindex="-1">요청을 보내면 서버 안에서 무슨 일이 일어나고, 응답에는 무엇이 돌아올까?</h1>
+  <p class="lead">이 가상 서버는 요청에 필요한 검사를 차례로 거쳐 응답하고, 변경 요청이 성공하면 저장소에 반영한다.</p>
+
+  <figure class="fig s7" aria-label="가상 메모 서버에 요청을 보내고 응답과 저장소 변화를 보는 시뮬레이션">
+    <p class="badge"><span class="ev">교육용 시뮬레이션 · 브라우저 안의 가상 메모 저장소 · 실제 서버·네트워크 요청 없음</span></p>
+    <div class="ctl" id="ctl">
+      <div class="grp"><span class="lbl" id="m-lbl">메서드</span><div class="seg" role="group" aria-labelledby="m-lbl" id="methods"></div></div>
+      <label class="grp"><span class="lbl">대상</span><select id="target" aria-label="자원 주소"></select></label>
+      <div class="grp" id="body" role="group" aria-label="본문 필드">
+        <span class="lbl">본문</span>
+        <label class="chk"><input type="checkbox" id="inc-text"> text</label><label class="sr" for="text">text 값</label><input type="text" id="text">
+        <label class="chk"><input type="checkbox" id="inc-done"> done</label><select id="done" aria-label="done 값"><option value="true">true</option><option value="false">false</option></select>
+      </div>
+      <div class="acts"><button class="btn send" id="send" type="button">가상 요청 보내기</button><button class="btn" id="reset" type="button">초기화</button></div>
+    </div>
+
+    <div class="run">
+      <section class="col req" aria-label="보낼 요청"><h3>보낼 요청<small>지금 고른 메서드 · 대상 · 본문</small></h3>
+        <pre id="preview"></pre></section>
+      <div class="hop" aria-hidden="true"><b>→</b>가상 서버가<br>차례로 검사</div>
+      <div class="out">
+        <p class="forkcap">검사 결과 하나가 두 곳에 나타난다 · 응답으로 알리고, 성공한 변경은 저장소에 반영</p>
+        <div class="verdict" role="status" aria-live="polite">
+          <div><span class="k">응답 상태</span><div id="result"></div></div>
+          <div><span class="k">저장소</span><p class="stamp" id="stamp"></p></div>
+        </div>
+        <section class="col res" aria-label="마지막 응답"><h3>응답<small id="res-of">아직 보내지 않음</small></h3>
+          <div id="sumline"></div>
+          <span class="smalllbl">응답 헤더</span><pre id="headers">응답 대기</pre>
+          <span class="smalllbl">응답 본문</span><pre id="bodyout">응답 대기</pre></section>
+        <section class="col store" aria-label="가상 메모 저장소"><h3>가상 저장소<small id="store-cap">요청 보내기 전 · 초기 메모</small></h3>
+          <table aria-label="가상 메모 저장소"><thead><tr><th scope="col">ID</th><th scope="col">메모</th><th scope="col">done</th></tr></thead><tbody id="rows"></tbody></table></section>
+      </div>
+    </div>
+    <p class="caution"><b>주의</b><span>이 시뮬레이션의 규칙에서 실패한 요청은 저장소를 바꾸지 않는다.</span></p>
+  </figure>
+
+  <p class="source">출처 · 시뮬레이션 · 상태 전이는 승인된 CRUD 시뮬레이션 규칙 그대로 · 교육용 예시 · 응답 본문 · 사실 · 상태 코드의 뜻 RFC 9110 — 근거 전문은 <button data-open="p">설명 (P)</button></p>
+  <p class="next"><b>다음 단계</b> · B3-2가 보내는 요청도 POST다. 메모를 만드는 POST와 같은 일을 할까?</p>
+  <nav class="bottomnav" aria-label="아래 이동"><a class="btn" href="#">← REST와 CRUD</a><button class="btn" data-open="p">설명 보기</button><a class="btn go" href="#">B3-2의 AI API 요청 →</a></nav>
+</div></main>
+
+<aside id="p-panel" class="panel" aria-label="설명 (P)"><button class="btn close" data-close="p" aria-label="닫기">✕</button>
+  <h2>설명 (P) · REST CRUD 시뮬레이션</h2>
+  <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+  <ul class="moved"><li><b>리드 2</b> 응답의 <b>상태 코드</b>는 처리 결과를 알리고, 본문이 있으면 자원의 표현이나 오류 설명을 담는다. <i>(응답 칸의 상태 · 본문이 같은 내용을 맡는다)</i></li>
+    <li><b>리드 3</b> → 화면 주의 줄에 그대로 남김</li></ul>
+  <details open><summary>이해 확인 · 이 시뮬레이션에서 <code>PUT /memos/1</code>에 <code>{"done": true}</code>만 보내면 왜 400일까? <code>PATCH</code>라면?</summary>
+    <details><summary>답 보기</summary><p>이 시뮬레이션의 <code>PUT</code>은 자원 전체를 교체하므로 <code>text</code>와 <code>done</code>이 모두 필요하다. <code>PATCH /memos/1</code>에 <code>{"done": true}</code>를 보내면 200과 함께 <code>done</code>만 바뀐다. 어떤 필드를 필수로 할지는 API 설계자가 정한다.</p></details></details>
+  <h3>깊이 보기 · 기준표 11행과 표 실행 규칙</h3>
+  <p>아래 표는 이 시뮬레이션의 기준표 11행과 표 실행 규칙이다. 연속 DELETE처럼 순서가 중요한 사례는 실행 방법을 함께 적었다. 상태 코드 번호의 뜻과 응답 본문을 누가 정하는지는 장면 2의 깊이 보기에서, 같은 요청을 되풀이할 때의 성질은 장면 4에서 다뤘다.</p>
+<h3>기준표 11행 (도식 표)</h3>
+  <table class="ptable"><tr><th>요청</th><th>상태 코드</th><th>응답 본문</th><th>저장소 변화</th><th>CRUD</th></tr><tr><td><code>GET /memos</code></td><td>200 OK</td><td>메모 2개의 배열</td><td>없음</td><td>읽기</td></tr><tr><td><code>GET /memos/1</code></td><td>200 OK</td><td>메모 1</td><td>없음</td><td>읽기</td></tr><tr><td><code>GET /memos/99</code></td><td>404 Not Found</td><td><code>{"error": "not_found"}</code></td><td>없음</td><td>읽기</td></tr><tr><td><code>POST /memos</code> 본문 <code>{"text": "PR 전에 How to Test 확인"}</code></td><td>201 Created · <code>Location: /memos/3</code></td><td>새 메모 3</td><td>메모 3 추가</td><td>만들기</td></tr><tr><td><code>POST /memos</code> 본문 <code>{"text": ""}</code></td><td>400 Bad Request</td><td><code>{"error": "validation_error", "message": "text는 비어 있지 않은 글이어야 합니다."}</code></td><td>없음</td><td>만들기</td></tr><tr><td><code>PUT /memos/1</code> 본문 <code>{"text": "실습 메모 (수정)", "done": true}</code></td><td>200 OK</td><td>바뀐 메모 1 전체</td><td>메모 1 전체 교체</td><td>고치기</td></tr><tr><td><code>PUT /memos/1</code> 본문 <code>{"done": true}</code></td><td>400 Bad Request</td><td><code>{"error": "validation_error", "message": "PUT은 text와 done을 모두 보내야 합니다."}</code></td><td>없음</td><td>고치기</td></tr><tr><td><code>PATCH /memos/2</code> 본문 <code>{"done": true}</code></td><td>200 OK</td><td>바뀐 메모 2</td><td>메모 2의 <code>done</code>만 변경</td><td>고치기</td></tr><tr><td><code>DELETE /memos/2</code></td><td>204 No Content</td><td>(본문 없음)</td><td>메모 2 삭제</td><td>지우기</td></tr><tr><td>같은 <code>DELETE /memos/2</code> 한 번 더</td><td>404 Not Found</td><td><code>{"error": "not_found"}</code></td><td>없음</td><td>지우기</td></tr><tr><td><code>DELETE /memos</code></td><td>405 Method Not Allowed · <code>Allow: GET, POST</code></td><td><code>{"error": "method_not_allowed"}</code></td><td>없음</td><td>—</td></tr></table>
+  <p><b>표 실행 규칙</b> 각 행은 <b>초기 상태에서 따로</b> 실행합니다. 예외로 “같은 <code>DELETE /memos/2</code> 한 번 더” 행은 바로 위 <code>DELETE /memos/2</code> 행에 이어서 실행합니다. 400·404·405 본문의 <code>message</code>는 표에 적은 행만 정확히 비교하고, 나머지는 <code>error</code> 값만 비교합니다.</p>
+  <h3>근거</h3><ul><li>교육용 시뮬레이션 (브라우저 안의 가상 메모 저장소, 실제 서버·네트워크 요청 없음)</li><li>교육용 예시 (응답 본문)</li></ul>
+  <h3>용어</h3><ul><li>crud · http-get · http-post · rest-api</li></ul>
+  <details><summary>발표자 노트</summary><ul><li>처음에는 <code>POST /memos</code>를 골라 보내고, 저장소의 “요청 후” 칸에 새 메모가 생긴 것과 응답의 201 · <code>Location</code>을 함께 짚는다.</li><li>이어서 빈 <code>text</code>로 400, <code>/memos/99</code>로 404, <code>DELETE /memos</code>로 405를 보내 “실패하면 저장소는 그대로”를 확인한다.</li><li>마지막으로 <code>DELETE /memos/2</code>를 두 번 보내 장면 4의 멱등성과 연결한다.</li></ul></details>
+</aside>
+
+<script src="crud.js"></script>
+<script>
+// ── 화면 상태 (B32VisualRestV07 Crud 와 같은 상태 · 같은 조작) ──
+const $ = id => document.getElementById(id);
+let st = { store: initialStore(), method: 'GET', target: 'collection', incText: false, incDone: false, text: '', done: false, last: null, before: null };
+function select(m) { const ex = examples[m]; Object.assign(st, { method: m, target: ex.target, incText: ex.payload.text !== undefined, incDone: ex.payload.done !== undefined, text: ex.payload.text ?? '', done: ex.payload.done ?? false }); }
+const canBody = () => ['POST', 'PUT', 'PATCH'].includes(st.method);
+const payload = () => canBody() ? { ...(st.incText ? { text: st.text } : {}), ...(st.incDone ? { done: st.done } : {}) } : undefined;
+function send() {
+  const before = st.store, p = payload();
+  const response = runCrud(st.store, st.method, st.target, p);
+  st.before = before; st.store = response.store;
+  st.last = { response, request: `${st.method} ${memoPath(st.target)}`, action: response.status === 405 ? '해당 없음' : actions[st.method], payload: p };
+  render();
+}
+const mcls = { GET: 'm-get', POST: 'm-post', PUT: 'm-put', PATCH: 'm-patch', DELETE: 'm-del' };
+function render() {
+  $('methods').innerHTML = Object.keys(mcls).map(m => `<button type="button" class="${mcls[m]}" aria-pressed="${m === st.method}" data-m="${m}">${m}</button>`).join('');
+  $('target').innerHTML = `<option value="collection">/memos</option>` + memoTargets(st.store).map(id => `<option value="${id}">${memoPath(id)}${st.store.deleted.includes(id) ? ' · 삭제됨' : !st.store.memos.some(m => m.id === id) ? ' · 없는 메모' : ''}</option>`).join('');
+  $('target').value = String(st.target);
+  $('body').style.display = canBody() ? '' : 'none';
+  $('inc-text').checked = st.incText; $('text').value = st.text; $('text').disabled = !st.incText;
+  $('inc-done').checked = st.incDone; $('done').value = String(st.done); $('done').disabled = !st.incDone;
+  const p = payload();
+  $('preview').innerHTML = `<span class="reqline"><span class="${mcls[st.method]}">${st.method}</span> ${memoPath(st.target)}</span>\n${p ? esc(JSON.stringify(p, null, 2)) : '(본문 없음)'}`;
+  const L = st.last;
+  if (!L) {
+    $('res-of').textContent = '아직 보내지 않음';
+    $('result').innerHTML = `<div class="status idle">요청 보내기 전</div>`;
+    $('sumline').innerHTML = `<p class="sum">초기 메모 ${st.store.memos.length}개</p>`;
+    $('headers').textContent = '응답 대기'; $('bodyout').textContent = '응답 대기';
+  } else {
+    const r = L.response;
+    $('res-of').textContent = `${L.request}${L.payload ? ' · ' + JSON.stringify(L.payload) : ''} 에 대한 응답`;
+    $('result').innerHTML = `<div class="status ${r.status < 300 ? 'ok' : 'bad'}">${r.status} ${statusText[r.status]}</div>`;
+    $('sumline').innerHTML = `<p class="sum">${L.request} · ${esc(r.summary)}</p><span class="crud">CRUD · ${L.action}</span>`;
+    $('headers').textContent = Object.entries(r.headers).map(([k, v]) => `${k}: ${v}`).join('\n') || '(헤더 없음)';
+    $('bodyout').textContent = r.body === null ? '(본문 없음)' : JSON.stringify(r.body, null, 2);
+  }
+  // 저장소: 지금 상태 + (보조 표시) 마지막 요청으로 사라진 메모
+  // 표시 규칙: 엔진의 changed 는 그대로 두고, 이전 값과 같으면 '값 그대로'로 표시 (같은 PATCH 두 번)
+  const prev = id => st.before.memos.find(m => m.id === id);
+  const sameVal = m => { const b = prev(m.id); return b && JSON.stringify(b) === JSON.stringify(m); };
+  const changedRaw = L?.response.changed;
+  const changed = changedRaw && changedRaw.label !== '새로 생김' && sameVal(st.store.memos.find(m => m.id === changedRaw.id) || {}) ? { ...changedRaw, label: '값 그대로', same: true } : changedRaw;
+  const gone = L && L.response.status === 204 ? st.before.memos.filter(m => !st.store.memos.some(x => x.id === m.id)) : [];
+  $('rows').innerHTML = st.store.memos.map(m => `<tr class="${changed?.id === m.id ? (changed.label === '새로 생김' ? 'new' : changed.same ? '' : 'chg') : ''}"><th scope="row">${m.id}</th><td>${esc(m.text)}${changed?.id === m.id ? `<span class="mark">${changed.label}</span>` : ''}</td><td class="dn">${m.done}</td></tr>`).join('')
+    + gone.map(m => `<tr class="gone"><th scope="row">${m.id}</th><td>${esc(m.text)}<span class="mark">지워짐</span></td><td class="dn">${m.done}</td></tr>`).join('');
+  $('store-cap').textContent = L ? '마지막 요청 후' : '요청 보내기 전 · 초기 메모';
+  const same = L && JSON.stringify(st.before.memos) === JSON.stringify(st.store.memos);
+  $('stamp').className = 'stamp ' + (L ? (same ? 'same' : 'diff') : 'idle');
+  $('stamp').textContent = !L ? `초기 메모 ${st.store.memos.length}개` : same ? (L.response.status < 300 && L.action !== '읽기' ? '요청은 성공 · 저장된 값은 그대로' : '저장소 변화 없음') : (changed ? `메모 ${changed.id} ${changed.label}` : gone.length ? `메모 ${gone.map(m => m.id).join(', ')} 지워짐` : '저장소 바뀜');
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+document.addEventListener('DOMContentLoaded', () => {
+  $('methods').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== st.method) { select(b.dataset.m); render(); } });
+  $('target').addEventListener('change', e => { st.target = e.target.value === 'collection' ? 'collection' : Number(e.target.value); render(); });
+  $('inc-text').addEventListener('change', e => { st.incText = e.target.checked; render(); });
+  $('inc-done').addEventListener('change', e => { st.incDone = e.target.checked; render(); });
+  $('text').addEventListener('input', e => { st.text = e.target.value; const p = payload(); $('preview').innerHTML = `<span class="reqline"><span class="${mcls[st.method]}">${st.method}</span> ${memoPath(st.target)}</span>\n${p ? esc(JSON.stringify(p, null, 2)) : '(본문 없음)'}`; });
+  $('done').addEventListener('change', e => { st.done = e.target.value === 'true'; render(); });
+  $('send').addEventListener('click', send);
+  $('reset').addEventListener('click', () => { st.store = initialStore(); select('GET'); st.last = null; st.before = null; render(); });
+  render();
+  // 캡처용 상태: #case=post · put400 · del-twice · patch-same
+  const c = new URLSearchParams(location.hash.slice(1)).get('case');
+  if (c === 'post') { select('POST'); send(); }
+  if (c === 'put400') { select('PUT'); st.incText = false; render(); send(); }
+  if (c === 'del-twice') { select('DELETE'); send(); send(); }
+  if (c === 'patch-same') { select('PATCH'); send(); send(); }
+});
+</script>
+</body>
+</html>

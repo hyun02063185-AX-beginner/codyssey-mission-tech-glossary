@@ -2,14 +2,13 @@ import { Link } from 'react-router-dom';
 import { useState, type ReactNode } from 'react';
 import { Flow, Inline, VisualFrame } from './B32VisualPartsV07';
 import { ApiRequest, DraftVsDiff, MaxTokens, PromptRules, ResponsePath, Temperature } from './B32VisualAiV07';
-import B32VisualsHttpRestV08 from './B32VisualsHttpRestV08';
 import B32VisualsV07 from './B32VisualsV07';
 import { ChannelSimulation } from './B32VisualChannelsV08';
 import { ContextCheck, OutputCheck, RequestJson } from './B32VisualSimulationsV08';
 import { commitDraft, introDiff, prDraft } from './visualEvidenceV08';
 import { gitCases, httpCases, contextCases, requestCases, outputCases } from './visualCasesV08';
 import { learning } from './learningV08';
-import { prerequisiteLabel, type LearningSlide, type Lens, type PrerequisiteCopy } from './parseLearningV08';
+import { prerequisiteLabel, type LearningSlide, type Lens } from './parseLearningV08';
 
 export { ChannelComparison } from './B32VisualChannelsV08';
 
@@ -80,8 +79,8 @@ export function hasCaseSources(visual: LearningSlide['visual']) {
   return Boolean(casesByVisual[visual]);
 }
 
-export default function B32VisualsV08({ slide, lens, restHref, caption, prerequisite, renderFooter }: {
-  slide: LearningSlide; lens: Lens; restHref?: string; caption?: string; prerequisite?: PrerequisiteCopy;
+export default function B32VisualsV08({ slide, lens, restHref, caption, renderFooter }: {
+  slide: LearningSlide; lens: Lens; restHref?: string; caption?: string;
   renderFooter?: (source: ReactNode) => ReactNode;
 }) {
   const [index, select] = useState(0);
@@ -95,6 +94,7 @@ export default function B32VisualsV08({ slide, lens, restHref, caption, prerequi
     </>;
   };
   switch (visual) {
+    // REST scenes have their own StoryShell and renderer.
     case 'figure:client-server-v08':
     case 'figure:http-message':
     case 'figure:http-methods':
@@ -102,8 +102,7 @@ export default function B32VisualsV08({ slide, lens, restHref, caption, prerequi
     case 'figure:resource-address':
     case 'figure:crud-map':
     case 'sim:rest':
-    case 'figure:post-compare':
-      return wrap(<B32VisualsHttpRestV08 slide={slide} copy={prerequisite!} lesson={learning.steps.get('rest-sim')!.crud!}/>);
+    case 'figure:post-compare': return null;
     case 'flow:overview': return wrap(<Overview/>);
     case 'figure:git-ask-order': return wrap(<GitAskOrder/>);
     case 'sim:git-result': return wrap(<ChannelSimulation kind="git" index={index} select={select}/>);

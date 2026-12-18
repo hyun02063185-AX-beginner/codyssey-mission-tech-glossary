@@ -480,27 +480,39 @@ const restScenes = [
   ['rest-resource', 'REST'], ['rest-crud', 'REST'],
   ['rest-sim', '시뮬레이션과 미션 연결'], ['rest-mission', '시뮬레이션과 미션 연결'],
 ] as const;
-const prerequisite = (page: Page) => deck(page).locator('.b32-prereq');
-const sceneNav = (page: Page) => prerequisite(page).getByRole('navigation', { name: '장면 이동' });
+const prerequisite = (page: Page) => page.locator('.b32-rest');
+const restDeck = (page: Page) => prerequisite(page).locator('.story-deck');
+const restVisual = (page: Page) => restDeck(page).locator('.rest-visual');
+const restPanel = (page: Page) => prerequisite(page).locator('.story-explanation');
+const sceneNav = (page: Page) => restDeck(page).getByRole('navigation', { name: '장면 이동 (아래)' });
+const restTop = (page: Page) => restDeck(page).getByRole('navigation', { name: '장면 이동 (위)' });
+const openRestPanel = async (page: Page) => {
+  await restTop(page).getByRole('button', { name: '설명 (P)', exact: true }).click();
+  await expect(restPanel(page)).toBeVisible();
+};
+const closeRestPanel = async (page: Page) => {
+  await restPanel(page).getByRole('button', { name: '닫기', exact: true }).click();
+  await expect(restPanel(page)).not.toBeVisible();
+};
 
 async function openRest(page: Page, id: string, extras = '') {
   await page.goto('/#' + story + '?side=' + id + extras);
-  await expect(deck(page)).toHaveAttribute('data-slide', id);
+  await expect(restDeck(page)).toHaveAttribute('data-slide', id);
 }
 
 test('1920px 사전 학습 장면은 학습자료 메뉴를 닫고 상단 허브 링크에 관점을 유지한다', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await openRest(page, 'rest-methods', '&lens=python');
   const materials = menu(page).locator('details').filter({ hasText: '학습자료' });
-  const hub = deck(page).locator('.v07-slide-head').getByRole('link', { name: '학습 허브', exact: true });
+  const hub = restTop(page).getByRole('link', { name: '학습 허브', exact: true });
   await expect(materials).toHaveJSProperty('open', false);
   await expect(hub).toBeVisible();
-  await visual(page).getByRole('radio', { name: /^DELETE/ }).click({ trial: true });
+  await restVisual(page).getByRole('radio', { name: /^DELETE/ }).click({ trial: true });
 
   await materials.locator('summary').click();
   await expect(materials).toHaveJSProperty('open', true);
-  await sceneNav(page).getByRole('link', { name: '다음 ▶', exact: true }).click();
-  await expect(deck(page)).toHaveAttribute('data-slide', 'rest-safe-idem');
+  await sceneNav(page).getByRole('button', { name: /^다음:/ }).click();
+  await expect(restDeck(page)).toHaveAttribute('data-slide', 'rest-safe-idem');
   await expect(materials).toHaveJSProperty('open', false);
   await expect(hub).toHaveAttribute('href', '#' + story + '?lens=python');
   await hub.click();
@@ -519,24 +531,26 @@ test('허브의 두 시작 경로와 사전 학습 여덟 장면을 순서대로
     .toHaveAttribute('href', '#' + story + '?unit=intro');
   const start = first.getByRole('link', { name: '시작: HTTP란 무엇인가? →' });
   await start.click();
-  await sceneNav(page).getByRole('link', { name: '◀ 학습 허브' }).click();
+  await sceneNav(page).getByRole('button', { name: '← 이전: 학습 허브' }).click();
   await hashIs(page, story);
   await start.click();
   for (const [i, [id, stage]] of restScenes.entries()) {
-    await expect(deck(page)).toHaveAttribute('data-slide', id);
-    const progress = prerequisite(page).locator('.qline');
-    await expect(progress.getByText(`장면 ${i + 1} / 8`, { exact: true })).toBeVisible();
-    await expect(progress.locator('[aria-current="step"]')).toHaveText(stage);
-    await expect(progress.locator('.dots i')).toHaveCount(8);
-    if (i < restScenes.length - 1) await sceneNav(page).getByRole('link', { name: '다음 ▶', exact: true }).click();
+    await expect(restDeck(page)).toHaveAttribute('data-slide', id);
+    const progress = restTop(page);
+    await expect(progress.getByText(`사전 학습 ${i + 1} / 8`, { exact: true })).toBeVisible();
+    await expect(restDeck(page).locator('.story-flow [aria-current="step"]')).toHaveText(stage);
+    await expect(restDeck(page).locator('.story-flow li')).toHaveCount(4);
+    if (i < restScenes.length - 1) await sceneNav(page).getByRole('button', { name: /^다음:/ }).click();
   }
-  await sceneNav(page).getByRole('link', { name: '◀ 이전' }).click();
-  await expect(deck(page)).toHaveAttribute('data-slide', 'rest-sim');
-  await deck(page).getByRole('heading', { level: 1 }).focus();
+  await sceneNav(page).getByRole('button', { name: /^← 이전:/ }).click();
+  await expect(restDeck(page)).toHaveAttribute('data-slide', 'rest-sim');
+  await restDeck(page).getByRole('heading', { level: 1 }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(deck(page)).toHaveAttribute('data-slide', 'rest-mission');
-  await expect(prerequisite(page).getByRole('navigation', { name: '관련 실습' }).getByRole('link')).toHaveCount(2);
-  await sceneNav(page).getByRole('link', { name: 'Main Story 시작 ▶' }).click();
+  await expect(restDeck(page)).toHaveAttribute('data-slide', 'rest-mission');
+  await openRestPanel(page);
+  await expect(restPanel(page).getByRole('navigation', { name: '관련 실습' }).getByRole('link')).toHaveCount(2);
+  await closeRestPanel(page);
+  await sceneNav(page).getByRole('button', { name: '다음: Main Story 시작 →' }).click();
   await hashIs(page, story + '?unit=intro');
 });
 
@@ -546,7 +560,7 @@ for (const [lens, first] of [['git', 'git-ask'], ['python', 'cli-entry'], ['ai',
     await expect(page.getByRole('region', { name: '사전 필수 학습 목록' }).getByRole('listitem')).toHaveCount(8);
     await openRest(page, 'rest-mission', '&lens=' + lens);
     await expect(page.getByText('직접 연 탐구', { exact: false })).toHaveCount(0);
-    await sceneNav(page).getByRole('link', { name: 'Main Story 시작 ▶' }).click();
+    await sceneNav(page).getByRole('button', { name: '다음: Main Story 시작 →' }).click();
     await hashIs(page, story + '?unit=' + first + '&lens=' + lens);
   });
 }
@@ -563,52 +577,53 @@ for (const [unit, title, nextCopy] of [
     const related = prerequisite(page).getByRole('navigation', { name: '관련 경로와 복귀' });
     await expect(related.getByRole('link', { name: `← ${label}`, exact: true }))
       .toHaveAttribute('href', '#' + story + '?unit=' + unit + '&lens=ai');
-    await sceneNav(page).getByRole('link', { name: `◀ ${label}`, exact: true }).click();
+    await sceneNav(page).getByRole('button', { name: `← 이전: ${label}`, exact: true }).click();
     await hashIs(page, story + '?unit=' + unit + '&lens=ai');
     await openRest(page, 'rest-mission', '&lens=ai&ret=' + unit);
-    await expect(prerequisite(page).locator('.next p')).toContainText(nextCopy);
-    await sceneNav(page).getByRole('link', { name: `${label} ▶`, exact: true }).click();
+    await expect(restDeck(page).locator('.story-next')).toContainText(nextCopy);
+    await sceneNav(page).getByRole('button', { name: `다음: ${label} →`, exact: true }).click();
     await hashIs(page, story + '?unit=' + unit + '&lens=ai');
   });
 }
 
 test('메시지 부분, 대표 메서드, CRUD 대응표 행을 키보드와 포인터로 고른다', async ({ page }) => {
   await openRest(page, 'rest-message');
-  const parts = visual(page).getByRole('radiogroup', { name: '강조할 부분' });
+  const parts = restVisual(page).getByRole('radiogroup', { name: '강조할 부분' });
   await expect(parts.getByRole('radio')).toHaveCount(5);
   await parts.getByRole('radio', { name: '메서드' }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(parts.getByRole('radio', { name: '상태 코드' })).toBeFocused();
   await expect(parts.getByRole('radio', { name: '상태 코드' })).toHaveAttribute('aria-checked', 'true');
-  await expect(visual(page).locator('.partnote')).toContainText('응답에만 있다');
+  await expect(restVisual(page).locator('.partnote')).toContainText('응답에만 있다');
   await parts.getByRole('radio', { name: '헤더' }).click();
-  await expect(visual(page).getByRole('group', { name: 'HTTP 요청 메시지' }).locator('.ln.on')).toHaveCount(4);
-  await expect(visual(page).getByRole('group', { name: 'HTTP 응답 메시지' }).locator('.ln.on')).toHaveCount(4);
+  await expect(restVisual(page).getByRole('group', { name: 'HTTP 요청 메시지' }).locator('.ln.on')).toHaveCount(4);
+  await expect(restVisual(page).getByRole('group', { name: 'HTTP 응답 메시지' }).locator('.ln.on')).toHaveCount(4);
   await openRest(page, 'rest-methods');
-  const methods = visual(page).getByRole('radiogroup', { name: '메서드 고르기' });
+  const methods = restVisual(page).getByRole('radiogroup', { name: '메서드 고르기' });
   await expect(methods.getByRole('radio')).toHaveCount(9);
   await methods.getByRole('radio', { name: /^GET/ }).focus();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await expect(methods.getByRole('radio', { name: /^CONNECT/ })).toBeFocused();
-  const diagram = visual(page).getByRole('group', { name: 'CONNECT 동작 그림' });
+  const diagram = restVisual(page).getByRole('group', { name: 'CONNECT 동작 그림' });
   await expect(diagram).toContainText('CONNECT memo.example:443');
   await expect(diagram).toContainText('TLS 시작');
-  await prerequisite(page).locator('.deep summary').click();
-  const methodTable = prerequisite(page).getByRole('region', { name: '아홉 메서드 비교 표' });
+  await openRestPanel(page);
+  await restPanel(page).locator('.deep summary').click();
+  const methodTable = restPanel(page).getByRole('region', { name: '아홉 메서드 비교 표' });
   await expect(methodTable.getByRole('columnheader')).toHaveText(['메서드', '본래 기능', '안전', '멱등', '출처']);
   await expect(methodTable.getByRole('row')).toHaveCount(10);
   await openRest(page, 'rest-crud');
-  await expect(visual(page).getByRole('radio', { name: 'Update · PATCH' })).toBeChecked();
-  await visual(page).getByRole('radio', { name: 'Update · PUT' }).check();
-  await expect(visual(page).locator('.example [aria-live]')).toContainText('PUT /memos/1');
-  await visual(page).getByRole('row', { name: /Delete 지우기/ }).click();
-  await expect(visual(page).getByRole('radio', { name: 'Delete · DELETE' })).toBeChecked();
+  await expect(restVisual(page).getByRole('radio', { name: 'Update · PATCH' })).toBeChecked();
+  await restVisual(page).getByRole('radio', { name: 'Update · PUT' }).check();
+  await expect(restVisual(page).locator('.example [aria-live]')).toContainText('PUT /memos/1');
+  await restVisual(page).getByRole('row', { name: /Delete 지우기/ }).click();
+  await expect(restVisual(page).getByRole('radio', { name: 'Delete · DELETE' })).toBeChecked();
 });
 
 test('반복 요청이 저장소와 응답을 따로 비교하고 카드별로 초기화한다', async ({ page }) => {
   await openRest(page, 'rest-safe-idem');
-  const card = (method: string) => visual(page).getByRole('article', { name: new RegExp(`^${method} /`) });
+  const card = (method: string) => restVisual(page).getByRole('article', { name: new RegExp(`^${method} /`) });
   const send = async (method: string, count: number) => {
     const button = card(method).getByRole('button', { name: '한 번 더 보내기' });
     for (let i = 0; i < count; i++) await button.click();
@@ -630,17 +645,22 @@ test('반복 요청이 저장소와 응답을 따로 비교하고 카드별로 �
   await card('POST').getByRole('button', { name: '처음 상태로' }).click();
   await expect(card('POST').locator('.mini .mc')).toHaveCount(2);
   await expect(verdict('POST')).toHaveText('아직 보내지 않음');
-  await expect(card('PUT').locator('.cnt2')).toHaveText('보낸 횟수 3');
+  await expect(card('PUT').locator('.cnt2')).toHaveText('3');
+  await expect(card('PUT').locator('.cnt2')).toHaveAttribute('aria-label', '보낸 횟수 3');
 });
 
 test('가상 CRUD 시뮬레이션으로 기준표의 11개 요청과 상태를 재현한다', async ({ page }) => {
   await openRest(page, 'rest-sim');
-  await prerequisite(page).locator('.deep summary').click();
-  const rows = prerequisite(page).getByRole('region', { name: '기준표 11행' }).locator('tbody tr');
+  await openRestPanel(page);
+  await restPanel(page).locator('.deep summary').click();
+  const rows = restPanel(page).getByRole('region', { name: '기준표 11행' }).locator('tbody tr');
   await expect(rows).toHaveCount(11);
-  const sim = visual(page);
+  await closeRestPanel(page);
+  const sim = restVisual(page);
   const result = sim.locator('[data-visual-result]');
-  await sim.locator('.v07-crud-record summary').click();
+  await expect(sim.getByLabel('응답 헤더')).toBeVisible();
+  await expect(sim.getByLabel('응답 본문')).toBeVisible();
+  await expect(sim.getByRole('table', { name: '가상 메모 저장소' })).toBeVisible();
   const cases = [
     ['GET', 'collection', 200], ['GET', '1', 200], ['GET', '99', 404],
     ['POST', 'collection', 201], ['POST', 'collection', 400],
@@ -670,7 +690,7 @@ for (const [old, canonical, notice] of [
   test(`이전 주소 ${old}를 안내와 함께 이동한다`, async ({ page }) => {
     await page.goto('/#' + story + '?' + old);
     await hashIs(page, story + '?' + canonical);
-    await expect(deck(page).getByText(notice)).toBeVisible();
+    await expect(restDeck(page).getByText(notice)).toBeVisible();
   });
 }
 
@@ -679,7 +699,7 @@ test('지도 HTTP 노드에서 사전 학습을 열고 같은 노드로 돌아�
   const related = page.locator('.cm-scenes').getByRole('link', { name: /사전 필수 학습 · HTTP란 무엇인가/ });
   await expect(related).toHaveAttribute('href', '#' + story + '?side=rest-http');
   await related.click();
-  await expect(deck(page)).toHaveAttribute('data-slide', 'rest-http');
+  await expect(restDeck(page)).toHaveAttribute('data-slide', 'rest-http');
   await menu(page).getByText('학습자료', { exact: true }).click();
   await menu(page).getByRole('link', { name: '개념지도', exact: true }).click();
   await hashIs(page, map + '?node=N22&story=' + encodeURIComponent('side=rest-http'));
@@ -690,7 +710,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
   test(`${width}px에서 HTTP 메시지와 CRUD 요청 예시의 내부 배치를 유지한다`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await openRest(page, 'rest-message');
-    const firstLine = visual(page).getByRole('group', { name: 'HTTP 요청 메시지' }).locator('.ln').first();
+    const firstLine = restVisual(page).getByRole('group', { name: 'HTTP 요청 메시지' }).locator('.ln').first();
     const geometry = await firstLine.evaluate(row => {
       const code = row.querySelector('code')!;
       const label = row.querySelector('.lab')!.getBoundingClientRect();
@@ -702,25 +722,25 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
         sameRow: label.right <= content.left && label.bottom > content.top,
       };
     });
-    expect(geometry.rowHeight).toBeLessThan(2 * geometry.lineHeight);
+    expect(geometry.rowHeight).toBeLessThan((width <= 560 ? 3 : 2) * geometry.lineHeight);
     expect(geometry.codeHeight).toBeLessThan(1.5 * geometry.lineHeight);
     if (width > 760) expect(geometry.sameRow).toBe(true);
-    const connector = visual(page).getByText('요청 하나에 최종 응답 하나', { exact: false });
+    const connector = restVisual(page).getByText('요청 하나에 최종 응답 하나', { exact: false });
     await expect(connector).toBeVisible();
-    const requestCard = await visual(page).locator('.msgcard-request').boundingBox();
-    const responseCard = await visual(page).locator('.msgcard-response').boundingBox();
+    const requestCard = await restVisual(page).locator('.msgcard-request').boundingBox();
+    const responseCard = await restVisual(page).locator('.msgcard-response').boundingBox();
     const between = (await connector.boundingBox())!;
+    expect(between.y + between.height).toBeLessThanOrEqual(Math.min(requestCard!.y, responseCard!.y));
     if (width >= 1200) {
-      expect(between.x).toBeGreaterThan(requestCard!.x + requestCard!.width);
-      expect(between.x + between.width).toBeLessThan(responseCard!.x);
+      expect(requestCard!.x + requestCard!.width).toBeLessThan(responseCard!.x);
+      expect(requestCard!.y).toBe(responseCard!.y);
       await expect(connector).toBeInViewport();
     } else {
-      expect(between.y).toBeGreaterThan(requestCard!.y + requestCard!.height);
-      expect(between.y + between.height).toBeLessThan(responseCard!.y);
+      expect(requestCard!.y + requestCard!.height).toBeLessThan(responseCard!.y);
     }
 
     await openRest(page, 'rest-crud');
-    const choices = visual(page).getByRole('group', { name: '표의 행 고르기' }).locator('label');
+    const choices = restVisual(page).getByRole('group', { name: '표의 행 고르기' }).locator('label');
     await expect(choices).toHaveCount(5);
     const gaps = await choices.evaluateAll(labels => labels.map(label => {
       const input = label.querySelector('input')!.getBoundingClientRect();
@@ -728,7 +748,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
       return text.left - (input.left + input.width / 2);
     }));
     for (const gap of gaps) expect(gap).toBeLessThan(40);
-    const example = visual(page).locator('.example [aria-live]');
+    const example = restVisual(page).locator('.example [aria-live]');
     const requestLine = example.locator('.crud-request-line');
     await expect(requestLine).toHaveText('PATCH /memos/1');
     const request = await requestLine.evaluate(element => ({
@@ -744,11 +764,11 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
     expect(await example.locator('pre').evaluate(element => getComputedStyle(element, '::before').content)).toMatch(/^(none|normal)$/);
 
     await openRest(page, 'rest-http');
-    const responseJson = visual(page).locator('pre.same-memo');
+    const responseJson = restVisual(page).locator('pre.same-memo');
     await expect(responseJson).toContainText('{"id": 1,');
     const representation = await responseJson.evaluate(element => {
       const style = getComputedStyle(element);
-      const badge = element.previousElementSibling!.querySelector('.badge')!.getBoundingClientRect();
+      const badge = element.parentElement!.querySelector('.representation-label')!.getBoundingClientRect();
       return {
         before: getComputedStyle(element, '::before').content,
         gap: element.getBoundingClientRect().top - badge.bottom,
@@ -766,25 +786,158 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [1000, 72
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     await page.goto('/#' + story);
     await expect(page.getByRole('region', { name: '사전 필수 학습 목록' })).toBeVisible();
-    expect(await overflow()).toBe(0);
+    expect(await overflow()).toBeLessThanOrEqual(0);
     for (const [id] of restScenes) {
       await openRest(page, id);
-      const lesson = prerequisite(page);
+      const lesson = restDeck(page);
+      expect(await overflow(), id + ' 기본 화면').toBeLessThanOrEqual(0);
       if (width === 1920) {
-        expect((await lesson.locator('.lead').boundingBox())!.y).toBeLessThan(height);
-        expect((await visual(page).boundingBox())!.y).toBeLessThan(height);
+        expect((await lesson.locator('.story-lead').boundingBox())!.y).toBeLessThan(height);
+        expect((await restVisual(page).boundingBox())!.y).toBeLessThan(height);
       }
-      if (width <= 760) {
-        const chips = lesson.locator('.stages .stg:visible');
-        await expect(chips).toHaveCount(1);
-        await expect(chips).toHaveAttribute('aria-current', 'step');
-      }
-      for (const summary of await lesson.locator('.deep summary').all()) await summary.click();
+      await expect(lesson.locator('.story-flow li')).toHaveCount(4);
+      await expect(lesson.locator('.story-flow [aria-current="step"]')).toHaveCount(1);
+      await openRestPanel(page);
+      for (const summary of await restPanel(page).locator('.deep summary').all()) await summary.click();
+      expect(await overflow(), id + ' P').toBeLessThanOrEqual(0);
       if (id === 'rest-methods') {
-        await expect(lesson.getByRole('region', { name: '아홉 메서드 비교 표' }).getByRole('columnheader')).toHaveCount(5);
-        await visual(page).getByRole('radio', { name: /^CONNECT/ }).click();
+        await expect(restPanel(page).getByRole('region', { name: '아홉 메서드 비교 표' }).getByRole('columnheader')).toHaveCount(5);
       }
-      expect(await overflow(), id).toBe(0);
+      await closeRestPanel(page);
+      if (id === 'rest-methods') await restVisual(page).getByRole('radio', { name: /^CONNECT/ }).click();
+      expect(await overflow(), id).toBeLessThanOrEqual(0);
     }
   });
 }
+
+for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+  test(`${width}px 사전 학습 8장면의 모든 표시 글자는 15px 이상이다`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [id] of restScenes) {
+      await openRest(page, id);
+      await expect(prerequisite(page)).not.toHaveClass(/story-shell--legacy-styles|b32-v0[78]|story-layout--pc/);
+      await expect(restDeck(page)).toHaveAttribute('data-path', 'side');
+      const tiny = await restDeck(page).evaluate(element => [...element.querySelectorAll<HTMLElement>('*')]
+        .filter(node => node.getClientRects().length && [...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent?.trim())
+          && !node.closest('.sr') && parseFloat(getComputedStyle(node).fontSize) < 15)
+        .map(node => node.textContent));
+      expect(tiny, id).toEqual([]);
+    }
+  });
+}
+
+test('사전 학습 위·아래 이동과 키보드의 양 끝 경계가 같다', async ({ page }) => {
+  for (const nav of [restTop, sceneNav]) {
+    for (const [extra, previous, next] of [
+      ['&lens=python', '?lens=python', '?unit=cli-entry&lens=python'],
+      ['&lens=ai&ret=http-response', '?unit=http-response&lens=ai', '?unit=http-response&lens=ai'],
+    ]) {
+      await openRest(page, 'rest-http', extra);
+      await nav(page).getByRole('button', { name: /^← 이전/ }).click();
+      await hashIs(page, story + previous);
+      await openRest(page, 'rest-mission', extra);
+      await nav(page).getByRole('button', { name: /^다음/ }).click();
+      await hashIs(page, story + next);
+    }
+  }
+  for (const [previous, next] of [['ArrowLeft', 'ArrowRight'], ['PageUp', 'PageDown']]) {
+    await openRest(page, 'rest-http');
+    await restDeck(page).getByRole('heading', { level: 1 }).focus();
+    await page.keyboard.press(previous);
+    await hashIs(page, story);
+    await openRest(page, 'rest-mission');
+    await restDeck(page).getByRole('heading', { level: 1 }).focus();
+    await page.keyboard.press(next);
+    await hashIs(page, story + '?unit=intro');
+  }
+});
+
+test('P 버튼과 P 키, Esc로 설명을 열고 닫는다', async ({ page }) => {
+  for (const width of [1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openRest(page, 'rest-http');
+    await openRestPanel(page);
+    await expect(restPanel(page).getByText('화면에서 옮긴 문장 (원고 그대로)')).toBeVisible();
+    await closeRestPanel(page);
+    await restDeck(page).getByRole('heading', { level: 1 }).focus();
+    await page.keyboard.press('p');
+    await expect(restPanel(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(restPanel(page)).not.toBeVisible();
+    await restDeck(page).getByRole('navigation', { name: '장면 이동 (아래)' }).getByRole('button', { name: '설명 보기 (P)' }).click();
+    await expect(restPanel(page)).toBeVisible();
+    await page.keyboard.press('p');
+    await expect(restPanel(page)).not.toBeVisible();
+  }
+});
+
+test('사전 학습 인덱스의 그룹, 저장 키, 중간 장면 복귀가 유지된다', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await openRest(page, 'rest-methods', '&ret=api-request');
+  await restTop(page).getByRole('button', { name: '학습 인덱스' }).click();
+  const index = prerequisite(page).locator('.story-index-panel');
+  await expect(index.getByRole('button', { name: /사전 필수 학습/ })).toBeVisible();
+  await expect(index.getByRole('button', { name: /Main Quest/ })).toBeVisible();
+  await expect(index.locator('.story-index-scene-toggle')).toHaveCount(3);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('b32-v08-learning-index'))).toBe('open');
+  await index.getByRole('link', { name: /안전성과 멱등성/ }).click();
+  await hashIs(page, story + '?side=rest-safe-idem&ret=api-request');
+  await expect(index).toBeVisible();
+  await expect(restDeck(page).getByRole('navigation', { name: '관련 경로와 복귀' }).getByRole('link')).toHaveAttribute('href', '#' + story + '?unit=api-request');
+});
+
+test('1280px 반복 요청의 네 판정은 같은 행에 정렬된다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRest(page, 'rest-safe-idem');
+  const cards = restVisual(page).locator('.rep4 article');
+  await expect(cards).toHaveCount(4);
+  for (const card of await cards.all()) {
+    await card.getByRole('button', { name: '한 번 더 보내기' }).click();
+    await card.getByRole('button', { name: '한 번 더 보내기' }).click();
+  }
+  const positions = await cards.evaluateAll(items => items.map(item => item.querySelector('.verdict')!.getBoundingClientRect().top));
+  expect(Math.max(...positions) - Math.min(...positions)).toBeLessThan(1);
+});
+
+test('1280×720에서 CRUD 판정은 첫 화면에 있고 변경·실패·반복을 나타낸다', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRest(page, 'rest-sim');
+  const sim = restVisual(page);
+  const result = sim.locator('[data-visual-result]');
+  const send = () => sim.getByRole('button', { name: '가상 요청 보내기' }).click();
+  const verdictInFirstScreen = async () => {
+    const bottom = await result.evaluate(element => element.getBoundingClientRect().bottom + window.scrollY);
+    expect(bottom).toBeLessThanOrEqual(720);
+  };
+  await sim.getByRole('button', { name: 'POST', exact: true }).click();
+  await send();
+  await expect(result).toContainText('201 Created');
+  await expect(result).toContainText('메모 3 새로 생김');
+  await verdictInFirstScreen();
+  await sim.getByRole('button', { name: '초기화' }).click();
+  await sim.getByRole('button', { name: 'PUT', exact: true }).click();
+  await sim.getByRole('checkbox', { name: 'text 포함' }).uncheck();
+  const store = sim.getByRole('table', { name: '가상 메모 저장소' });
+  const before = await store.textContent();
+  await send();
+  await expect(result).toContainText('400 Bad Request');
+  await expect(result).toContainText('저장소 변화 없음');
+  expect(await store.textContent()).toBe(before);
+  await verdictInFirstScreen();
+  await sim.getByRole('button', { name: 'PATCH', exact: true }).click();
+  await send();
+  await send();
+  await expect(result).toContainText('요청은 성공 · 저장된 값은 그대로');
+  await expect(store.getByText('값 그대로', { exact: true })).toBeVisible();
+  await verdictInFirstScreen();
+  await sim.getByRole('button', { name: 'DELETE', exact: true }).click();
+  await send();
+  await expect(result).toContainText('204 No Content');
+  await expect(store.locator('tr.gone')).toContainText('지워짐');
+  await expect(store.locator('tr.gone s').first()).toHaveCSS('text-decoration-line', 'line-through');
+  await verdictInFirstScreen();
+  await send();
+  await expect(result).toContainText('404 Not Found');
+  await expect(store.locator('tr.gone')).toHaveCount(0);
+  await verdictInFirstScreen();
+});

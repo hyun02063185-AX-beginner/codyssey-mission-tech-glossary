@@ -4,7 +4,7 @@ import { storyConceptHref } from '../b32ConceptMap/paths';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import B32HubV08 from './B32HubV08';
-import B32PrereqV08 from './B32PrereqV08';
+import { RestExplanation, RestVisual, restLead } from './B32PrereqV08';
 import { prerequisiteLabel } from './parseLearningV08';
 import B32WhereV07 from './B32WhereV07';
 import B32VisualsV08, { ChannelComparison, hasCaseSources } from './B32VisualsV08';
@@ -101,7 +101,7 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
   const heading = useRef<HTMLHeadingElement>(null);
   const explanation = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const positionText = prerequisite ? prerequisiteLabel : quest ? `${quest.title.split(' — ')[0]} · 탐구 ${index + 1} / ${route.length} · ${step!.stage}`
+  const positionText = prerequisite ? `사전 학습 ${index + 1} / ${route.length}` : quest ? `${quest.title.split(' — ')[0]} · 탐구 ${index + 1} / ${route.length} · ${step!.stage}`
     : `Main ${index + 1} / ${route.length}`;
   const scenes = indexScenes(current);
   const scene = scenes.find(item => item.id === (quest?.id ?? 'Main'))!;
@@ -109,11 +109,11 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
 
   useLayoutEffect(() => {
     setOpenKey(undefined);
-    if (!main) {
+    if (!main && !prerequisite) {
       window.scrollTo(0, 0);
       heading.current?.focus({ preventScroll: true });
     }
-  }, [screenKey, main]);
+  }, [screenKey, main, prerequisite]);
   useEffect(() => {
     document.title = `${slide.title} · B3-2`;
     return () => { document.title = '코디세이 기술용어 사전'; };
@@ -258,6 +258,34 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
   </>;
   const restHref = relatedSide.includes('rest') ? sideLink('rest') : undefined;
 
+  if (prerequisite && step) {
+    const restCopy = step.prerequisite!;
+    const returnLabel = ret ? `${titleFor(ret)} 장면으로 돌아가기` : undefined;
+    const nextCopy = atEnd && ret ? prerequisite.returns.get(ret) : restCopy.next;
+    return <PresentationSurface><div className="mission-story-shell b32-rest" data-lens={lens}>
+      {chrome}
+      <StoryShell screenKey={screenKey} storageKey={indexStorageKey} ids={shellIds}
+        deckData={{ 'data-slide': id, 'data-path': 'side' }}
+        navigation={{ context: <span className="rest-lens">관점: {path.name}</span>, progress, hub: hubLink,
+          position: positionText, previousTitle: route[index - 1]?.title ?? returnLabel ?? '학습 허브',
+          nextTitle: route[index + 1]?.title ?? returnLabel ?? 'Main Story 시작', move }}
+        index={{ currentScreen: id, currentGroup: scene.id, summary: indexSummary, footer: indexFooter,
+          groups: scenes.map(item => ({ id: item.id, title: item.title, screenCount: item.screens.length,
+            content: <ScreenLinks scene={item} currentId={id} screenLabel={screenLabel}/> })),
+          railItems: scenes.map(item => ({ id: item.id, href: item.screens[0].href, label: item.title, text: railLabel(item) })) }}
+        flow={<ol className="story-flow" aria-label="학습 단계">{prerequisite.stages.map(stage =>
+          <li key={stage} aria-current={stage === step.stage ? 'step' : undefined}>{stage}</li>)}</ol>}
+        sceneTitle={<><span className="rest-eyebrow">{prerequisiteLabel}</span> · {step.stage} · {step.title}</>}
+        question={<Inline>{step.question}</Inline>}
+        lead={<p className="story-lead"><Inline>{restLead(step)}</Inline></p>}
+        visual={sourceLink => <RestVisual key={screenKey} step={step} sourceLink={sourceLink}/>}
+        next={nextCopy && <p className="story-next"><b>다음 단계</b> · <Inline>{nextCopy}</Inline></p>}
+        afterNavigation={<>{returnLabel && <nav className="rest-return" aria-label="관련 경로와 복귀">
+          <Link to={prerequisiteBoundary(current, -1)}>← {returnLabel}</Link></nav>}{notices}</>}
+        explanationTitle={step.title} explanation={<RestExplanation step={step} current={current}/>}/>
+    </div></PresentationSurface>;
+  }
+
   return <PresentationSurface>
     <div className={'b32-v07 b32-v08 v07-story' + (unit ? ' story-layout story-layout--pc mission-story-shell story-shell--legacy-styles' : '')}
       data-lens={lens}>
@@ -283,15 +311,14 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
           restHref={restHref} renderFooter={source => visualFooter(source, sourceLink)}/>}
         next={copy && <p className="v08-next story-next"><strong>다음 →</strong> <SceneCopy text={selectedQuestion?.next ?? copy.next}/></p>}
         afterNavigation={<>{goals}{related}{notices}</>} explanationTitle={slide.title} explanation={explanationBody}/>
-      : <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open && !prerequisite} storageKey={indexStorageKey}
+      : <LearningIndexLayout scenes={scenes} current={indexPosition} explanationOpen={open} storageKey={indexStorageKey}
         content={{ groupDetails: false, groupLabel: item => item.title, screenLabel, railLabel, summary: indexSummary, footer: indexFooter }}>
         <div className="v07-deck" data-slide={id} data-path={quest ? 'side' : 'main'}>
           <main className="v07-slide" onKeyDown={onKeys}>
             <header className="v07-slide-head">
-              <LearningIndexTrigger/>{lensChip}{!prerequisite && progress}{hubLink}
+              <LearningIndexTrigger/>{lensChip}{progress}{hubLink}
             </header>
-            {prerequisite ? <B32PrereqV08 key={screenKey} step={step!} prerequisite={prerequisite} index={index} total={route.length}
-              current={current} heading={heading}/> : <>
+            <>
               <B32WhereV07 location={slide.location} related structure={learning}/>
               <p className="v07-slide-title">{slide.title}{quest && !path.side.includes(quest.id) && <small> · 직접 연 탐구</small>}</p>
               <h1 ref={heading} tabIndex={-1}><Inline>{question}</Inline></h1>
@@ -305,14 +332,14 @@ function Slide({ current, notice, dismiss, mapQuery }: { current: StoryContext; 
                   aria-keyshortcuts="P" onClick={togglePanel}>{open ? '설명 닫기' : '설명 보기'} (P)</button>
               </nav>
               {related}
-            </>}
+            </>
             {notices}
           </main>
-          {!prerequisite && <section className="v07-explanation" id={panelId} aria-labelledby={panelTitleId} hidden={!open}>
+          <section className="v07-explanation" id={panelId} aria-labelledby={panelTitleId} hidden={!open}>
             <header><h2 id={panelTitleId} ref={explanation} tabIndex={-1}>{slide.title}</h2>
               <button type="button" onClick={closePanel}>닫기</button></header>
             <div key={screenKey} className="v07-explanation-body" tabIndex={0}>{explanationBody}</div>
-          </section>}
+          </section>
         </div>
       </LearningIndexLayout>}
     </div>

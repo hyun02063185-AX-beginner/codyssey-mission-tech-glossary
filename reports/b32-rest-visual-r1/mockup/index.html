@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B3-2 REST 시각 개선 r2 · 현재 ↔ 시안 비교</title>
+<link rel="stylesheet" href="shell.css">
+<style>
+body { font-size: 17px; line-height: 1.6; }
+.wrap { max-width: 1840px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 30px; } h2 { font-size: 24px; margin: 48px 0 8px; } p, li { max-width: 80em; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.pair figure { margin: 0; } .pair figcaption { font-weight: 800; margin-bottom: 8px; }
+.pair img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+table { border-collapse: collapse; margin: 12px 0; font-size: 16px; }
+th, td { border-bottom: 1px solid var(--line); padding: 6px 12px; text-align: left; }
+th { color: var(--muted); }
+.bad { color: var(--stop); font-weight: 800; } .good { color: var(--ok); font-weight: 800; }
+a { color: var(--accent); }
+.links a { margin-right: 14px; }
+</style>
+<script src="shell.js"></script>
+</head>
+<body data-scene="1">
+<div class="wrap">
+  <p><span class="themes"><button data-theme-set="dark">Dark</button> <button data-theme-set="light">Light</button></span></p>
+  <h1>B3-2 사전 학습 「HTTP와 REST의 이해」 시각 개선 r2 — 현재 ↔ 대표 시안 4종</h1>
+  <p><b>r2 (Codex 교차 검토 반영)</b> · 장면 1 그림 안 설명문을 라벨로 줄임(그림 글자 882 → 643자, 원문은 P) · ②를 ①·③과 같은 위계로 · 좁은 배치 순서 ① → ② → ③ · 장면 5 판정 주의를 1280 첫 화면 안으로, 무상태 토막 라벨을 메서드 · 대상 자원 · 자격 증명 · 변경 내용으로, 흐린 요청 ①을 투명도 대신 글자색으로(대비 4.5:1 이상) · 장면 7 응답 상태와 저장소 변화를 한 줄에 나란히, 응답과 저장소를 “같은 검사의 두 결과”로, 같은 값 PATCH는 “값 그대로”, 메서드 버튼은 현재 V07과 같은 <code>aria-pressed</code> · 장면 4 시안 추가 · P 원고 대조 132/132 일치(<code>verify-manuscript.mjs</code>).</p>
+  <p>검토용 정적 시안이다(제품 코드 · 빌드 · 공개 서비스와 무관, 외부 요청 0). 왼쪽은 현재 main(16b66fb)의 실제 화면을 <code>dev:b32-v08</code>에서 캡처한 것, 오른쪽은 이번 시안이다. 둘 다 1920×1080 Dark 전체 높이. 설계 근거와 8장 전체 배치 계획은 <code>../design-plan.md</code>.</p>
+  <p>시안 상태 바꾸기: 주소 뒤에 <code>#theme=light</code> · <code>#p=open</code> · <code>#index=open</code> · (장면 7) <code>#case=post</code> · <code>#case=put400</code> · <code>#case=del-twice</code> · <code>#case=patch-same</code> · (장면 4) <code>#run=post:3,put:2,delete:2,get:2</code>. 키보드 <kbd>P</kbd>로 설명 패널.</p>
+
+  <h2>장면 1 · HTTP란 무엇인가? — HTTP 통신 흐름</h2>
+  <p class="links"><a href="s1-http.html">시안 열기</a><a href="s1-http.html#theme=light">Light</a><a href="s1-http.html#p=open">P 열림</a></p>
+  <table><tr><th>측정 (1280×720)</th><th>현재</th><th>시안</th></tr>
+    <tr><td>내용 폭</td><td class="bad">1216 (1920에서 1772 — 공통 프레임 밖)</td><td class="good">1217 (1920에서 1280)</td></tr>
+    <tr><td>그림 글자 중앙값 · 최소</td><td class="bad">14.1 · 11.5px</td><td class="good">17 · 15px</td></tr>
+    <tr><td>그림 글자 수</td><td>948자</td><td class="good">643자 (r1 882자)</td></tr>
+    <tr><td>15px 미만 글자 요소</td><td class="bad">35</td><td class="good">0</td></tr>
+    <tr><td>장면 질문(h1)</td><td class="bad">26.7px (1920에서 35.2 — 뷰포트 비례)</td><td class="good">34px 고정 (UI §7 역할)</td></tr></table>
+  <div class="pair"><figure><figcaption>현재</figcaption><img src="../current/cur-1-rest-http-1920-dark.png" alt="현재 장면 1"></figure>
+    <figure><figcaption>시안 r2</figcaption><img src="captures/s1-http-1920-dark.png" alt="시안 장면 1"></figure></div>
+
+  <h2>장면 4 · 안전성과 멱등성 (r2 추가)</h2>
+  <p>시각 중심 · 네 요청을 같은 행에 맞춘 비교 격자. 각 열을 따로 여러 번 보내고, 맨 아래 <b>1회 보낸 뒤 상태와 지금 상태</b> 판정 행에서 POST만 “다름”으로 갈라지는 것을 본다. DELETE는 응답 <code>204 → 404</code>와 판정 “같음”이 한 열에 함께 보인다. 판정 · 효과 · 기록 문구는 현재 <code>RepeatCard</code>의 문자열 그대로, 상태 전이는 같은 <code>runCrud</code> 사본.</p>
+  <table><tr><th>측정 (1280×720)</th><th>현재</th><th>시안</th></tr>
+    <tr><td>그림 글자 중앙값 · 최소</td><td class="bad">12.8 · 11.8px</td><td class="good">16 · 15px</td></tr>
+    <tr><td>15px 미만 글자 요소</td><td class="bad">73 / 89</td><td class="good">0</td></tr>
+    <tr><td>네 결과 비교</td><td class="bad">1280에서 카드 2×2로 갈라짐 · 판정이 카드 맨 아래</td><td class="good">한 격자 4열 · 판정 행 22px 한 줄</td></tr>
+    <tr><td>문서 높이 (보내기 전)</td><td>1,927px</td><td>1,486px</td></tr></table>
+  <div class="pair"><figure><figcaption>현재 (보내기 전)</figcaption><img src="../current/cur-4-rest-safe-idem-1920-dark.png" alt="현재 장면 4"></figure>
+    <figure><figcaption>시안 r2 (POST 3 · PUT 2 · DELETE 2 · GET 2회 보낸 뒤)</figcaption><img src="captures/s4-repeat-1920-dark-sent.png" alt="시안 장면 4 반복 전송 뒤"></figure></div>
+  <p class="links"><a href="s4-repeat.html">시안 열기</a><a href="s4-repeat.html#run=post:3,put:2,delete:2,get:2">보낸 뒤</a><a href="s4-repeat.html#theme=light">Light</a><a href="s4-repeat.html#p=open">P 열림</a></p>
+
+  <h2>장면 5 · REST의 자원 중심 API 설계</h2>
+  <p class="links"><a href="s5-resource.html">시안 열기</a><a href="s5-resource.html#theme=light">Light</a><a href="s5-resource.html#p=open">P 열림</a></p>
+  <table><tr><th>측정 (1280×720)</th><th>현재</th><th>시안</th></tr>
+    <tr><td>그림 글자 중앙값 · 최소</td><td class="bad">14.7 · 11.8px</td><td class="good">18 · 15px</td></tr>
+    <tr><td>15px 미만 글자 요소</td><td class="bad">29</td><td class="good">0</td></tr>
+    <tr><td>가장 큰 그림 글자</td><td>19.2px (아래 띠의 이름 API · REST …)</td><td>22px (행 라벨 · 화살표) · 코드 20</td></tr></table>
+  <div class="pair"><figure><figcaption>현재</figcaption><img src="../current/cur-5-rest-resource-1920-dark.png" alt="현재 장면 5"></figure>
+    <figure><figcaption>시안 r2</figcaption><img src="captures/s5-resource-1920-dark.png" alt="시안 장면 5"></figure></div>
+
+  <h2>장면 7 · REST CRUD 시뮬레이션</h2>
+  <p class="links"><a href="s7-sim.html">시안 열기</a><a href="s7-sim.html#case=post">POST 보낸 뒤</a><a href="s7-sim.html#case=put400">PUT 400</a><a href="s7-sim.html#case=del-twice">DELETE 두 번</a></p>
+  <table><tr><th>측정 (1280×720)</th><th>현재</th><th>시안</th></tr>
+    <tr><td>요청 JSON · 응답 헤더/본문 · 저장소 표</td><td class="bad">접힘 안 (기본 닫힘)</td><td class="good">항상 보임 · 응답 상태와 저장소 변화를 한 줄에 (1280 첫 화면 안)</td></tr>
+    <tr><td>응답 상태 글자</td><td>20px</td><td class="good">28px (2xx 초록 · 4xx 빨강)</td></tr>
+    <tr><td>상태 전이 규칙</td><td colspan="2"><code>restCrudV06.ts</code> <code>runCrud</code>를 줄 단위로 옮김 · 변경 0 (설계 문서 §4-3 대조)</td></tr></table>
+  <div class="pair"><figure><figcaption>현재 (보내기 전)</figcaption><img src="../current/cur-7-rest-sim-1920-dark.png" alt="현재 장면 7"></figure>
+    <figure><figcaption>시안 r2 (POST /memos 보낸 뒤)</figcaption><img src="captures/s7-sim-1920-dark-post.png" alt="시안 장면 7 POST 뒤"></figure></div>
+</div>
+</body>
+</html>
