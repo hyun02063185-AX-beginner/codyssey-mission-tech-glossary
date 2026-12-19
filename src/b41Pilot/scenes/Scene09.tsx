@@ -89,17 +89,18 @@ function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefin
       <text x="36" y="524" className="u-sub muted">
         {firewall.active ? '자원 사용률 기준 이내 · 경계 사례는 MEM·CPU 시험 입력으로 확인' : '방화벽 비활성 시 WARNING (회귀 기록)'}
       </text>}
-    <text x="750" y="36" className="u-sub faint" fontWeight="700">최종 판정 — <tspan className="mono">verdict()</tspan> 순서</text>
+    <text x="750" y="36" className="u-sub faint" fontWeight="700">Health Check → 최종 판정</text>
     <rect x="750" y="56" width="530" height="118" rx="14" className="node"/>
-    <text x="770" y="88" className="u-sub muted">Health Check (← STEP 7)</text>
+    <text x="770" y="88" className="u-sub muted">STEP 7에서 수행한 상태 점검</text>
     {checks.map((check, index) => {
-      const label = index === 0 ? '프로세스' : '포트';
+      const label = index === 0 ? '프로세스' : '포트·PID';
       return <g key={label}>{badge(770 + index * 254, 104, 240, 52, 23, check === 'OK' ? 'res-ok' : 'res-no',
         check === 'OK' ? `✓ ${label} OK` : `✕ ${label} FAIL`)}</g>;
     })}
-    <rect x="750" y="186" width="530" height="72" rx="14" className="node"/>
-    <text x="770" y="230" className="u-sub muted">경고 점검</text>
-    {badge(960, 198, 300, 48, 23, warningCount ? 'res-pe' : 'res-ok', `WARNING ${warningCount}건`)}
+    <Arrow id={id} path="M1015,174 V266" selected/>
+    <text x="1033" y="224" className="u-sub muted">점검 결과 · 오류 여부</text>
+    <text x="700" y="36" textAnchor="end" className={warningCount ? 'u-sub t-pe' : 'u-sub muted'}>WARNING {warningCount}건</text>
+    <text x="770" y="218" className="u-sub muted">WARNING은 코드 제외</text>
     {ladderRows.map(({ key, label, exit }, index) => {
       const y = 274 + index * 64;
       return <g key={key} className={ladder === key ? undefined : 'quiet'}>
@@ -113,7 +114,6 @@ function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefin
       <text x="770" y="524" className={'u-result mono ' + verdictFill + '-t'}>{finalLabel(result)}</text>
       <text x="1262" y="562" textAnchor="end" className={basis === '해석' ? 'u-sub t-sel' : 'u-sub muted'}>{finalBasis(basis)}</text>
     </g>
-    <Arrow id={id} path="M704,222 H746"/>
     <text x="0" y="626" className="u-sub muted"><tspan className="t-no">FAIL</tspan> 장애 · <tspan className="t-pe">PENDING</tspan> 확인 불가 · <tspan className="t-no">ERROR</tspan> 점검 자체의 오류 · <tspan className="t-pe">WARNING</tspan> 경고</text>
   </svg>;
 }
@@ -193,14 +193,14 @@ function MobileDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefine
       </text>}
     <path d="M33,530 V548" className="edge"/>
     <rect x="6" y="549" width="316" height="132" rx="9" className="node"/>
-    <text x="18" y="573" fontSize="16" fontWeight="800">최종 판정 · verdict() 순서</text>
-    <text x="18" y="597" className="muted">Health Check (← STEP 7)</text>
+    <text x="18" y="573" fontSize="16" fontWeight="800">Health Check → 최종 판정</text>
+    <text x="18" y="597" className="muted">STEP 7에서 수행한 상태 점검</text>
     {checks.map((check, index) => {
-      const label = index === 0 ? '프로세스' : '포트';
+      const label = index === 0 ? '프로세스' : '포트·PID';
       return <g key={label}>{badge(18 + 149 * index, 606, 142, 27, 14, check === 'OK' ? 'res-ok' : 'res-no',
         check === 'OK' ? `✓ ${label} OK` : `✕ ${label} FAIL`)}</g>;
     })}
-    <text x="18" y="660" className="muted">경고 점검</text>
+    <text x="18" y="660" className="muted">경고 (코드 제외)</text>
     {badge(167, 640, 142, 28, 14, warningCount ? 'res-pe' : 'res-ok', `WARNING ${warningCount}건`)}
 
     {ladderRows.map(({ key, label, exit }, index) => {
@@ -237,12 +237,17 @@ export default function Scene09() {
             aria-pressed={option === condition} onClick={() => setCondition(option)}>{choices[option]}</button>)}
         </div>
       </div>
-      <AgentChoice value={agent} onChange={setAgent}/>
+      <AgentChoice value={agent} onChange={setAgent} labels={{ running: "정상 실행 상태", stopped: "Agent 종료로 장애 감지 시험" }}/>
       <p className="b41v-control-label">방화벽 상태는 <code>agent-admin</code>의 조회 권한으로 확인(← STEP 3)</p>
     </div>
     <div className="b41v-drawing" data-verdict={result.ladder}>
       <DesktopDiagram result={result} zoom={zoom}/>
       <MobileDiagram result={result} zoom={zoom}/>
+      <div className="b41v-result-flow" aria-label="monitor.sh 실행 결과 세 종류">
+        <div><b>터미널 출력</b><span>{agent === 'stopped' ? 'FAIL 2건' : 'Health Check OK'} · WARNING {result.warningCount}건</span></div>
+        <div><b>monitor.log</b><span>기록 단계 → 1줄 추가 · PID:{agent === 'stopped' ? 'N/A' : '숫자'}</span></div>
+        <div><b>최종 종료 코드</b><span className={result.exit === 0 ? 'b41v-text-ok' : 'b41v-text-no'}>exit {result.exit}</span></div>
+      </div>
       <p className="b41v-sr-only" role="status">
         {finalLabel(result)} · {finalBasis(result.basis)}. {' '}
         {metrics.map(({ key, label }) => {

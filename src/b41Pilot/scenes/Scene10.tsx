@@ -176,6 +176,19 @@ export default function Scene10() {
   const example = recordExamples[agent];
   return <>
     <CurrentSource>{example.basis + ' · 임시 로그'}</CurrentSource>
+    <section className="b41v-panel b41v-record-compare" aria-label="Agent 실행 중과 종료 후의 기록 비교">
+      <h2 className="story-role-key">Agent를 종료해도 점검 로그는 남습니다.</h2>
+      <div className="b41v-result-flow">
+        <div><b>터미널 출력</b><span>OK · FAIL · WARNING 등 상태</span></div>
+        <div><b>종료 코드</b><span>0 · 1 · 2</span></div>
+        <div><b>monitor.log</b><span>시각 · PID · CPU · MEM · DISK</span></div>
+      </div>
+      <dl className="b41v-record-samples">
+        <dt>Agent 실행 중 · 예시</dt><dd><code>[시각] <strong className="b41v-text-ok">PID:336754</strong> CPU:3.7% MEM:5.4% DISK_USED:0.2%</code></dd>
+        <dt>Agent 종료 후 · 예시</dt><dd><code>[시각] <strong className="b41v-text-no">PID:N/A</strong> CPU:…% MEM:…% DISK_USED:…%</code></dd>
+      </dl>
+      <p className="story-role-evidence">위 두 줄은 이해용 예시입니다. 아래 실측 S6-A·S6-B는 시연용 임시 로그의 실제 기록입니다.</p>
+    </section>
     <div className="b41v-controls">
       <AgentChoice value={agent} onChange={setAgent}/>
       <p className="b41v-control-label">monitor.sh 한 번 실행의 결과</p>

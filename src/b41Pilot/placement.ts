@@ -9,7 +9,7 @@ type Placement = {
   moved: readonly SentenceId[];
 };
 
-// Sentence IDs and order follow the approved placement.json.
+// Sentence IDs follow the current screen copy, with placement based on the approved v1.4 layout.
 export const placement: Readonly<Record<PilotSceneId, Placement>> = {
   1: { lead: ['d1'], caution: null, recap: null,
     moved: ['d2', 'd3', 'd4'] },
@@ -27,14 +27,14 @@ export const placement: Readonly<Record<PilotSceneId, Placement>> = {
     moved: ['d2', 'd3', 'd4', 'd5', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'] },
   8: { lead: ['d2'], caution: 's1', recap: null,
     moved: ['d1', 'd3', 'd4', 'd5', 'd6', 'd7', 's2', 's3', 's4', 's5', 's6', 's7'] },
-  9: { lead: ['d2', 'd4'], caution: null, recap: null,
-    moved: ['d1', 'd3', 'd5'] },
+  9: { lead: ['d3', 'd5'], caution: null, recap: null,
+    moved: ['d1', 'd2', 'd4', 'd6'] },
   10: { lead: ['d2'], caution: 'd4', recap: null,
-    moved: ['d1', 'd3', 'd5', 'd6', 'd7', 's1', 's2', 's3', 's4', 's5'] },
+    moved: ['d1', 'd3', 'd5', 'd6', 'd7', 's1', 's2', 's3', 's4', 's5', 's6'] },
   11: { lead: ['d2', 'd4'], caution: null, recap: null,
-    moved: ['d1', 'd3', 's1', 's2'] },
-  12: { lead: ['d1', 'd3'], caution: 'd5', recap: null,
-    moved: ['d2', 'd4', 's1', 's2', 's3', 's4', 's5'] },
+    moved: ['d1', 'd3', 'd5', 's1', 's2'] },
+  12: { lead: ['d1'], caution: 'd5', recap: null,
+    moved: ['d2', 'd3', 'd4', 's1', 's2', 's3', 's4', 's5', 's6'] },
   13: { lead: ['d1', 'd4'], caution: null, recap: 'd5',
     moved: ['d2', 'd3'] },
 };

@@ -167,7 +167,7 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(cards.getByRole('link')).toHaveCount(13);
     await expect(page.getByText('이 미션 스토리는 PC 화면에서 학습하는 것을 권장합니다.')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Linux 서버 운영 환경 구축과 자동 점검');
-    await expect(page.getByText('Notion 미션 문서 정리 기준, 과제 원문 전체는 확인하지 못함')).toBeVisible();
+    await expect(page.getByText('기존 요구사항 정합성 문서와 수행 내역서 기준, 과제 원문 전체는 확인하지 못함')).toBeVisible();
     const introLists = page.locator('.b41v-orientation > ol');
     await expect(introLists.nth(0).getByRole('listitem')).toHaveCount(13);
     await expect(introLists.nth(1).getByRole('listitem')).toHaveCount(4);
@@ -266,10 +266,10 @@ test.describe('B4-1 story behavior and visual regression', () => {
             const contentWidth = await slide(page).evaluate(element => parseFloat(getComputedStyle(element).width) -
               parseFloat(getComputedStyle(element).paddingLeft) - parseFloat(getComputedStyle(element).paddingRight));
             expect(contentWidth >= 1000).toBe(desktop);
-            if (!desktop) {
+            if (!desktop && ![6, 11, 12].includes(id)) {
               await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 328 /);
             } else {
-              if (![7, 11, 12].includes(id)) await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 1280 /);
+              if (desktop && ![6, 7, 11, 12].includes(id)) await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 1280 /);
               await expect(visual(page).locator('.b41v-narrow:visible')).toHaveCount(0);
             }
             if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);
@@ -324,15 +324,15 @@ test.describe('B4-1 story behavior and visual regression', () => {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
             } else if (id === 9) {
               await page.getByRole('button', { name: 'CPU 20.04%', exact: true }).click();
-              await page.getByRole('button', { name: '종료 후', exact: true }).click();
+              await page.getByRole('button', { name: 'Agent 종료로 장애 감지 시험', exact: true }).click();
             } else if (id === 10) {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
               await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
             } else if (id === 11) {
-              await page.getByRole('button', { name: '정상', exact: true }).click();
-              for (let step = 0; step < 7; step++) await nextStep(page).click();
+              await visual(page).getByText('기록이 남지 않는 경우 · 보조 시험', { exact: true }).click();
+              await page.getByRole('button', { name: '기록 실패', exact: true }).click();
             } else if (id === 12) {
-              await page.getByRole('button', { name: '격리 시험 Machine' }).click();
+              await page.getByRole('button', { name: '운영 환경 b4-lab' }).click();
             } else if (id === 13) {
               await page.getByRole('button', { name: '③', exact: true }).click();
             }
@@ -467,6 +467,43 @@ test.describe('B4-1 story behavior and visual regression', () => {
     }
   });
 
+  test('connects the provided Agent, installed files, file permissions and execution environment', async ({ page }) => {
+    await page.goto(address(story));
+    await expect(page.locator('.b41v-intro-flow')).toContainText('교육기관 제공');
+    await expect(page.locator('.b41v-intro-flow')).toContainText('monitor.sh 직접 개발');
+    await expect(page.locator('.b41v-intro-verify')).toContainText('구축 완료 이후');
+    await expect(page.getByRole('link', { name: '수행 내역서 ↗' })).toHaveAttribute('href', /b4-1-final-evidence\.md$/);
+    await openScene(page, 4);
+    const rights = visual(page).getByRole('region', { name: 'monitor.sh 파일 권한' });
+    await expect(rights.getByRole('row').nth(1)).toContainText('agent-dev');
+    await expect(rights.getByRole('row').nth(1).getByRole('cell')).toHaveText(['✓ 가능', '✓ 가능', '✓ 가능']);
+    await expect(rights.getByRole('row').nth(2).getByRole('cell')).toHaveText(['✓ 가능', '✕ 불가', '✓ 가능']);
+    await expect(rights.getByRole('row').nth(3).getByRole('cell')).toHaveText(['✕ 불가', '✕ 불가', '✕ 불가']);
+    await openScene(page, 5);
+    const tree = visual(page).getByRole('region', { name: 'Ubuntu 설치 환경의 파일 배치' });
+    for (const label of ['agent-app-linux-x86', 'monitor.sh', 'upload_files/', 'api_keys/', 'secret.key', '/etc/default/agent-app', 'agent_app.log', 'monitor.log']) {
+      await expect(tree.getByText(label, { exact: true })).toBeVisible();
+    }
+    await openScene(page, 6);
+    await expect(visual(page).locator('.b41v-env-file')).toContainText('AGENT_KEY_PATH');
+    await expect(visual(page).locator('.b41v-env-file')).toContainText('/opt/agent-app/api_keys');
+    await expect(visual(page).locator('.b41v-env-branches')).toContainText('환경변수 상속');
+    await expect(visual(page).locator('.b41v-env-branches')).toContainText('설정 파일 직접 읽기');
+    await openScene(page, 7);
+    await expect(visual(page).locator('.b41v-lifetime')).toContainText('시작 점검 1회');
+    await expect(visual(page).locator('.b41v-lifetime')).toContainText('종료할 때까지');
+    await openScene(page, 8);
+    await expect(visual(page).locator('.b41v-lifetime-compare')).toContainText('한 차례 점검 → 기록 → 종료');
+    const order = visual(page).locator('.b41v-execution-order li');
+    await expect(order.nth(5)).toHaveText('기록');
+    await expect(order.nth(6)).toHaveText('최종 판정·종료 코드');
+    await openScene(page, 10);
+    const examples = visual(page).locator('.b41v-record-samples');
+    await expect(examples).toContainText('PID:336754');
+    await expect(examples).toContainText('PID:N/A');
+    await expect(visual(page).locator('.b41v-record-compare')).toContainText('이해용 예시');
+  });
+
   test('keeps nonselected accounts readable and recalculates folder access', async ({ page }) => {
     await openScene(page, 5);
     for (const [account, core] of [['agent-admin', 'rw'], ['agent-dev', 'rw'], ['agent-test', 'denied']]) {
@@ -548,13 +585,13 @@ test.describe('B4-1 story behavior and visual regression', () => {
       ['UFW 꺼짐', ' + WARNING', '회귀 기록', 'firewall', 'inactive (회귀 기록)'],
     ]) {
       await page.getByRole('button', { name: condition, exact: true }).click();
-      await agent.getByRole('button', { name: '실행 중', exact: true }).click();
+      await agent.getByRole('button', { name: '정상 실행 상태', exact: true }).click();
       await expect(result).toContainText('HEALTHY · exit 0' + resultText);
       await expect(result).toContainText(source);
       await expect(diagram(page).locator('[data-warning-metric="' + metric + '"]')).toContainText(reading);
       if (condition === 'CPU 20.04%') await expect(diagram(page).locator('[data-boundary]')).toContainText('실제 20.04% · 표시 20.0%');
       if (condition === 'MEM 10.0%') await expect(diagram(page).locator('[data-boundary]')).toContainText('→ OK');
-      await agent.getByRole('button', { name: '종료 후' }).click();
+      await agent.getByRole('button', { name: 'Agent 종료로 장애 감지 시험' }).click();
       await expect(result).toContainText('UNHEALTHY · exit 1' + resultText);
       await expect(result).toContainText(condition === '기준 이내' ? '실측 S6-B' : '해석');
       await expect(diagram(page).locator('[data-warning-metric="disk"]')).toContainText('0.2% (실측 S6-B)');
@@ -607,20 +644,16 @@ test.describe('B4-1 story behavior and visual regression', () => {
     }
   });
 
-  test('pauses and restarts cron playback when the example changes', async ({ page }) => {
+  test('shows the complete cron timeline before playback and highlights each minute', async ({ page }) => {
     await page.clock.install();
     await openScene(page, 11);
     const step = visual(page).locator('[data-cron-step]');
+    const timeline = visual(page).locator('.b41v-cron-table');
     const play = page.getByRole('button', { name: '▶ 1분씩 재생' });
-    await expect(step).toHaveAttribute('data-cron-step', '7');
-    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(6);
-    await expect(diagram(page).locator('[data-cron-result]')).toContainText('exit 1');
-    for (const time of ['18:29:02', '18:30:02', '18:31:03']) {
-      await expect(visual(page).getByText(new RegExp('2026-11-18 ' + time)).filter({ visible: true })).toHaveCount(1);
-    }
-    const sample = visual(page).locator('[data-cron-sample]:visible');
-    await expect(sample).toContainText('18:32');
-    await expect(sample).toContainText('PID:N/A');
+    await expect(step).toHaveAttribute('data-cron-step', '4');
+    await expect(timeline.locator('[data-cron-row="4"]')).toHaveText(['PID:숫자+1줄', 'PID:숫자+1줄', 'PID:N/A+1줄', 'PID:N/A+1줄']);
+    await expect(timeline.locator('[data-cron-row="3"]')).toHaveText(['정상 · exit 0', '정상 · exit 0', '장애 · exit 1', '장애 · exit 1']);
+    await expect(visual(page)).toContainText('총 4줄 누적');
     await play.click();
     await expect(step).toHaveAttribute('data-cron-step', '0');
     await page.clock.runFor(900);
@@ -631,13 +664,12 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await page.getByRole('button', { name: /재개/ }).click();
     await page.clock.runFor(900);
     await expect(step).toHaveAttribute('data-cron-step', '2');
-    await page.getByRole('button', { name: '정상', exact: true }).click();
-    await page.clock.runFor(2000);
+    await expect(timeline.locator('[data-cron-row="4"]')).toHaveCount(4);
+    await page.getByRole('button', { name: '초기화' }).click();
     await expect(step).toHaveAttribute('data-cron-step', '0');
-    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(0);
   });
 
-  test('steps through six measured minutes and distinguishes all five simulations with reduced motion', async ({ page }) => {
+  test('distinguishes cron simulation, measured logs and the three exceptional cases with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openScene(page, 7);
     await expect(autoplay(page)).toBeDisabled();
@@ -647,66 +679,39 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(diagram(page).locator('[data-status="pass"]')).toHaveCount(1);
     await openScene(page, 11);
     await expect(page.getByRole('button', { name: '▶ 1분씩 재생' })).toBeDisabled();
-    await expect(diagram(page).locator('[data-cron-minute]')).toHaveCount(6);
-    await expect(diagram(page).locator('[data-cron-result]')).toContainText('exit 1');
-
-    for (const [scenario, log, exit, exitBasis, pid] of [
-      ['정상', '+1줄', 'exit 0', '해석', 'PID:<Agent PID>'],
-      ['Agent 꺼짐', '+1줄', 'exit 1', '설정', 'PID:N/A'],
-      ['기록 전 멈춤', '+0줄', 'exit 2', '회귀 기록', null],
-      ['기록 실패', '+0줄', 'exit 2', 'Agent 없으면 exit 1', null],
-      ['cron 미실행', '+0줄', '반환할 종료 코드 없음', '해석', null],
+    await expect(visual(page)).toContainText('이해용 예시');
+    await expect(visual(page)).toContainText('이번 구성에서 cron은 종료 코드를 기록하지 않음');
+    await visual(page).getByText('실제 검증 기록 · S9 (18:26~18:31)', { exact: true }).click();
+    for (const time of ['18:29:02', '18:30:02', '18:31:03']) {
+      await expect(visual(page).getByText(new RegExp('2026-11-18 ' + time))).toContainText('PID:N/A');
+    }
+    await visual(page).getByText('기록이 남지 않는 경우 · 보조 시험', { exact: true }).click();
+    for (const [scenario, exit, basis] of [
+      ['기록 전 멈춤', 'exit 2', '회귀 기록'],
+      ['기록 실패', 'exit 2', 'Agent가 없으면 exit 1'],
+      ['cron 미실행', '반환할 종료 코드 없음', '해석'],
     ] as const) {
       await page.getByRole('button', { name: scenario, exact: true }).click();
-      const minutes = diagram(page).locator('[data-cron-minute]');
-      const result = diagram(page).locator('[data-cron-result]');
-      await expect(minutes).toHaveCount(0);
-      await expect(result).toHaveCount(0);
-      for (let step = 1; step <= 6; step++) {
-        await nextStep(page).press('Enter');
-        await expect(minutes).toHaveCount(step);
-        await expect(minutes.last()).toContainText('PID:N/A');
-        await expect(result).toHaveCount(0);
-      }
-      await nextStep(page).press('Enter');
-      await expect(minutes).toHaveCount(6);
-      await expect(result).toContainText(log);
+      const result = visual(page).locator('[data-cron-result]');
+      await expect(result).toContainText('+0줄');
       await expect(result).toContainText(exit);
-      await expect(result).toContainText(exitBasis);
-      await expect(nextStep(page)).toBeDisabled();
-      const sample = visual(page).locator('[data-cron-sample]:visible');
-      if (pid) {
-        await expect(sample).toContainText(pid);
-        await expect(sample).toContainText('CPU:…% MEM:…% DISK_USED:…%');
-      } else {
-        await expect(sample).toContainText('18:32 새 줄 없음');
-      }
-      const status = visual(page).getByRole('status');
-      if (scenario === 'cron 미실행') {
-        await expect(status).toContainText('monitor.log 새 줄 없음 + journal CRON … CMD 없음 — 회귀 기록(b4-1-cron §4)');
-      } else {
-        await expect(status).toContainText('이번 구성에서 cron은 종료 코드를 기록하지 않음');
-      }
-      await page.getByRole('button', { name: '초기화' }).click();
+      await expect(result).toContainText(basis);
     }
+    await expect(visual(page).locator('[data-cron-result]')).toContainText('journal CRON … CMD 없음');
+    await page.getByRole('button', { name: '초기화' }).click();
+    await nextStep(page).press('Enter');
+    await expect(visual(page).locator('[data-cron-step]')).toHaveAttribute('data-cron-step', '1');
   });
 
-  test('shows operating evidence and compares only the isolated inclusive rotation boundary', async ({ page }) => {
+  test('shows file movements and the inclusive rotation boundary, with separate operating evidence', async ({ page }) => {
+    await page.clock.install();
     await openScene(page, 12);
     const area = visual(page);
     const operation = area.locator('[data-rotation-operation]:visible');
     const comparison = area.locator('[data-rotation-comparison]:visible');
     const under = page.getByRole('button', { name: '9 MiB 미만', exact: true });
     const boundary = page.getByRole('button', { name: '9 MiB 이상', exact: true });
-    await expect(diagram(page)).toContainText('173,897 B');
-    await expect(operation).toContainText('logrotate -d');
-    await expect(operation).toContainText('log does not need rotating');
-    await expect(comparison).toHaveCount(0);
-    await expect(under).toBeDisabled();
-    await expect(boundary).toBeDisabled();
-
-    await page.getByRole('button', { name: '격리 시험 Machine' }).click();
-    await expect(operation).toHaveCount(0);
+    await expect(comparison).toBeVisible();
     await expect(diagram(page)).toContainText('타이머가 아닌 직접 실행');
     for (const [button, bytes, rotates] of [[under, '9,437,183 B', false], [boundary, '9,437,184 B', true]] as const) {
       await button.click();
@@ -715,10 +720,24 @@ test.describe('B4-1 story behavior and visual regression', () => {
       await expect(comparison.locator('[data-rotation-after]')).toHaveCount(10);
       await expect(comparison.locator('[data-rotation-deleted]')).toHaveCount(rotates ? 1 : 0);
       await expect(comparison.locator('[data-rotation-after="0"]')).toContainText(rotates ? '0 B' : 'monitor.log');
+      for (let index = 0; index < 9; index++) {
+        const pair = comparison.locator('.b41v-rotation-pair').nth(index);
+        await expect(pair.locator('[data-rotation-after]')).toHaveAttribute('data-rotation-after', String(rotates ? index + 1 : index));
+      }
     }
+    await page.getByRole('button', { name: '▶ 순환 재생' }).click();
+    await page.clock.runFor(900);
+    await expect(comparison.locator('.b41v-rotation-pair[data-moving="true"] [data-rotation-before]')).toHaveAttribute('data-rotation-before', '9');
+    await page.clock.runFor(900);
+    await expect(comparison.locator('.b41v-rotation-pair[data-moving="true"] [data-rotation-before]')).toHaveAttribute('data-rotation-before', '8');
     await page.getByRole('button', { name: '운영 환경 b4-lab' }).click();
     await expect(comparison).toHaveCount(0);
     await expect(operation).toBeVisible();
+    await expect(operation).toContainText('173,897 B');
+    await expect(operation).toContainText('logrotate -d');
+    await expect(operation).toContainText('log does not need rotating');
+    await expect(under).toBeDisabled();
+    await expect(boundary).toBeDisabled();
   });
 
   test('highlights the four recap choices and links each prompt to its scenes', async ({ page }) => {

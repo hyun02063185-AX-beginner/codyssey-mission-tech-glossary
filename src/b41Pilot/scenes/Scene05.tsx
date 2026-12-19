@@ -152,6 +152,28 @@ export default function Scene05() {
   const memberOf = new Set<string>(memberships[account]);
 
   return <>
+    <section className="b41v-panel b41v-install-tree" aria-label="Ubuntu 설치 환경의 파일 배치">
+      <h2 className="story-role-key">Ubuntu 설치 환경 · 단계별로 완성되는 파일 구조</h2>
+      <div className="b41v-tree-columns">
+        <ul className="b41v-tree"><li><code>/opt/agent-app/</code>
+          <ul><li><code>bin/</code>
+            <ul><li><code>agent-app-linux-x86</code><span>제공 Agent 실행 프로그램 · STEP 6</span></li>
+            <li><code>monitor.sh</code><span>직접 개발한 점검 프로그램 · STEP 7</span></li></ul>
+          </li><li><code>upload_files/</code><span>공용 작업 공간</span></li>
+          <li><code>api_keys/</code><span>보안 정보 저장 공간</span>
+            <ul><li><code>secret.key</code><span>키 파일 · STEP 5</span></li></ul>
+          </li></ul>
+        </li></ul>
+        <div>
+          <ul className="b41v-tree"><li><code>/etc/default/agent-app</code><span>실행 환경 설정 파일 · STEP 5</span></li></ul>
+          <ul className="b41v-tree"><li><code>/var/log/agent-app/</code>
+            <ul><li><code>agent_app.log</code><span>Agent 실행 시 자체 동작 기록</span></li>
+            <li><code>monitor.log</code><span>monitor.sh의 점검 기록 · STEP 9</span></li></ul>
+          </li></ul>
+        </div>
+      </div>
+      <p className="story-role-sub">GitHub 소스와 별도로 Ubuntu에 설치되는 경로입니다. /opt/agent-app 경로 선택은 자체 설계이며 로그 파일은 실행·기록에 따라 생성됩니다.</p>
+    </section>
     <div className="b41v-controls">
       <div className="b41v-control-set">
         <span className="b41v-control-label">계정 선택</span>
