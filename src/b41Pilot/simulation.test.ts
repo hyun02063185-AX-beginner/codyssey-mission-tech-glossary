@@ -3,7 +3,7 @@ import { connectionCaseCopy, cronCopy, cronMinuteCopy, recordExamples } from './
 import {
   advancePlayback, bootLastStep, bootStatus, commandView, connectionResult, cronLastStep, cronLineCount, cronResult,
   cronTimeline, folderAccess, healthChecks,
-  initialPlayback, monitorExit, monitorVerdict, recapSelection, rotationBoundary, rotationResult, rotationScene,
+  initialPlayback, monitorExit, monitorVerdict, recapSelection, rotationBoundary, rotationFill, rotationFillLastStep, rotationResult, rotationScene,
   warningConditions, warningResult,
   type AgentState, type CronCase, type Port, type WarningCondition,
 } from './simulation';
@@ -112,6 +112,38 @@ describe('scene 12 — measured operation and isolated rotation', () => {
     expect(result.comparison?.newActive).toBe(rotated);
     expect(result.comparison?.rows.map(row => row.before)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(result.comparison?.rows.map(row => row.after)).toEqual(after);
+  });
+});
+
+describe('scene 12 — filling from an empty log', () => {
+  it('starts with no archives and an empty active log', () => {
+    expect(rotationFill(0)).toEqual({
+      step: 0, rotations: 0, filled: false, active: 1, archives: Array(9).fill(null),
+      deleted: null, moved: false, files: 1, estimatedMonths: 0,
+    });
+  });
+
+  it('alternates filling and rotating, moving each batch one slot per rotation', () => {
+    expect(rotationFill(1)).toMatchObject({ rotations: 0, filled: true, active: 1, files: 1, estimatedMonths: 3 });
+    expect(rotationFill(2)).toMatchObject({ rotations: 1, filled: false, active: 2, moved: true, files: 2, deleted: null });
+    expect(rotationFill(2).archives).toEqual([1, null, null, null, null, null, null, null, null]);
+    expect(rotationFill(6).archives).toEqual([3, 2, 1, null, null, null, null, null, null]);
+  });
+
+  it('reaches ten files after nine rotations and deletes the oldest batch from the tenth', () => {
+    const full = rotationFill(18);
+    expect(full).toMatchObject({ rotations: 9, files: 10, deleted: null });
+    expect(full.archives).toEqual([9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    const tenth = rotationFill(rotationFillLastStep);
+    expect(rotationFillLastStep).toBe(20);
+    expect(tenth).toMatchObject({ rotations: 10, files: 10, deleted: 1, active: 11, estimatedMonths: 30 });
+    expect(tenth.archives).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  });
+
+  it('never keeps more than ten files and clamps out-of-range steps', () => {
+    for (let step = 0; step <= rotationFillLastStep; step++) expect(rotationFill(step).files).toBeLessThanOrEqual(10);
+    expect(rotationFill(-3).step).toBe(0);
+    expect(rotationFill(99).step).toBe(rotationFillLastStep);
   });
 });
 
