@@ -703,6 +703,38 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(visual(page).locator('[data-cron-step]')).toHaveAttribute('data-cron-step', '1');
   });
 
+  test('fills archives from an empty log and deletes the oldest batch on the tenth rotation', async ({ page }) => {
+    await page.clock.install();
+    await openScene(page, 12);
+    const fill = visual(page).locator('[data-rotation-fill]:visible');
+    const stepButton = page.getByRole('button', { name: '한 단계', exact: true });
+    await expect(fill).toHaveAttribute('data-fill-step', '0');
+    await expect(fill.locator('[data-fill-batch]')).toHaveCount(1);
+    await expect(fill.locator('[data-fill-files]')).toHaveText('1개');
+    await stepButton.click();
+    await expect(fill.locator('[data-fill-slot="0"]')).toHaveAttribute('data-filled', 'true');
+    await stepButton.click();
+    await expect(fill.locator('[data-fill-slot="1"]')).toHaveAttribute('data-fill-batch', '1');
+    await expect(fill.locator('[data-fill-slot="0"]')).toHaveAttribute('data-fill-batch', '2');
+    await page.getByRole('button', { name: '▶ 재개' }).click();
+    for (let step = 3; step <= 18; step++) {
+      await page.clock.runFor(900);
+      await expect(fill).toHaveAttribute('data-fill-step', String(step));
+    }
+    await expect(fill.locator('[data-fill-files]')).toHaveText('10개');
+    await expect(fill.locator('[data-fill-deleted]')).toHaveCount(0);
+    for (let step = 19; step <= 20; step++) {
+      await page.clock.runFor(900);
+      await expect(fill).toHaveAttribute('data-fill-step', String(step));
+    }
+    await expect(fill.locator('[data-fill-deleted]')).toHaveAttribute('data-fill-deleted', '1');
+    await expect(fill.locator('[data-fill-slot="9"]')).toHaveAttribute('data-fill-batch', '2');
+    await expect(fill.locator('[data-fill-files]')).toHaveText('10개');
+    await expect(stepButton).toBeDisabled();
+    await page.getByRole('button', { name: '초기화' }).click();
+    await expect(fill).toHaveAttribute('data-fill-step', '0');
+  });
+
   test('shows file movements and the inclusive rotation boundary, with separate operating evidence', async ({ page }) => {
     await page.clock.install();
     await openScene(page, 12);
@@ -711,6 +743,9 @@ test.describe('B4-1 story behavior and visual regression', () => {
     const comparison = area.locator('[data-rotation-comparison]:visible');
     const under = page.getByRole('button', { name: '9 MiB 미만', exact: true });
     const boundary = page.getByRole('button', { name: '9 MiB 이상', exact: true });
+    await expect(area.locator('[data-rotation-fill]:visible')).toBeVisible();
+    await expect(under).toBeDisabled();
+    await page.getByRole('button', { name: '한 번 순환', exact: true }).click();
     await expect(comparison).toBeVisible();
     await expect(diagram(page)).toContainText('타이머가 아닌 직접 실행');
     for (const [button, bytes, rotates] of [[under, '9,437,183 B', false], [boundary, '9,437,184 B', true]] as const) {

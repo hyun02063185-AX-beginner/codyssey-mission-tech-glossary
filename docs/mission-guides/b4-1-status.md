@@ -58,6 +58,18 @@
 - 학습 정책·역할·근거 및 화면 문장 배치 자체 점검 완료. Codex 단독 작업 지시에 따라 독립 시각 QA와 초견 학습자 이해 확인은 Owner 검수에서 진행한다. 변경 화면 Owner 승인 전 main 병합·배포 대기.
 - GATE = READY_FOR_OWNER_REVIEW · WORK_LEVEL L2 · LEAD_AGENT Codex 단독 · REVIEW_AGENT Owner 대기 · REUSED_BASELINE PR #67(v1.4) 및 실제 미션 증빙 `76571114` · USAGE 미측정.
 
+### STEP 11 "처음부터 채우기" 보기 추가 (2026-12-19, 유지보수)
+
+- 배경: Owner 동료평가 준비 중 피드백. 기존 STEP 11은 보관본 9개가 이미 찬 상태에서 한 번 순환하는 모습만 보여 줘, 번호가 생성 순서인지 오래된 순서인지 헷갈렸다. 보관본이 없는 상태부터 `.1`~`.9`가 차고 10번째 순환에서 `.9`가 삭제되는 흐름을 추가한다.
+- 기준 `main` `a5813c8`(PR #72 병합), 브랜치 `feat/b41-scene12-fill-from-empty`. 영향 범위: `Scene12.tsx`, `simulation.ts`(`rotationFill` 추가, 기존 함수 변경 없음), `copy.ts`(보기 이름·단계 문구 추가), `b41Story.css`(`.b41v-fill-*` 추가), 테스트 2개 파일. 장면 수·순서·제목·주소·화면 원고 본문(`screenCopy.ts`)·다른 장면 변경 없음.
+- 화면: 격리 시험 환경에 `보기` 선택(처음부터 채우기 · 한 번 순환)을 추가하고 처음부터 채우기를 기본으로 둔다. 20단계 재생(채움·순환 교대), 9 MiB 묶음마다 `#번호`를 붙여 같은 묶음이 `.1`→`.9`로 이동하다 삭제되는 과정을 표시한다. 기존 한 번 순환 보기와 운영 실측(S8·S10) 보기는 그대로다.
+- 근거 표시: 이해용 예시임을 출처 줄과 화면에 명시. 최대 10개 유지는 격리 회귀 기록 작업 21(14회 연속 순환), 묶음당 "약 석 달"은 화면 원고 보충 설명의 추정치(하루 약 90~105KB)를 그대로 쓰고 "추정"으로 표시.
+- `VISUAL_DESIGN_GATE = PASS` — Owner가 채팅에서 시안을 보고 "적용하자"로 승인(2026-12-19). 배치·기본 보기·추정 표시는 Claude 권고안(새 보기로 추가, 기본 보기, 추정 표시)을 적용.
+- QA(Claude 구현자 자체 검증): `npx tsc -b` PASS · `npx vitest run src/b41Pilot src/missionUI` 128 PASS(신규 4) · `npx vitest run` 948 PASS / 5 FAIL / 1 SKIP(기존 `scripts/glossary_visual_contract.test.mjs` 5건과 동일, 신규 실패 0) · `npm run build` PASS · B4-1 Playwright 39 PASS(신규 1, PC 1920×1080·1440×900·1280×720 및 1000×720·390×844·360×800, Dark/Light) · 1440·1280·1920·390에서 가로 넘침 없음.
+- 화면 캡처: [1440 Dark · 순환 10회](../../reports/b41-scene12-fill/step-11-fill-1440-dark-rotation10.png) · [1920 Light · 순환 6회](../../reports/b41-scene12-fill/step-11-fill-1920-light-rotation6.png) · [390 Dark · 순환 10회](../../reports/b41-scene12-fill/step-11-fill-390-dark-rotation10.png)
+- 남은 단계: 구현 담당 이외의 독립 시각 검수(`VISUAL_QA_GATE`)와 새 화면 문구 검토는 Owner 검수에서 진행. Push는 Owner가 수행.
+- GATE = READY_FOR_OWNER_REVIEW · WORK_LEVEL L1 · LEAD_AGENT Claude · REVIEW_AGENT Owner 대기.
+
 ### START_GATE 판정 근거 (2026-12-01)
 
 PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/b4-1-final-evidence.md` 필수 13항목 PASS·S1~S10 PNG 20장), Notion S0 페이지, 두 저장소, 현행 정책(AGENTS·게이트·UI v1.2·workflow·학습 운영 정책 v1.1), Owner 목표(S0 중심 질문)가 연결됨. Notion S0가 S0 기획 착수를 PASS로 판정했고 이 S1 초안 작성을 지시함.

@@ -204,6 +204,35 @@ export function rotationScene(mode: RotationMode, size: RotationSize) {
   return { bytes, rotated, comparison };
 }
 
+export type RotationView = 'fill' | 'cycle';
+export const rotationFillLastStep = 20;
+export const rotationFillMonthsPerBatch = 3;
+
+// Concept sequence from an empty log: odd steps fill the active log to the 9 MiB boundary,
+// even steps rotate it. Batch k is the k-th 9 MiB of records; it moves .1 → .9 and is deleted
+// by the 10th rotation, which keeps at most 10 files (active + 9 archives).
+export function rotationFill(step: number) {
+  const current = Math.max(0, Math.min(Math.trunc(step), rotationFillLastStep));
+  const rotations = Math.floor(current / 2);
+  const filled = current % 2 === 1;
+  const archives = rotationSlots.slice(1).map(slot => {
+    const batch = rotations - slot + 1;
+    return batch >= 1 ? batch : null;
+  });
+  const deleted = !filled && rotations >= 10 ? rotations - 9 : null;
+  return {
+    step: current,
+    rotations,
+    filled,
+    active: rotations + 1,
+    archives,
+    deleted,
+    moved: !filled && rotations > 0,
+    files: 1 + archives.filter(batch => batch !== null).length,
+    estimatedMonths: (rotations + (filled ? 1 : 0)) * rotationFillMonthsPerBatch,
+  };
+}
+
 const recapHighlights = {
   '1': [1, 2, 3, 4],
   '2': [5, 6],

@@ -293,6 +293,10 @@ export const rotationCopy = {
   direct: '격리 시험은 타이머가 아닌 직접 실행',
   noop: '기준 크기 미만 · 순환하지 않음(정상)',
   limit: '크기는 하루 한 번만 확인하므로 실시간으로 최대 크기를 보장하지는 않습니다.',
+  fillView: '처음부터 채우기',
+  cycleView: '한 번 순환',
+  fillSource: '보관본이 없는 상태부터의 이해용 예시 · 최대 10개 유지는 격리 회귀 기록 작업 21 · 묶음당 약 석 달은 추정치',
+  fillNote: '#번호는 몇 번째로 채워진 9 MiB 묶음인지를 뜻합니다. 같은 묶음이 순환할 때마다 .1 → .9로 이동하고, 10번째 순환에서 삭제됩니다.',
   output: [
     'rotating pattern: …/monitor.log  9437184 bytes (9 rotations)',
     'considering log /var/log/agent-app/monitor.log',
@@ -300,6 +304,14 @@ export const rotationCopy = {
     "(log size is below the 'size' threshold)",
   ],
 } as const;
+
+export function rotationFillMessage(state: { step: number; filled: boolean; rotations: number; active: number; deleted: number | null }) {
+  if (state.step === 0) return '처음 상태 · 보관본은 없고, 빈 monitor.log에 #1 묶음을 기록하기 시작합니다.';
+  if (state.filled) return `monitor.log에 #${state.active} 묶음이 쌓여 9 MiB에 이르렀습니다. 다음 하루 1회 검사에서 순환합니다.`;
+  if (state.deleted !== null) return `순환 ${state.rotations}회 · 가장 오래된 .9(#${state.deleted} 묶음)를 삭제하고, 나머지를 한 칸씩 옮기고, #${state.rotations} 묶음을 .1로 옮긴 뒤 새 monitor.log를 만듭니다. 이후 순환마다 하나씩 삭제되어 최대 10개를 유지합니다.`;
+  if (state.rotations === 9) return '순환 9회 · .1~.9가 모두 찼습니다. 활성 1개와 보관본 9개, 최대 10개입니다. 다음 순환부터 가장 오래된 .9를 삭제합니다.';
+  return `순환 ${state.rotations}회 · 기존 보관본을 한 칸씩 옮기고, 쓰던 #${state.rotations} 묶음을 .1로 옮긴 뒤 새 monitor.log를 만듭니다.`;
+}
 
 const connectionCopy = {
   '20022': {
