@@ -89,7 +89,7 @@ function DesktopDiagram({ agent, verdict, summary }: DiagramProps) {
     <text x="731" y="443.7" fontSize="18" className="res-ok-t">✓ OK</text>
     <path d="M270.2,455.1 V472.2 M561.8,455.1 V472.2 M775.1,455.1 V472.2" className="edge"/>
     <Arrow id={id} path="M270.2,472.2 H843.4 V67.6 H856.2" selected/>
-    <text x="157.9" y="479.3" fontSize="18" className="muted">모아서</text>
+    <text x="157.9" y="479.3" fontSize="18" className="muted">기록 후</text>
 
     <rect x="860.4" y="28.4" width="163.6" height="78.2" rx="10" className="node frame"/>
     <text x="942.2" y="61.2" fontSize="18" fontWeight="800" textAnchor="middle">FAIL · PENDING</text>
@@ -174,11 +174,11 @@ function MobileDiagram({ agent, verdict, summary }: DiagramProps) {
     })}
 
     <rect x="6" y="484" width="316" height="46" rx="9" className="zone"/>
-    <text x="18" y="513" fontWeight="800">기타 점검 · 방화벽·자원</text>
+    <text x="18" y="513" fontWeight="800">계속 점검 · 방화벽·자원</text>
     <text x="310" y="513" textAnchor="end" className="k-ok">✓ OK</text>
     <Arrow id={id} path="M33,530 V550"/>
     <rect x="6" y="554" width="316" height="114" rx="9" className="node"/>
-    <text x="18" y="577" fontSize="16" fontWeight="800">결과 모아서</text>
+    <text x="18" y="577" fontSize="16" fontWeight="800">기록 후 결과 모아서</text>
     <text x="310" y="577" textAnchor="end" className="muted">{monitorMeasurements[agent]}</text>
     {[...statuses, 'OK'].map((status, index) => {
       const x = 18 + index * 99;
@@ -222,14 +222,19 @@ export default function Scene08() {
   const result = `${verdictLabels[verdict.exit]} · exit ${verdict.exit}`;
   return <>
     <CurrentSource>{monitorMeasurements[agent]}</CurrentSource>
+    <div className="b41v-lifetime-compare" aria-label="두 프로그램의 실행 방식 비교 · 개념도">
+      <div className="b41v-lifetime"><b>Agent · 제공</b><span className="b41v-life-start">시작</span><span className="b41v-life-bar" data-active="true">서비스 계속 실행 · 종료할 때까지 ━━━▶</span></div>
+      <div className="b41v-lifetime"><b>monitor.sh · 직접 개발</b><span className="b41v-life-start">시작</span><span className="b41v-life-start">→ 한 차례 점검 → 기록 → 종료</span></div>
+    </div>
     <div className="b41v-controls">
       <AgentChoice value={agent} onChange={setAgent}/>
-      <p className="b41v-control-label">점검 대상 · READY 이후 Agent ← STEP 6</p>
+      <p className="b41v-control-label">하나의 monitor.sh · STEP 7 점검 → STEP 8 판정 기준 → STEP 9 기록</p>
       <ol className="b41v-execution-order" aria-label="실제 실행 순서">
-        {['준비(도구·설정 파일·설정값)', '① 프로세스', '② 포트', '③ 방화벽', '④ 자원', '기록', '최종 판정'].map(label =>
+        {['준비(도구·설정 파일·설정값)', '① 프로세스 판단', '② 포트 판단', '③ 방화벽 판단', '④ 자원 판단', '기록', '최종 판정·종료 코드'].map(label =>
           <li key={label}>{label}</li>)}
       </ol>
     </div>
+    <p className="story-role-sub">Agent를 종료해도 일반 점검 흐름에서는 방화벽·자원 점검과 로그 기록을 마친 뒤 종료합니다.</p>
     <div className="b41v-drawing" data-verdict={verdict.ladder}>
       <DesktopDiagram agent={agent} verdict={verdict} summary={summary}/>
       <MobileDiagram agent={agent} verdict={verdict} summary={summary}/>

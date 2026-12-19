@@ -32,6 +32,10 @@ export default function Scene13({ storyPath }: { storyPath: string }) {
         <ServerDiagram completed selected={selected}/>
         <ServerDiagram narrow completed selected={selected}/>
       </div>
+      <ol className="b41v-flow b41v-recap-flow" aria-label="전체 서버 운영 흐름">
+        {['보안 환경 구축', 'Agent 실행', 'monitor.sh 상태 점검', 'cron 반복 실행', 'monitor.log 누적', 'logrotate 로그 관리'].map(label =>
+          <li key={label}><b>{label}</b></li>)}
+      </ol>
       <aside aria-labelledby="b41v-recap-heading">
         <h2 id="b41v-recap-heading" className="story-role-key">{recap && <ScreenText copy={sceneSentences(13)[recap]}/>}</h2>
         <ol className="b41v-recap-topics">

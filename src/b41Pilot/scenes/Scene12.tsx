@@ -1,160 +1,125 @@
-import { useId, useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { CurrentSource } from '../Provenance';
-import { rotationCopy } from '../copy';
-import { rotationBoundary, rotationScene, rotationSlots, type RotationMode, type RotationSize } from '../simulation';
-import { Arrow, ArrowMarkers } from './SceneDiagramParts';
+import { rotationCopy, ui } from '../copy';
+import { rotationBoundary, rotationScene, type RotationMode, type RotationSize } from '../simulation';
+import { usePlayback } from '../usePlayback';
 
-const description = '운영에서는 하루 한 번 logrotate가 크기를 확인합니다. 격리 시험에서는 직접 실행해 9 MiB 경계에서 파일 순환 전후를 비교합니다.';
-const dates = ['11-17 00:00', '11-18 00:00', '11-19 00:00'];
-const filename = (index: number) => index ? 'monitor.log.' + index : 'monitor.log';
 const number = new Intl.NumberFormat('en-US');
+const filename = (index: number) => index === 0 ? 'monitor.log' : '.' + index;
 type Result = ReturnType<typeof rotationScene>;
 const resultLabel = (result: Result) => result.rotated ? '9 MiB 이상 → 순환' : '9 MiB 미만 → 그대로';
-const valueBasis = (isolated: boolean) => isolated ? '회귀 기록 · 작업 21 경계 시험' : '실측 S8 · 기준의 약 1.8%';
 
-function DesktopDiagram({ result }: { result: Result }) {
-  const { bytes, rotated, comparison } = result;
-  return <div className="b41v-wide" data-story-diagram aria-label={description}>
-    <section className="b41v-panel b41v-rotation-timer" aria-label="logrotate 타이머">
-      <div>
-        <span className="story-role-key">하루 한 번</span>
-        <div className="story-role-code-key">logrotate.timer</div>
-        <div className="story-role-evidence">운영 · 실측 S10-A·S10-B</div>
-      </div>
-      <ol className="b41v-rotation-schedule">{dates.map((date, index) => <li key={date}>
-        <span className="story-role-code-key">{date}</span>
-        <span className="story-role-sub">{index < 2 ? '✓ 실행' : '다음 예정'}</span>
-      </li>)}</ol>
-      <div className="story-role-sub">{comparison ? rotationCopy.direct : <>타이머 실행 → <code>logrotate</code> → 크기 확인</>}</div>
-    </section>
-    <div className="b41v-rotation-layout">
-      <section className="b41v-panel">
-        <h3><code>monitor.log</code> 크기</h3>
-        <meter aria-label="로그 크기" max={10 * 1024 * 1024} high={rotationBoundary} value={bytes}/>
-        <p className="story-role-sub">기준 9 MiB · {number.format(rotationBoundary)} B</p>
-        <p className="story-role-code-key">{number.format(bytes)} B</p>
-        <p className={rotated ? 'story-role-result b41v-text-warn' : 'story-role-result b41v-text-ok'}>{resultLabel(result)}</p>
-        <p className="story-role-evidence">{valueBasis(!!comparison)}</p>
-      </section>
-      {comparison ? <section className="b41v-panel" data-rotation-comparison>
-        <h3>{rotated ? '활성 1개 + 보관본 9개' : '순환 없음 · 그대로'}</h3>
-        <table className="b41v-rotation-table">
-          <thead><tr><th scope="col">순환 전</th><th scope="col">순환 후</th></tr></thead>
-          <tbody>{comparison.rows.map(({ before, after }) => <tr key={before}>
-            <td data-rotation-before={before}>
-              <code className="story-token">{filename(before)}</code>
-              {before === 0 && <span className="story-role-sub">{rotated ? '9 MiB 이상' : '9,437,183 B'}</span>}
-              {after === null && <span className="story-role-sub b41v-text-no" data-rotation-deleted>이전 .9 → 삭제</span>}
-            </td>
-            <td data-rotation-after={before} data-rotation-new={rotated && before === 0 || undefined}>
-              <code className="story-token">{filename(before)}</code>
-              {rotated && <span className="story-role-sub">{before === 0 ? '새 파일 0 B · 0660' : filename(before - 1) + '에서 이동'}</span>}
-            </td>
-          </tr>)}</tbody>
-        </table>
-      </section> : <section className="b41v-panel" data-rotation-operation>
-        <h3>운영 사전 점검 · <code>logrotate -d</code> · 실측 S10-B</h3>
-        <div className="b41v-console story-output">{rotationCopy.output.map(line => <div key={line}>{line}</div>)}</div>
-        <p className="story-role-result b41v-text-ok">{rotationCopy.noop}</p>
-        <p className="story-role-evidence">S10 확인 시점까지 운영 로그 순환 없음 · 강제 순환 안 함</p>
-      </section>}
+function RotationDiagram({ result, step }: { result: Result; step: number }) {
+  const comparison = result.comparison!;
+  return <section className="b41v-rotation-map" data-rotation-comparison aria-label="로그 파일의 순환 전후 이동">
+    <h3 className="story-role-key">순환 전 <small>활성 로그 + 기존 보관본 9개</small></h3>
+    <div className="b41v-rotation-grid" data-rotated={result.rotated}>
+      {comparison.rows.map(({ before, after }) => {
+        const col = before + 1;
+        const target = after === null ? 11 : after + 1;
+        const active = step === 10 - before && result.rotated;
+        return <div key={before} className="b41v-rotation-pair" data-moving={active} style={{ '--before-col': col, '--after-col': target } as CSSProperties}>
+          <div className="b41v-paper" data-rotation-before={before}>
+            <code>{filename(before)}</code><small>{before === 0 ? '활성' : '기존'}</small>
+          </div>
+          <div className="b41v-rotation-arrow" aria-label={`${filename(before)} → ${after === null ? '삭제' : filename(after)}`}>
+            <svg viewBox={result.rotated ? '0 0 200 68' : '0 0 100 68'} preserveAspectRatio="none" aria-hidden="true">
+              <path d={result.rotated ? 'M50,3 C50,32 150,32 150,59 M142,49 L150,61 L158,49' : 'M50,3 V59 M42,49 L50,61 L58,49'}/>
+            </svg>
+            <span aria-hidden="true">→</span>
+          </div>
+          {after === null ? <div className="b41v-paper b41v-paper-deleted" data-rotation-deleted>
+            <b>✕ 삭제</b><small>기존 .9</small>
+          </div> : <div className="b41v-paper b41v-paper-retained" data-rotation-after={after}>
+            <code>{filename(after)}</code><small>{result.rotated ? (before === 0 ? '활성 로그' : filename(before)) + ' 이동' : '유지'}</small>
+          </div>}
+        </div>;
+      })}
+      {comparison.newActive && <div className="b41v-paper b41v-paper-new" data-moving={step === 11} data-rotation-after={0} data-rotation-new>
+        <code>monitor.log</code><small>새 파일 · 0 B</small>
+      </div>}
     </div>
-  </div>;
+    <h3 className="story-role-key">순환 후 <small>{result.rotated ? '새 활성 1개 + 보관본 9개 · 기존 .9 삭제' : '기존 파일 그대로 유지'}</small></h3>
+    <p className="story-role-evidence">보관본 .1~.9는 monitor.log.1~monitor.log.9입니다. 포화 상태의 파일 이동 개념도 · 격리 시험 작업 21.</p>
+  </section>;
 }
 
-function MobileDiagram({ result }: { result: Result }) {
-  const id = useId();
-  const { bytes, rotated, comparison } = result;
-  return <div className="b41v-narrow">
-    <svg className="b41v-svg b41v-mobile-diagram" viewBox={`0 0 328 ${comparison ? 725 : 289}`} role="img" aria-label={description} fontSize="14">
-      <ArrowMarkers id={id} size={8}/>
-      <rect x="6" y="6" width="316" height="125" rx="9" className="node"/>
-      <g className={comparison ? 'quiet' : undefined}>
-        <text x="18" y="28" fontSize="16" fontWeight="800">하루 한 번 · logrotate.timer</text>
-        {dates.map((date, index) => <g key={date} textAnchor="middle">
-          <text x={61 + index * 102} y="56" className="mono">{date}</text>
-          <text x={61 + index * 102} y="77" className="muted">{index < 2 ? '✓ 실행' : '다음 예정'}</text>
-        </g>)}
-        <text x="18" y="99" className="muted">운영 · 실측 S10-A·S10-B</text>
-      </g>
-      {comparison && <text x="18" y="121" className="t-sel">{rotationCopy.direct}</text>}
-      <rect x="6" y="141" width="316" height="140" rx="9" className="zone"/>
-      <text x="18" y="164" fontSize="16" fontWeight="800">monitor.log 크기</text>
-      <text x="310" y="164" textAnchor="end" className="faint">기준 9 MiB</text>
-      <rect x="18" y="176" width="292" height="14" rx="4" className="zone-3"/>
-      <rect x="18" y="176" width={292 * bytes / (10 * 1024 * 1024)} height="14" rx="4" className={rotated ? 'res-pe' : 'res-ok'}/>
-      <path d="M280.8,171 V195" className="edge thin"/>
-      <text x="18" y="214" className="mono">{number.format(bytes)} B</text>
-      <text x="18" y="237" className={rotated ? 'k-pe' : 'k-ok'}>{resultLabel(result)}</text>
-      <text x="18" y="261" className="muted">{valueBasis(!!comparison)}</text>
-      {comparison && <g data-rotation-comparison>
-        <text x="15" y="310" fontSize="16" fontWeight="800">순환 전</text>
-        <text x="180" y="310" fontSize="16" fontWeight="800">순환 후</text>
-        {comparison.newActive && <g data-rotation-after="0">
-          <rect x="177" y="322" width="143" height="33" rx="6" className="res-ok"/>
-          <text x="15" y="343" className="muted">새 활성 파일</text>
-          <text x="184" y="343" className="mono res-ok-t">monitor.log</text>
-          <text x="309" y="343" textAnchor="end" className="muted">0 B</text>
-        </g>}
-        {comparison.rows.map(({ before, after }) => {
-          const y = 361 + before * 34;
-          return <g key={before}>
-            <g data-rotation-before={before}>
-              <rect x="8" y={y} width="141" height="27" rx="5" className={after === null ? 'res-no' : 'node'}/>
-              <text x="15" y={y + 18} className="mono">{filename(before)}</text>
-            </g>
-            <Arrow id={id} path={`M149,${y + 14} H172`} blocked={after === null}/>
-            {after === null
-              ? <text x="184" y={y + 18} className="k-no" data-rotation-deleted>이전 .9 삭제</text>
-              : <g data-rotation-after={after}>
-                <rect x="177" y={y} width="143" height="27" rx="5" className="node"/>
-                <text x="184" y={y + 18} className="mono">{filename(after)}</text>
-              </g>}
-          </g>;
-        })}
-        <text x="15" y="711" className="muted">{rotated ? '활성 1개 + 보관본 9개 · 회귀 기록 작업 21' : '순환 없음 · 앞뒤 파일 그대로'}</text>
-      </g>}
-    </svg>
-    {!comparison && <div className="b41v-cron-transcript" data-rotation-operation>
-      <h2>운영 사전 점검 · logrotate -d · 실측 S10-B</h2>
-      {rotationCopy.output.map(line => <p key={line}><code>{line}</code></p>)}
-      <p><strong>{rotationCopy.noop}</strong></p>
-      <p>{rotationCopy.limit}</p>
-    </div>}
-  </div>;
+function OperationEvidence() {
+  return <section className="b41v-panel b41v-operation-proof" data-rotation-operation>
+    <h3>운영 사전 점검 · <code>logrotate -d</code> · 실측 S10-B</h3>
+    <p className="story-role-code-key">173,897 B · 9 MiB 기준의 약 1.8% (실측 S8)</p>
+    <div className="b41v-console story-output">{rotationCopy.output.map(line => <div key={line}>{line}</div>)}</div>
+    <p className="story-role-key b41v-text-ok">{rotationCopy.noop}</p>
+    <p className="story-role-evidence">11-17 · 11-18 00:00 타이머 실행 성공 · 11-19 00:00 다음 예정 (실측 S10-A·S10-B). 확인 시점까지 운영 로그 순환 없음.</p>
+  </section>;
 }
 
 export default function Scene12() {
-  const [mode, setMode] = useState<RotationMode>('operation');
+  const [mode, setMode] = useState<RotationMode>('isolated');
   const [size, setSize] = useState<RotationSize>('boundary');
   const result = rotationScene(mode, size);
+  const { state, dispatch, reduced, lastStep } = usePlayback(11, true);
+  const playing = state.phase === 'playing';
+  const atEnd = state.step === lastStep;
+  function chooseMode(next: RotationMode) {
+    setMode(next);
+    dispatch({ type: 'jump', step: lastStep });
+  }
+  function chooseSize(next: RotationSize) {
+    setSize(next);
+    dispatch({ type: 'jump', step: lastStep });
+  }
   return <>
-    <CurrentSource>{mode === 'operation' ? '운영 실측 S8·S10-A·S10-B' : valueBasis(true)}</CurrentSource>
+    <CurrentSource>{mode === 'operation' ? '운영 실측 S8·S10-A·S10-B' : '격리 회귀 기록 작업 21 · 파일 이동 개념도'}</CurrentSource>
+    <div className="b41v-rotation-policy">
+      <div><b className="story-role-code-key">logrotate.timer</b><span>하루 한 번 → 크기 검사</span></div>
+      <div><b className="story-role-code-key">size 9M</b><span>9 MiB · 9,437,184 B 이상</span></div>
+      <div><b className="story-role-code-key">rotate 9</b><span>보관본 9개 + 활성 1개 = 최대 10개</span></div>
+    </div>
     <div className="b41v-controls">
-      <div className="b41v-control-set b41v-rotation-choice">
-        <span className="b41v-control-label">어디서</span>
+      <div className="b41v-control-set">
+        <span className="b41v-control-label">환경</span>
         <div className="b41v-seg" role="group" aria-label="환경">
-          {(['operation', 'isolated'] as const).map(option => <button key={option} type="button" aria-pressed={mode === option}
-            onClick={() => setMode(option)}>{rotationCopy[option]}</button>)}
+          {(['isolated', 'operation'] as const).map(option => <button key={option} type="button" aria-pressed={mode === option}
+            onClick={() => chooseMode(option)}>{rotationCopy[option]}</button>)}
         </div>
       </div>
       <div className="b41v-control-set">
         <span className="b41v-control-label">크기</span>
-        <div className="b41v-seg" role="group" aria-label="파일 크기" aria-describedby={mode === 'operation' ? 'b41v-size-reason' : undefined}>
+        <div className="b41v-seg" role="group" aria-label="파일 크기">
           {(['under', 'boundary'] as const).map(option => <button key={option} type="button" disabled={mode === 'operation'}
-            aria-pressed={mode === 'isolated' && size === option} onClick={() => setSize(option)}>{rotationCopy[option]}</button>)}
+            aria-pressed={mode === 'isolated' && size === option} onClick={() => chooseSize(option)}>{rotationCopy[option]}</button>)}
         </div>
       </div>
-      {mode === 'operation' && <span className="b41v-control-label" id="b41v-size-reason">크기는 격리 시험에서만 바꿀 수 있습니다.</span>}
-      {result.rotated && <p className="b41v-control-label">새 파일 소유자·권한 ← STEP 4·9</p>}
     </div>
-    <div className="b41v-drawing">
-      <DesktopDiagram result={result}/>
-      <MobileDiagram result={result}/>
-      <p className="b41v-sr-only" role="status">
-        {number.format(result.bytes)} B · {resultLabel(result)} · {valueBasis(mode === 'isolated')}.
-        {mode === 'operation' ? ' ' + rotationCopy.noop : result.rotated ? ' 활성 1개와 보관본 9개. 이전 .9 삭제.' : ' 순환 전후 그대로.'}
-      </p>
+    <div className="b41v-drawing" data-story-diagram>
+      {mode === 'isolated' ? <>
+        <div className="b41v-rotation-status">
+          <div><b className="story-role-code-key">{number.format(result.bytes)} B</b> · <strong className={result.rotated ? 'b41v-text-warn' : 'b41v-text-ok'}>{resultLabel(result)}</strong></div>
+          <span className="story-role-evidence">{rotationCopy.direct} · 9 MiB 경계 검증</span>
+        </div>
+        <meter className="b41v-rotation-meter" aria-label="로그 크기" max={10 * 1024 * 1024} high={rotationBoundary} value={result.bytes}/>
+        <div className="b41v-controls">
+          <div className="b41v-actions" role="group" aria-label={ui.playback}>
+            <button type="button" className="b41v-action" disabled={reduced || !result.rotated}
+              onClick={() => dispatch({ type: playing ? 'pause' : atEnd ? 'replay' : 'play' })}>
+              {playing ? 'Ⅱ 일시정지' : state.phase === 'paused' ? '▶ 재개' : '▶ 순환 재생'}
+            </button>
+            <button type="button" className="b41v-action b41v-action-secondary" disabled={!result.rotated || atEnd}
+              onClick={() => dispatch({ type: 'step' })}>{ui.step}</button>
+            <button type="button" className="b41v-action b41v-action-secondary" disabled={!result.rotated}
+              onClick={() => dispatch({ type: 'reset' })}>{ui.reset}</button>
+          </div>
+          {reduced && <span className="b41v-control-label">{ui.reduced}</span>}
+          <span className="story-role-sub">재생은 오래된 보관본 삭제부터 새 활성 로그 생성까지 이동 순서를 강조합니다.</span>
+        </div>
+        <RotationDiagram result={result} step={state.step}/>
+        <details className="b41v-detail">
+          <summary>운영 환경의 실제 검증 · 순환 미발생</summary>
+          <OperationEvidence/>
+        </details>
+      </> : <OperationEvidence/>}
+      <p className="b41v-sr-only" role="status">{number.format(result.bytes)} B · {resultLabel(result)}. {mode === 'operation' ? rotationCopy.noop : result.rotated ? '활성 1개와 보관본 9개. 이전 .9 삭제.' : '순환 전후 그대로.'}</p>
     </div>
   </>;
 }

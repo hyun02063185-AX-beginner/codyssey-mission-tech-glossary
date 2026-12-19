@@ -212,6 +212,11 @@ export default function Scene07() {
             : state.step ? gates[state.step - 1].title + ' · OK' : '대기'}
       </p>
     </div>
+    <div className="b41v-lifetime">
+      <b>Agent 실행 수명</b>
+      <span className="b41v-life-start">시작 점검 1회</span><span aria-hidden="true">→</span>
+      <span className="b41v-life-bar" data-active={outcome === 'ready'}>{outcome === 'ready' ? '서비스 계속 실행 · TCP 15034 연결 대기 → 종료할 때까지' : '시작 점검 통과 후에만 계속 실행'}</span>
+    </div>
     <AfterReady ready={outcome === 'ready'}/>
   </>;
 }

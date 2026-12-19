@@ -2,7 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import MissionStoryOverview from '../missionUI/MissionStoryOverview';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
-import { acts, sceneIds, scenes } from './copy';
+import { acts, requirementSources, sceneIds, scenes } from './copy';
 import { intro } from './screenCopy';
 import { b41StoryPath } from './paths';
 import ScreenText from './ScreenText';
@@ -31,18 +31,33 @@ const visuals = {
 
 function Orientation() {
   return <div className="b41v-orientation">
+    <h2>미션의 출발점</h2>
+    <div className="b41v-intro-flow" aria-label="제공 자료에서 운영 환경 구축까지">
+      <section>
+        <h3>교육기관 제공</h3>
+        <ul><li>기능 요구사항 문서</li><li>Agent 실행 프로그램</li></ul>
+      </section>
+      <span className="b41v-flow-arrow" aria-hidden="true">→</span>
+      <section>
+        <h3>교육생 구현 · STEP 0~9</h3>
+        <ul><li>Linux 운영 환경 · 네트워크 보안</li><li>사용자 및 접근 권한 · 실행 환경 설정</li><li>모니터링 프로그램 <code>monitor.sh</code> 직접 개발</li></ul>
+      </section>
+      <span className="b41v-flow-arrow" aria-hidden="true">→</span>
+      <section>
+        <h3>기존 Linux 도구 · STEP 10~11</h3>
+        <ul><li>cron · 매분 점검 실행</li><li>logrotate · 로그 파일 관리</li></ul>
+      </section>
+    </div>
+    <p>{intro.workTypesLead}</p>
+    <div className="b41v-intro-verify"><b>구축 완료 이후 → 실습안내서</b> · Ubuntu 환경의 설정과 동작을 직접 검증합니다.</div>
     <h2>과제의 목적</h2>
     <p>{intro.purpose}</p>
     <h2>확인한 공식 필수 요구사항</h2>
-    <p>Notion 미션 문서 정리 기준, 과제 원문 전체는 확인하지 못함</p>
+    <p>기존 요구사항 정합성 문서와 수행 내역서 기준, 과제 원문 전체는 확인하지 못함</p>
+    <div className="b41v-intro-sources">{requirementSources.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noreferrer">{label} ↗</a>)}</div>
     <ol>{intro.requirements.map((item, index) => <li key={index}><ScreenText copy={item}/></li>)}</ol>
     <h2>학습 목표</h2>
     <ol>{intro.goals.map((goal, index) => <li key={index}><ScreenText copy={goal}/></li>)}</ol>
-    <h2>작업의 네 가지 유형</h2>
-    <p>{intro.workTypesLead}</p>
-    <ul className="b41v-worktypes">{intro.workTypes.map(type => <li key={type.label}>
-      <b className="b41v-worktype">{type.label}</b> {type.title} ({type.steps}) — {type.detail}
-    </li>)}</ul>
     <h2>단계 구성</h2>
     <nav className="b41v-intro-toc" aria-label="Scene 목차">
       {acts.map(({ id }, index) => <section key={id}>

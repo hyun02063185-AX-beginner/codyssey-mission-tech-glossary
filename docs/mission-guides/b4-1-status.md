@@ -25,6 +25,39 @@
 | 공통 셸 보완 C1~C9 | PR #66 병합(`deca0e3`) |
 | B4-1 본편 적용 | **구현 · 독립 QA 완료, Owner 화면 승인 대기** — 브랜치 `feat/b41-story-v14`(기준 `deca0e3`). `CONTENT_GATE = PASS` · `VISUAL_QA_GATE = PASS`(Claude 독립 QA) · 신규 회귀 실패 0. 기록 [reports/b41-story-v14-impl](../../reports/b41-story-v14-impl/RESUME.md). 병합은 GPT 검토 · Owner 화면 승인 뒤 |
 
+### 학습 경험 개선 (2026-12-19, 유지보수)
+
+- START_GATE = PASS — Notion 미션 카드·운영 표준 v1.4, PR #67(merge `db6efb9`), 기존 승인 원고 및 STEP 대응표, 수행 내역서·실제 monitor.sh(`76571114`) 확인. 공식 원문 전문은 미보관 상태로 유지.
+- Owner 실습 피드백에 따른 영향 범위 L2. 기준 `98257631ad8bd0fcf2298986dbb8d771c7973654`, 브랜치 `feature/b41-story-learning-refinement`. 장면 수·순서·제목·주소 유지. STEP 0~2 보존. 진입 설명과 STEP 3~11, 전체 정리의 화면 원고·시각화를 개선한다.
+- 화면 설계 방향: 제공 자료 → 교육생 구현 → 기존 도구 → 구축 완료 후 검증. STEP 3 파일 권한표, STEP 4 Ubuntu 파일 트리, STEP 5 설정값 전달 경로, STEP 6~9 실행 수명·점검 순서·결과물 구분, STEP 10 매분 시간축, STEP 11 파일 이동·삭제 화살표, 전체 운영 흐름. Owner 작업 지시를 이번 개선 방향의 기준으로 적용한다.
+- 담당: Codex 단독(Owner 지정), Herdr 교육장 Mac. 기존 독립 승인 기준을 재사용하며 변경 화면의 최종 독립 검수는 Owner 검토 대상으로 남긴다.
+
+#### Owner 검수용 결과
+
+| 학습 질문 | 화면에서 확인할 수 있는 답 |
+| --- | --- |
+| 제공 Agent와 monitor.sh의 차이 | 인트로·STEP 6~7 — Agent는 제공된 실행 파일로 지속 실행, monitor.sh는 교육생이 개발하고 한 번 점검한 뒤 종료 |
+| 같은 그룹인데 권한이 다른 이유 | STEP 3 — monitor.sh의 소유자 agent-dev는 rwx, 소유 그룹 agent-core의 agent-admin은 r-x, agent-test는 --- |
+| Agent에 환경변수가 전달되는 경로 | STEP 5 — 요구 변수의 이름 확인 → 설치 경로·포트 선택 → 설정 파일 → 실행 셸 export → Agent가 상속. monitor.sh는 설정 파일 직접 읽기 |
+| Agent 종료 후 점검 | STEP 7~8 — 프로세스·포트 FAIL 이후 일반 흐름에서 방화벽·자원 점검, 기록, 최종 판정까지 실행 |
+| 종료 코드와 로그 기록 | STEP 8~9 — 종료 코드 0·1·2는 요청한 쪽에 반환, 로그는 기록 단계에서 측정값 한 줄을 남김 |
+| cron 자동화 | STEP 10 — Agent가 멈춰도 매분 monitor.sh 실행 요청, 상태 판정·로그 기록은 monitor.sh 담당 |
+| logrotate 관리 | STEP 11 — 9 MiB 이상이면 기존 .9 삭제, .1~.8 이동, 활성 → .1, 새 활성 생성. 1일 1회 검사, 최대 10개 |
+
+- 근거 대조: B4 미션 저장소 승인 증빙 SHA `76571114`의 `docs/b4-1-official-alignment.md`, `docs/b4-1-final-evidence.md` §2.3~2.11 및 `bin/monitor.sh` 실제 처리 순서. 기존 실측 S3~S10의 값·링크 유지. STEP 9의 새 비교 예시와 STEP 10의 이해용 시간축은 실측과 별도 표시.
+- 보호 범위: STEP 0~2의 장면 코드, `simulation.ts`, `usePlayback.ts`, 공개 경로, 공통 StoryShell, 다른 미션, 용어사전·개념지도 및 B4-1 미션 저장소 변경 없음.
+- QA: `npx vitest run src/b41Pilot src/missionUI` 124 PASS(그중 B4-1 77) · `npm test` 944 PASS / 5 FAIL / 1 SKIP — 기준 SHA의 별도 worktree에서도 같은 `scripts/glossary_visual_contract.test.mjs` 5건 실패 재현(신규 실패 0) · `npm run build` PASS(기존 chunk 크기 경고) · B4-1 Playwright 전체 38 PASS(PC·좁은 화면 및 Dark/Light, P·이동·시뮬레이션 포함) · 공개 빌드 route 시험 4 PASS.
+- 화면: PC 1920×1080·1440×900·1280×720, Dark/Light 렌더·조작 및 P 접근 자체 검증. 시각화 콘텐츠 폭 1280·1280·1217px, 가로 넘침 없음. 1000×720·390×844·360×800 최소 동작 검사. PC 1440×900 기준 주요 장면 전체 캡처:
+
+| 장면 | Dark | Light |
+| --- | --- | --- |
+| STEP 8 · 장애+경고 시험 입력 | [PNG](../../reports/b41-story-learning-refinement/step-8-dark.png) | [PNG](../../reports/b41-story-learning-refinement/step-8-light.png) |
+| STEP 10 · 기본 시간 흐름 | [PNG](../../reports/b41-story-learning-refinement/step-10-dark.png) | [PNG](../../reports/b41-story-learning-refinement/step-10-light.png) |
+| STEP 11 · 격리 순환 관계 | [PNG](../../reports/b41-story-learning-refinement/step-11-dark.png) | [PNG](../../reports/b41-story-learning-refinement/step-11-light.png) |
+
+- 학습 정책·역할·근거 및 화면 문장 배치 자체 점검 완료. Codex 단독 작업 지시에 따라 독립 시각 QA와 초견 학습자 이해 확인은 Owner 검수에서 진행한다. 변경 화면 Owner 승인 전 main 병합·배포 대기.
+- GATE = READY_FOR_OWNER_REVIEW · WORK_LEVEL L2 · LEAD_AGENT Codex 단독 · REVIEW_AGENT Owner 대기 · REUSED_BASELINE PR #67(v1.4) 및 실제 미션 증빙 `76571114` · USAGE 미측정.
+
 ### START_GATE 판정 근거 (2026-12-01)
 
 PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/b4-1-final-evidence.md` 필수 13항목 PASS·S1~S10 PNG 20장), Notion S0 페이지, 두 저장소, 현행 정책(AGENTS·게이트·UI v1.2·workflow·학습 운영 정책 v1.1), Owner 목표(S0 중심 질문)가 연결됨. Notion S0가 S0 기획 착수를 PASS로 판정했고 이 S1 초안 작성을 지시함.

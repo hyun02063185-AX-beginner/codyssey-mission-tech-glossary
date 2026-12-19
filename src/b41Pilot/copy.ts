@@ -15,6 +15,11 @@ const monitor = evidence + 'bin/monitor.sh';
 const cronEvidence = evidence + 'docs/b4-1-cron.md#L80-L90';
 const screenshot = (name: string) => evidence + 'docs/evidence/screenshots/' + name + '.png';
 
+export const requirementSources = [
+  ['요구사항 정합성 문서', evidence + 'docs/b4-1-official-alignment.md'],
+  ['수행 내역서', finalEvidence],
+] as const;
+
 export const acts = [
   { id: 'A', title: 'A 환경 구축', start: 0, end: 4 },
   { id: 'B', title: 'B 실행', start: 5, end: 6 },
@@ -132,7 +137,7 @@ export const sceneEvidence = {
     ],
   },
   11: {
-    source: '7강 구조도 2 · 18:26~18:31 로그 실측 S9 · 실행 흐름 해석 · 18:32 시뮬레이션 · 7강 §4-6 · cron 기록 §3.1',
+    source: '7강 구조도 2 · 12:00~12:03 이해용 시간 흐름 · 18:26~18:31 로그 실측 S9 · 7강 §4-6 · cron 기록 §3.1',
     evidence: [
       ['7강 §5 · 종료 상태와 로그', scheduling + '#5-cron-monitorsh-로그의-관계'],
       ['실측 S9 · cron 등록과 기록', screenshot('S9-cron-2026-11-18')],
