@@ -42,7 +42,7 @@ export default function Scene02() {
       <rect x="312.9" y="186.3" width="298.7" height="31.3" rx="5.7" className="res-ok"/>
       <text x="325.7" y="209" className="u-result res-ok-t">✓ SSH 서버 응답(배너)</text>
       <text x="604" y="237" textAnchor="end" className="u-evidence muted">실측 S1·S2</text>
-      <text x="312.9" y="261.8" fontSize="18" className="muted">배너 응답으로 확인한 범위 · 로그인 성공 미확인</text>
+      <text x="312.9" y="261.8" fontSize="18" className="muted">TCP 연결·배너 확인 → 사용자 인증은 별도</text>
 
       {/* 기본 포트 */}
       <path d="M135.1,177.8 V305.8 H308.6" className="edge e-off" markerEnd="url(#s5-2-ar)"/>
@@ -71,7 +71,7 @@ export default function Scene02() {
       <path d="M611.6,157.9 H661.3 V204.8 H704" className="edge dash thin" markerEnd="url(#s5-2-ar)"/>
       <g className="later" data-text-card="ordinary-account">
         <rect x="708.3" y="179.2" width="523.4" height="61.8" rx="8.5"/>
-        <text x="723.9" y="197.7" fontSize="18">일반 계정 — 로그인 방식은 이번 범위에서 정하지 않음<tspan x="723.9" dy="19.2">(확인 필요)</tspan></text>
+        <text x="723.9" y="197.7" fontSize="18">일반 계정 — 허용된 인증 후 로그인 가능<tspan x="723.9" dy="19.2">실습에서는 로그인 성공까지 시험하지 않음</tspan></text>
       </g>
 
       {/* 포트 변경의 의미와 한계 */}

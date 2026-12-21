@@ -207,6 +207,11 @@ export default function Scene03() {
 
   return <>
     <CurrentSource>{copy.basis}</CurrentSource>
+    <div className="b41v-direction" aria-label="UFW 기본 정책과 통신 방향">
+      <div><b>incoming <span className="b41v-text-no">DENY</span></b><span>외부 → Ubuntu</span><small>20022·15034 TCP 예외 허용</small></div>
+      <div><b>outgoing <span className="b41v-text-ok">ALLOW</span></b><span>Ubuntu → 외부</span><small>서버에서 시작하는 연결</small></div>
+      <div><b>routed <span className="b41v-text-no">DENY</span></b><span>외부 → Ubuntu → 다른 목적지</span><small>서버를 경유하는 전달 트래픽</small></div>
+    </div>
     <div className="b41v-controls">
       <div className="b41v-control-set">
         <span className="b41v-control-label">접속 대상 포트</span>

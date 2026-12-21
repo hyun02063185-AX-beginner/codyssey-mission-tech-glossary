@@ -26,7 +26,7 @@ const links = scenes.map(scene => ({ ...scene, href: b41StoryPath + '?scene=' + 
 const visuals = {
   1: Scene01, 2: Scene02, 3: Scene03, 4: Scene04, 5: Scene05, 6: Scene06, 7: Scene07,
   8: Scene08, 9: Scene09, 10: Scene10, 11: Scene11, 12: Scene12,
-  13: () => <Scene13 storyPath={b41StoryPath}/>,
+  13: Scene13,
 };
 
 function Orientation() {

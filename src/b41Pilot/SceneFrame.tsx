@@ -87,7 +87,7 @@ export default function SceneFrame({ id, children }: { id: PilotSceneId; childre
     next={'next' in copy && <p className="story-next"><b>다음 단계</b> <ScreenText copy={copy.next}/></p>}
     explanationTitle={`설명 — ${copy.title}`}
     explanation={<>
-      <h3>화면에서 옮긴 문장 (원고 그대로)</h3>
+      {slots.moved.length > 0 && <h3>화면에서 옮긴 문장 (원고 그대로)</h3>}
       {(['d', 's'] as const).map(prefix => {
         const moved = slots.moved.filter(sentence => sentence.startsWith(prefix));
         return moved.length > 0 && <section key={prefix}>

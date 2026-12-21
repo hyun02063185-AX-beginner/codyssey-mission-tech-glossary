@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { CurrentSource } from '../Provenance';
-import { cronCopy, cronMinuteCopy, cronScenarioCopy, ui } from '../copy';
+import { cronCopy, ui } from '../copy';
 import { cronResult, type CronCase } from '../simulation';
 import { usePlayback } from '../usePlayback';
 
@@ -11,7 +10,6 @@ const minutes = [
   { time: '12:03', scenario: 'agent-down' },
 ] as const;
 
-const exceptions = ['early-stop', 'log-fail', 'cron-miss'] as const;
 const rows = [
   { label: 'Agent', value: (scenario: CronCase) => scenario === 'normal' ? '계속 실행 ━' : '종료됨' },
   { label: 'cron', value: () => '실행 요청 ↓' },
@@ -60,15 +58,13 @@ function Timeline({ step }: { step: number }) {
 
 export default function Scene11() {
   const { state, dispatch, reduced, lastStep } = usePlayback(minutes.length, true);
-  const [scenario, setScenario] = useState<CronCase>('early-stop');
-  const result = cronMinuteCopy(scenario);
   const playing = state.phase === 'playing';
   const atEnd = state.step === lastStep;
   return <>
     <CurrentSource>12:00~12:03 이해용 예시 · 운용 기록 실측 S9 · 회귀 기록</CurrentSource>
     <div className="b41v-caption">
-      <span className="story-role-key">사람이 직접 실행하지 않아도 어떻게 상태를 계속 기록할까요?</span>
-      <span className="story-role-evidence">이해용 예시 · 재생 시간은 축약 · 1분마다 실제 실행</span>
+      <span className="story-role-key">cron → 매분 monitor.sh 실행 → monitor.log 누적</span>
+      <span className="story-role-evidence">이해용 예시 · cron은 환경 구축에서 이미 등록·활성화 · Agent와 독립</span>
     </div>
     <div className="b41v-controls">
       <div className="b41v-actions" role="group" aria-label={ui.playback}>
@@ -91,21 +87,6 @@ export default function Scene11() {
         <p className="story-role-sub">cron → 실행 요청 · monitor.sh → 점검·판정·기록 · 화면 및 오류 출력 → <code>/dev/null</code></p>
         <p className="story-role-sub">{cronCopy.noExitRecord} · Agent 복구는 수행하지 않음</p>
       </section>
-      <details className="b41v-detail">
-        <summary>기록이 남지 않는 경우 · 보조 시험</summary>
-        <div className="b41v-controls">
-          <div className="b41v-seg" role="group" aria-label="기록 예외">
-            {exceptions.map(option => <button type="button" key={option} aria-pressed={scenario === option}
-              onClick={() => setScenario(option)}>{cronScenarioCopy[option].label}</button>)}
-          </div>
-        </div>
-        <div data-cron-result className="b41v-panel">
-          <p>{result.called ? '✓ monitor.sh 실행 요청' : '✕ 실행 요청 없음'} · {result.check}</p>
-          <p><strong className="b41v-text-no">+{result.appended}줄</strong> · {result.noLine} · {result.exit === null ? '반환할 종료 코드 없음' : 'exit ' + result.exit} ({result.exitBasis})</p>
-          {result.evidence.map(note => <p key={note} className="story-role-evidence">{note}</p>)}
-          {scenario === 'cron-miss' && <p>{cronCopy.missDiagnosis}</p>}
-        </div>
-      </details>
       <details className="b41v-detail">
         <summary>실제 검증 기록 · S9 (18:26~18:31)</summary>
         <p>실측 S9 · 18:31 기준 2760줄 · 6분 동안 1분 간격으로 기록된 PID:N/A</p>
