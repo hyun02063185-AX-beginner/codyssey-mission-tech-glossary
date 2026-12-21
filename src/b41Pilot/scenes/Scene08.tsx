@@ -7,12 +7,12 @@ import { AgentChoice, Arrow, ArrowMarkers } from './SceneDiagramParts';
 const description = '설정 확인 뒤 프로세스와 포트 점검 결과를 모아 판정합니다. FAIL 또는 PENDING이면 exit 1, ERROR가 있으면 exit 2, 모두 없으면 exit 0입니다.';
 const checks = [
   {
-    key: 'process', title: '① Agent 프로세스', prompt: 'Agent 프로세스 확인', label: '① 프로세스',
+    key: 'process', title: '① Agent 프로세스', prompt: 'pgrep · Agent PID 확인', label: '① 프로세스',
     ok: '맞는 프로세스 있음', fail: '맞는 프로세스 없음', pending: '패턴이 설정되지 않음',
     x: 142.2, width: 256,
   },
   {
-    key: 'port', title: '② 15034 포트', prompt: '연결 대기 프로세스 확인', label: '② 포트',
+    key: 'port', title: '② 15034 포트', prompt: 'ss · LISTEN 소유 PID 확인', label: '② 포트',
     ok: '0.0.0.0 · Agent가 연결 대기', fail: '포트 닫힘 · 주소 또는 PID 불일치', pending: '포트 사용 프로세스 확인 불가',
     x: 426.7, width: 270.2,
   },
@@ -225,6 +225,17 @@ export default function Scene08() {
     <div className="b41v-lifetime-compare" aria-label="두 프로그램의 실행 방식 비교 · 개념도">
       <div className="b41v-lifetime"><b>Agent · 제공</b><span className="b41v-life-start">시작</span><span className="b41v-life-bar" data-active="true">서비스 계속 실행 · 종료할 때까지 ━━━▶</span></div>
       <div className="b41v-lifetime"><b>monitor.sh · 직접 개발</b><span className="b41v-life-start">시작</span><span className="b41v-life-start">→ 한 차례 점검 → 기록 → 종료</span></div>
+    </div>
+    <div className="b41v-check-targets" aria-label="monitor.sh가 점검하는 두 대상">
+      <section className="b41v-panel"><h2 className="story-role-key">Agent 상태 점검 · Health Check</h2>
+        <div className="b41v-check-pair"><span><code>pgrep</code> → Agent PID</span><b aria-label="PID 일치 확인">=</b><span><code>ss</code> → 15034 포트 소유 PID</span></div>
+        <p className="story-role-sub">프로세스 실행 및 LISTEN 소유 PID 일치 여부</p>
+      </section>
+      <section className="b41v-panel"><h2 className="story-role-key">Linux 시스템 상태 점검</h2>
+        <div className="b41v-check-pair"><b>CPU</b><b>메모리</b><b>디스크</b><b>방화벽</b></div>
+        <p className="story-role-sub">OrbStack이 Ubuntu에 노출한 시스템 전체 사용률 (Agent 개별·Mac 전체 사용률과 구분)</p>
+        <p className="story-role-sub">동료평가 실측 사례 · 약 15GiB 메모리, 논리 CPU 5개 → 낮은 사용률</p>
+      </section>
     </div>
     <div className="b41v-controls">
       <AgentChoice value={agent} onChange={setAgent}/>

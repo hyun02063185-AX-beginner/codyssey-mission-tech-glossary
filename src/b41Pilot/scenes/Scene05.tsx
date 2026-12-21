@@ -153,12 +153,12 @@ export default function Scene05() {
 
   return <>
     <section className="b41v-panel b41v-install-tree" aria-label="Ubuntu 설치 환경의 파일 배치">
-      <h2 className="story-role-key">Ubuntu 설치 환경 · 단계별로 완성되는 파일 구조</h2>
+      <h2 className="story-role-key">파일 구조와 역할별 접근 권한</h2>
       <div className="b41v-tree-columns">
         <ul className="b41v-tree"><li><code>/opt/agent-app/</code>
           <ul><li><code>bin/</code>
             <ul><li><code>agent-app-linux-x86</code><span>제공 Agent 실행 프로그램 · STEP 6</span></li>
-            <li><code>monitor.sh</code><span>직접 개발한 점검 프로그램 · STEP 7</span></li></ul>
+            <li><code>monitor.sh</code><span>직접 개발 · agent-dev:agent-core · 750 (STEP 7)</span></li></ul>
           </li><li><code>upload_files/</code><span>공용 작업 공간</span></li>
           <li><code>api_keys/</code><span>보안 정보 저장 공간</span>
             <ul><li><code>secret.key</code><span>키 파일 · STEP 5</span></li></ul>
@@ -174,6 +174,30 @@ export default function Scene05() {
       </div>
       <p className="story-role-sub">GitHub 소스와 별도로 Ubuntu에 설치되는 경로입니다. /opt/agent-app 경로 선택은 자체 설계이며 로그 파일은 실행·기록에 따라 생성됩니다.</p>
     </section>
+  <section className="b41v-panel b41v-refine-panel b41v-file-permissions" aria-label="monitor.sh 파일 권한">
+    <h2 className="story-role-key">같은 그룹이어도 파일 소유자에 따라 권한이 달라집니다.</h2>
+    <div className="b41v-permission-layout">
+      <div className="b41v-file-identity">
+        <code className="story-role-code-key">monitor.sh</code>
+        <dl><dt>소유자</dt><dd><code>agent-dev</code></dd><dt>소유 그룹</dt><dd><code>agent-core</code></dd><dt>권한</dt><dd><code>750</code></dd></dl>
+        <div className="b41v-mode-bits">
+          <span><b>7 · rwx</b>소유자</span><span><b>5 · r-x</b>그룹</span><span><b>0 · ---</b>기타</span>
+        </div>
+      </div>
+      <table className="b41v-permission-table">
+        <thead><tr><th scope="col">계정 · 역할</th><th scope="col">읽기</th><th scope="col">수정</th><th scope="col">실행</th></tr></thead>
+        <tbody>{[
+          ['agent-dev', '개발 · 소유자', true, true, true],
+          ['agent-admin', '운영 · core 그룹', true, false, true],
+          ['agent-test', '테스트 · 기타', false, false, false],
+        ].map(([name, role, ...permissions]) => <tr key={String(name)}>
+          <th scope="row"><code>{name}</code><small>{role}</small></th>
+          {permissions.map((allowed, index) => <td key={index} className={allowed ? 'b41v-text-ok' : 'b41v-text-no'}>{allowed ? '✓ 가능' : '✕ 불가'}</td>)}
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="story-role-sub">STEP 7에서 적용할 파일 권한 · 실제 시연은 개발 계정으로 권한 검증, 운영 계정으로 Agent와 monitor.sh 실행</p>
+  </section>
     <div className="b41v-controls">
       <div className="b41v-control-set">
         <span className="b41v-control-label">계정 선택</span>

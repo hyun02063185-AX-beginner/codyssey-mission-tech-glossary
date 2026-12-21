@@ -54,7 +54,7 @@ export function SshDiagram({ description }: MobileProps) {
     <Card x={73} y={386} width={245} height={79} tone="res-no"
       lines={['✕ root 원격 로그인 차단', 'PermitRootLogin no · 설정 S1', '키를 등록해도 차단(환경 문서 §10)']}/>
     <Card x={73} y={476} width={245} height={62} tone="later"
-      lines={['일반 계정의 로그인 방식', '이번 범위에서 정하지 않음']}/>
+      lines={['일반 계정은 인증 후 로그인 가능', '로그인 성공은 미시험']}/>
     <Card x={38} y={548} width={280} height={62} tone="node"
       lines={['22 · 기본 포트 · 실측 S1', '접속을 대기하는 프로그램 없음']}/>
     <Card x={38} y={620} width={280} height={62} tone="later"
@@ -69,7 +69,7 @@ export function SshDiagram({ description }: MobileProps) {
   </MobileDiagram>;
 }
 
-const accountRoles = ['운영 · 실행', '개발 · 수정', '권한 검증'] as const;
+const accountRoles = ['운영 · 실행', '개발 · 수정', '테스트 · 권한 검증'] as const;
 
 export function AccountsDiagram({ description }: MobileProps) {
   return <MobileDiagram description={description} height={790}>

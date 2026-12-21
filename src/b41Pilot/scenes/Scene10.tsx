@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { CurrentSource } from '../Provenance';
-import { recordExamples, verdictLabels } from '../copy';
+import { cronCopy, recordExamples, verdictLabels } from '../copy';
 import { AgentChoice, Arrow, ArrowMarkers } from './SceneDiagramParts';
 import type { AgentState } from '../simulation';
 
@@ -175,19 +175,23 @@ export default function Scene10() {
   const [agent, setAgent] = useState<AgentState>('running');
   const example = recordExamples[agent];
   return <>
-    <CurrentSource>{example.basis + ' · 임시 로그'}</CurrentSource>
+    <CurrentSource>{example.basis + ' · 임시 로그 · 운영 로그 실측 S9'}</CurrentSource>
     <section className="b41v-panel b41v-record-compare" aria-label="Agent 실행 중과 종료 후의 기록 비교">
-      <h2 className="story-role-key">Agent를 종료해도 점검 로그는 남습니다.</h2>
+      <h2 className="story-role-key">운영 monitor.log에는 측정값이 계속 누적됩니다.</h2>
       <div className="b41v-result-flow">
         <div><b>터미널 출력</b><span>OK · FAIL · WARNING 등 상태</span></div>
         <div><b>종료 코드</b><span>0 · 1 · 2</span></div>
         <div><b>monitor.log</b><span>시각 · PID · CPU · MEM · DISK</span></div>
       </div>
+      <div className="b41v-console story-output" aria-label="실제 운영 로그 S9">
+        {cronCopy.tail.map(({ line }) => <div key={line}><code>{line}</code></div>)}
+      </div>
+      <p className="story-role-evidence">실측 S9 · Agent 종료 후에도 매분 누적 · 18:31 기준 2,760줄</p>
       <dl className="b41v-record-samples">
         <dt>Agent 실행 중 · 예시</dt><dd><code>[시각] <strong className="b41v-text-ok">PID:336754</strong> CPU:3.7% MEM:5.4% DISK_USED:0.2%</code></dd>
         <dt>Agent 종료 후 · 예시</dt><dd><code>[시각] <strong className="b41v-text-no">PID:N/A</strong> CPU:…% MEM:…% DISK_USED:…%</code></dd>
       </dl>
-      <p className="story-role-evidence">위 두 줄은 이해용 예시입니다. 아래 실측 S6-A·S6-B는 시연용 임시 로그의 실제 기록입니다.</p>
+      <p className="story-role-evidence">위 비교 두 줄은 이해용 예시입니다. 아래 실측 S6-A·S6-B는 시연용 임시 로그의 실제 기록이며, 운영 로그와 구분됩니다.</p>
     </section>
     <div className="b41v-controls">
       <AgentChoice value={agent} onChange={setAgent}/>

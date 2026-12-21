@@ -115,6 +115,7 @@ export const monitorMeasurements = { running: '실측 S6-A', stopped: '실측 S6
 export const resourceThresholds = { cpu: 20, memory: 10, disk: 80 } as const;
 export const warningConditions = {
   none: { kind: 'baseline' },
+  'mem-low-threshold': { kind: 'threshold' },
   'mem-equal': { kind: 'memory', raw: 10, displayed: '10.0', basis: '시험 입력 S7-C' },
   'mem-over': { kind: 'memory', raw: 11, displayed: '11.0', basis: '시험 입력 S7-C' },
   'cpu-rounded': { kind: 'cpu', raw: 20.04, displayed: '20.0', basis: '시험 입력 S7-D' },
@@ -128,10 +129,12 @@ export function warningResult(condition: WarningCondition, agent: AgentState) {
   function resource(name: keyof typeof resourceThresholds) {
     const trial = input.kind === name && 'raw' in input ? input : undefined;
     const raw = trial?.raw ?? measuredResources[agent][name];
+    const threshold = condition === 'mem-low-threshold' && name === 'memory' ? 1 : resourceThresholds[name];
     return {
       raw,
+      threshold,
       display: trial?.displayed ?? raw.toFixed(1),
-      item: raw > resourceThresholds[name] ? 'WARNING' : 'OK',
+      item: raw > threshold ? 'WARNING' : 'OK',
       basis: trial?.basis ?? measured,
     } as const;
   }

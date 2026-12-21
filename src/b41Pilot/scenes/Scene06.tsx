@@ -9,7 +9,7 @@ const environment = [
 export default function Scene06() {
   return <div className="b41v-static-drawing" data-story-diagram aria-label="요구사항에서 실행 환경변수로 전달">
     <ol className="b41v-flow b41v-env-requirements">
-      <li><b className="story-role-key">기능 요구사항</b><span>프로그램의 입력 조건 확인</span></li>
+      <li><b className="story-role-key">기능 요구사항</b><span>Agent가 읽을 입력 조건 확인</span></li>
       <li><b className="story-role-key">필요한 환경변수 5개</b><span>이름은 Agent가 요구</span></li>
       <li><b className="story-role-key">실제 Ubuntu 경로·포트</b><span>값은 설치 환경에 맞게 설정</span></li>
     </ol>
@@ -27,7 +27,7 @@ export default function Scene06() {
         <div className="b41v-env-down">↓ <span>파일 읽기 및 export</span></div>
         <div className="b41v-panel"><b className="story-role-key"><code>agent-admin</code> 실행 셸</b><p>프로세스 환경변수로 설정</p></div>
         <div className="b41v-env-down">↓ <span>환경변수 상속</span></div>
-        <div className="b41v-panel b41v-flow-active"><b className="story-role-key">제공 Agent 실행</b><p>전달받은 환경변수 사용 · STEP 6</p></div>
+        <div className="b41v-panel b41v-flow-active"><b className="story-role-key">제공 Agent 실행</b><p>환경변수로 포트·파일 경로 결정 · STEP 6</p></div>
       </section>
       <section>
         <div className="b41v-env-down">↓ <span>설정 파일 직접 읽기</span></div>

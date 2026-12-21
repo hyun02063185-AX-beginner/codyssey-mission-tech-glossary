@@ -32,7 +32,7 @@ const titles = new Map([
   [12, 'logrotate를 이용한 로그 관리'], [13, '완성된 서버 운영 환경'],
 ]);
 const parts = ['A 환경 구축', 'B 실행', 'C 모니터링 개발', 'D 자동화'];
-const staticScenes = [2, 4, 6];
+const staticScenes = [2, 4, 6, 13];
 
 async function verifyNoNestedBorders(panel: Locator) {
   const nested = await panel.evaluate(root => {
@@ -266,10 +266,10 @@ test.describe('B4-1 story behavior and visual regression', () => {
             const contentWidth = await slide(page).evaluate(element => parseFloat(getComputedStyle(element).width) -
               parseFloat(getComputedStyle(element).paddingLeft) - parseFloat(getComputedStyle(element).paddingRight));
             expect(contentWidth >= 1000).toBe(desktop);
-            if (!desktop && ![6, 11, 12].includes(id)) {
+            if (!desktop && ![6, 11, 12, 13].includes(id)) {
               await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 328 /);
             } else {
-              if (desktop && ![6, 7, 11, 12].includes(id)) await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 1280 /);
+              if (desktop && ![6, 7, 11, 12, 13].includes(id)) await expect(visual(page).locator('.b41v-svg:visible').first()).toHaveAttribute('viewBox', /^0 0 1280 /);
               await expect(visual(page).locator('.b41v-narrow:visible')).toHaveCount(0);
             }
             if (staticScenes.includes(id)) await expect(visual(page).getByRole('button')).toHaveCount(0);
@@ -329,12 +329,11 @@ test.describe('B4-1 story behavior and visual regression', () => {
               await page.getByRole('button', { name: '종료 후', exact: true }).click();
               await expect(diagram(page).locator('[data-log-bracket]')).toHaveCount(3);
             } else if (id === 11) {
-              await visual(page).getByText('기록이 남지 않는 경우 · 보조 시험', { exact: true }).click();
-              await page.getByRole('button', { name: '기록 실패', exact: true }).click();
+              await visual(page).getByText('실제 검증 기록 · S9 (18:26~18:31)', { exact: true }).click();
             } else if (id === 12) {
-              await page.getByRole('button', { name: '운영 환경 b4-lab' }).click();
-            } else if (id === 13) {
-              await page.getByRole('button', { name: '③', exact: true }).click();
+              await nextStep(page).click();
+              await nextStep(page).click();
+              await visual(page).getByText('운영 환경의 실제 검증 · 순환 미발생', { exact: true }).click();
             }
             if (!staticScenes.includes(id)) await capture('changed');
 
@@ -474,12 +473,13 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(page.locator('.b41v-intro-verify')).toContainText('구축 완료 이후');
     await expect(page.getByRole('link', { name: '수행 내역서 ↗' })).toHaveAttribute('href', /b4-1-final-evidence\.md$/);
     await openScene(page, 4);
+    await expect(visual(page)).toContainText('테스트 · 제한된 접근');
+    await openScene(page, 5);
     const rights = visual(page).getByRole('region', { name: 'monitor.sh 파일 권한' });
     await expect(rights.getByRole('row').nth(1)).toContainText('agent-dev');
     await expect(rights.getByRole('row').nth(1).getByRole('cell')).toHaveText(['✓ 가능', '✓ 가능', '✓ 가능']);
     await expect(rights.getByRole('row').nth(2).getByRole('cell')).toHaveText(['✓ 가능', '✕ 불가', '✓ 가능']);
     await expect(rights.getByRole('row').nth(3).getByRole('cell')).toHaveText(['✕ 불가', '✕ 불가', '✕ 불가']);
-    await openScene(page, 5);
     const tree = visual(page).getByRole('region', { name: 'Ubuntu 설치 환경의 파일 배치' });
     for (const label of ['agent-app-linux-x86', 'monitor.sh', 'upload_files/', 'api_keys/', 'secret.key', '/etc/default/agent-app', 'agent_app.log', 'monitor.log']) {
       await expect(tree.getByText(label, { exact: true })).toBeVisible();
@@ -494,6 +494,11 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(visual(page).locator('.b41v-lifetime')).toContainText('종료할 때까지');
     await openScene(page, 8);
     await expect(visual(page).locator('.b41v-lifetime-compare')).toContainText('한 차례 점검 → 기록 → 종료');
+    const targets = visual(page).locator('.b41v-check-targets');
+    await expect(targets).toContainText('pgrep');
+    await expect(targets).toContainText('ss');
+    await expect(targets).toContainText('OrbStack이 Ubuntu에 노출한 시스템 전체 사용률');
+    await expect(targets).toContainText('동료평가 실측 사례');
     const order = visual(page).locator('.b41v-execution-order li');
     await expect(order.nth(5)).toHaveText('기록');
     await expect(order.nth(6)).toHaveText('최종 판정·종료 코드');
@@ -502,6 +507,10 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(examples).toContainText('PID:336754');
     await expect(examples).toContainText('PID:N/A');
     await expect(visual(page).locator('.b41v-record-compare')).toContainText('이해용 예시');
+    const operatingLog = visual(page).locator('[aria-label="실제 운영 로그 S9"]');
+    await expect(operatingLog.locator('code')).toHaveCount(3);
+    await expect(operatingLog).toContainText('18:31:03] PID:N/A');
+    await expect(operatingLog).not.toContainText(/WARNING|FAIL/);
   });
 
   test('keeps nonselected accounts readable and recalculates folder access', async ({ page }) => {
@@ -579,6 +588,7 @@ test.describe('B4-1 story behavior and visual regression', () => {
     const agent = page.getByRole('group', { name: 'Agent 상태' });
     for (const [condition, resultText, source, metric, reading] of [
       ['기준 이내', '', '실측 S6-A', 'cpu', '4.2% (실측 S6-A)'],
+      ['MEM 임계값 1%', ' + WARNING', '해석', 'memory', '4.0% (실측 S6-A)'],
       ['MEM 10.0%', '', '해석', 'memory', '10.0% (시험 입력 S7-C)'],
       ['MEM 11.0%', ' + WARNING', '해석', 'memory', '11.0% (시험 입력 S7-C)'],
       ['CPU 20.04%', ' + WARNING', '해석', 'cpu', '20.0% (시험 입력 S7-D)'],
@@ -589,6 +599,11 @@ test.describe('B4-1 story behavior and visual regression', () => {
       await expect(result).toContainText('HEALTHY · exit 0' + resultText);
       await expect(result).toContainText(source);
       await expect(diagram(page).locator('[data-warning-metric="' + metric + '"]')).toContainText(reading);
+      if (condition === 'MEM 임계값 1%') {
+        await expect(diagram(page).locator('[data-warning-metric="memory"]')).toContainText('기준 1%');
+        await expect(visual(page)).toContainText('monitor_demo MONITOR_MEM_WARN=1');
+        await expect(visual(page)).toContainText('WARNING·FAIL 문구는 운영 로그에 남지 않습니다.');
+      }
       if (condition === 'CPU 20.04%') await expect(diagram(page).locator('[data-boundary]')).toContainText('실제 20.04% · 표시 20.0%');
       if (condition === 'MEM 10.0%') await expect(diagram(page).locator('[data-boundary]')).toContainText('→ OK');
       await agent.getByRole('button', { name: 'Agent 종료로 장애 감지 시험' }).click();
@@ -669,7 +684,7 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(step).toHaveAttribute('data-cron-step', '0');
   });
 
-  test('distinguishes cron simulation, measured logs and the three exceptional cases with reduced motion', async ({ page }) => {
+  test('distinguishes cron simulation and measured logs with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openScene(page, 7);
     await expect(autoplay(page)).toBeDisabled();
@@ -685,19 +700,8 @@ test.describe('B4-1 story behavior and visual regression', () => {
     for (const time of ['18:29:02', '18:30:02', '18:31:03']) {
       await expect(visual(page).getByText(new RegExp('2026-11-18 ' + time))).toContainText('PID:N/A');
     }
-    await visual(page).getByText('기록이 남지 않는 경우 · 보조 시험', { exact: true }).click();
-    for (const [scenario, exit, basis] of [
-      ['기록 전 멈춤', 'exit 2', '회귀 기록'],
-      ['기록 실패', 'exit 2', 'Agent가 없으면 exit 1'],
-      ['cron 미실행', '반환할 종료 코드 없음', '해석'],
-    ] as const) {
-      await page.getByRole('button', { name: scenario, exact: true }).click();
-      const result = visual(page).locator('[data-cron-result]');
-      await expect(result).toContainText('+0줄');
-      await expect(result).toContainText(exit);
-      await expect(result).toContainText(basis);
-    }
-    await expect(visual(page).locator('[data-cron-result]')).toContainText('journal CRON … CMD 없음');
+    await expect(visual(page)).toContainText('cron은 환경 구축에서 이미 등록·활성화');
+    await expect(visual(page).getByRole('group', { name: '기록 예외' })).toHaveCount(0);
     await page.getByRole('button', { name: '초기화' }).click();
     await nextStep(page).press('Enter');
     await expect(visual(page).locator('[data-cron-step]')).toHaveAttribute('data-cron-step', '1');
@@ -735,97 +739,77 @@ test.describe('B4-1 story behavior and visual regression', () => {
     await expect(fill).toHaveAttribute('data-fill-step', '0');
   });
 
-  test('shows file movements and the inclusive rotation boundary, with separate operating evidence', async ({ page }) => {
+  test('keeps only fill playback, daily policy, and expandable operating evidence', async ({ page }) => {
     await page.clock.install();
     await openScene(page, 12);
     const area = visual(page);
-    const operation = area.locator('[data-rotation-operation]:visible');
-    const comparison = area.locator('[data-rotation-comparison]:visible');
-    const under = page.getByRole('button', { name: '9 MiB 미만', exact: true });
-    const boundary = page.getByRole('button', { name: '9 MiB 이상', exact: true });
-    await expect(area.locator('[data-rotation-fill]:visible')).toBeVisible();
-    await expect(under).toBeDisabled();
-    await page.getByRole('button', { name: '한 번 순환', exact: true }).click();
-    await expect(comparison).toBeVisible();
-    await expect(diagram(page)).toContainText('타이머가 아닌 직접 실행');
-    for (const [button, bytes, rotates] of [[under, '9,437,183 B', false], [boundary, '9,437,184 B', true]] as const) {
-      await button.click();
-      await expect(area.getByRole('status')).toContainText(bytes);
-      await expect(comparison.locator('[data-rotation-before]')).toHaveCount(10);
-      await expect(comparison.locator('[data-rotation-after]')).toHaveCount(10);
-      await expect(comparison.locator('[data-rotation-deleted]')).toHaveCount(rotates ? 1 : 0);
-      await expect(comparison.locator('[data-rotation-after="0"]')).toContainText(rotates ? '0 B' : 'monitor.log');
-      for (let index = 0; index < 9; index++) {
-        const pair = comparison.locator('.b41v-rotation-pair').nth(index);
-        await expect(pair.locator('[data-rotation-after]')).toHaveAttribute('data-rotation-after', String(rotates ? index + 1 : index));
-      }
+    const operation = area.locator('[data-rotation-operation]');
+    const fill = area.locator('[data-rotation-fill]');
+    for (const name of ['환경', '보기', '파일 크기']) {
+      await expect(area.getByRole('group', { name, exact: true })).toHaveCount(0);
     }
-    await page.getByRole('button', { name: '▶ 순환 재생' }).click();
-    await page.clock.runFor(900);
-    await expect(comparison.locator('.b41v-rotation-pair[data-moving="true"] [data-rotation-before]')).toHaveAttribute('data-rotation-before', '9');
-    await page.clock.runFor(900);
-    await expect(comparison.locator('.b41v-rotation-pair[data-moving="true"] [data-rotation-before]')).toHaveAttribute('data-rotation-before', '8');
-    await page.getByRole('button', { name: '운영 환경 b4-lab' }).click();
-    await expect(comparison).toHaveCount(0);
+    await expect(area).toContainText('9,437,184 B 이상');
+    await expect(area).toContainText('하루 한 번');
+    await expect(area).toContainText('1 KiB 테스트 로그');
+    await expect(operation).not.toBeVisible();
+    await area.getByText('운영 환경의 실제 검증 · 순환 미발생', { exact: true }).click();
     await expect(operation).toBeVisible();
     await expect(operation).toContainText('173,897 B');
     await expect(operation).toContainText('logrotate -d');
     await expect(operation).toContainText('log does not need rotating');
-    await expect(under).toBeDisabled();
-    await expect(boundary).toBeDisabled();
+    await page.getByRole('button', { name: '▶ 채우기 재생' }).click();
+    await page.clock.runFor(900);
+    await expect(fill).toHaveAttribute('data-fill-step', '1');
+    await page.getByRole('button', { name: /일시정지/ }).click();
+    await page.clock.runFor(2000);
+    await expect(fill).toHaveAttribute('data-fill-step', '1');
+    await nextStep(page).click();
+    await expect(fill).toHaveAttribute('data-fill-step', '2');
   });
 
-  test('highlights the four recap choices and links each prompt to its scenes', async ({ page }) => {
-    await openScene(page, 13);
-    const graph = diagram(page);
-    await expect(graph.locator('[data-server-step].carry')).toHaveCount(11);
-    await expect(graph.locator('[data-server-step] .tick')).toHaveCount(11);
-    await expect(graph.locator('[data-highlighted]')).toHaveCount(0);
-    const topics = [
-      ['①', [2, 3, 4, 5]], ['②', [6, 7]], ['③', [8, 9, 10]], ['④', [11, 12]],
-    ] as const;
-    for (const [index, [mark, sceneIds]] of topics.entries()) {
-      await page.getByRole('button', { name: mark, exact: true }).click();
-      await expect(graph.locator('[data-highlighted]')).toHaveCount(sceneIds.length);
-      expect(await graph.locator('[data-highlighted]').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('data-server-step')))))
-        .toEqual(sceneIds.map(id => id - 1));
-      const topic = visual(page).locator('[data-recap-topic="' + (index + 1) + '"]');
-      await expect(topic.getByRole('heading')).toBeVisible();
-      await expect(topic.getByRole('link')).toHaveCount(sceneIds.length);
-      for (const id of sceneIds) {
-        await expect(topic.getByRole('link', { name: '← 장면 ' + id, exact: true })).toHaveAttribute('href', '#' + story + '?scene=' + id);
-      }
-    }
-    await page.getByRole('button', { name: '전체', exact: true }).click();
-    await expect(graph.locator('[data-highlighted]')).toHaveCount(0);
-    await visual(page).getByRole('link', { name: '← 장면 7', exact: true }).click();
-    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
-  });
-
-  test('shares the STEP coordinates between the first and last scenes', async ({ page }) => {
-    const viewports = [[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 844], [360, 800], [390, 844, true]] as const;
-    for (const [width, height, reduced] of viewports) {
+  test('renders the complete summary infographic and opens the original asset', async ({ page }) => {
+    for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720], [390, 844], [360, 800]]) {
       await page.setViewportSize({ width, height });
-      await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
-      const slots = () => diagram(page).locator('[data-server-step] > rect').evaluateAll(rects =>
-        rects.map(rect => ['x', 'y', 'width', 'height'].map(key => rect.getAttribute(key))));
-      await openScene(page, 1);
-      await expect(diagram(page).locator('[data-server-step].later')).toHaveCount(11);
-      await page.evaluate(() => document.fonts.ready.then(() => true));
-      const before = await slots();
-      const first = (await diagram(page).boundingBox())!;
-      await openScene(page, 13);
-      await expect(diagram(page).locator('[data-server-step].carry')).toHaveCount(11);
-      expect(await slots()).toEqual(before);
-      const last = (await diagram(page).boundingBox())!;
-      for (const key of ['width', 'height'] as const) {
-        expect(Math.abs(first[key] - last[key]), key + ' at ' + width).toBeLessThan(1);
+      for (const theme of ['dark', 'light']) {
+        await openScene(page, 13);
+        await page.evaluate(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
+        await page.reload();
+        await expect(page.locator('[data-presentation-theme]')).toHaveAttribute('data-presentation-theme', theme);
+        const area = visual(page);
+        const image = area.getByRole('img');
+        await expect(image).toBeVisible();
+        await expect(image).toHaveAccessibleName(/Linux 서버 보안과 자동 모니터링/);
+        const dimensions = await image.evaluate((element: HTMLImageElement) => {
+          const bounds = element.getBoundingClientRect();
+          const area = element.closest('[data-b41-visual]')!.getBoundingClientRect();
+          return { loaded: element.complete && element.naturalWidth > 0,
+            naturalWidth: element.naturalWidth, naturalHeight: element.naturalHeight,
+            width: bounds.width, height: bounds.height, area: area.width };
+        });
+        expect(dimensions.loaded).toBe(true);
+        expect(dimensions.naturalWidth).toBe(1672);
+        expect(dimensions.naturalHeight).toBe(941);
+        expect(dimensions.width / dimensions.height).toBeCloseTo(1672 / 941, 2);
+        expect(dimensions.width).toBeGreaterThan(dimensions.area * .98);
+        await expect(area.getByRole('button')).toHaveCount(0);
+        await verifyLayout(page);
       }
-      const topics = visual(page).locator('[data-recap-topic]');
-      expect((await topics.first().boundingBox())!.y).toBeGreaterThanOrEqual(last.y + last.height);
-      expect(await topics.evaluateAll(nodes => new Set(nodes.map(node => node.getBoundingClientRect().left)).size))
-        .toBe(width >= 1280 ? 4 : width >= 1000 ? 2 : 1);
     }
+    const link = visual(page).getByRole('link', { name: /원본 크기로 보기/ });
+    const popupPromise = page.waitForEvent('popup');
+    await link.click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState();
+    expect(popup.url()).toContain('b41-summary-infographic');
+    const original = await popup.locator('img').evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]);
+    expect(original).toEqual([1672, 941]);
+    await popup.close();
+    await navigation(page).getByRole('button', { name: '학습 인덱스', exact: true }).click();
+    await indexPanel(page).getByRole('button', { name: '모두 펼치기' }).click();
+    const step = indexPanel(page).getByRole('link', { name: /STEP 6/ });
+    await expect(step).toHaveAttribute('href', '#' + story + '?scene=7');
+    await step.click();
+    await expect(lecture(page)).toHaveAttribute('data-b41-scene', '7');
   });
 
   test('keeps the SSH and port-owner labels inside their cards without overlap', async ({ page }) => {
@@ -1005,7 +989,7 @@ test.describe('B4-1 story behavior and visual regression', () => {
       await expect(evidence.getByRole('heading', { name: '출처와 근거 전문' })).toBeVisible();
       const links = await evidence.getByRole('link').evaluateAll(elements => elements.map(link => link.getAttribute('href')));
       expect(links.length).toBeGreaterThan(0);
-      expect(links.every(link => link?.includes('github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/'))).toBe(true);
+      expect(links.every(link => /github\.com\/hyun02063185-AX-beginner\/Codyssey_B4-1\/blob\/(76571114afaa03983cab33016fa9b5d047e1a6e2|fe0207567cbcbcddaed9261bf4fe76b84c1794f4)\//.test(link ?? ''))).toBe(true);
       if (id === 12) {
         expect(links.some(link => link?.includes('docs/b4-1-log-rotation.md#L186-L203'))).toBe(true);
       }
@@ -1075,6 +1059,16 @@ test.describe('B4-1 public route', () => {
 
     await openScene(page, 13);
     await expect(lecture(page)).toHaveAttribute('data-b41-scene', '13');
+    const summaryImage = visual(page).getByRole('img');
+    await expect(summaryImage).toHaveJSProperty('naturalWidth', 1672);
+    await expect(summaryImage).toHaveJSProperty('naturalHeight', 941);
+    if (production) {
+      const source = await summaryImage.getAttribute('src');
+      expect(new URL(source!, page.url()).pathname).toMatch(/^\/codyssey-mission-tech-glossary\/assets\/b41-summary-infographic-.*\.png$/);
+      const response = await page.request.get(source!);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()['content-type']).toContain('image/png');
+    }
     await bottomNavigation(page).getByRole('link', { name: '강의 소개로 →' }).click();
     await expect(page).toHaveURL(address(story));
     await expect(intro).toBeVisible();

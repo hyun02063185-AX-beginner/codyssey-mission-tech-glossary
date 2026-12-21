@@ -246,6 +246,14 @@ describe('scene 9 — warning inputs and agent verdict', () => {
     });
   });
 
+  it('lowers the memory threshold for the single demonstration without changing the measurement', () => {
+    expect(warningResult('mem-low-threshold', 'running')).toMatchObject({
+      exit: 0, warningCount: 1, resources: { memory: { raw: 4, threshold: 1, item: 'WARNING' } },
+    });
+    expect(warningResult('mem-low-threshold', 'stopped')).toMatchObject({ exit: 1, warningCount: 1 });
+    expect(warningResult('none', 'running').resources.memory).toMatchObject({ raw: 4, threshold: 10, item: 'OK' });
+  });
+
   it('compares the raw input when CPU rounds down to the displayed threshold', () => {
     const cpu = warningConditions['cpu-rounded'];
     expect(cpu.raw.toFixed(1)).toBe(cpu.displayed);

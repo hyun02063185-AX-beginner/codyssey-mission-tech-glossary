@@ -9,6 +9,7 @@ const permissions = lesson('03-users-groups-permissions-acl');
 const boot = lesson('04-env-agent-runtime');
 const health = lesson('05-monitor-health-check');
 const scheduling = lesson('07-cron-logrotate');
+const practice = 'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/fe0207567cbcbcddaed9261bf4fe76b84c1794f4/docs/peer-review.md';
 const regression = evidence + 'docs/evidence/task22-closeout-regression.txt';
 const finalEvidence = evidence + 'docs/b4-1-final-evidence.md';
 const monitor = evidence + 'bin/monitor.sh';
@@ -80,6 +81,7 @@ export const sceneEvidence = {
       ['회귀 기록 · agent-admin만 sudo로 ufw status 조회 가능(STEP 8)', evidence + 'docs/b4-1-monitor.md#작업-19-ufw-상태-점검과-최소-권한'],
       ['3강 §11 · 기본 ACL과 실측 S3-B2', permissions + '#11-acl은-무엇일까'],
       ['4강 §7 · 키 파일과 접근 권한', boot + '#7-키-파일과-접근-권한'],
+      ['수행 내역서 §2.6 · monitor.sh 권한 750', finalEvidence],
     ],
   },
   6: {
@@ -117,6 +119,7 @@ export const sceneEvidence = {
     source: '6강 구조도 1·5강 구조도 2 · 기준·판정 순서 설정 monitor.sh · 값과 조합의 근거는 그림에 표시',
     evidence: [
       ['6강 구조도 1 · 자원 사용률과 경고', lesson('06-resources-logging')],
+      ['실습안내서 STEP 8 · 경고 임계값 변경', practice + '#step-8-장애와-경고-판정'],
       ['실측 S6-A·S6-B 및 시험 입력 S7-C·S7-D', finalEvidence],
       ['회귀 기록 · UFW 비활성 + Agent 실행 중', evidence + 'docs/b4-1-monitor.md#작업-19-ufw-상태-점검과-최소-권한'],
       ['설정 · 반올림 전 값이 기준을 넘는지 비교', monitor + '#L309'],
@@ -127,6 +130,8 @@ export const sceneEvidence = {
     source: '5강 구조도 3 · 실측 S6-A·S6-B(임시 로그) · 운영 형식·권한 실측 S8 · 줄 없음 예외 설정 · bin/monitor.sh · 회귀 기록 · agent_app.log = Agent 실행 기록 · logrotate 대상 = 설정 파일·최종 내역서 §5',
     evidence: [
       ['5강 구조도 3 · 점검 결과 3종', health],
+      ['실측 S9 · 운영 로그 누적', screenshot('S9-cron-2026-11-18')],
+      ['실습안내서 STEP 9 · 운영 로그 확인', practice + '#step-9-로그-기록'],
       ['실측 S6-A · 실행 중 콘솔과 종료 코드', screenshot('S6-A-monitor-healthy-2026-11-18')],
       ['실측 S6-B · 종료 후 콘솔, 종료 코드, 두 임시 로그 줄', screenshot('S6-B-monitor-unhealthy-2026-11-18')],
       ['실측 S8 · 운영 monitor.log 형식과 권한(agent-admin:agent-core 660)', finalEvidence],
@@ -140,6 +145,7 @@ export const sceneEvidence = {
     source: '7강 구조도 2 · 12:00~12:03 이해용 시간 흐름 · 18:26~18:31 로그 실측 S9 · 7강 §4-6 · cron 기록 §3.1',
     evidence: [
       ['7강 §5 · 종료 상태와 로그', scheduling + '#5-cron-monitorsh-로그의-관계'],
+      ['실습안내서 · 환경 구축 및 STEP 10', practice],
       ['실측 S9 · cron 등록과 기록', screenshot('S9-cron-2026-11-18')],
       ['monitor.sh · 기록 규칙', monitor + '#L36-L46'],
       ['monitor.sh · 종료 판정', monitor + '#L93-L100'],
@@ -157,6 +163,7 @@ export const sceneEvidence = {
     source: '7강 구조도 1·3 · 운영 실측 S8·S10-A·S10-B · 격리 회귀 기록 작업 21 · 7강 §7·§8·§10-2',
     evidence: [
       ['7강 구조도 1·3 · 검사와 순환', scheduling],
+      ['실습안내서 STEP 11 · 1KiB 격리 시연', practice + '#step-11-logrotate'],
       ['실측 S8 · 운영 로그 크기 173,897 B', screenshot('S8-monitor-log-2026-11-18')],
       ['실측 S10-A · logrotate 설정과 타이머', screenshot('S10-A-logrotate-config-2026-11-18')],
       ['실측 S10-B · 운영 타이머 실행과 logrotate -d 출력', screenshot('S10-B-logrotate-verification-2026-11-18')],
@@ -165,7 +172,7 @@ export const sceneEvidence = {
     ],
   },
   13: {
-    source: 'STEP 0~11 전체 정리 · 1강 시각자료 ① · 미션 필수 요구사항 · 칸 오른쪽 작업 유형 = 인트로 분류',
+    source: 'Owner 승인 인포그래픽 · STEP 0~11 전체 정리 · 미션 필수 요구사항',
     evidence: [['1강 시각자료 ① · Mac과 Ubuntu 구조', server], ['공식 필수 요구사항 대조', evidence + 'docs/b4-1-official-alignment.md']],
   },
 } as const;

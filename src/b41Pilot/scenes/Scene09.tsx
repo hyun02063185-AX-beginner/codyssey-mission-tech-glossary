@@ -7,6 +7,7 @@ import { AgentChoice, Arrow, ArrowMarkers } from './SceneDiagramParts';
 const description = 'CPU·메모리·디스크 사용률과 방화벽 상태를 점검하고, 경고와 별개로 장애와 오류의 우선순위에 따라 종료 코드를 판정합니다.';
 const choices: Record<WarningCondition, string> = {
   none: '기준 이내',
+  'mem-low-threshold': 'MEM 임계값 1%',
   'mem-equal': 'MEM 10.0%',
   'mem-over': 'MEM 11.0%',
   'cpu-rounded': 'CPU 20.04%',
@@ -60,7 +61,7 @@ function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefin
     {metrics.map(({ key, label }, index) => {
       const reading = resources[key];
       const y = 80 + index * 100;
-      const thresholdX = 140 + 340 * resourceThresholds[key] / 100;
+      const thresholdX = 140 + 340 * reading.threshold / 100;
       const { fill, label: mark } = warningMark(reading.item);
       const trial = reading.basis.startsWith('시험 입력');
       return <g key={key} data-warning-metric={key}>
@@ -69,7 +70,7 @@ function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefin
         <rect x="140" y={y} width={reading.raw ? Math.max(4, 340 * reading.raw / 100) : 0} height="26" rx="6"
           className={reading.item === 'WARNING' ? 'res-pe' : trial ? 'res-sel' : 'res-ok'}/>
         <path d={`M${thresholdX},${y - 6} V${y + 32}`} className="threshold"/>
-        <text x={thresholdX} y={y - 12} textAnchor="middle" className="u-sub faint">기준 {resourceThresholds[key]}%</text>
+        <text x={thresholdX} y={y - 12} textAnchor="middle" className="u-sub faint">기준 {reading.threshold}%</text>
         <text x="140" y={y + 58}><tspan className="u-code-key mono">{reading.display}%</tspan>{' '}
           <tspan className="u-evidence muted">({reading.basis})</tspan>
         </text>
@@ -87,7 +88,7 @@ function DesktopDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefin
     <text x="36" y="470" className="u-sub" fontWeight="700">경계 확대 <tspan fontWeight="400" className="muted">— 반올림 전 값으로 비교, 같으면 OK</tspan></text>
     {zoom ? <DesktopBoundary zoom={zoom}/> :
       <text x="36" y="524" className="u-sub muted">
-        {firewall.active ? '자원 사용률 기준 이내 · 경계 사례는 MEM·CPU 시험 입력으로 확인' : '방화벽 비활성 시 WARNING (회귀 기록)'}
+        {!firewall.active ? '방화벽 비활성 시 WARNING (회귀 기록)' : resources.memory.threshold === 1 ? '실측 MEM 값과 임시 기준 1% 비교 · 이해용 예시' : '자원 사용률 기준 이내 · 경계 사례는 MEM·CPU 시험 입력으로 확인'}
       </text>}
     <text x="750" y="36" className="u-sub faint" fontWeight="700">Health Check → 최종 판정</text>
     <rect x="750" y="56" width="530" height="118" rx="14" className="node"/>
@@ -165,11 +166,11 @@ function MobileDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefine
     {metrics.map(({ key, label }, index) => {
       const reading = resources[key];
       const y = 61 + index * 102;
-      const thresholdX = 18 + 292 * resourceThresholds[key] / 100;
+      const thresholdX = 18 + 292 * reading.threshold / 100;
       const { fill, label: mark } = warningMark(reading.item);
       return <g key={key} data-warning-metric={key}>
         <text x="18" y={y + 13} fontSize="16" fontWeight="800">{label}</text>
-        <text x="90" y={y + 13} className="faint">기준 {resourceThresholds[key]}%</text>
+        <text x="90" y={y + 13} className="faint">기준 {reading.threshold}%</text>
         {badge(214, y - 6, 96, 27, 14, fill, mark)}
         <rect x="18" y={y + 31} width="292" height="13" rx="4" className="zone-3"/>
         <rect x="18" y={y + 31} width={292 * reading.raw / 100} height="13" rx="3"
@@ -188,8 +189,8 @@ function MobileDiagram({ result, zoom }: { result: Result; zoom: Zoom | undefine
     {zoom
       ? <Boundary zoom={zoom} x={18} width={292} y={487} fontSize={14}/>
       : <text x="18" y="471" className="muted">
-        {firewall.active ? '세 값 모두 기준 이내' : '방화벽을 끄면 WARNING'}
-        <tspan x="18" dy="21">{firewall.active ? 'MEM·CPU 시험 입력에서 경계 확인' : '회귀 기록 · UFW 비활성'}</tspan>
+        {!firewall.active ? '방화벽을 끄면 WARNING' : resources.memory.threshold === 1 ? 'MEM 임시 기준 1% → WARNING' : '세 값 모두 기준 이내'}
+        <tspan x="18" dy="21">{!firewall.active ? '회귀 기록 · UFW 비활성' : resources.memory.threshold === 1 ? '실측값을 사용한 이해용 예시' : 'MEM·CPU 시험 입력에서 경계 확인'}</tspan>
       </text>}
     <path d="M33,530 V548" className="edge"/>
     <rect x="6" y="549" width="316" height="132" rx="9" className="node"/>
@@ -238,16 +239,18 @@ export default function Scene09() {
         </div>
       </div>
       <AgentChoice value={agent} onChange={setAgent} labels={{ running: "정상 실행 상태", stopped: "Agent 종료로 장애 감지 시험" }}/>
+      <p className="b41v-control-label">실습 STEP 8 · Agent 실행 중 <code>monitor_demo MONITOR_MEM_WARN=1</code>로 한 번만 임계값을 낮춰 WARNING 확인</p>
       <p className="b41v-control-label">방화벽 상태는 <code>agent-admin</code>의 조회 권한으로 확인(← STEP 3)</p>
     </div>
     <div className="b41v-drawing" data-verdict={result.ladder}>
       <DesktopDiagram result={result} zoom={zoom}/>
       <MobileDiagram result={result} zoom={zoom}/>
       <div className="b41v-result-flow" aria-label="monitor.sh 실행 결과 세 종류">
-        <div><b>터미널 출력</b><span>{agent === 'stopped' ? 'FAIL 2건' : 'Health Check OK'} · WARNING {result.warningCount}건</span></div>
-        <div><b>monitor.log</b><span>기록 단계 → 1줄 추가 · PID:{agent === 'stopped' ? 'N/A' : '숫자'}</span></div>
+        <div><b>상태 판정 → 터미널</b><span>{agent === 'stopped' ? 'FAIL 2건' : 'Health Check OK'} · WARNING {result.warningCount}건</span></div>
+        <div><b>측정값 → monitor.log</b><span>1줄 추가 · PID:{agent === 'stopped' ? 'N/A' : '숫자'}</span></div>
         <div><b>최종 종료 코드</b><span className={result.exit === 0 ? 'b41v-text-ok' : 'b41v-text-no'}>exit {result.exit}</span></div>
       </div>
+      <p className="story-role-sub">WARNING·FAIL 문구는 운영 로그에 남지 않습니다. 자동 알림·자동 복구 기능은 없으며 향후 별도 이벤트 로그를 추가할 수 있습니다.</p>
       <p className="b41v-sr-only" role="status">
         {finalLabel(result)} · {finalBasis(result.basis)}. {' '}
         {metrics.map(({ key, label }) => {

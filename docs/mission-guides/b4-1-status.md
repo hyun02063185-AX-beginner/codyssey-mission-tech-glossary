@@ -70,6 +70,39 @@
 - 남은 단계: 구현 담당 이외의 독립 시각 검수(`VISUAL_QA_GATE`)와 새 화면 문구 검토는 Owner 검수에서 진행. Push는 Owner가 수행.
 - GATE = READY_FOR_OWNER_REVIEW · WORK_LEVEL L1 · LEAD_AGENT Claude · REVIEW_AGENT Owner 대기.
 
+### 최종 스토리 개선 (2026-12-21, 유지보수)
+
+- START_GATE = PASS · Notion 운영 표준 v1.4 및 B4-1 S0 카드, 기존 승인 원고·13장면·STEP 대응표, Owner 최종 개선 작업지시서 및 승인 인포그래픽 확인. 기준 main `3d5d77c9ebb033843641063876244098885a3ada` (PR #73), 작업 브랜치 `content/b41-final-story-refinement`. WORK_LEVEL L2 · Lead Codex (교육장 Mac). 장면 수와 기존 공개 주소·상하단 이동·학습 인덱스·PC 공통 프레임 유지.
+- 실제 실습 근거: B4 승인 증빙 `76571114` 및 [실습안내서](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/fe0207567cbcbcddaed9261bf4fe76b84c1794f4/docs/peer-review.md) STEP 6~11, Owner 동료평가에서 확인한 시스템 메모리·논리 CPU 사례.
+
+| 범위 | 개선 사항 |
+| --- | --- |
+| STEP 0 | 기존 장면 유지 |
+| STEP 1~3 | TCP 연결·SSH 사용자 인증 구분, 일반 계정 로그인 가능성, incoming/outgoing/routed 통신 방향, 운영·개발·테스트 계정 역할 |
+| STEP 4 | 기존 Ubuntu 파일 트리와 monitor.sh 750 소유자·소유 그룹·계정별 권한표 연결, 실제 시연 역할 명시 |
+| STEP 5~6 | 환경변수 상속, TCP LISTEN, Ubuntu 내부 반복 부하 및 Agent 자체 기록 |
+| STEP 7 | pgrep Agent PID·ss 포트 소유 PID 일치 확인과 Ubuntu 시스템 자원 점검 구분. 15GiB·논리 CPU 5개는 동료평가 실측 사례 |
+| STEP 8~9 | Agent 실행 중 임시 MEM 임계값 1% 선택을 추가. S6-A 측정값을 기준값과 비교한 이해용 예시로 HEALTHY/exit 0 + WARNING 표시. 장애와 오류 우선순위, 운영 로그에 측정값만 누적, 자동 알림·복구 미구현, 별도 이벤트 로그 가능성 |
+| STEP 10 | 환경 구축에서 이미 활성화된 cron의 독립적인 매분 점검, 종료 후 PID:N/A 누적, 예외 시나리오 선택 제거 |
+| STEP 11 | 처음부터 채우기 20단계만 유지, 재생·일시정지·한 단계·초기화, 10번째 순환 삭제, 하루 한 번 9MiB 검사·최대 10개, 10MB 여유 용량 및 1KiB 별도 실습, 운영 실측 펼치기 |
+| 전체 정리 | Owner 승인 PNG로 교체, 이미지 클릭 시 새 탭 원본 조회, 대체 텍스트, 타이머와 그룹 관계 보완 |
+
+- 이미지: 다운로드 원본을 `~/Downloads/b41-summary-infographic.png`로 저장하고 `src/b41Pilot/b41-summary-infographic.png`에 동일 바이트로 등록(1672×941, SHA-256 `2a637375ccdbc2418ddeb3654e5acc73b6bc57b75440abb87bbeef7c126fa8ee`). Vite 자산으로 빌드된다.
+- QA: `npm run build` PASS(기존 청크 크기 경고), B4-1·공통 미션 UI Vitest 129 PASS. 전체 `npm test` 949 PASS / 5 FAIL / 1 SKIP. 실패 5건은 `scripts/glossary_visual_contract.test.mjs`의 기존 실패로 기준 main의 해당 파일 및 필요 자산을 임시 디렉터리에 추출하여 15건 중 동일 5건 실패를 직접 재현했다.
+- Chrome Playwright B4-1 38개 항목 PASS(병렬 실행 37 PASS, 응답 대기 중인 B4-2 스타일 격리 1건은 단독 재실행 PASS). 1920×1080·1440×900·1280×720 PC와 1000×720·390×844·360×800 좁은 화면에서 Dark/Light 전 장면 기본·조작·인덱스·P 상태를 검사했다. 인포그래픽 원본 크기와 종횡비, 가로 넘침 없음, 새 탭 열기, 학습 인덱스 STEP 링크, logrotate 20단계·재생/일시정지/초기화·운영 증빙, B4-2 로딩 전후 B4-1 렌더 일치 및 B3-2 등 기존 라우트를 확인했다. 공개 빌드 경로의 검증: Vite preview 공개 경로 4 PASS · PNG 1672×941 로딩 및 HTTP image/png 응답, 빌드 자산 SHA-256 원본과 동일 확인.
+- 실제 렌더 자체 검수: 1440×900 Chrome에서 변경 장면 2~13 Dark/Light 각 12장면을 개별 캡처. 1440 기준 시각화 폭 1280px, 원본 PNG 비율 유지. 주요 장면 캡처는 아래와 같다.
+
+| 장면 | Dark | Light |
+| --- | --- | --- |
+| STEP 4 · 파일 및 권한 | [PNG](../../reports/b41-final-story-refinement/scene-05-dark.png) | [PNG](../../reports/b41-final-story-refinement/scene-05-light.png) |
+| STEP 7 · 점검 대상 | [PNG](../../reports/b41-final-story-refinement/scene-08-dark.png) | [PNG](../../reports/b41-final-story-refinement/scene-08-light.png) |
+| STEP 8 · 임시 임계값 경고 | [PNG](../../reports/b41-final-story-refinement/scene-09-dark.png) | [PNG](../../reports/b41-final-story-refinement/scene-09-light.png) |
+| STEP 11 · 열 번째 순환 | [PNG](../../reports/b41-final-story-refinement/scene-12-dark.png) | [PNG](../../reports/b41-final-story-refinement/scene-12-light.png) |
+| 전체 정리 · 인포그래픽 | [PNG](../../reports/b41-final-story-refinement/scene-13-dark.png) | [PNG](../../reports/b41-final-story-refinement/scene-13-light.png) |
+
+- 보호 범위: STEP 0, 공통 StoryShell, 미션 소개·라우트, B4-2 등 다른 미션, 용어사전·개념지도 및 실제 B4-1 미션 저장소. 변경 범위는 B4-1 소스·테스트·위 캡처 및 이 상태 기록.
+- GATE = READY_FOR_OWNER_REVIEW · 구현자 자체 검증 완료. 독립 시각 검토 및 Owner 최종 검수 대기. 작업 브랜치 push 후 Owner 결정 전 main 병합·배포 대기.
+
 ### START_GATE 판정 근거 (2026-12-01)
 
 PASS — 미션 ID(`main-m07` ↔ B4-1), 확인 가능한 요구사항(B4 `docs/b4-1-final-evidence.md` 필수 13항목 PASS·S1~S10 PNG 20장), Notion S0 페이지, 두 저장소, 현행 정책(AGENTS·게이트·UI v1.2·workflow·학습 운영 정책 v1.1), Owner 목표(S0 중심 질문)가 연결됨. Notion S0가 S0 기획 착수를 PASS로 판정했고 이 S1 초안 작성을 지시함.
