@@ -1,6 +1,6 @@
 # B6-1 미션 스토리 — 전체 화면 원고 v0.3 r2
 
-> **상태:** M2-R 보완본 — `CONTENT_GATE = PASS`(본편 1부 · Owner 승인 `95c17a9`). r1은 커밋 `1d57e6d`에 있고, 바뀐 내용은 맨 아래 [4부](#4부-r1에서-바뀐-내용)에 적었다. 웹에 반영되지 않았다. 공개 중인 원고는 [storyboard-v0.2.md](storyboard-v0.2.md)다.
+> **상태:** M2-R 보완본 — `CONTENT_GATE = PASS`(본편 1부 · Owner 승인 `95c17a9`). r1은 커밋 `1d57e6d`에 있고, 바뀐 내용은 맨 아래 [4부](#4부-r1에서-바뀐-내용)에 적었다. 본편은 작업 브랜치의 웹 화면에 반영했고 아직 공개하지 않았다. 공개 중인 원고는 [storyboard-v0.2.md](storyboard-v0.2.md)다.
 > **작성:** Claude Code · 2026-12-23 · 브랜치 `content/b61-post-review-revision` · 문체: 평서체
 > **근거 원고:** [이야기 원고 v0.3](story-steps-v0.3.md) · **배치:** [시각 설계서 v0.3](visual-design-v0.3.md) · **사이드퀘스트 근거:** [사이드퀘스트 설계 v0.3](side-quests-v0.3.md)
 
