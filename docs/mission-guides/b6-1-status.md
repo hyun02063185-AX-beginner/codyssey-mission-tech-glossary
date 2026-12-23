@@ -6,24 +6,25 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-23 · **M3-1 본편 17개 화면 웹 구현과 검수 완료. Owner 실제 화면 검수 대기** |
+| Updated | 2026-12-23 · **본편 17개 화면 Owner 최종 승인(`fc86ee0`). M3-2 사이드퀘스트 원고 r3·시안 14개 작성, 독립 검토 1차 반영 완료. Codex 2차 확인과 Owner 시안 승인 대기** |
 | 미션 | B6-1 — 정보를 깔끔하게 정리하는 디지털 서랍장 만들기 · 저장소 ID `main-m11` |
 | Notion | [B6-1 미션 카드](https://app.notion.com/p/3d462d4e03808153837ed10693a8bf05) · 운영 표준 v1.4 |
 | 미션 저장소 | [Codyssey_B6-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B6-1) `main` `d4c078157bb419b23ae7179c2ac29661c997eb48` (읽기 전용 참조) |
-| 이 저장소 | branch `content/b61-post-review-revision` · base `main` `cebceb2` · M1 `32d2e2d` · M2 `1d57e6d` · **M2-R(승인 기준) `95c17a9`** · HEAD = 이 파일을 담은 커밋 |
-| 단계 | 공개 중인 스토리(4개 장면·12개 화면)의 **유지보수 — M3-1(본편 웹 구현)**. 본편 17개 화면(기존 12 + 새 화면 5), 사이드퀘스트 4편 14개 화면 |
-| 게이트 (개정분) | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`VISUAL_DESIGN_GATE = PASS`** · **`CONTENT_GATE = PASS`** · **`VISUAL_QA_GATE = PARTIAL`**(Owner 실제 화면 검수 대기) · `RELEASE_GATE` 미진행 |
+| 이 저장소 | branch `content/b61-post-review-revision` · base `main` `cebceb2` · M1 `32d2e2d` · M2 `1d57e6d` · M2-R(원고·시안 승인) `95c17a9` · **M3-1(본편 최종 승인) `fc86ee0`** · HEAD = 이 파일을 담은 커밋 |
+| 단계 | 공개 중인 스토리(4개 장면·12개 화면)의 **유지보수 — M3-2(사이드퀘스트 제작)**. 본편 17개 화면(기존 12 + 새 화면 5), 사이드퀘스트 4편 14개 화면 |
+| 게이트 — 본편 17개 | `START_GATE = PASS` · `STORY_GATE = PASS` · `VISUAL_DESIGN_GATE = PASS` · `CONTENT_GATE = PASS` · **`VISUAL_QA_GATE = PASS`**(Owner 최종 승인) · `RELEASE_GATE` 미진행 |
+| 게이트 — 사이드 14개 | **`VISUAL_DESIGN_GATE = PARTIAL`** · **`CONTENT_GATE = PARTIAL`**(둘 다 Codex 2차 확인과 Owner 승인이 남음) · `VISUAL_QA_GATE` 미진행(웹 구현 전) |
 | 공개본 | 변경 없음. v0.2 원고와 웹 구현을 그대로 유지 |
-| Push / 병합 / 공개 | 로컬 커밋 · **Owner push 대기** · 웹 구현·main 병합·배포 없음 |
+| Push / 병합 / 공개 | M3-1까지(`fc86ee0`) push됨 · M3-2는 로컬 커밋 · main 병합·배포 없음 |
 
 ## 산출물
 
 | 내용 | 위치 |
 | --- | --- |
-| 전체 화면 원고 r2 · 정보 대응표 · r1과의 비교표 | [screen-copy-v0.3-r2.md](../../content/mission-stories/main-m11/screen-copy-v0.3-r2.md) |
+| 전체 화면 원고(본편 r2 · 사이드 r3) · 정보 대응표 · 바뀐 문장 | [screen-copy-v0.3-r2.md](../../content/mission-stories/main-m11/screen-copy-v0.3-r2.md) |
 | 시각 설계 · 주소와 개념지도 대응표 · 자체 점검 · 독립 검토 기록(§9) | [visual-design-v0.3.md](../../content/mission-stories/main-m11/visual-design-v0.3.md) |
-| 대표 시안 9개와 캡처 | [visual-design/v0.3](../../content/mission-stories/main-m11/visual-design/v0.3/README.md) |
-| 사이드퀘스트 A~D 설계 · 사실 근거 | [side-quests-v0.3.md](../../content/mission-stories/main-m11/side-quests-v0.3.md) |
+| 시안(본편 6개 · 사이드 14개 · 진입 위치)과 캡처 | [visual-design/v0.3](../../content/mission-stories/main-m11/visual-design/v0.3/README.md) |
+| 사이드퀘스트 A~D 설계 · 사실 근거 · 진입과 복귀(§6) | [side-quests-v0.3.md](../../content/mission-stories/main-m11/side-quests-v0.3.md) |
 | 이야기 원고 (M1-R 반영) | [story-steps-v0.3.md](../../content/mission-stories/main-m11/story-steps-v0.3.md) |
 | 개정 설계서 · M1-R 반영 기록(§9) | [revision-design-v0.3.md](../../content/mission-stories/main-m11/revision-design-v0.3.md) |
 | 공식 목표 대응표 | [official-alignment-v0.3.md](../../content/mission-stories/main-m11/official-alignment-v0.3.md) |
@@ -44,6 +45,34 @@
 **이 판정의 한계:** 검토 원문과 STEP 전환별 판정표는 받지 않았다. 보완한 문장은 독립 검토자가 다시 읽지 않았다. 아래 M2 검수에서 함께 확인한다.
 
 **피드백 출처:** Owner가 평가 과정에서 제기한 질문이다. 다른 평가자의 발언은 확인하지 못했으므로 기록하지 않는다.
+
+## 본편 VISUAL_QA_GATE — PASS (2026-12-23)
+
+| 확인 | 판정 | 근거 |
+| --- | --- | --- |
+| 구현 담당이 아닌 실제 화면 검수 | PASS | Claude Code. 17개 화면 × PC 3종 × Dark·Light(아래 M3-1 표) |
+| Owner 실제 화면 검수와 최종 승인 | PASS | Owner의 M3-2 지시(2026-12-23): "본편 실제 화면 검수 및 최종 승인 완료", 기준 커밋 `fc86ee0` |
+| 강의실 투사 가독성 | **미검증** | 확인 기록이 없다. 승인과 별도로 남긴다 |
+
+승인된 본편의 문장·그림·디자인은 M3-2에서 바꾸지 않는다.
+
+## M3-2 사이드퀘스트 원고·시안 (2026-12-23)
+
+작성 Claude Code · 독립 검토 Codex(`gpt-6.2-sol`, 읽기 전용).
+
+| 항목 | 판정 | 내용 |
+| --- | --- | --- |
+| 원고 r3 | 완료 | 4편 14개 화면. r2를 고쳐 썼고 바뀐 문장은 [화면 원고 5부](../../content/mission-stories/main-m11/screen-copy-v0.3-r2.md#5부-사이드퀘스트에서-바뀐-문장-r2--r3)에 있다 |
+| 사실 확인 | PASS | 공식 문서 본문과 직접 실행. SQLite 3.43.2, MySQL 8.4.13, PostgreSQL 17.12는 실행해 확인. **MSSQL은 문서로만 확인** |
+| B5-1 · B5-2 대조 | PASS | B5-1 `417f06f`은 구현 전, B5-2 `399e6b8`은 필수 기능 구현 완료. 둘 다 "진행 중"이라고 적은 문장을 고쳤다 |
+| 데이터 | PASS | 본편의 학생·수업·수강·점수만 썼다. 그림의 수치를 원본 SQL로 다시 실행해 대조 |
+| 시안 14개 | PASS | 1280×720에서 모두 스크롤 없음. 본편 시안을 포함한 168개 상태에서 넘침·겹침·최소 글자 미달 0 |
+| 진입과 복귀 | 설계 완료 | 새 주소 `?side=a&screen=1`. 기존 주소·개념지도·학습 가이드 변경 없음([설계 §6](../../content/mission-stories/main-m11/side-quests-v0.3.md#6-진입과-복귀-m3-2-설계안)) |
+| 본편 보호 | PASS | 원고 1부, 본편 시안 6개, `src/`, 그림 파일 변경 0. B6-1·공통 UI 시험 106개 통과 |
+| 독립 검토 | **PARTIAL** | Codex 1차: 필수 16건·권장 6건 → 모두 반영([기록](../../content/mission-stories/main-m11/visual-design-v0.3.md#10-1-독립-검토-기록-m3-2)). 2차 확인은 Codex 사용 한도로 끝나지 않았다 |
+| 웹 구현 | 미진행 | Owner의 시안 승인 뒤 Codex가 구현하고 Claude Code가 검수한다 |
+
+**r2에서 바로잡은 사실:** NOT NULL은 빈 문자를 막지 않는다(C-1) · 문서형도 목록 값에 인덱스를 만들 수 있다(A-2) · MySQL 자료형과 외래키 동작의 근거를 검색 인용에서 직접 실행으로 바꿨다(B-3 · C-2 · C-3).
 
 ## M3-1 웹 구현과 검수 (2026-12-23)
 
@@ -98,7 +127,7 @@
 | B6-1 시험 | PASS | 스토리·개념지도 시험 43개 통과(M2-R에서 다시 실행) |
 | 전체 단위 시험 | **기존 실패 5건** | 949개 통과, 5개 실패. 모두 용어사전 시험 `scripts/glossary_visual_contract.test.mjs`이며, 변경이 없는 `main` `cebceb2`에서도 같은 5건이 실패한다. 이번 변경과 무관해 고치지 않았다. 전체 시험은 M2 때 실행했다. 웹 코드 변경이 없어 M2-R에서는 전체 시험과 웹 빌드를 실행하지 않음 |
 | 강의실 화면에서의 가독성 | **미검증** | 실제 투사 화면에서 보지 않음 |
-| MySQL의 자료형·FK 동작 | **미검증** | 공식 문서의 검색 인용으로만 확인. 공개 전 본문 재확인 |
+| MySQL의 자료형·FK 동작 | PASS | M3-2에서 8.4.13을 실행해 확인 |
 | 공식 미션 원문 대조 | **미검증** | Notion 정리본 기준 |
 
 ## 확인된 불일치 (수정하지 않음)
@@ -121,32 +150,28 @@
 
 **결정됨 (2026-12-23 지시서):** 기존 B6-1 화면 틀 유지 · 핵심 문장을 제목으로 사용 · 보충은 "설명 더 보기" · 본편 17개 화면 먼저 구현 · 개념지도 번호 3개(SQL 6→7 · JOIN 8→9 · DBMS 9→14) 수정 허용 · 사이드퀘스트 4편의 웹 구현 보류.
 
-**승인됨 (2026-12-23):** 원고 r2와 본편 시안 r2(커밋 `95c17a9`). M3-1의 구현 기준이다. 사이드퀘스트 구현·push·병합·배포는 보류.
+**승인됨 (2026-12-23):** 원고 r2와 본편 시안 r2(커밋 `95c17a9`) · **본편 17개 화면의 실제 웹 화면(커밋 `fc86ee0`)**.
 
-## 사이드퀘스트에서 나중에 보완할 것 (이번에는 기록만)
-
-- A-1 · D-3 · D-4 시안은 1280×720에서 전체 높이가 774~819px이다. 그림은 첫 화면에 들어오지만 아래 문장까지 보려면 줄여야 한다.
-- 본편의 "설명 더 보기"에서 사이드퀘스트를 가리키는 문장을 뺐다. 구현할 때 S02-2 · S02-4 · S03-7에 진입 위치를 다시 넣는다.
-- 본편에 새로 적용한 "화면에서 옮긴 문장" 자리와 코드 글자 크기 기준(18·20px)을 사이드 화면에도 적용한다.
-- MySQL 문서는 본문을 직접 확인하지 못했다. 공개 전에 다시 확인한다.
+**결정 필요 (M3-2):** ① 사이드 원고 r3과 시안 14개 승인 ② 본편의 진입 위치 — 추천은 "설명 더 보기"를 펼친 맨 아래([설계 §6-3](../../content/mission-stories/main-m11/side-quests-v0.3.md#6-3-본편의-진입-위치--owner-결정-필요)).
 
 ## 다음 작업
 
-1. **Owner:** 실제 화면 검수(아래 주소)와 의견. 이어서 push 여부 결정
-2. **Claude Code · Codex:** 의견 반영 → `VISUAL_QA_GATE` 정리
-3. **보류:** 사이드퀘스트 구현, main 병합, 배포
+1. **Codex:** 1차 지적 22건의 반영을 다시 확인(읽기 전용)
+2. **Owner:** 사이드 원고 r3·시안 14개 승인과 진입 위치 결정
+3. **Codex:** 승인된 시안대로 사이드 웹 구현 → **Claude Code:** 독립 검수(PC 3종 × Dark·Light, 진입·복귀, 본편 회귀)
+4. **보류:** push, main 병합, 배포
 
 **로컬에서 보기:** `npx vite --host 127.0.0.1 --port 4390 --strictPort` → `http://127.0.0.1:4390/#/missions/main-M11/story?scene=01&screen=1`
 
 ## 재개 (환경 독립)
 
-`git clone` 또는 `git fetch` → `git switch content/b61-post-review-revision` → 이 파일 → 화면 원고 r2 → 시각 설계서. 시안을 다시 만드는 방법은 [시안 README](../../content/mission-stories/main-m11/visual-design/v0.3/README.md)에 있다. 수치를 다시 확인하려면 미션 저장소 `d4c0781`의 `sql/01_schema.sql` → `02_sample_data.sql` → `03_queries.sql`을 새 메모리 DB에서 실행한다. `student_mgmt.db`를 지우고 다시 만드는 `scripts/run_all.sh`는 쓰지 않는다.
+`git clone` 또는 `git fetch` → `git switch content/b61-post-review-revision` → 이 파일 → 사이드퀘스트 설계 → 화면 원고 2부 → 시각 설계서. 시안을 다시 만드는 방법은 [시안 README](../../content/mission-stories/main-m11/visual-design/v0.3/README.md)에 있다. 수치를 다시 확인하려면 미션 저장소 `d4c0781`의 `sql/01_schema.sql` → `02_sample_data.sql` → `03_queries.sql`을 새 메모리 DB에서 실행한다. `student_mgmt.db`를 지우고 다시 만드는 `scripts/run_all.sh`는 쓰지 않는다.
 
 ## 작업 기록
 
 - WORK_LEVEL: L2(문서·시안 설계 → 본편 웹 구현)
 - LEAD_AGENT: Claude Code (Opus 5.6)
 - IMPLEMENT_AGENT: Codex(`gpt-6.2-sol`) — M3-1 본편 웹 구현. 검수는 Claude Code
-- REVIEW_AGENT: GPT — M1 연속성 검토(Owner 전달) · Codex(`gpt-6.2-sol`, 읽기 전용) — M2-R 독립 검토
+- REVIEW_AGENT: GPT — M1 연속성 검토(Owner 전달) · Codex(`gpt-6.2-sol`, 읽기 전용) — M2-R 독립 검토, M3-2 사이드 원고·시안 검토
 - REUSED_BASELINE: 미션 저장소 `d4c0781` 증빙, 스토리 v0.2, 가이드 1~10장, B4-1 v1.4 시안 형식
 - USAGE: 미측정

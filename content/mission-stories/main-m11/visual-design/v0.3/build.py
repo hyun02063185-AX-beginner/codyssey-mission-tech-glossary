@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """B6-1 v0.3 시안 생성기 — 화면 원고(screen-copy-v0.3-r2.md)의 문장을 읽어 HTML 시안을 만든다. 구현 코드가 아니다.
-사용: python3 build.py   (이 폴더에 *.html을 다시 쓴다)"""
+사용: python3 build.py (본편 6개) · python3 side.py (사이드퀘스트 14개와 진입 위치)"""
 import re, html
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -146,58 +146,9 @@ def s04_1():
         if k: o.append(P(f'M880 {yy}H1260', 'f0 l'))
     return svg(366, 'B6-1의 요청 17개를 나누면 읽는 요청 14개는 저장된 데이터를 그대로 두고, 인덱스 요청 1개는 찾는 길을 더하며, 바꾸는 요청 2개는 규칙 검사를 거쳐 데이터를 바꾼다. 김민준 삭제는 거절된다.', *o)
 
-# ── 사이드 A-1 네 가지 모양 ────────────────────────────────
-def a_1():
-    o = []; W = 308; K = [('관계형', '표의 행', '번호를 따라 표를 잇는다'), ('문서형', '문서 한 장', '문서 안에서 함께 읽는다'), ('키값형', '키와 값', '키를 알면 값을 꺼낸다'), ('그래프형', '점과 선', '선을 따라간다')]
-    for i, (a, b, c) in enumerate(K):
-        x = i * 324; o += [R(x, 0, W, 470, 'fp ' + ('la' if i == 0 else 'l'), 14), T(x + 20, 40, a, 'k' + (' ac' if i == 0 else '')), P(f'M{x+20} 366H{x+W-20}', 'f0 l'), T(x + 20, 400, '담는 단위', 'e mu'), T(x + 110, 400, b, 's b'), T(x + 20, 440, c, 's b')]
-    o += [T(288, 39, 'B6-1', 's mu', 'end')]
-    def row(x, y, w, cells, c='fc l'): return R(x, y, w, 34, c, 5) + ''.join(T(x + dx, y + 24, t, 's') for dx, t in cells)
-    o += [T(20, 80, '학생', 'e mu'), row(20, 88, 268, [(12, '1'), (52, '김민준')]), T(20, 152, '수강', 'e mu'), row(20, 160, 268, [(12, '학생 1'), (140, '수업 1')], 'fa la'), row(20, 198, 268, [(12, '학생 1'), (140, '수업 2')], 'fa la'), T(20, 262, '수업', 'e mu'), row(20, 270, 268, [(12, '1'), (52, '중등 수학 기초')]), row(20, 308, 268, [(12, '2'), (52, '중등 영어 독해')])]
-    x = 324; o += [R(x + 20, 72, 268, 270, 'fc l', 8), T(x + 38, 104, '이름', 'e mu'), T(x + 38, 132, '김민준', 's b'), T(x + 38, 172, '듣는 수업 (목록)', 'e mu'), R(x + 38, 184, 232, 140, 'fp l', 6), T(x + 56, 222, '중등 수학 기초', 's'), P(f'M{x+56} 252H{x+252}', 'f0 l'), T(x + 56, 294, '중등 영어 독해', 's')]
-    x = 648; o += [T(x + 20, 104, '키', 'e mu'), R(x + 20, 114, 268, 48, 'fc L', 24), C(x + 154, 145, '학생 1의 수업', 's b'), P(f'M{x+154} 162V204', 'f0 L', 'am'), T(x + 20, 226, '값', 'e mu'), R(x + 20, 236, 268, 88, 'fc l', 8), T(x + 38, 272, '중등 수학 기초', 's'), T(x + 38, 304, '중등 영어 독해', 's')]
-    x = 972; o += [P(f'M{x+154} 146L{x+84} 238', 'f0 L', 'am'), P(f'M{x+154} 146L{x+224} 238', 'f0 L', 'am'), f'<ellipse cx="{x+154}" cy="118" rx="62" ry="32" class="fc L"/>', C(x + 154, 125, '김민준', 's b'), T(x + 60, 196, '듣는다', 'e', 'middle'), T(x + 250, 196, '듣는다', 'e', 'middle'),
-        f'<ellipse cx="{x+80}" cy="280" rx="66" ry="38" class="fc L"/><ellipse cx="{x+228}" cy="280" rx="66" ry="38" class="fc L"/>', C(x + 80, 275, '중등', 's'), C(x + 80, 298, '수학 기초', 's'), C(x + 228, 275, '중등', 's'), C(x + 228, 298, '영어 독해', 's')]
-    return svg(472, '김민준이 두 수업을 듣는다는 사실을 관계형은 세 표의 행으로, 문서형은 한 문서로, 키값형은 키와 값으로, 그래프형은 점과 선으로 담는다.', *o)
+SCREENS = [('S02-4', 'Scene 02 · 왜 나누고 연결할까?', '7 / 17', s02_4), ('S03-4', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '11 / 17', s03_4), ('S03-5', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '12 / 17', s03_5), ('S03-6', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '13 / 17', s03_6), ('S03-7', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '14 / 17', s03_7), ('S04-1', 'Scene 04 · 그래서 데이터베이스를 배우는 이유', '15 / 17', s04_1)]
 
-# ── 사이드 D-3 B-tree ──────────────────────────────────────
-def d_3():
-    o = [R(0, 34, 200, 96, 'fc L', 12), T(20, 70, '찾는 값', 's mu'), T(20, 106, '학생 11번', 'k'), P('M200 82H434', 'f0 la', 'aa'), badge(234, 50, 1), T(260, 57, '갈 곳을 고른다', 's b')]
-    o += [T(446, 18, '위쪽 페이지 · 갈림길', 's mu')]
-    for i, t in enumerate(('1~5', '6~10', '11~15')): o += [R(446 + i * 132, 32, 126, 100, 'fa la' if i == 2 else 'fp l', 8), C(509 + i * 132, 90, t, 'k' + (' ac' if i == 2 else ''))]
-    y = 224
-    for i in range(3):
-        x = i * 437; mid = x + 203; top = 509 + i * 132; hit = i == 2
-        o += [P(f'M{top} 132C{top} 190 {mid} 158 {mid} {y-10}', 'f0 ' + ('la' if hit else 'l'), 'aa' if hit else 'am')]
-        for j in range(5):
-            v = i * 5 + j + 1; me = v == 11
-            o += [R(x + j * 82, y, 78, 60, 'fA' if me else 'fa la' if hit else 'fp l', 6), C(x + j * 82 + 39, y + 38, v, 'c b' + (' inv' if me else '' if hit else ' mu'))]
-        if not hit: o += [C(mid, y + 90, '읽지 않는다', 's mu')]
-    o += [badge(1108, y - 38, 2), T(1134, y - 31, '이것만 읽는다', 's b')]
-    b = y + 124
-    o += [P(f'M913 {y+60}V{b-10}', 'f0 la', 'aa'), badge(944, y + 90, 3), T(970, y + 97, '적힌 위치로 간다', 's b'), R(874, b, 406, 100, 'fc l', 10), T(894, b + 36, '수강 표 · 임건우의 수강 2행', 's mu'), T(894, b + 72, '21번 · 수업 10', 's b'), T(1090, b + 72, '22번 · 수업 11', 's b'),
-          T(0, b + 36, '아래쪽 페이지 · 값이 순서대로 놓여 있고', 's'), T(0, b + 62, '값마다 표에서 그 행이 있는 위치가 적혀 있다', 's'), T(0, b + 94, '같은 번호가 여러 번 나오면 한 칸으로 줄여 그렸다', 's mu')]
-    return svg(b + 104, '학생 11번을 찾을 때 위쪽 페이지에서 11부터 15까지의 갈림길을 고르고, 아래쪽 페이지 하나만 읽어 수강 표의 21번과 22번 행으로 간다. 나머지 두 페이지는 읽지 않는다.', *o)
-
-# ── 사이드 D-4 복합 인덱스 ─────────────────────────────────
-def d_4():
-    ent = [(3, 2), (3, 3), (4, 1), (4, 10), (5, 4), (5, 11), (6, 4), (6, 5)]; o = []; y = 122; w = 142; gap = 10; x0 = 72
-    X = lambda i: x0 + i * (w + gap)
-    o += [T(X(0), y - 72, '질문 1 · 학생 5번의 수강은?', 'k ac'), T(X(0), y - 42, '첫 번째 열로 찾는다', 's mu'), P(f'M{X(4)} {y-12}V{y-26}H{X(5)+w}V{y-12}', 'f0 la'), C(X(4) + w + gap / 2, y - 72, '붙어 있다', 'r ac'), C(X(4) + w + gap / 2, y - 40, '이 자리만 읽는다', 's b')]
-    o += [T(0, y + 34, '학생', 's mu'), T(0, y + 88, '수업', 's mu'), T(0, y - 14, '정렬 →', 'e mu')]
-    for i, (a, b) in enumerate(ent):
-        o += [R(X(i), y, w, 110, 'fp l', 8), R(X(i) + 8, y + 8, w - 16, 42, 'fa la' if a == 5 else 'fc l', 6), C(X(i) + w / 2, y + 37, a, 'c b' + (' ac' if a == 5 else '')), R(X(i) + 8, y + 58, w - 16, 42, 'fr lr' if b == 4 else 'fc l', 6), C(X(i) + w / 2, y + 87, b, 'c' + (' b re' if b == 4 else ''))]
-    for i in (4, 6): o.append(P(f'M{X(i)+w/2} {y+110}V{y+146}', 'f0 lr'))
-    o += [P(f'M{X(4)+w/2} {y+146}H{X(6)+w/2}', 'f0 lr d'), C(X(5) + w / 2, y + 184, '흩어져 있다', 'r re'), C(X(5) + w / 2, y + 214, '앞의 정렬로는 자리를 좁힐 수 없다', 's b'),
-          T(X(0), y + 184, '질문 2 · 수업 4번의 수강은?', 'k re'), T(X(0), y + 214, '두 번째 열로 찾는다', 's mu')]
-    yy = y + 246
-    o += [P(f'M0 {yy}H1280', 'f0 l'), T(0, yy + 40, 'B6-1의 실행 계획', 's mu'), T(190, yy + 40, '질문 1', 's b ac'), T(260, yy + 40, 'SEARCH · 인덱스로 찾는다', 's b'), T(690, yy + 40, '질문 2', 's b re'), T(760, yy + 40, 'SCAN · 수강 표 전체를 읽는다', 's b')]
-    return svg(yy + 56, '학생 번호, 수업 번호 순서로 정렬한 인덱스의 일부다. 학생 5번은 두 칸이 붙어 있어 그 자리만 읽지만, 수업 4번은 학생 5번과 6번 자리에 흩어져 있어 B6-1에서는 표 전체를 읽었다.', *o)
-
-SCREENS = [('S02-4', 'Scene 02 · 왜 나누고 연결할까?', '7 / 17', s02_4), ('S03-4', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '11 / 17', s03_4), ('S03-5', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '12 / 17', s03_5), ('S03-6', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '13 / 17', s03_6), ('S03-7', 'Scene 03 · 나눈 데이터를 어떻게 사용할까?', '14 / 17', s03_7), ('S04-1', 'Scene 04 · 그래서 데이터베이스를 배우는 이유', '15 / 17', s04_1),
-           ('A-1', '사이드 A · 데이터베이스의 종류', '1 / 3', a_1), ('D-3', '사이드 D · 데이터 검색과 성능', '3 / 5', d_3), ('D-4', '사이드 D · 데이터 검색과 성능', '4 / 5', d_4)]
-
-def page(sid, scene, pos, fig):
+def page(sid, scene, pos, fig, out='', fwd=None, first=False, extra=''):
     raw = copy_of(sid); c = {k: E(v) for k, v in raw.items() if isinstance(v, str)}; side = not sid.startswith('S')
     more = ('<p class="moved">화면에서 옮긴 문장</p><ul>' + ''.join(f'<li>{E(m)}</li>' for m in raw['moved']) + '</ul><p class="moved">더 알아보기</p>' if raw['moved'] and not side else '') + '<ul>' + ''.join(f'<li>{E(m)}</li>' for m in raw['more']) + '</ul>'
     if raw['table'] and not side:
@@ -209,10 +160,10 @@ def page(sid, scene, pos, fig):
 <header class="gnb"><span>← 미션</span><b>B6-1 · {'사이드퀘스트' if side else '미션 스토리'}</b><span><button type="button" id="theme">강의 테마 전환</button></span></header>
 <main class="lesson" data-screen="{sid}">
 <header><p class="scene">{E(scene)} — {c['질문']}</p><h1>{c['제목']}</h1><p class="lead">{c['한 문장']}</p></header>
-<nav class="controls" aria-label="강의 조작"><label>{'사이드' if side else 'Scene'} <span class="select">{E(scene)} ▾</span></label><span>{sid} · {pos}</span>{'' if side else '<button type="button">간략 ERD로 이동</button><button type="button">상세 ERD 보기</button>'}<button type="button">이전</button><button type="button">다음</button></nav>
+<nav class="controls" aria-label="강의 조작"><label>{'사이드' if side else 'Scene'} <span class="select">{E(scene)} ▾</span></label><span>{sid} · {pos}</span>{f'<button type="button">본편 {out}로 돌아가기</button>' if side else '<button type="button">간략 ERD로 이동</button><button type="button">상세 ERD 보기</button>'}<button type="button"{' disabled' if first else ''}>이전</button><button type="button">{fwd or '다음'}</button></nav>
 <figure>{fig()}</figure>
 <div class="notes"><p class="caution"><b>주의</b>{c['주의']}</p><p class="nextline"><b>다음</b>{c['다음']}</p>
-<div class="foot"><p class="source">{c['출처']}</p><details><summary>설명 더 보기</summary>{more}</details></div></div>
+<div class="foot"><p class="source">{c['출처']}</p><details><summary>설명 더 보기</summary>{more}{extra}</details></div></div>
 </main></div>
 <script>const p=document.querySelector('.p'),q=new URLSearchParams(location.search);if(q.get('theme')==='light')p.dataset.theme='light';if(q.get('more'))document.querySelector('details').open=true;document.getElementById('theme').onclick=()=>p.dataset.theme=p.dataset.theme==='dark'?'light':'dark'</script>
 </body></html>
