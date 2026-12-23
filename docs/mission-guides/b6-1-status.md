@@ -6,14 +6,14 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-23 · **본편 17개 화면 Owner 최종 승인(`fc86ee0`). M3-2 사이드퀘스트 원고 r3·시안 14개 작성, Codex 독립 검토의 지적 모두 반영. Owner의 시안 승인과 진입 위치 결정 대기** |
+| Updated | 2026-12-23 · **사이드퀘스트 원고·시안 14개(`af94590`)와 진입 위치 Owner 승인. Codex 웹 구현 진행** |
 | 미션 | B6-1 — 정보를 깔끔하게 정리하는 디지털 서랍장 만들기 · 저장소 ID `main-m11` |
 | Notion | [B6-1 미션 카드](https://app.notion.com/p/3d462d4e03808153837ed10693a8bf05) · 운영 표준 v1.4 |
 | 미션 저장소 | [Codyssey_B6-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B6-1) `main` `d4c078157bb419b23ae7179c2ac29661c997eb48` (읽기 전용 참조) |
 | 이 저장소 | branch `content/b61-post-review-revision` · base `main` `cebceb2` · M1 `32d2e2d` · M2 `1d57e6d` · M2-R(원고·시안 승인) `95c17a9` · **M3-1(본편 최종 승인) `fc86ee0`** · HEAD = 이 파일을 담은 커밋 |
 | 단계 | 공개 중인 스토리(4개 장면·12개 화면)의 **유지보수 — M3-2(사이드퀘스트 제작)**. 본편 17개 화면(기존 12 + 새 화면 5), 사이드퀘스트 4편 14개 화면 |
 | 게이트 — 본편 17개 | `START_GATE = PASS` · `STORY_GATE = PASS` · `VISUAL_DESIGN_GATE = PASS` · `CONTENT_GATE = PASS` · **`VISUAL_QA_GATE = PASS`**(Owner 최종 승인) · `RELEASE_GATE` 미진행 |
-| 게이트 — 사이드 14개 | **`VISUAL_DESIGN_GATE = PARTIAL`** · **`CONTENT_GATE = PARTIAL`**(둘 다 독립 검토를 마쳤고 Owner 승인이 남음) · `VISUAL_QA_GATE` 미진행(웹 구현 전) |
+| 게이트 — 사이드 14개 | `VISUAL_DESIGN_GATE = PASS` · `CONTENT_GATE = PASS`(Owner 승인 `af94590`, 함께 지시한 C-3 제목·D-3 보충 설명 반영) · `VISUAL_QA_GATE` 미진행(웹 구현 중) |
 | 공개본 | 변경 없음. v0.2 원고와 웹 구현을 그대로 유지 |
 | Push / 병합 / 공개 | M3-1까지(`fc86ee0`) push됨 · M3-2는 로컬 커밋 · main 병합·배포 없음 |
 
@@ -154,11 +154,11 @@
 
 **승인됨 (2026-12-23):** 원고 r2와 본편 시안 r2(커밋 `95c17a9`) · **본편 17개 화면의 실제 웹 화면(커밋 `fc86ee0`)**.
 
-**결정 필요 (M3-2):** ① 사이드 원고 r3과 시안 14개 승인 ② 본편의 진입 위치 — 추천은 "설명 더 보기"를 펼친 맨 아래([설계 §6-3](../../content/mission-stories/main-m11/side-quests-v0.3.md#6-3-본편의-진입-위치--owner-결정-필요)).
+**결정됨 (M3-2, 2026-12-23):** ① 사이드 원고 r3과 시안 14개 승인 ② 진입 링크는 S02-2 · S02-4 · S03-7의 "설명 더 보기" 하단.
 
 ## 다음 작업
 
-1. **Owner:** 사이드 원고 r3·시안 14개 승인과 진입 위치 결정
+1. **Owner:** 웹 구현 결과 검수(구현과 독립 검수가 끝난 뒤)
 2. **Codex:** 승인된 시안대로 사이드 웹 구현 → **Claude Code:** 독립 검수(PC 3종 × Dark·Light, 진입·복귀, 본편 회귀)
 3. **보류:** push, main 병합, 배포
 

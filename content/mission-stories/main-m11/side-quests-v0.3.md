@@ -106,6 +106,8 @@ MySQL과 PostgreSQL은 네트워크를 끊은 일회용 컨테이너에서 확�
 | B6-1의 수강 인덱스는 26건이 한 페이지에 들어 있다 | D-3 | 재실행(`dbstat`, 새 메모리 DB) | 실행 확인 |
 | B-tree는 여러 층이며 맨 아래 페이지가 표의 행을 가리킨다 | D-3 | [PostgreSQL B-tree](https://www.postgresql.org/docs/current/btree.html) | 본문 확인. 세부 구조는 DBMS마다 다름 |
 | 학생 5번은 SEARCH, 수업 4번은 SCAN | D-4 | 재실행 | 실행 확인 |
+| 문자열 인덱스는 이름 전체와 앞부분으로는 좁혀 찾고(SEARCH), 중간에 든 글자로는 표 전체를 읽는다(SCAN). 앞부분도 문법에 따라 다르다: SQLite 기본 설정에서 `GLOB '중등*'`은 SEARCH, `LIKE '중등%'`은 SCAN | D-3 | 재실행(새 메모리 DB의 `course_name`에 시험용 인덱스) + [SQLite LIKE 최적화](https://www.sqlite.org/optoverview.html) · [PostgreSQL 인덱스 종류](https://www.postgresql.org/docs/current/indexes-types.html) | 실행 확인 |
+| 전문 검색은 글을 단어로 나누어 미리 준비한다. "수학"은 2건, "학"은 0건 | D-3 | 재실행(SQLite FTS5 기본 토크나이저) + [SQLite FTS5](https://www.sqlite.org/fts5.html) · [PostgreSQL 전문 검색](https://www.postgresql.org/docs/current/textsearch-intro.html) | 실행 확인 |
 | 한 인덱스가 다른 인덱스의 앞부분과 같으면 짧은 쪽을 두지 않는 것이 좋다 | D-5 | [SQLite Query Planning](https://www.sqlite.org/queryplanner.html) | 본문 확인. **지우라는 결론은 쓰지 않는다** |
 | Q15 뒤에는 수강 한 건을 넣을 때 표 1곳과 인덱스 2곳에 쓴다 | D-5 | 재실행(내부 실행 단계) | 실행 확인 |
 
@@ -144,6 +146,8 @@ MySQL과 PostgreSQL은 네트워크를 끊은 일회용 컨테이너에서 확�
 - 화면 위치는 `A-1 · 1 / 3`으로 적는다. 본편의 `5 / 17`에는 세지 않는다.
 
 ### 6-3. 본편의 진입 위치 — Owner 결정 필요
+
+> **결정(2026-12-23): 가 안.** Owner가 S02-2 · S02-4 · S03-7의 "설명 더 보기" 하단으로 정했다. 아래는 결정할 때의 비교다.
 
 승인된 본편을 바꾸지 않으면서 들어갈 길을 두어야 한다.
 
