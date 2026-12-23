@@ -1,6 +1,6 @@
 # B6-1 미션 스토리 — 시각 설계서 v0.3 (M2)
 
-> **상태:** M2-R 보완본(시안 r2) — `VISUAL_DESIGN_GATE = PARTIAL`. Owner가 r1(`1d57e6d`)의 방향을 승인했고, 발표 화면 가독성 보완을 지시했다. **보완한 시안 r2의 Owner 승인은 전이다.** 독립 검토 결과는 §9에 있다.
+> **상태:** M2-R 보완본(시안 r2) — `VISUAL_DESIGN_GATE = PASS`. Owner가 r1(`1d57e6d`)의 방향을 승인했고, 발표 화면 가독성 보완을 지시했다. **시안 r2(본편 6개)는 커밋 `95c17a9` 기준으로 Owner가 승인했다.** 독립 검토 결과는 §9에 있다.
 > **작성:** Claude Code · 2026-12-23 · 브랜치 `content/b61-post-review-revision`
 > **함께 보는 문서:** [화면 원고 r2](screen-copy-v0.3-r2.md) · [사이드퀘스트 설계](side-quests-v0.3.md) · [시안 폴더](visual-design/v0.3/README.md) · [상태·인수인계](../../../docs/mission-guides/b6-1-status.md)
 
