@@ -1,4 +1,5 @@
 import {b61StoryPath,scenes,screens} from './content';
+import {sideQuests,type SideId} from './sideContent';
 export function screenHref(index:number){
   const screen=screens[index]??screens[0];
   return `${b61StoryPath}?${new URLSearchParams({scene:screen.scene,screen:screen.id.split('-')[1]})}`;
@@ -14,6 +15,22 @@ export function readStoryState(search:string){
   const index=match<0?screens.findIndex(item=>item.scene===(validScene?scene:scenes[0].id)):match;
   const invalid=!validScene||match<0||search.length>1024||[...query.keys()].some(key=>!['scene','screen'].includes(key)||query.getAll(key).length!==1);
   return {overview:false,index,canonical:screenHref(index),notice:invalid?'잘못된 강의 주소를 복구했습니다. Scene과 화면을 확인해 주세요.':''};
+}
+export function sideHref(side:SideId,index:number){
+  return `${b61StoryPath}?${new URLSearchParams({side,screen:String(index+1)})}`;
+}
+/** Route selection and side validation share the same bounded query. */
+export function readSideState(search:string){
+  const query=new URLSearchParams(search.slice(0,1025));
+  if(!query.has('side')||query.has('scene'))return null;
+  const side=sideQuests.find(item=>item.id===query.get('side'));
+  const notice='잘못된 강의 주소를 복구했습니다. 사이드와 화면을 확인해 주세요.';
+  if(!side)return {side:null,index:0,overview:false,canonical:screenHref(0),notice};
+  const number=query.get('screen')??'1';
+  const match=side.screens.findIndex(item=>item.id.split('-')[1]===number);
+  const index=match<0?0:match;
+  const invalid=match<0||search.length>1024||[...query.keys()].some(key=>!['side','screen'].includes(key)||query.getAll(key).length!==1);
+  return {side,index,overview:false,canonical:sideHref(side.id,index),notice:invalid?notice:''};
 }
 export const b61ReturnKey='b61-story';
 export function guideHref(index:number,chapter?:string){

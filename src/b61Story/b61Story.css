@@ -55,6 +55,8 @@
 .b61-notes caption{text-align:left;font-weight:700;padding-bottom:6px}
 .b61-notes :is(th,td){padding:6px 12px;border:1px solid var(--presentation-line);text-align:left}
 .b61-notes th{background:var(--presentation-chip)}
+.b61-notes details .b61-side-heading{margin:.5rem 0 0;font-weight:700;color:var(--presentation-muted)}
+.b61-side-link{display:inline-flex;align-items:center;min-height:44px;color:var(--presentation-accent);font-weight:700}
 @media(max-width:899px){
  .b61-lesson{padding:14px 16px 12px;gap:12px}
  .b61-heading h1{font-size:24px}.b61-scene{font-size:14px}.b61-caption{font-size:16px}
