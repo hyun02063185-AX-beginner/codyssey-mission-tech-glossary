@@ -1,11 +1,13 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {screens} from '../src/b61Story/content';
+import {screenHref} from '../src/b61Story/navigation';
 const data=JSON.parse(readFileSync('src/b61ConceptMap/data.json','utf8')) as {nodes:Array<{id:string;label:string}>;relations:Array<{id:string;from:string;to:string;label:string}>};
 
-const output='reports/b61-concept-map';mkdirSync(output,{recursive:true});
+const output=process.env.B61_CONCEPT_QA_OUTPUT??'reports/b61-concept-map';mkdirSync(output,{recursive:true});
 const map='/missions/main-M11/story/concepts',base='/#'+map;
 test.describe.configure({mode:'parallel'});
-for(const [width,height] of [[1280,720],[1000,720],[360,800],[390,844]])for(const colorScheme of ['light','dark'] as const)test(`${width} ${colorScheme}: themes, geometry, selection and panel lifecycle`,async({page})=>{
+for(const [width,height] of [[1920,1080],[1440,900],[1280,720],[1000,720],[360,800],[390,844]])for(const colorScheme of ['light','dark'] as const)test(`${width} ${colorScheme}: themes, geometry, selection and panel lifecycle`,async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width,height});await page.emulateMedia({colorScheme,reducedMotion:'reduce'});
  const errors:string[]=[],metrics:unknown[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const theme of ['forest','indigo','paper','signal']){
@@ -50,16 +52,22 @@ for(const [width,height] of [[1280,720],[1000,720],[360,800],[390,844]])for(cons
 });
 
 test('Story → map → dictionary / guide → map and original Story; safe addresses',async({page})=>{
- test.setTimeout(120000);
+ test.setTimeout(150000);
  await page.goto('/#/missions/main-M11');await expect(page.locator('[data-material="concepts"] a')).toHaveAttribute('href','#'+map);
- for(const scene of ['01','02','03','04'])for(const screen of ['1','2','3']){
-  const story=`/missions/main-M11/story?scene=${scene}&screen=${screen}`;
+ for(const [index,screen] of screens.entries()){
+  const story=screenHref(index);
   await page.goto('/#'+story);await page.locator('.learning-focus-menu summary').click();await page.getByRole('link',{name:'개념지도',exact:true}).click();await expect(page.locator('.b61cm-story')).toHaveAttribute('href','#'+story);
   await page.getByLabel('개념 찾기',{exact:true}).selectOption('join');await page.getByRole('link',{name:'용어사전에서 보기 ↗',exact:true}).click();await expect(page.getByRole('navigation',{name:'B6-1 학습으로 복귀'})).toBeVisible();
   await page.getByRole('link',{name:'← B6-1 개념지도로 돌아가기',exact:true}).click();await expect(page.locator('.mission-detail-body h2')).toHaveText('JOIN');await expect(page.locator('.b61cm-story')).toHaveAttribute('href','#'+story);
   await page.getByRole('link',{name:'학습가이드 6장 →',exact:true}).click();await expect(page.getByRole('navigation',{name:'B6-1 학습으로 복귀'})).toBeVisible();
   await page.getByRole('navigation',{name:'학습 단원'}).getByRole('link').first().click();await expect(page.getByRole('navigation',{name:'B6-1 학습으로 복귀'})).toBeVisible();
-  await page.getByRole('link',{name:'← B6-1 개념지도로 돌아가기',exact:true}).click();await page.locator('.b61cm-story').click();await expect(page).toHaveURL('/#'+story);await expect(page.locator('.b61-lesson')).toHaveAttribute('data-screen',`S${scene}-${screen}`);
+  await page.getByRole('link',{name:'← B6-1 개념지도로 돌아가기',exact:true}).click();await page.locator('.b61cm-story').click();await expect(page).toHaveURL('/#'+story);await expect(page.locator('.b61-lesson')).toHaveAttribute('data-screen',screen.id);
+ }
+ for(const [node,scene,screen] of [['sql','03','1'],['join','03','3'],['dbms','04','1']]){
+  await page.goto(base+'?node='+node);
+  const link=page.getByRole('link',{name:`스토리 S${scene}-${screen} 보기 →`,exact:true});
+  await expect(link).toHaveAttribute('href',`#/missions/main-M11/story?scene=${scene}&screen=${screen}`);
+  await link.click();await expect(page.locator('.b61-lesson')).toHaveAttribute('data-screen',`S${scene}-${screen}`);
  }
  await page.goto(base+'?node=not-real&returnUrl=https://evil.test');await expect(page).toHaveURL(base);await expect(page.getByRole('status')).toContainText('잘못된 지도 주소');
  await page.goto(base+'?node=dbms');await expect(page.locator('.mission-detail-panel a[href*="/terms/dbms"]')).toHaveCount(0);await expect(page.locator('.mission-detail-panel')).toContainText('SQLite · B6-1이 쓴 DBMS');

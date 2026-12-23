@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
-import {b61StoryPath} from '../b61Story/content';
+import {b61StoryPath,screens} from '../b61Story/content';
 import {screenHref,b61ReturnKey} from '../b61Story/navigation';
 import {b61GuideChapters,b61GuidePath} from '../b61GuideContent';
 import glossary from '../data/generated/glossary.json';
@@ -39,7 +39,7 @@ export default function B61ConceptMap(){
     {relation&&<div className="b61cm-endpoints">{[relation.from,relation.to].map(id=><button key={id} onClick={()=>select('node',id)}>{nodeById.get(id)!.label} 보기</button>)}</div>}
     {current&&<>{data.comparisons.filter(c=>c.nodes.includes(current.id)).map(c=><div className="b61cm-comparison" key={c.id}><h3>{c.title}</h3><p>{c.description}</p></div>)}<h3>더 알아보기</h3>
      {current.glossary.mode==='extension'&&<p className="b61cm-extension">{current.label}은 {current.id==='relationship'?'일대다 관계':'테이블'} 항목에서 이어서 설명합니다.</p>}
-     <div className="b61cm-links">{current.glossary.termId&&termLink(current.glossary.termId,'용어사전에서 보기')}{current.related.map(id=>termLink(id,current.id==='dbms'?'SQLite · B6-1이 쓴 DBMS':undefined))}<Link to={screenHref(current.screen)}>스토리 S{String(Math.floor(current.screen/3)+1).padStart(2,'0')}-{current.screen%3+1} 보기 →</Link><Link to={learningHref(`${b61GuidePath}/${b61GuideChapters[current.chapter-1].id}`,state.canonical)}>학습가이드 {current.chapter}장 →</Link></div>
+     <div className="b61cm-links">{current.glossary.termId&&termLink(current.glossary.termId,'용어사전에서 보기')}{current.related.map(id=>termLink(id,current.id==='dbms'?'SQLite · B6-1이 쓴 DBMS':undefined))}<Link to={screenHref(current.screen)}>스토리 {screens[current.screen].id} 보기 →</Link><Link to={learningHref(`${b61GuidePath}/${b61GuideChapters[current.chapter-1].id}`,state.canonical)}>학습가이드 {current.chapter}장 →</Link></div>
     </>}
    </div></aside>}
   </div>

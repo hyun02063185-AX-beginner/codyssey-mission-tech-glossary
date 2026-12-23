@@ -1,0 +1,41 @@
+/* B6-1 v0.3 시안 전용 CSS — 구현 코드가 아니다 (제작 가이드 §8-1).
+   색은 --presentation-* 값만 쓰고(src/missionUI/presentationTheme.css와 같은 값), 프레임·글자 역할은 UI 기준 v1.4 §7 값이다. */
+@font-face{font-family:"Pretendard VF";src:url("../../../../../src/assets/fonts/PretendardVariable.woff2") format("woff2");font-weight:45 920;font-display:block}
+html{scrollbar-gutter:stable}body{margin:0}
+.p{--bg:#111827;--panel:#1d2736;--ink:#eef2f7;--muted:#bdc8d7;--faint:#9cabbf;--line:#64748b;--ctl:#64748b;--chip:#293549;--accent:#ffad86;--accent-soft:#4b2c26;--py:#9cc8ff;--py-soft:#203957;--app:#86dfb0;--app-soft:#183f32;--real:#edcf8e;--real-soft:#403622;color-scheme:dark;
+ min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Pretendard VF",-apple-system,"Apple SD Gothic Neo",sans-serif}
+.p[data-theme=light]{--bg:#fbfaf7;--panel:#fff;--ink:#14161a;--muted:#5e626b;--faint:#62666f;--line:#d9d7d0;--ctl:#858279;--chip:#eeece6;--accent:#b83d0b;--accent-soft:#fdebe1;--py:#1f5fbf;--py-soft:#e3ecfa;--app:#0b7a55;--app-soft:#ddf2e9;--real:#6b4e16;--real-soft:#f6eedc;color-scheme:light}
+.gnb{display:flex;align-items:center;gap:12px;min-height:52px;box-sizing:border-box;padding:4px 12px;border-bottom:1px solid var(--line);font-size:16px}
+.gnb span:last-child{margin-inline-start:auto}
+.p button{display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;box-sizing:border-box;cursor:pointer}
+.p button:disabled{opacity:.45;cursor:default}
+.p :is(button,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 화면 틀: src/b61Story/b61Story.css의 .b61-lesson · .b61-heading · .b61-caption · .b61-controls 값과 같다 */
+.lesson{box-sizing:border-box;max-width:1280px;margin:0 auto;padding:16px 32px 12px;display:flex;flex-direction:column;gap:12px;font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.lesson p{margin:0}.scene{color:var(--muted);font-size:15px}
+h1{margin:6px 0;font-size:clamp(24px,2.5vw,32px);font-weight:800;line-height:1.25}
+.lead{color:var(--muted);font-size:18px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.controls label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}.controls .select{box-sizing:border-box;display:flex;align-items:center;flex:1;min-height:44px;padding:8px 12px;border:1px solid var(--ctl);border-radius:8px;background:var(--panel);color:var(--ink)}
+figure{margin:0}figure svg{display:block;width:100%;height:auto;overflow:visible}
+/* 새 화면에만 더하는 부분: 그림 아래 주의 · 다음 · 출처 · 설명 더 보기 */
+.notes{display:grid;gap:0;font-size:18px;line-height:1.45}.notes b{margin-inline-end:.5em}.caution b{color:var(--real)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.source{font-size:15px;color:var(--faint)}
+details{font-size:17px;line-height:1.6}details[open]{flex-basis:100%}
+summary{min-height:44px;display:flex;align-items:center;font-size:16px;color:var(--accent);cursor:pointer;width:max-content}
+summary::before{content:"▸";margin-inline-end:.5em}details[open] summary::before{content:"▾"}
+details .moved{margin:.5rem 0 0;font-weight:700;color:var(--muted)}
+details ul{margin:0;padding-inline-start:1.2em}details li{margin:.3rem 0}
+details table{margin-top:14px;border-collapse:collapse;width:100%;max-width:760px}details caption{text-align:left;font-weight:700;padding-bottom:6px}details :is(th,td){padding:6px 12px;border:1px solid var(--line);text-align:left}details th{background:var(--chip)}
+/* SVG: viewBox 폭 1280. 글자 단위 = 역할 px × 1.066 올림 (1280 화면의 내용 폭 1201에서도 역할 크기 이상) */
+svg text{fill:var(--ink)}
+.r{font-size:28px;font-weight:800}.k{font-size:23px;font-weight:750}.c{font-size:22px;font-weight:650}.s{font-size:18.2px}.e{font-size:17.2px}
+.m,.n{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.m{font-size:19.2px}.n{font-size:21.4px;font-weight:750}
+.b{font-weight:750}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+svg .mu{fill:var(--muted)}svg .ac{fill:var(--accent)}svg .re{fill:var(--real)}svg .pk{fill:var(--py)}svg .fk{fill:var(--app)}svg .inv{fill:var(--bg)}
+.fp{fill:var(--panel)}.fc{fill:var(--chip)}.fa{fill:var(--accent-soft)}.fr{fill:var(--real-soft)}.fpk{fill:var(--py-soft)}.ffk{fill:var(--app-soft)}.fA{fill:var(--accent)}.fI{fill:var(--ink)}.f0{fill:none}
+.l{stroke:var(--line);stroke-width:1.5}.L{stroke:var(--muted);stroke-width:2.5}.la{stroke:var(--accent);stroke-width:3}.lr{stroke:var(--real);stroke-width:3}.lpk{stroke:var(--py);stroke-width:1.5}.lfk{stroke:var(--app);stroke-width:1.5}
+.d{stroke-dasharray:8 6}
+/* 사이드 진입: 접힘 맨 아래 */
+.side-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700}
