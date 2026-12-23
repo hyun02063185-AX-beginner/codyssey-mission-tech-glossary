@@ -70,7 +70,9 @@
 | 진입과 복귀 | 설계 완료 | 새 주소 `?side=a&screen=1`. 기존 주소·개념지도·학습 가이드 변경 없음([설계 §6](../../content/mission-stories/main-m11/side-quests-v0.3.md#6-진입과-복귀-m3-2-설계안)) |
 | 본편 보호 | PASS | 원고 1부, 본편 시안 6개, `src/`, 그림 파일 변경 0. B6-1·공통 UI 시험 106개 통과 |
 | 독립 검토 | **PARTIAL** | Codex 1차: 필수 16건·권장 6건 → 모두 반영([기록](../../content/mission-stories/main-m11/visual-design-v0.3.md#10-1-독립-검토-기록-m3-2)). 2차 확인은 Codex 사용 한도로 끝나지 않았다 |
-| 웹 구현 | 미진행 | Owner의 시안 승인 뒤 Codex가 구현하고 Claude Code가 검수한다 |
+| 웹 구현 | 미진행 | Owner의 시안 승인 뒤 Codex가 구현하고 Claude Code가 검수한다. [구현 지시서](b6-1-m3-2-implementation-brief.md)는 초안이며 승인 전에는 실행하지 않는다 |
+
+**설계를 코드와 대조해 고친 것:** `scene`과 `side`를 함께 쓴 주소는 S01-1이 아니라 `scene`이 가리키는 본편 화면으로 복구된다. `readStoryState`를 실행해 확인하고 설계 §6-1을 맞췄다.
 
 **r2에서 바로잡은 사실:** NOT NULL은 빈 문자를 막지 않는다(C-1) · 문서형도 목록 값에 인덱스를 만들 수 있다(A-2) · MySQL 자료형과 외래키 동작의 근거를 검색 인용에서 직접 실행으로 바꿨다(B-3 · C-2 · C-3).
 
