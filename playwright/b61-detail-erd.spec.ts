@@ -1,9 +1,11 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync,writeFileSync} from 'node:fs';
+import {screens} from '../src/b61Story/content';
+import {screenHref} from '../src/b61Story/navigation';
 const output=process.env.B61_DETAIL_QA_OUTPUT??'reports/b61-story-web/detail-erd';
 mkdirSync(output,{recursive:true});
 test.describe.configure({mode:'parallel'});
-for(const [width,height]of [[1280,720],[360,800]])for(const initialTheme of ['dark','light'])test(`${width} ${initialTheme}: complete ERD, modal focus, zoom, theme and exact lecture return`,async({page})=>{
+for(const [width,height]of [[1920,1080],[1440,900],[1280,720],[360,800]])for(const initialTheme of ['dark','light'])test(`${width} ${initialTheme}: complete ERD, modal focus, zoom, theme and exact lecture return`,async({page})=>{
  test.setTimeout(90000);await page.setViewportSize({width,height});await page.emulateMedia({reducedMotion:'reduce'});
  await page.addInitScript(theme=>localStorage.setItem('codyssey-presentation-theme',theme),initialTheme);
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
@@ -37,7 +39,7 @@ for(const [width,height]of [[1280,720],[360,800]])for(const initialTheme of ['da
   return {scale,minColumnSize,spill,overlaps,contrastFailures:failures};
  });
  expect(metrics.spill).toEqual([]);expect(metrics.overlaps).toEqual([]);expect(metrics.minColumnSize).toBeGreaterThanOrEqual(17);expect(metrics.contrastFailures).toEqual([]);
- const bounds=await dialog.boundingBox();expect(bounds!.width).toBe(width===360?360:1232);if(width===360)expect(bounds!.height).toBe(800);
+ const bounds=await dialog.boundingBox();expect(bounds!.width).toBe(width===360?360:Math.min(1280,width-48));if(width===360)expect(bounds!.height).toBe(800);
  await page.screenshot({path:`${output}/${width}-${initialTheme}-open.png`});
  // Native dialog traps focus and prevents scripted focus on the inert lesson.
  await page.keyboard.press('Shift+Tab');await expect(viewport).toBeFocused();await page.keyboard.press('Tab');await expect(close).toBeFocused();
@@ -54,4 +56,19 @@ for(const [width,height]of [[1280,720],[360,800]])for(const initialTheme of ['da
  await opener.click();await expect(dialog).toBeVisible();expect(await viewport.evaluate(el=>el.scrollTop)).toBe(0);await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(opener).toBeFocused();expect(page.url()).toBe(source);
  await page.getByRole('button',{name:'다음',exact:true}).click();await expect(page.locator('.b61-lesson')).toHaveAttribute('data-screen','S03-3');expect(errors).toEqual([]);
  writeFileSync(`${output}/${width}-${initialTheme}.json`,JSON.stringify({status:'PASS',width,height,theme:initialTheme,metrics,source,focusReturn:true,slideReturn:true},null,2)+'\n');
+});
+
+test('each of the 17 lecture screens opens the detailed ERD and restores its exact position',async({page})=>{
+ test.setTimeout(120000);await page.setViewportSize({width:1280,height:720});
+ for(const [index,screen] of screens.entries()){
+  await page.goto('/#'+screenHref(index));
+  const opener=page.getByRole('button',{name:'ERD 상세 보기',exact:true});
+  await expect(page.locator('.b61-lesson')).toHaveAttribute('data-screen',screen.id);
+  await expect(opener).toBeVisible();await opener.focus();
+  const url=page.url(),scroll=await page.evaluate(()=>scrollY);
+  await page.keyboard.press('Enter');await expect(page.getByRole('dialog',{name:'B6-1 · 상세 ERD'})).toBeVisible();
+  await page.keyboard.press('Escape');await expect(page.locator('.b61-detail-dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();await expect(page).toHaveURL(url);
+  expect(await page.evaluate(()=>scrollY)).toBe(scroll);
+ }
 });

@@ -12,7 +12,7 @@ await Promise.all([[1920, 1080], [1440, 900], [1280, 720], [1000, 720], [390, 84
     const m = await page.evaluate(min => {
       const svg = document.querySelector('figure svg'), box = svg.getBoundingClientRect(), k = box.width / 1280, small = [], out = [], hit = [];
       const ts = [...svg.querySelectorAll('text')].map(t => ({ t, b: t.getBBox(), n: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * k }));
-      for (const { t, b, n, px } of ts) { const c = [...t.classList].find(c => c in min); if (!c || px < min[c] - .05) small.push(`${n}:${px.toFixed(1)}`); if (b.x < -1 || b.x + b.width > 1281 || b.y + b.height > svg.viewBox.baseVal.height + 4) out.push(n); }
+      for (const { t, b, n, px } of ts) { const c = [...t.classList].find(c => c in min); if (!c || px < min[c] - .05) small.push(`${n}:${px.toFixed(1)}`); if (b.x < -1 || b.x + b.width > 1281 || b.y + b.height > svg.viewBox.baseVal.height + 1) out.push(n); }
       for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const a = ts[i].b, b = ts[j].b; if (a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y + 5 < b.y + b.height - 5 && b.y + 5 < a.y + a.height - 5) hit.push(`${ts[i].n}×${ts[j].n}`); }
       // 글자가 자기 상자를 넘는지: 글자 시작점을 담는 가장 작은 상자 기준
       const rs = [...svg.querySelectorAll('rect')].map(r => r.getBBox()), spill = [];

@@ -3,7 +3,8 @@ import plan from '../../content/mission-concept-maps/main-m11/concept-map-plan-v
 import glossary from '../data/generated/glossary.json';
 import {data,layout} from './adapter';
 import {conceptHref,conceptPath,readConceptState,readMapReturn,learningHref,carryMapReturn} from './navigation';
-import {screenHref} from '../b61Story/navigation';
+import {readStoryState,screenHref} from '../b61Story/navigation';
+import {screens} from '../b61Story/content';
 
 describe('approved B6-1 content and geometry',()=>{
  it('matches all eleven concepts and twelve directed relationships in d948ecf',()=>{
@@ -31,8 +32,14 @@ describe('approved B6-1 content and geometry',()=>{
  });
 });
 describe('allowlisted learning round trips',()=>{
- it('carries all twelve validated Story positions through map, term and guide',()=>{
-  for(let i=0;i<12;i++){
+ it.each([['sql','S03-1'],['join','S03-3'],['dbms','S04-1']])('keeps %s linked to %s', (id,screenId)=>{
+  const index=data.nodes.find(n=>n.id===id)!.screen;
+  expect(screens[index].id).toBe(screenId);
+  expect(readStoryState('?'+screenHref(index).split('?')[1]).index).toBe(index);
+ });
+ it('carries all seventeen validated Story positions through map, term and guide',()=>{
+  expect(screens).toHaveLength(17);
+  for(let i=0;i<screens.length;i++){
    const href=conceptHref(i)+'&node=join',s=readConceptState('?'+href.split('?')[1]);
    expect(s.origin).toBe(screenHref(i).split('?')[1]);
    for(const path of ['/terms/join','/missions/main-M11/guide/06-sql-joins']){

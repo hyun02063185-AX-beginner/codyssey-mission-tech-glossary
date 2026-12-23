@@ -45,7 +45,7 @@
       "related": [
         "sqlite"
       ],
-      "screen": 9,
+      "screen": 14,
       "chapter": 1
     },
     {
@@ -164,7 +164,7 @@
         "termId": "sql"
       },
       "related": [],
-      "screen": 6,
+      "screen": 7,
       "chapter": 5
     },
     {
@@ -181,7 +181,7 @@
         "inner-join",
         "left-join"
       ],
-      "screen": 8,
+      "screen": 9,
       "chapter": 6
     }
   ],
