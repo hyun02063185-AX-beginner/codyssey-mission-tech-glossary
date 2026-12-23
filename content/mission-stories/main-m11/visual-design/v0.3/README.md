@@ -1,4 +1,4 @@
-# B6-1 v0.3 시안
+# B6-1 v0.3 시안 (r2)
 
 > 구현 코드가 아니다. 방향을 검토하기 위한 시안이며 웹 사이트에서 읽지 않는다. 설계 이유와 점검 결과는 [시각 설계서](../../visual-design-v0.3.md)에 있다.
 
@@ -16,11 +16,11 @@
 | 사이드 D-3 B-tree | [d-3](d-3.html) | [캡처](preview/d-3-1280-dark.png) | [캡처](preview/d-3-1920-light.png) |
 | 사이드 D-4 복합 인덱스 | [d-4](d-4.html) | [캡처](preview/d-4-1280-dark.png) | [캡처](preview/d-4-1920-light.png) |
 
-캡처는 위에서 아래까지 전체 화면이다.
+캡처는 위에서 아래까지 전체 화면이다. r1은 커밋 `1d57e6d`에 있으며, r1과 r2의 차이는 [시각 설계서 §4-1](../../visual-design-v0.3.md)과 [화면 원고 4부](../../screen-copy-v0.3-r2.md)에 있다.
 
 **다시 만들기**
 
-1. 문장은 [화면 원고](../../screen-copy-v0.3-r1.md)에서만 고친다. `build.py`가 원고를 읽어 HTML을 다시 쓴다.
+1. 문장은 [화면 원고](../../screen-copy-v0.3-r2.md)에서만 고친다. `build.py`가 원고를 읽어 HTML을 다시 쓴다.
 2. 그림은 `build.py`의 화면별 함수, 색과 글자는 `mock.css`에서 고친다. HTML을 직접 고치지 않는다.
 3. 저장소 루트에서 `python3 content/mission-stories/main-m11/visual-design/v0.3/build.py`, 이어서 `node content/mission-stories/main-m11/visual-design/v0.3/capture.mjs . <출력 폴더>`를 실행한다. 캡처에는 `npm ci`와 Google Chrome이 필요하다.
-4. `capture.mjs`는 가로 넘침, 역할별 최소 글자, 글자 겹침, 상자 넘침을 재고 `metrics.tsv`에 적는다.
+4. `capture.mjs`는 가로 넘침, 역할별 최소 글자, 글자 겹침, 상자 넘침, 첫 화면 안에 그림이 들어오는지를 재고 `metrics.tsv`에 적는다.

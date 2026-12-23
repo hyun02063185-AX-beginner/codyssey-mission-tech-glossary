@@ -1,6 +1,6 @@
 # B6-1 미션 스토리 개정 설계서 v0.3 — 동료평가 이후 (M1)
 
-> **상태:** M1 설계 기록 + M1-R 반영. 독립 검토와 Owner 결정(§9)으로 **배치 대안 A와 장면 목록이 확정**되었다. 확정된 화면은 [화면 원고 r1](screen-copy-v0.3-r1.md)과 [시각 설계서](visual-design-v0.3.md), 사이드퀘스트는 [사이드퀘스트 설계](side-quests-v0.3.md)가 정본이다. 이 문서의 §3~§5·§8에 남은 "후보"·"권장"은 M1 당시의 기록이다.
+> **상태:** M1 설계 기록 + M1-R 반영. 독립 검토와 Owner 결정(§9)으로 **배치 대안 A와 장면 목록이 확정**되었다. 확정된 화면은 [화면 원고 r2](screen-copy-v0.3-r2.md)과 [시각 설계서](visual-design-v0.3.md), 사이드퀘스트는 [사이드퀘스트 설계](side-quests-v0.3.md)가 정본이다. 이 문서의 §3~§5·§8에 남은 "후보"·"권장"은 M1 당시의 기록이다.
 > **작성:** Claude Code · 2026-12-23 · 브랜치 `content/b61-post-review-revision` · 기준 `main` `cebceb2` · 미션 근거 `Codyssey_B6-1` `d4c0781`
 > **목적:** 평가 대응이 아니라 IT 입문자용 교육 콘텐츠 개선
 > **함께 보는 문서:** [이야기 원고](story-steps-v0.3.md) · [공식 목표 대응표](official-alignment-v0.3.md) · [상태·인수인계](../../../docs/mission-guides/b6-1-status.md) · 현재 공개본 원고 [storyboard-v0.2.md](storyboard-v0.2.md)

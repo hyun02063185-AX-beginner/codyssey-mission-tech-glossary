@@ -2,7 +2,7 @@
 
 > **상태:** M2 산출물 — 설계와 화면 원고 초안. GPT 검토·Owner 승인 전이며 구현하지 않았다.
 > **작성:** Claude Code · 2026-12-23 · 브랜치 `content/b61-post-review-revision`
-> **화면 문장의 정본:** [화면 원고 r1 2부](screen-copy-v0.3-r1.md#2부-사이드퀘스트) · **그림 설계:** [시각 설계서 §3-3](visual-design-v0.3.md)
+> **화면 문장의 정본:** [화면 원고 r2 2부](screen-copy-v0.3-r2.md#2부-사이드퀘스트) · **그림 설계:** [시각 설계서 §3-3](visual-design-v0.3.md)
 
 ## 1. 구성
 

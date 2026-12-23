@@ -6,12 +6,12 @@
 
 | 항목 | 값 |
 | --- | --- |
-| Updated | 2026-12-23 · **M1-R 보완과 M2 시각 설계·화면 원고 완료, 검수 대기** |
+| Updated | 2026-12-23 · **M2-R 원고·시안 보완과 독립 검토 완료. 시안 r2의 Owner 승인 대기(M3-1 착수 전)** |
 | 미션 | B6-1 — 정보를 깔끔하게 정리하는 디지털 서랍장 만들기 · 저장소 ID `main-m11` |
 | Notion | [B6-1 미션 카드](https://app.notion.com/p/3d462d4e03808153837ed10693a8bf05) · 운영 표준 v1.4 |
 | 미션 저장소 | [Codyssey_B6-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B6-1) `main` `d4c078157bb419b23ae7179c2ac29661c997eb48` (읽기 전용 참조) |
-| 이 저장소 | branch `content/b61-post-review-revision` · base `main` `cebceb2` · M1 커밋 `32d2e2d` · HEAD = 이 파일을 담은 커밋 |
-| 단계 | 공개 중인 스토리(4개 장면·12개 화면)의 **유지보수 — M2(시각 설계)**. 본편 17개 화면(기존 12 + 새 화면 5), 사이드퀘스트 4편 14개 화면 |
+| 이 저장소 | branch `content/b61-post-review-revision` · base `main` `cebceb2` · M1 `32d2e2d` · M2 `1d57e6d` · HEAD = 이 파일을 담은 커밋 |
+| 단계 | 공개 중인 스토리(4개 장면·12개 화면)의 **유지보수 — M2-R(원고·시안 보완)**. 본편 17개 화면(기존 12 + 새 화면 5), 사이드퀘스트 4편 14개 화면 |
 | 게이트 (개정분) | `START_GATE = PASS` · **`STORY_GATE = PASS`** · **`VISUAL_DESIGN_GATE = PARTIAL`** · **`CONTENT_GATE = PARTIAL`** · `VISUAL_QA_GATE` 미진행 · `RELEASE_GATE` 미진행 |
 | 공개본 | 변경 없음. v0.2 원고와 웹 구현을 그대로 유지 |
 | Push / 병합 / 공개 | 로컬 커밋 · **Owner push 대기** · 웹 구현·main 병합·배포 없음 |
@@ -20,8 +20,8 @@
 
 | 내용 | 위치 |
 | --- | --- |
-| 전체 화면 원고 r1 · 정보 대응표 | [screen-copy-v0.3-r1.md](../../content/mission-stories/main-m11/screen-copy-v0.3-r1.md) |
-| 시각 설계 · 주소와 개념지도 대응표 · 자체 점검 | [visual-design-v0.3.md](../../content/mission-stories/main-m11/visual-design-v0.3.md) |
+| 전체 화면 원고 r2 · 정보 대응표 · r1과의 비교표 | [screen-copy-v0.3-r2.md](../../content/mission-stories/main-m11/screen-copy-v0.3-r2.md) |
+| 시각 설계 · 주소와 개념지도 대응표 · 자체 점검 · 독립 검토 기록(§9) | [visual-design-v0.3.md](../../content/mission-stories/main-m11/visual-design-v0.3.md) |
 | 대표 시안 9개와 캡처 | [visual-design/v0.3](../../content/mission-stories/main-m11/visual-design/v0.3/README.md) |
 | 사이드퀘스트 A~D 설계 · 사실 근거 | [side-quests-v0.3.md](../../content/mission-stories/main-m11/side-quests-v0.3.md) |
 | 이야기 원고 (M1-R 반영) | [story-steps-v0.3.md](../../content/mission-stories/main-m11/story-steps-v0.3.md) |
@@ -45,14 +45,16 @@
 
 **피드백 출처:** Owner가 평가 과정에서 제기한 질문이다. 다른 평가자의 발언은 확인하지 못했으므로 기록하지 않는다.
 
-## M2 게이트 점검
+## M2-R 게이트 점검
 
 | 게이트 | 항목 | 판정 |
 | --- | --- | --- |
 | `VISUAL_DESIGN_GATE` | D1 재사용 인벤토리 · D2 장면 표 · D3 시안(두 크기, 두 테마) · D4 자체 점검 | 완료 |
-| | D5 GPT 독립 검토 · D6 Owner 방향 승인(커밋 SHA) | **대기** |
-| `CONTENT_GATE` | 화면 원고 r1 · 정보 대응표 | 완료 |
-| | 원고 담당이 아닌 1명의 원문 대조 · Owner 승인 | **대기** |
+| | D5 독립 검토 | 완료 — Codex, 1차 지적 11건과 2차 부분 반영 2건 처리([기록](../../content/mission-stories/main-m11/visual-design-v0.3.md#9-독립-검토-기록-m2-r)) |
+| | D6 Owner 승인(커밋 SHA) | **대기** — r1의 방향은 승인됨. r2에서 시안 구성이 바뀌어 다시 승인이 필요하다 |
+| `CONTENT_GATE` | 화면 원고 r2 · 정보 대응표 | 완료 |
+| | 원고 담당이 아닌 1명의 원문 대조 | 완료 — Codex. 마지막 두 곳의 수정은 작성자만 확인 |
+| | Owner 승인 | **대기** |
 
 ## 자체 검토 결과 (작성자, 2026-12-23)
 
@@ -61,12 +63,13 @@
 | 수치·동작 | PASS | 화면과 시안의 수치를 원본 SQL로 새 메모리 DB(SQLite 3.43.2)에서 다시 실행한 값과 대조. 점수 30개, 14그룹 평균, 16건·10건, 인덱스 선택, 페이지 수, 거절 4종 포함 |
 | Q15 표현 | PASS | 만들기 전에도 인덱스로 찾았음을 그림과 주의에 표시. 속도가 빨라졌다는 표현 0 |
 | 개념과 실행의 구분 | PASS | 화면마다 출처 줄에 구분을 표시. S03-6은 그림 안에도 "설명용"을 표시 |
+| 첫 화면 높이 | PASS | 1280×720에서 본편 시안 6개가 모두 720px. 그림·주의·다음·출처가 스크롤 없이 보인다(r1은 1,020~1,132px) |
 | 시안 측정 | PASS | 72개 상태에서 가로 넘침·최소 글자 미달·글자 겹침·상자 넘침 0. 글자 대비 최저 4.8:1 |
-| 시안 육안 확인 | PASS | 9개 화면을 직접 보고 D-3·D-4·S03-6을 수정한 뒤 다시 확인 |
+| 시안 육안 확인 | PASS | 본편 6개를 직접 보고 수정한 뒤 다시 확인. S03-4는 접힘을 펼친 상태도 확인 |
 | 문체·링크 | PASS | 화면 원고 평서체, 상대 링크 끊김 0 |
 | 변경 범위 | PASS | `src/`·공통 UI·라우트·개념지도·학습 가이드·용어사전·다른 미션 변경 0. 미션 저장소 변경 0 |
-| B6-1 시험 | PASS | 스토리·개념지도 시험 43개 통과 |
-| 전체 단위 시험 | **기존 실패 5건** | 949개 통과, 5개 실패. 모두 용어사전 시험 `scripts/glossary_visual_contract.test.mjs`이며, 변경이 없는 `main` `cebceb2`에서도 같은 5건이 실패한다. 이번 변경과 무관해 고치지 않았다. 웹 빌드는 실행하지 않음(웹 코드 변경 없음) |
+| B6-1 시험 | PASS | 스토리·개념지도 시험 43개 통과(M2-R에서 다시 실행) |
+| 전체 단위 시험 | **기존 실패 5건** | 949개 통과, 5개 실패. 모두 용어사전 시험 `scripts/glossary_visual_contract.test.mjs`이며, 변경이 없는 `main` `cebceb2`에서도 같은 5건이 실패한다. 이번 변경과 무관해 고치지 않았다. 전체 시험은 M2 때 실행했다. 웹 코드 변경이 없어 M2-R에서는 전체 시험과 웹 빌드를 실행하지 않음 |
 | 강의실 화면에서의 가독성 | **미검증** | 실제 투사 화면에서 보지 않음 |
 | MySQL의 자료형·FK 동작 | **미검증** | 공식 문서의 검색 인용으로만 확인. 공개 전 본문 재확인 |
 | 공식 미션 원문 대조 | **미검증** | Notion 정리본 기준 |
@@ -89,28 +92,32 @@
 
 ## Owner 결정 사항
 
-| # | 결정할 것 | 권장 | 다른 선택의 영향 |
-| --- | --- | --- | --- |
-| 1 | 시안의 방향 승인 (본편 6 · 사이드 3) | 승인 | 수정 의견이 있으면 원고 또는 시안을 r2로 고침 |
-| 2 | 화면 틀 | 지금의 B6-1 틀 유지. 핵심 문장을 제목으로 쓰고 보충은 "설명 더 보기"에 둠 | 공통 `StoryShell`로 옮기면 기존 12화면까지 다시 검수해야 한다 |
-| 3 | 개념지도 번호 3개(SQL 6→7 · JOIN 8→9 · DBMS 9→14) 수정 | M3에서 이 세 값과 관련 시험만 고치도록 승인 | 승인하지 않으면 새 화면을 공개할 수 없다. 세 노드가 다른 화면으로 연결된다 |
-| 4 | 구현 순서 | 본편 먼저, 사이드는 그다음 | 사이드까지 함께 하면 주소 방식 결정과 나머지 시안이 먼저 필요하다 |
+**결정됨 (2026-12-23 지시서):** 기존 B6-1 화면 틀 유지 · 핵심 문장을 제목으로 사용 · 보충은 "설명 더 보기" · 본편 17개 화면 먼저 구현 · 개념지도 번호 3개(SQL 6→7 · JOIN 8→9 · DBMS 9→14) 수정 허용 · 사이드퀘스트 4편의 웹 구현 보류.
+
+**결정할 것:** 원고 r2와 본편 시안 r2(6개)를 이 파일을 담은 커밋 기준으로 승인할지. 승인되면 그 커밋이 M3-1의 구현 기준이다.
+
+## 사이드퀘스트에서 나중에 보완할 것 (이번에는 기록만)
+
+- A-1 · D-3 · D-4 시안은 1280×720에서 전체 높이가 774~819px이다. 그림은 첫 화면에 들어오지만 아래 문장까지 보려면 줄여야 한다.
+- 본편의 "설명 더 보기"에서 사이드퀘스트를 가리키는 문장을 뺐다. 구현할 때 S02-2 · S02-4 · S03-7에 진입 위치를 다시 넣는다.
+- 본편에 새로 적용한 "화면에서 옮긴 문장" 자리와 코드 글자 크기 기준(18·20px)을 사이드 화면에도 적용한다.
+- MySQL 문서는 본문을 직접 확인하지 못했다. 공개 전에 다시 확인한다.
 
 ## 다음 작업
 
-1. **Owner:** `git push origin content/b61-post-review-revision`
-2. **GPT:** 화면 원고 r1과 시안 검수. 원문 대조, M1-R 보완 문장 재확인 포함
-3. **Owner:** 위 결정 1~4
-4. **Claude Code:** 검수 의견 반영 → 두 게이트 정리 → 승인된 범위로 M3(웹 구현)
+1. **Owner:** 원고 r2와 시안 r2 승인 또는 수정 의견
+2. **Codex:** 승인된 커밋 기준으로 M3-1 구현(본편 17개 화면, 개념지도 번호 3개, 관련 시험). push·병합 없음
+3. **Claude Code · Codex:** 웹 화면 검수(1920×1080 · 1440×900 · 1280×720, Dark · Light), 기존 주소 12개, 개념지도 왕복, 시험·빌드
+4. **Owner:** 실제 화면 검수
 
 ## 재개 (환경 독립)
 
-`git clone` 또는 `git fetch` → `git switch content/b61-post-review-revision` → 이 파일 → 화면 원고 r1 → 시각 설계서. 시안을 다시 만드는 방법은 [시안 README](../../content/mission-stories/main-m11/visual-design/v0.3/README.md)에 있다. 수치를 다시 확인하려면 미션 저장소 `d4c0781`의 `sql/01_schema.sql` → `02_sample_data.sql` → `03_queries.sql`을 새 메모리 DB에서 실행한다. `student_mgmt.db`를 지우고 다시 만드는 `scripts/run_all.sh`는 쓰지 않는다.
+`git clone` 또는 `git fetch` → `git switch content/b61-post-review-revision` → 이 파일 → 화면 원고 r2 → 시각 설계서. 시안을 다시 만드는 방법은 [시안 README](../../content/mission-stories/main-m11/visual-design/v0.3/README.md)에 있다. 수치를 다시 확인하려면 미션 저장소 `d4c0781`의 `sql/01_schema.sql` → `02_sample_data.sql` → `03_queries.sql`을 새 메모리 DB에서 실행한다. `student_mgmt.db`를 지우고 다시 만드는 `scripts/run_all.sh`는 쓰지 않는다.
 
 ## 작업 기록
 
 - WORK_LEVEL: L2(문서·시안 설계)
 - LEAD_AGENT: Claude Code (Opus 5.6)
-- REVIEW_AGENT: GPT — M1 연속성 검토 완료(Owner 전달) · M2 검수 대기
+- REVIEW_AGENT: GPT — M1 연속성 검토(Owner 전달) · Codex(`gpt-6.2-sol`, 읽기 전용) — M2-R 독립 검토
 - REUSED_BASELINE: 미션 저장소 `d4c0781` 증빙, 스토리 v0.2, 가이드 1~10장, B4-1 v1.4 시안 형식
 - USAGE: 미측정
