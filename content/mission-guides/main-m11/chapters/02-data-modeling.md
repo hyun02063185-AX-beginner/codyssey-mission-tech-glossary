@@ -8,6 +8,10 @@
 - ERD를 읽는 방법과 `||--o{` 기호의 뜻
 - "무엇을 표로 만들지" 정하는 데이터 모델링의 순서와, 그것이 **정답 하나가 아니라는 점**
 
+> - 📖 **개념은 미션 스토리에서** — [ERD는 설계도](/missions/main-M11/story?scene=01&screen=1) · [상자와 선 읽기](/missions/main-M11/story?scene=01&screen=2) · [표로 나누어 담기](/missions/main-M11/story?scene=02&screen=2)
+> - 🔎 더 깊이 보려면 사이드퀘스트 [B. 자료형과 DBMS별 차이](/missions/main-M11/story?side=b&screen=1)
+> - 💻 **이 장에서 할 일** — 내 ERD와 `01_schema.sql`이 같은지 대조합니다.
+
 📱 모바일에서는 **"내 프로그램에 연결하기"와 "한 문장 정리"까지** 읽으세요.
 
 ---

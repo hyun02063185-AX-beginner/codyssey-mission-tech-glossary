@@ -8,6 +8,9 @@
 - 조건(`WHERE`)·정렬(`ORDER BY`)·개수 제한(`LIMIT`)·패턴(`LIKE`)
 - **SQL 문**, **터미널 명령**, **SQLite 점 명령**, **Python 스크립트**를 구분하는 법
 
+> - 📖 **개념은 미션 스토리에서** — [SQL로 요청하기](/missions/main-M11/story?scene=03&screen=1) · [SQL과 DBMS의 역할](/missions/main-M11/story?scene=04&screen=1)
+> - 💻 **이 장에서 할 일** — 연습용 DB를 만들고, 쿼리를 실행하고, 처음 상태로 되돌립니다.
+
 📱 모바일에서는 **"내 프로그램에 연결하기"와 "한 문장 정리"까지** 읽으세요.
 
 ---
@@ -125,8 +128,54 @@ sqlite3   student_mgmt.db   <   sql/01_schema.sql
 > 방법 B의 Python은 위의 `sqlite3` **명령을 실행하는 것이 아닙니다.** 실행하는 SQL 파일과 순서는 같고, Python은 **실행과 결과 정리를 돕는 보조 도구**입니다. `run_queries.py`를 읽어 보면 새 DB를 만들고(`01`→`02` 실행), `03`을 쿼리별로 나눠 실행해 표로 기록합니다.
 
 > **운영체제별 주의** `[실행 확인]` `[개념]`
-> - Windows PowerShell에서는 `sqlite3 a.db < b.sql`이 **오류**가 났습니다. 이 터미널은 `<`를 입력 리다이렉션으로 쓰지 못합니다. 이럴 때는 `sqlite3` 대화창에서 `.read 파일`을 쓰거나 방법 B를 쓸 수 있습니다.
+> - Windows PowerShell에서는 `sqlite3 a.db < b.sql`이 **오류**가 났습니다. 이 터미널은 `<`를 입력 리다이렉션으로 쓰지 못합니다. 이럴 때는 `sqlite3` 대화창에서 `.read 파일`을 쓰거나, 아래의 Python 방법을 씁니다.
 > - `01_schema.sql`은 첫머리에서 **기존 표를 삭제하고 다시 만듭니다.** 위 명령은 **연습용으로 새로 만든 DB 파일**에만 실행하세요. (9장)
+
+### 연습용 DB 만들기와 초기화
+
+이 가이드의 💻 실습은 모두 여기서 만든 `practice.db`에서 합니다. 저장소를 **복사한 연습용 폴더**에서 터미널을 열고, `sql` 폴더가 보이는 위치에서 시작하세요. 자기 프로젝트로 할 때는 파일 이름만 바꿉니다. `[실행 확인]` (SQLite 3.50.4, Python 3.14, Windows 11)
+
+**1. 만들고 접속하기** — 내 컴퓨터에 있는 도구로 한 가지만 고릅니다.
+
+`sqlite3` 명령이 있을 때: 첫 줄은 터미널에, 나머지는 `sqlite>` 대화창에 입력합니다.
+
+```text
+sqlite3 practice.db
+.read sql/01_schema.sql
+.read sql/02_sample_data.sql
+```
+
+`sqlite3` 명령이 없고 Python 3.12 이상이 있을 때: 두 줄 모두 터미널에 입력합니다. 첫 줄이 DB를 만들고, 둘째 줄이 접속합니다. macOS에서는 `python` 대신 `python3`를 씁니다.
+
+```text
+python -c "import sqlite3; c=sqlite3.connect('practice.db'); [c.executescript(open(f, encoding='utf-8').read()) for f in ('sql/01_schema.sql', 'sql/02_sample_data.sql')]"
+python -m sqlite3 practice.db
+```
+
+**2. 외래키 검사 켜기** — 접속할 때마다 먼저 실행합니다. 결과가 1이면 켜진 것입니다. (이유는 4장)
+
+```sql
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys;
+```
+
+*교육용 예시 — 원본 아님.*
+
+**3. 준비되었는지 확인하기** — 15 · 26 · 30이 나오면 됩니다.
+
+```sql
+SELECT COUNT(*) FROM student;
+SELECT COUNT(*) FROM enrollment;
+SELECT COUNT(*) FROM score;
+```
+
+*교육용 예시 — 원본 아님.*
+
+**4. 쿼리 실행하기** — `sql/03_queries.sql`에서 필요한 쿼리를 **번호 순서대로** 복사해 넣습니다. Q15는 인덱스를 남기고, Q16·Q17은 데이터를 바꿉니다. 대화창은 `.quit`으로 닫습니다.
+
+**5. 처음 상태로 되돌리기** — 대화창을 닫고 `practice.db` 파일을 **지운 뒤 1번부터** 다시 합니다. 실습으로 바뀐 데이터와 새로 만든 인덱스가 모두 사라집니다. 원본 `student_mgmt.db`를 지우지 않도록 파일 이름을 확인하세요.
+
+> **전체를 한 번에 실행하려면** 방법 B를 씁니다. `student_mgmt.db`를 **지우고 새로 만들며**, `results/query_results.md`도 **새 결과로 덮어씁니다.** 그래서 연습용 폴더에서만 실행합니다. Windows는 `python scripts/run_queries.py`, macOS는 `./scripts/run_all.sh`입니다. `[B6-1 사례]`
 
 ## 좋은 점과 한계
 
@@ -161,9 +210,9 @@ sqlite3   student_mgmt.db   <   sql/01_schema.sql
 
 ## 💻 직접 확인해 보기 (선택)
 
-> ⚠️ 연습용 폴더·연습용 DB 파일에서만 합니다.
+> ⚠️ 연습용 폴더·연습용 DB 파일에서만 합니다. 위의 [연습용 DB 만들기와 초기화](#연습용-db-만들기와-초기화)를 먼저 하세요.
 
-- `sql/03_queries.sql`의 Q01~Q04를 **복사해서 한 줄씩** 실행해 보고, 결과 행 수가 `results/query_results.md`와 같은지 비교합니다. (3행·5행·2행·10행)
+- `sql/03_queries.sql`의 Q01~Q04를 **하나씩 복사해** 실행해 보고, 결과 행 수가 `results/query_results.md`와 같은지 비교합니다. (3행·5행·2행·10행)
 - `WHERE` 조건 숫자를 바꿔 보며(예: `grade = 3`) **결과가 어떻게 달라지는지** 봅니다. 파일은 저장하지 않아도 됩니다.
 
 ## AI에게 물어볼 질문
