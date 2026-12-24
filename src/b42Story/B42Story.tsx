@@ -6,27 +6,13 @@ import { B42Frame, StoryContents } from './B42Frame';
 import { introCopy } from './introCopy';
 import { resolveScreen, screenHref, type ScreenId } from './navigation';
 import { Tag } from './screenCopy';
-import { FirstRunScene } from './FirstRunScene';
-import { MemoryScene } from './MemoryScene';
-import { CpuScene } from './CpuScene';
-import { DeadlockScene } from './DeadlockScene';
-import { RebootScene, SamplingScene, ProcessScene, ThreadsScene, RunsScene, MonitoringScene } from './setupVisuals';
-import { MemoryCycleScene, HeapRssScene, MemoryExitScene, CpuBeforeAfterScene } from './memoryCpuVisuals';
-import { Sim2Scene } from './Sim2Scene';
-import { LockScene, DeadlockEvidenceScene, DeadlockBeforeAfterScene } from './deadlockVisuals';
-import { FailureMatrixScene, ReportScene, ObservationScene } from './caseSummaryVisuals';
+import { mainVisuals } from './mainVisuals';
 import { SchedulingEvidenceScene, SchedulingModelScene, ScheduleTradeoffsScene } from './schedulingVisuals';
 import { WorkTypes } from './visualLayout';
 import './b42Story.css';
 
 const visuals = {
-  '1-1': RebootScene, '1-2': SamplingScene,
-  '2-1': ProcessScene, '2-2': ThreadsScene,
-  '3-1': RunsScene, '3-2': MonitoringScene, '3-3': FirstRunScene,
-  '4-1': MemoryCycleScene, '4-2': HeapRssScene, '4-3': MemoryExitScene, '4-4': MemoryScene,
-  '5-1': Sim2Scene, '5-2': CpuScene, '5-3': CpuBeforeAfterScene,
-  '6-1': LockScene, '6-2': DeadlockScene, '6-3': DeadlockEvidenceScene, '6-4': DeadlockBeforeAfterScene,
-  '7-1': FailureMatrixScene, '7-2': ReportScene, '7-3': ObservationScene,
+  ...mainVisuals,
   'SQ-1': SchedulingEvidenceScene, 'SQ-2': SchedulingModelScene, 'SQ-3': ScheduleTradeoffsScene,
 } satisfies Record<ScreenId, () => React.ReactNode>;
 
@@ -63,6 +49,6 @@ export default function B42Story() {
     <LearningFocusNav missionId="main-m08" active="story" />
     <MissionStoryOverview missionCode={introCopy.code} title={introCopy.title} subtitle={introCopy.lead}
       question={introCopy.question} scenes={[]} pcRecommendation openOrientation orientation={<Orientation />}
-      entryActions={<Link className="mission-story-start" to={screenHref('1-1')}>강의 시작하기 →</Link>} />
+      entryActions={<Link className="mission-story-start" to={screenHref('1')}>강의 시작하기 →</Link>} />
   </div>;
 }

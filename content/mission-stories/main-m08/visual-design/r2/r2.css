@@ -1,0 +1,60 @@
+/* 대표 시안 전용 그림과 목차 보완. 공통 셸은 v14에서 불러옵니다. */
+.story-slide > h1.r2-title { margin-top: 20px; }
+.story-slide > .story-lead { max-width: 100%; }
+.story-index-panel { min-height: 0; }
+.story-index-panel ol { overflow-y: auto; }
+.index-unavailable { display: block; padding: 8px; color: var(--presentation-muted); }
+.story-index-rail button[aria-current] { border-color: var(--presentation-accent); background: var(--presentation-accent-soft); font-weight: 750; }
+.r2-explain { font-size: var(--story-sub); line-height: 1.5; }
+.r2-explain b { margin-inline-end: 8px; }
+.r2-figure { display: grid; gap: 16px; min-width: 0; }
+.r2-figure .u-key { font-size: var(--story-key); line-height: 1.35; font-weight: 750; }
+.r2-figure .u-sub { font-size: var(--story-sub); line-height: 1.45; }
+.r2-figure .u-result { font-size: var(--story-result); line-height: 1.3; font-weight: 800; }
+.r2-figure .u-meta { font-size: var(--story-meta); line-height: 1.45; color: var(--presentation-muted); }
+.r2-figure p { margin: 0; }
+.r2-figure svg .u-sub { font-size: 18px; }
+.r2-figure svg .u-key { font-size: 23px; }
+.r2-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.r2-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.r2-chart { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 14px; border-top: 2px solid var(--presentation-line); }
+.r2-grid.three .r2-chart > p:nth-child(2) { min-height: 2.9em; }
+.r2-box { border: 1px solid var(--story-line-control); padding: 12px; border-radius: 8px; background: var(--presentation-panel); min-width: 0; }
+.r2-linux { border: 2px solid var(--story-line-control); border-radius: 12px; padding: 20px; }
+.r2-linux > .u-key { margin-bottom: 12px; }
+.r2-structure { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 28px; }
+.r2-link { text-align: center; padding: 4px; font-size: var(--story-sub); color: var(--presentation-muted); }
+.r2-output { background: var(--presentation-chip); border-top: 2px solid var(--presentation-line); padding: 10px; min-width: 0; }
+.r2-output p { margin: 4px 0 0; }
+.r2-model { display: grid; gap: 8px; border-bottom: 1px solid var(--story-line-soft); padding-bottom: 14px; }
+.r2-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--story-key); }
+.r2-flow span { background: var(--presentation-chip); padding: 6px 10px; border-radius: 6px; }
+.r2-flow b { color: var(--presentation-muted); }
+.r2-flow .warning { border: 2px dashed var(--presentation-accent); background: var(--presentation-accent-soft); }
+.r2-result { color: var(--presentation-accent); }
+.r2-status { border: 2px dashed var(--presentation-real); padding: 10px 14px; border-radius: 8px; }
+.r2-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.r2-legend .marker { font-weight: 750; }
+.r2-procedure { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; padding: 12px 0; font-size: var(--story-key); font-weight: 700; }
+.r2-procedure span { flex: 0 1 auto; }
+.r2-procedure b { color: var(--presentation-muted); }
+.r2-figure .v-svg { overflow: hidden; }
+.r2-figure svg .series-alt { fill: var(--presentation-python); stroke: var(--presentation-python); }
+.r2-figure svg .series-os { fill: none; stroke: var(--presentation-app); stroke-width: 2; }
+.r2-figure svg .event-line { stroke: var(--presentation-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.r2-figure svg .event-point { fill: var(--presentation-accent); }
+.r2-program .r2-svg-frame { fill: none; stroke: var(--story-line-control); stroke-width: 2; }
+.r2-program .r2-svg-box rect { fill: var(--presentation-panel); stroke: var(--story-line-control); stroke-width: 2; }
+.r2-program .r2-svg-arrows path { fill: none; stroke: var(--presentation-ink); stroke-width: 2.4; }
+.story-explanation-body .r2-detail-row { display: block; margin-bottom: 10px; }
+.story-explanation-body .r2-detail-row strong { display: block; margin-bottom: 3px; }
+.story-explanation-body .r2-command { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 6px; }
+[data-b42-screen="8"] .r2-chart > p:first-child { min-height: 2.7em; }
+[data-b42-screen="8"] .r2-chart > p:nth-child(2) { min-height: 2.9em; }
+@container page (max-width: 850px) {
+  .r2-grid, .r2-grid.three { grid-template-columns: 1fr; }
+}
+@container page (max-width: 560px) {
+  .r2-structure { grid-template-columns: 1fr; }
+  .r2-linux { padding: 12px; }
+}

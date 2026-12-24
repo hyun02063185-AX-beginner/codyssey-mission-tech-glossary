@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 R2 시안 · 12 세 가지 장애 종합 정리</title>
+<link rel="stylesheet" href="../v14/shell.css">
+<link rel="stylesheet" href="r2.css">
+</head>
+<body>
+<template id="figure">
+<figure class="r2-figure" aria-label="세 장애의 실측 비교와 장애 대응 절차">
+  <p class="u-meta">실측 · 부모 시작 후 0~90초 · 세로축은 각 측정 단위 · 점은 실제 기록</p>
+  <div class="r2-grid three">
+    <div class="r2-chart"><p class="u-key">메모리 누수</p><p class="u-sub">Worker RSS · Watch · MiB</p>
+      <svg id="summary-memory" class="v-svg" viewBox="0 0 360 180" role="img" aria-label="RSS 증가 후 종료 (MiB)">
+      <line class="grid" x1="78" x2="336" y1="146" y2="146"/><text class="u-sub muted" x="71" y="152" text-anchor="end">0</text>
+      <line class="grid" x1="78" x2="336" y1="80.5" y2="80.5"/><text class="u-sub muted" x="71" y="86.5" text-anchor="end">150</text>
+      <line class="grid" x1="78" x2="336" y1="15" y2="15"/><text class="u-sub muted" x="71" y="21" text-anchor="end">300</text>
+      <line class="grid" x1="78" x2="78" y1="15" y2="146"/><text class="u-sub muted" x="78" y="170" text-anchor="middle">0</text>
+      <line class="grid" x1="164" x2="164" y1="15" y2="146"/><text class="u-sub muted" x="164" y="170" text-anchor="middle">30</text>
+      <line class="grid" x1="250" x2="250" y1="15" y2="146"/><text class="u-sub muted" x="250" y="170" text-anchor="middle">60</text>
+      <line class="grid" x1="336" x2="336" y1="15" y2="146"/><text class="u-sub muted" x="336" y="170" text-anchor="middle">90</text>
+      <path class="axis" fill="none" d="M78 15V146H336"/>
+      <circle class="pt" cx="78.61633333333333" cy="138.14341145833333" r="3.2"><title>Worker RSS: 0.215초, 18.0 MiB</title></circle>
+      <circle class="pt" cx="81.48013333333333" cy="138.14341145833333" r="3.2"><title>Worker RSS: 1.214초, 18.0 MiB</title></circle>
+      <circle class="pt" cx="84.34106666666666" cy="127.2250390625" r="3.2"><title>Worker RSS: 2.212초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="87.20486666666666" cy="127.2250390625" r="3.2"><title>Worker RSS: 3.211초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="90.06866666666667" cy="127.2250390625" r="3.2"><title>Worker RSS: 4.21초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="92.93246666666667" cy="123.58671875" r="3.2"><title>Worker RSS: 5.209초, 51.3 MiB</title></circle>
+      <circle class="pt" cx="95.81633333333333" cy="116.30666666666667" r="3.2"><title>Worker RSS: 6.215초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="98.68013333333333" cy="116.30666666666667" r="3.2"><title>Worker RSS: 7.214초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="101.54393333333333" cy="116.30666666666667" r="3.2"><title>Worker RSS: 8.213초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="104.40486666666666" cy="105.38829427083334" r="3.2"><title>Worker RSS: 9.211초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="107.26866666666668" cy="105.38829427083334" r="3.2"><title>Worker RSS: 10.21초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="110.1554" cy="105.38829427083334" r="3.2"><title>Worker RSS: 11.217초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="113.01346666666666" cy="94.469921875" r="3.2"><title>Worker RSS: 12.214초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="115.88013333333333" cy="94.469921875" r="3.2"><title>Worker RSS: 13.214초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="118.74106666666667" cy="94.469921875" r="3.2"><title>Worker RSS: 14.212초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="121.59913333333333" cy="83.55154947916667" r="3.2"><title>Worker RSS: 15.209초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="124.48873333333333" cy="83.55154947916667" r="3.2"><title>Worker RSS: 16.217초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="127.35253333333333" cy="83.55154947916667" r="3.2"><title>Worker RSS: 17.216초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="130.21633333333335" cy="72.63317708333334" r="3.2"><title>Worker RSS: 18.215초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="133.07726666666667" cy="72.63317708333334" r="3.2"><title>Worker RSS: 19.213초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="135.94106666666667" cy="72.63317708333334" r="3.2"><title>Worker RSS: 20.212초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="138.80486666666667" cy="61.71480468749999" r="3.2"><title>Worker RSS: 21.211초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="141.6658" cy="61.71480468749999" r="3.2"><title>Worker RSS: 22.209초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="144.56686666666667" cy="61.71480468749999" r="3.2"><title>Worker RSS: 23.221초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="147.39913333333334" cy="50.796432291666676" r="3.2"><title>Worker RSS: 24.209초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="150.29160000000002" cy="50.796432291666676" r="3.2"><title>Worker RSS: 25.218초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="153.1496666666667" cy="50.796432291666676" r="3.2"><title>Worker RSS: 26.215초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="156.01346666666666" cy="39.87805989583333" r="3.2"><title>Worker RSS: 27.214초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="158.88013333333333" cy="39.87805989583333" r="3.2"><title>Worker RSS: 28.214초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="161.74106666666665" cy="39.87805989583333" r="3.2"><title>Worker RSS: 29.212초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="164.60773333333333" cy="28.9596875" r="3.2"><title>Worker RSS: 30.212초, 268.0 MiB</title></circle>
+      <circle class="pt" cx="167.4658" cy="28.9596875" r="3.2"><title>Worker RSS: 31.209초, 268.0 MiB</title></circle>
+      <circle class="pt" cx="170.35826666666668" cy="28.9596875" r="3.2"><title>Worker RSS: 32.218초, 268.0 MiB</title></circle>
+      <line class="event-line" x1="171.76866666666666" x2="171.76866666666666" y1="15" y2="146"><title>부모 종료 32.71초</title></line>
+    </svg>
+      <p class="u-result">오르다 끊김</p><p class="u-sub">약 18.0 → 268.0 MiB<br>부모 종료 32.710초 · MemoryGuard<br>원본 KiB를 1024로 나눔</p></div>
+    <div class="r2-chart"><p class="u-key">CPU 장애</p><p class="u-sub">● 앱 Load · Agent · %<br>○ Worker CPU · Watch · %</p>
+      <svg id="summary-cpu" class="v-svg" viewBox="0 0 360 180" role="img" aria-label="앱 Load만 증가하고 OS CPU는 낮음">
+      <line class="grid" x1="78" x2="336" y1="146" y2="146"/><text class="u-sub muted" x="71" y="152" text-anchor="end">0</text>
+      <line class="grid" x1="78" x2="336" y1="80.5" y2="80.5"/><text class="u-sub muted" x="71" y="86.5" text-anchor="end">50</text>
+      <line class="grid" x1="78" x2="336" y1="15" y2="15"/><text class="u-sub muted" x="71" y="21" text-anchor="end">100</text>
+      <line class="grid" x1="78" x2="78" y1="15" y2="146"/><text class="u-sub muted" x="78" y="170" text-anchor="middle">0</text>
+      <line class="grid" x1="164" x2="164" y1="15" y2="146"/><text class="u-sub muted" x="164" y="170" text-anchor="middle">30</text>
+      <line class="grid" x1="250" x2="250" y1="15" y2="146"/><text class="u-sub muted" x="250" y="170" text-anchor="middle">60</text>
+      <line class="grid" x1="336" x2="336" y1="15" y2="146"/><text class="u-sub muted" x="336" y="170" text-anchor="middle">90</text>
+      <path class="axis" fill="none" d="M78 15V146H336"/>
+      <circle class="pt" cx="84.0716" cy="139.45" r="3.2"><title>Current Load (%): 2.118초, 5</title></circle>
+      <circle class="pt" cx="93.00986666666667" cy="130.0049" r="3.2"><title>Current Load (%): 5.236초, 12.21</title></circle>
+      <circle class="pt" cx="101.951" cy="124.9614" r="3.2"><title>Current Load (%): 8.355초, 16.06</title></circle>
+      <circle class="pt" cx="110.88640000000001" cy="117.9136" r="3.2"><title>Current Load (%): 11.472초, 21.44</title></circle>
+      <circle class="pt" cx="119.81893333333333" cy="108.42920000000001" r="3.2"><title>Current Load (%): 14.588초, 28.68</title></circle>
+      <circle class="pt" cx="128.76006666666666" cy="100.3072" r="3.2"><title>Current Load (%): 17.707초, 34.88</title></circle>
+      <circle class="pt" cx="137.69833333333332" cy="92.5127" r="3.2"><title>Current Load (%): 20.825초, 40.83</title></circle>
+      <circle class="pt" cx="146.63086666666666" cy="79.7009" r="3.2"><title>Current Load (%): 23.941초, 50.61</title></circle>
+      <circle class="series-os" cx="81.47726666666667" cy="146" r="2.6"><title>Worker CPU (%): 1.213초, 0</title></circle>
+      <circle class="series-os" cx="84.34106666666666" cy="146" r="2.6"><title>Worker CPU (%): 2.212초, 0</title></circle>
+      <circle class="series-os" cx="87.20486666666666" cy="146" r="2.6"><title>Worker CPU (%): 3.211초, 0</title></circle>
+      <circle class="series-os" cx="90.09446666666666" cy="146" r="2.6"><title>Worker CPU (%): 4.219초, 0</title></circle>
+      <circle class="series-os" cx="92.9554" cy="146" r="2.6"><title>Worker CPU (%): 5.217초, 0</title></circle>
+      <circle class="series-os" cx="95.82206666666667" cy="144.69" r="2.6"><title>Worker CPU (%): 6.217초, 1</title></circle>
+      <circle class="series-os" cx="98.68586666666667" cy="146" r="2.6"><title>Worker CPU (%): 7.216초, 0</title></circle>
+      <circle class="series-os" cx="101.55253333333333" cy="146" r="2.6"><title>Worker CPU (%): 8.216초, 0</title></circle>
+      <circle class="series-os" cx="104.4106" cy="143.3669" r="2.6"><title>Worker CPU (%): 9.213초, 2.01</title></circle>
+      <circle class="series-os" cx="107.27726666666666" cy="146" r="2.6"><title>Worker CPU (%): 10.213초, 0</title></circle>
+      <circle class="series-os" cx="110.14106666666666" cy="146" r="2.6"><title>Worker CPU (%): 11.212초, 0</title></circle>
+      <circle class="series-os" cx="113.00773333333333" cy="143.38" r="2.6"><title>Worker CPU (%): 12.212초, 2</title></circle>
+      <circle class="series-os" cx="115.87153333333333" cy="146" r="2.6"><title>Worker CPU (%): 13.211초, 0</title></circle>
+      <circle class="series-os" cx="118.73533333333333" cy="146" r="2.6"><title>Worker CPU (%): 14.21초, 0</title></circle>
+      <circle class="series-os" cx="121.602" cy="142.07" r="2.6"><title>Worker CPU (%): 15.21초, 3</title></circle>
+      <circle class="series-os" cx="124.49446666666667" cy="146" r="2.6"><title>Worker CPU (%): 16.219초, 0</title></circle>
+      <circle class="series-os" cx="127.3554" cy="146" r="2.6"><title>Worker CPU (%): 17.217초, 0</title></circle>
+      <circle class="series-os" cx="130.2192" cy="140.7469" r="2.6"><title>Worker CPU (%): 18.216초, 4.01</title></circle>
+      <circle class="series-os" cx="133.07726666666667" cy="146" r="2.6"><title>Worker CPU (%): 19.213초, 0</title></circle>
+      <circle class="series-os" cx="135.9382" cy="146" r="2.6"><title>Worker CPU (%): 20.211초, 0</title></circle>
+      <circle class="series-os" cx="138.8278" cy="140.7993" r="2.6"><title>Worker CPU (%): 21.219초, 3.97</title></circle>
+      <circle class="series-os" cx="141.66866666666667" cy="146" r="2.6"><title>Worker CPU (%): 22.21초, 0</title></circle>
+      <circle class="series-os" cx="144.53246666666666" cy="146" r="2.6"><title>Worker CPU (%): 23.209초, 0</title></circle>
+      <line class="event-line" x1="146.93186666666668" x2="146.93186666666668" y1="15" y2="146"><title>부모 종료 24.046초</title></line>
+    </svg>
+      <p class="u-result">앱 부하만 상승</p><p class="u-sub">부모 종료 24.046초<br>OS가 잰 CPU는 오르지 않음</p></div>
+    <div class="r2-chart"><p class="u-key">교착상태</p><p class="u-sub">● 로그 · Agent · 초<br>■ Worker 생존 · Watch · 초</p>
+      <svg id="summary-lock" class="v-svg" viewBox="0 0 360 180" role="img" aria-label="앱 로그 정지와 Worker 관찰 지속">
+      <line class="grid" x1="78" x2="78" y1="15" y2="146"/><text class="u-sub muted" x="78" y="170" text-anchor="middle">0</text>
+      <line class="grid" x1="164" x2="164" y1="15" y2="146"/><text class="u-sub muted" x="164" y="170" text-anchor="middle">30</text>
+      <line class="grid" x1="250" x2="250" y1="15" y2="146"/><text class="u-sub muted" x="250" y="170" text-anchor="middle">60</text>
+      <line class="grid" x1="336" x2="336" y1="15" y2="146"/><text class="u-sub muted" x="336" y="170" text-anchor="middle">90</text>
+      <text class="u-sub" x="8" y="49">로그</text><text class="u-sub" x="8" y="111">PID</text><path class="axis" fill="none" d="M78 146H336"/>
+      <circle class="pt" cx="78.4042" cy="43" r="3.2"><title>앱 로그 0.141초</title></circle>
+      <circle class="pt" cx="78.4042" cy="43" r="3.2"><title>앱 로그 0.141초</title></circle>
+      <circle class="pt" cx="84.17193333333333" cy="43" r="3.2"><title>앱 로그 2.153초</title></circle>
+      <circle class="pt" cx="84.17193333333333" cy="43" r="3.2"><title>앱 로그 2.153초</title></circle>
+      <circle class="pt" cx="98.58266666666667" cy="43" r="3.2"><title>앱 로그 7.18초</title></circle>
+      <circle class="pt" cx="98.58266666666667" cy="43" r="3.2"><title>앱 로그 7.18초</title></circle>
+      <circle class="pt" cx="98.58266666666667" cy="43" r="3.2"><title>앱 로그 7.18초</title></circle>
+      <circle class="pt" cx="98.58553333333333" cy="43" r="3.2"><title>앱 로그 7.181초</title></circle>
+      <circle class="pt" cx="98.58553333333333" cy="43" r="3.2"><title>앱 로그 7.181초</title></circle>
+      <circle class="pt" cx="98.58553333333333" cy="43" r="3.2"><title>앱 로그 7.181초</title></circle>
+      <circle class="pt" cx="98.58553333333333" cy="43" r="3.2"><title>앱 로그 7.181초</title></circle>
+      <circle class="pt" cx="104.34753333333333" cy="43" r="3.2"><title>앱 로그 9.191초</title></circle>
+      <circle class="pt" cx="104.34753333333333" cy="43" r="3.2"><title>앱 로그 9.191초</title></circle>
+      <circle class="pt" cx="104.35040000000001" cy="43" r="3.2"><title>앱 로그 9.192초</title></circle>
+      <circle class="pt" cx="104.35040000000001" cy="43" r="3.2"><title>앱 로그 9.192초</title></circle>
+      <rect class="series-alt" x="77.11633333333333" y="103.5" width="3" height="3"><title>Worker 관측 0.215초</title></rect>
+      <rect class="series-alt" x="80.0088" y="103.5" width="3" height="3"><title>Worker 관측 1.224초</title></rect>
+      <rect class="series-alt" x="82.87546666666667" y="103.5" width="3" height="3"><title>Worker 관측 2.224초</title></rect>
+      <rect class="series-alt" x="85.74213333333333" y="103.5" width="3" height="3"><title>Worker 관측 3.224초</title></rect>
+      <rect class="series-alt" x="88.6088" y="103.5" width="3" height="3"><title>Worker 관측 4.224초</title></rect>
+      <rect class="series-alt" x="91.4726" y="103.5" width="3" height="3"><title>Worker 관측 5.223초</title></rect>
+      <rect class="series-alt" x="94.33926666666666" y="103.5" width="3" height="3"><title>Worker 관측 6.223초</title></rect>
+      <rect class="series-alt" x="97.20306666666667" y="103.5" width="3" height="3"><title>Worker 관측 7.222초</title></rect>
+      <rect class="series-alt" x="100.06686666666667" y="103.5" width="3" height="3"><title>Worker 관측 8.221초</title></rect>
+      <rect class="series-alt" x="102.93639999999999" y="103.5" width="3" height="3"><title>Worker 관측 9.222초</title></rect>
+      <rect class="series-alt" x="105.80306666666667" y="103.5" width="3" height="3"><title>Worker 관측 10.222초</title></rect>
+      <rect class="series-alt" x="108.66973333333334" y="103.5" width="3" height="3"><title>Worker 관측 11.222초</title></rect>
+      <rect class="series-alt" x="111.5364" y="103.5" width="3" height="3"><title>Worker 관측 12.222초</title></rect>
+      <rect class="series-alt" x="114.40593333333334" y="103.5" width="3" height="3"><title>Worker 관측 13.223초</title></rect>
+      <rect class="series-alt" x="117.2726" y="103.5" width="3" height="3"><title>Worker 관측 14.223초</title></rect>
+      <rect class="series-alt" x="120.13640000000001" y="103.5" width="3" height="3"><title>Worker 관측 15.222초</title></rect>
+      <rect class="series-alt" x="123.00306666666667" y="103.5" width="3" height="3"><title>Worker 관측 16.222초</title></rect>
+      <rect class="series-alt" x="125.86973333333333" y="103.5" width="3" height="3"><title>Worker 관측 17.222초</title></rect>
+      <rect class="series-alt" x="128.7364" y="103.5" width="3" height="3"><title>Worker 관측 18.222초</title></rect>
+      <rect class="series-alt" x="131.60306666666668" y="103.5" width="3" height="3"><title>Worker 관측 19.222초</title></rect>
+      <rect class="series-alt" x="134.46973333333335" y="103.5" width="3" height="3"><title>Worker 관측 20.222초</title></rect>
+      <rect class="series-alt" x="137.3364" y="103.5" width="3" height="3"><title>Worker 관측 21.222초</title></rect>
+      <rect class="series-alt" x="140.20593333333332" y="103.5" width="3" height="3"><title>Worker 관측 22.223초</title></rect>
+      <rect class="series-alt" x="143.07546666666667" y="103.5" width="3" height="3"><title>Worker 관측 23.224초</title></rect>
+      <rect class="series-alt" x="145.945" y="103.5" width="3" height="3"><title>Worker 관측 24.225초</title></rect>
+      <rect class="series-alt" x="148.81166666666667" y="103.5" width="3" height="3"><title>Worker 관측 25.225초</title></rect>
+      <rect class="series-alt" x="151.6812" y="103.5" width="3" height="3"><title>Worker 관측 26.226초</title></rect>
+      <rect class="series-alt" x="154.55073333333334" y="103.5" width="3" height="3"><title>Worker 관측 27.227초</title></rect>
+      <rect class="series-alt" x="157.4174" y="103.5" width="3" height="3"><title>Worker 관측 28.227초</title></rect>
+      <rect class="series-alt" x="160.28406666666666" y="103.5" width="3" height="3"><title>Worker 관측 29.227초</title></rect>
+      <rect class="series-alt" x="163.1478666666667" y="103.5" width="3" height="3"><title>Worker 관측 30.226초</title></rect>
+      <rect class="series-alt" x="166.0174" y="103.5" width="3" height="3"><title>Worker 관측 31.227초</title></rect>
+      <rect class="series-alt" x="168.88119999999998" y="103.5" width="3" height="3"><title>Worker 관측 32.226초</title></rect>
+      <rect class="series-alt" x="171.74786666666665" y="103.5" width="3" height="3"><title>Worker 관측 33.226초</title></rect>
+      <rect class="series-alt" x="174.61453333333333" y="103.5" width="3" height="3"><title>Worker 관측 34.226초</title></rect>
+      <rect class="series-alt" x="177.4812" y="103.5" width="3" height="3"><title>Worker 관측 35.226초</title></rect>
+      <rect class="series-alt" x="180.34786666666668" y="103.5" width="3" height="3"><title>Worker 관측 36.226초</title></rect>
+      <rect class="series-alt" x="183.21453333333335" y="103.5" width="3" height="3"><title>Worker 관측 37.226초</title></rect>
+      <rect class="series-alt" x="186.08693333333332" y="103.5" width="3" height="3"><title>Worker 관측 38.228초</title></rect>
+      <rect class="series-alt" x="188.92493333333334" y="103.5" width="3" height="3"><title>Worker 관측 39.218초</title></rect>
+      <rect class="series-alt" x="191.79160000000002" y="103.5" width="3" height="3"><title>Worker 관측 40.218초</title></rect>
+      <rect class="series-alt" x="194.68406666666667" y="103.5" width="3" height="3"><title>Worker 관측 41.227초</title></rect>
+      <rect class="series-alt" x="197.5507333333333" y="103.5" width="3" height="3"><title>Worker 관측 42.227초</title></rect>
+      <rect class="series-alt" x="200.41453333333334" y="103.5" width="3" height="3"><title>Worker 관측 43.226초</title></rect>
+      <rect class="series-alt" x="203.27546666666666" y="103.5" width="3" height="3"><title>Worker 관측 44.224초</title></rect>
+      <rect class="series-alt" x="206.1364" y="103.5" width="3" height="3"><title>Worker 관측 45.222초</title></rect>
+      <rect class="series-alt" x="209.00306666666668" y="103.5" width="3" height="3"><title>Worker 관측 46.222초</title></rect>
+      <rect class="series-alt" x="211.87259999999998" y="103.5" width="3" height="3"><title>Worker 관측 47.223초</title></rect>
+      <rect class="series-alt" x="214.7364" y="103.5" width="3" height="3"><title>Worker 관측 48.222초</title></rect>
+      <rect class="series-alt" x="217.60593333333333" y="103.5" width="3" height="3"><title>Worker 관측 49.223초</title></rect>
+      <rect class="series-alt" x="220.47259999999997" y="103.5" width="3" height="3"><title>Worker 관측 50.223초</title></rect>
+      <rect class="series-alt" x="223.33926666666667" y="103.5" width="3" height="3"><title>Worker 관측 51.223초</title></rect>
+      <rect class="series-alt" x="226.20593333333332" y="103.5" width="3" height="3"><title>Worker 관측 52.223초</title></rect>
+      <rect class="series-alt" x="229.07260000000002" y="103.5" width="3" height="3"><title>Worker 관측 53.223초</title></rect>
+      <rect class="series-alt" x="231.93926666666667" y="103.5" width="3" height="3"><title>Worker 관측 54.223초</title></rect>
+      <rect class="series-alt" x="234.8088" y="103.5" width="3" height="3"><title>Worker 관측 55.224초</title></rect>
+      <rect class="series-alt" x="237.67260000000002" y="103.5" width="3" height="3"><title>Worker 관측 56.223초</title></rect>
+      <rect class="series-alt" x="240.53926666666666" y="103.5" width="3" height="3"><title>Worker 관측 57.223초</title></rect>
+      <rect class="series-alt" x="243.4059333333333" y="103.5" width="3" height="3"><title>Worker 관측 58.223초</title></rect>
+      <rect class="series-alt" x="246.26973333333336" y="103.5" width="3" height="3"><title>Worker 관측 59.222초</title></rect>
+      <rect class="series-alt" x="249.13353333333333" y="103.5" width="3" height="3"><title>Worker 관측 60.221초</title></rect>
+      <rect class="series-alt" x="252.00019999999998" y="103.5" width="3" height="3"><title>Worker 관측 61.221초</title></rect>
+      <rect class="series-alt" x="254.86973333333333" y="103.5" width="3" height="3"><title>Worker 관측 62.222초</title></rect>
+      <rect class="series-alt" x="257.73926666666665" y="103.5" width="3" height="3"><title>Worker 관측 63.223초</title></rect>
+      <rect class="series-alt" x="260.6088" y="103.5" width="3" height="3"><title>Worker 관측 64.224초</title></rect>
+      <rect class="series-alt" x="263.47833333333335" y="103.5" width="3" height="3"><title>Worker 관측 65.225초</title></rect>
+      <rect class="series-alt" x="266.3822666666666" y="103.5" width="3" height="3"><title>Worker 관측 66.238초</title></rect>
+      <rect class="series-alt" x="269.2088" y="103.5" width="3" height="3"><title>Worker 관측 67.224초</title></rect>
+      <rect class="series-alt" x="272.0926666666667" y="103.5" width="3" height="3"><title>Worker 관측 68.23초</title></rect>
+      <rect class="series-alt" x="274.94786666666664" y="103.5" width="3" height="3"><title>Worker 관측 69.226초</title></rect>
+      <rect class="series-alt" x="277.7916" y="103.5" width="3" height="3"><title>Worker 관측 70.218초</title></rect>
+      <rect class="series-alt" x="280.6783333333333" y="103.5" width="3" height="3"><title>Worker 관측 71.225초</title></rect>
+      <rect class="series-alt" x="283.56219999999996" y="103.5" width="3" height="3"><title>Worker 관측 72.231초</title></rect>
+      <rect class="series-alt" x="286.41453333333334" y="103.5" width="3" height="3"><title>Worker 관측 73.226초</title></rect>
+      <rect class="series-alt" x="289.3041333333333" y="103.5" width="3" height="3"><title>Worker 관측 74.234초</title></rect>
+      <rect class="series-alt" x="292.1622" y="103.5" width="3" height="3"><title>Worker 관측 75.231초</title></rect>
+      <rect class="series-alt" x="295.02026666666666" y="103.5" width="3" height="3"><title>Worker 관측 76.228초</title></rect>
+      <rect class="series-alt" x="297.87833333333333" y="103.5" width="3" height="3"><title>Worker 관측 77.225초</title></rect>
+      <rect class="series-alt" x="300.7622" y="103.5" width="3" height="3"><title>Worker 관측 78.231초</title></rect>
+      <rect class="series-alt" x="303.6145333333333" y="103.5" width="3" height="3"><title>Worker 관측 79.226초</title></rect>
+      <rect class="series-alt" x="306.4984" y="103.5" width="3" height="3"><title>Worker 관측 80.232초</title></rect>
+      <rect class="series-alt" x="309.3564666666667" y="103.5" width="3" height="3"><title>Worker 관측 81.229초</title></rect>
+      <rect class="series-alt" x="312.2088" y="103.5" width="3" height="3"><title>Worker 관측 82.224초</title></rect>
+      <rect class="series-alt" x="315.0955333333333" y="103.5" width="3" height="3"><title>Worker 관측 83.231초</title></rect>
+      <rect class="series-alt" x="317.9536" y="103.5" width="3" height="3"><title>Worker 관측 84.228초</title></rect>
+      <rect class="series-alt" x="320.8088" y="103.5" width="3" height="3"><title>Worker 관측 85.224초</title></rect>
+      <rect class="series-alt" x="323.68693333333334" y="103.5" width="3" height="3"><title>Worker 관측 86.228초</title></rect>
+      <rect class="series-alt" x="326.54213333333337" y="103.5" width="3" height="3"><title>Worker 관측 87.224초</title></rect>
+      <rect class="series-alt" x="329.42600000000004" y="103.5" width="3" height="3"><title>Worker 관측 88.23초</title></rect>
+      <rect class="series-alt" x="332.264" y="103.5" width="3" height="3"><title>Worker 관측 89.22초</title></rect>
+    </svg>
+      <p class="u-result">로그 멈춤 · PID 유지</p><p class="u-sub">로그 9.192초 · PID 89.220초까지 관측<br>래퍼 시간 제한 종료 90.026초</p></div>
+  </div>
+  <div class="r2-procedure" aria-label="대응 절차"><span>관찰 대상 확인</span><b>→</b><span>증거 확보</span><b>→</b><span>장애 구별</span><b>→</b><span>임시 조치</span><b>→</b><span>전후 확인</span><b>→</b><span>근본 해결</span></div>
+</figure>
+</template>
+<script>
+window.SCREEN = {
+  "id": 12,
+  "title": "세 가지 장애 종합 정리",
+  "from": "세 장애의 서로 다른 증거를 확보했습니다.",
+  "core": "자원 사용과 작업 진행 기록을 함께 읽으면 메모리 누수, CPU 장애, 교착상태를 구별할 수 있습니다. 증거를 남기고 조치 전후를 확인하여 근본 해결 방향을 제시합니다.",
+  "figure": "실측 · 부모 시작 후 0~90초의 동일 시간 눈금으로 세 장애를 비교합니다. 메모리는 RSS 증가 후 종료, CPU는 앱 부하 상승 후 종료, 교착은 로그 정지 후에도 Worker가 관찰됩니다. 아래에 대응 절차를 표시합니다.",
+  "labels": "실측 · 부모 시작 후 0~90초 · 세로축은 각 측정 단위 · 점은 실제 기록 · 메모리 누수 · Worker RSS · Watch · MiB · 오르다 끊김 · 약 18.0 → 268.0 MiB · 부모 종료 32.710초 · MemoryGuard · 원본 KiB를 1024로 나눔 · CPU 장애 · ● 앱 Load · Agent · % · ○ Worker CPU · Watch · % · 앱 부하만 상승 · 부모 종료 24.046초 · OS가 잰 CPU는 오르지 않음 · 교착상태 · ● 로그 · Agent · 초 · ■ Worker 생존 · Watch · 초 · 로그 멈춤 · PID 유지 · 로그 9.192초 · PID 89.220초까지 관측 · 래퍼 시간 제한 종료 90.026초 · 관찰 대상 확인 → 증거 확보 → 장애 구별 → 임시 조치 → 전후 확인 → 근본 해결",
+  "actual": "메모리 실험의 부모는 32.710초, CPU 실험의 부모는 24.046초에 종료했습니다. 교착 실험은 90.026초에 시간 제한으로 종료했습니다.",
+  "caution": "환경변수 변경은 임시 조치이며 근본 해결은 제공 앱에서 시험하지 않았습니다.",
+  "next": "기술 리포트로 설명을 정리하고 선택 학습에서 실행 순서를 살펴봅니다.",
+  "explain": "세 장애의 구별 기준부터 근본 해결 제안까지 자기 말로 설명해 봅니다.",
+  "detail": "<span class=\"r2-detail-row\"><strong>관측</strong> 메모리는 RSS 증가와 MemoryGuard 로그, 커널 oom_kill 변화 없음이 증거입니다. CPU는 앱 Load 위반과 OS CPU 급상승 미관측이 증거입니다. 교착은 로그 정지·작업 스레드 대기·PID 유지가 증거입니다.</span><span class=\"r2-detail-row\"><strong>해석</strong> 세 장애는 각각 메모리 누수, 앱의 부하 위반, 순환 대기로 해석합니다. 육하원칙은 리포트 전체를 점검하는 기준입니다. 문장마다 관측 사실, 추론, 미확인을 근거와 함께 구분합니다.</span><span class=\"r2-detail-row\"><strong>미확인</strong> OS CPU 급상승을 관측하지 못했으며 교착의 스택 추적도 확보하지 못했습니다. 공식 동료평가 문항도 확인하지 못했습니다.</span><span class=\"r2-detail-row\"><strong>조치</strong> 리포트의 네 절(Description, Evidence &amp; Logs, Root Cause Analysis, Workaround &amp; Verification)에 실행 조건·재현 경로·전후 비교를 기록합니다. 누가·언제·어디서·무엇을·어떻게·왜를 점검해 동료가 재현할 수 있도록 작성합니다. 리포트 3건은 작성 후 검토 대기 중이며 Issue 등록·제출·평가는 진행하지 않았습니다. 근본 해결은 메모리 해제, 작업량 조절, 락 순서 통일을 제안합니다.</span>",
+  "commands": "<code class=\"r2-command\">grep -n '^## ' docs/reports/issue-*.md</code>",
+  "refs": [
+    [
+      "E-README-CMP",
+      "README.md",
+      498,
+      512
+    ],
+    [
+      "E-OOM-256",
+      "ev/oom-memoryguard.txt",
+      186,
+      293
+    ],
+    [
+      "E-CPU-100",
+      "ev/cpu-threshold.txt",
+      113,
+      207
+    ],
+    [
+      "E-DL1",
+      "ev/deadlock.txt",
+      1,
+      170
+    ],
+    [
+      "E-INDEX",
+      "docs/mission/evidence.md",
+      7,
+      20
+    ]
+  ],
+  "notes": "대면 강의 이후 스토리로 흐름을 복습하고, 용어사전으로 확장하며 시연 안내서로 실행합니다. 보너스 SQ-1~3은 선택 학습입니다."
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
