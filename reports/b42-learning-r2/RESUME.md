@@ -3,7 +3,7 @@
 - Updated: 2026-12-24
 - Repo / Branch / Base: `codyssey-mission-tech-glossary` · `content/b42-linux-learning-r2` · base `b795776`(main) / `Codyssey_B4-2` · `docs/b42-peer-review-r2` · base `87242d8`(main). HEAD는 `git log -1`로 확인
 - Notion: [미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 표준 v1.4
-- Phase / Gate: START PASS(2026-12-11 Owner) · STORY · CONTENT · VISUAL_DESIGN PASS(**2026-12-24 Owner가 12페이지 원고와 대표 시안 4개 승인**) · VISUAL_QA Claude 독립 검수 PASS · RELEASE **GPT 검수와 Owner 승인 대기**
+- Phase / Gate: START PASS(2026-12-11 Owner) · STORY · CONTENT · VISUAL_DESIGN PASS(**2026-12-24 Owner가 12페이지 원고와 대표 시안 4개 승인**) · VISUAL_QA Claude 독립 검수 PASS · RELEASE **Owner가 개선 방향 승인(2026-12-24), 병합 · 배포 대기**
 - WORK_LEVEL L3 · LEAD_AGENT Claude Opus 5.6(지시서 · 독립 검토 · 커밋) · 구현 Codex CLI 0.180.0 `gpt-6.2-sol` high(sandbox `workspace-write`, 승인 요청 없음, Full Access 쓰지 않음) · Windows 11 · Herdr 0.9.5 · Node v24.16.0 · USAGE 미측정
 
 ## 결과
@@ -33,7 +33,7 @@ node reports/b42-learning-r2/check-record-commands.mjs <Codyssey_B4-2 경로> [b
 PLAYWRIGHT_CHANNEL=chrome npx playwright test playwright/b42-story.spec.ts --fully-parallel --workers=4
 ```
 
-## 공개 순서 (GPT 검수와 Owner 승인 뒤)
+## 공개 순서 (병합은 Owner가 진행)
 
 1. 이 브랜치를 `main`에 병합하고 스토리를 배포한다.
 2. 공개 주소에서 새 화면 `1`~`12`, `SQ-1`~`SQ-3`과 옛 주소를 확인한다.
@@ -43,9 +43,10 @@ PLAYWRIGHT_CHANNEL=chrome npx playwright test playwright/b42-story.spec.ts --ful
 
 ## 미해결
 
-- AI 사전평가 2차 18/20. #5 · #15 미통과 사유와 평가 원문 미확보, 남은 기회 1회. 재평가하지 않았다
+- AI 사전평가 2차 18/20(2026-12-20 22:52:17). #5 · #15는 스택 추적 미확보로 순환 대기의 실행 경로 확인이 불충분해 미통과, 남은 기회 1회. 재평가하지 않았다
 - 요구사항 4 PARTIAL(OS CPU 급상승 미관측), 스택 추적 미확보 — 한계 유지
-- 공식 동료평가 문항 미확보, 실시간 명령과 시연 15분 미검증
+- 실시간 시연 검증 미완료(실시간 명령, 시연 15분). Windows에서는 기존 기록으로 학습하고, 교육장에서 실제 Linux 환경의 시연을 검증할 예정
+- 공식 동료평가 문항 미확보
 - 전체 단위 시험의 용어사전 데이터 6건 실패. 변경 전에도 같았고 이번 범위 밖
 
 ## 다음 작업
