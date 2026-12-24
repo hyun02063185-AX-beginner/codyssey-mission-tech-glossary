@@ -1,25 +1,16 @@
-// B4-2 R1 대표 시안 측정 · 캡처. Usage (저장소 루트): node reports/b42-learning-r2/capture.mjs [outDir]
-// 설치된 Chrome을 쓴다(Playwright 브라우저 설치 불필요). 페이지 4개를 동시에 돌린다.
+// B4-2 R2 웹 화면 측정 · 캡처. 먼저 `npx vite --host 127.0.0.1 --port 4173`을 켠다.
+// Usage (저장소 루트): node reports/b42-learning-r2/capture.mjs [outDir]   (R1 시안용 판은 c259cbc)
+// 설치된 Chrome을 쓴다(Playwright 브라우저 설치 불필요). 페이지 6개를 동시에 돌린다.
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
 
-const root = process.cwd();
 const out = path.resolve(process.argv[2] ?? 'reports/b42-learning-r2/shots');
 fs.mkdirSync(out, { recursive: true });
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-const server = http.createServer((req, res) => {
-  const file = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
-  res.writeHead(200, { 'content-type': (types[path.extname(file)] ?? 'application/octet-stream') + '; charset=utf-8' });
-  fs.createReadStream(file).pipe(res);
-}).listen(0, '127.0.0.1');
-await new Promise(resolve => server.once('listening', resolve));
-const base = `http://127.0.0.1:${server.address().port}/content/mission-stories/main-m08/visual-design/r2`;
+const base = (process.env.BASE_URL ?? 'http://127.0.0.1:4173') + '/#/missions/main-M08/story?screen=';
 
 const jobs = [];
-for (const id of ['2', '5', '8', '12']) {
+for (const id of [...Array.from({ length: 12 }, (_, i) => String(i + 1)), 'SQ-1', 'SQ-2', 'SQ-3']) {
   for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 720]]) for (const theme of ['dark', 'light']) jobs.push({ id, w, h, theme, p: false });
   jobs.push({ id, w: 1440, h: 900, theme: 'dark', p: true }, { id, w: 1920, h: 1080, theme: 'light', p: true });
   jobs.push({ id, w: 1000, h: 720, theme: 'dark', p: false }, { id, w: 390, h: 844, theme: 'dark', p: false });
@@ -58,20 +49,24 @@ async function worker() {
   for (let job; (job = jobs.shift());) {
     const { id, w, h, theme, p } = job, name = `${id}-${w}-${theme}${p ? '-P' : ''}`, errors = [];
     const page = await browser.newPage({ viewport: { width: w, height: h } });
+    await page.addInitScript(t => localStorage.setItem('codyssey-presentation-theme', t), theme);
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error' && !m.text().includes('favicon')) errors.push(m.text()); });
     page.on('response', r => { if (r.status() >= 400 && !r.url().includes('favicon')) errors.push(r.status() + ' ' + r.url()); });
     try {
-      await page.goto(`${base}/screen-${id}.html?theme=${theme}${p ? '&p=1' : ''}`, { waitUntil: 'load', timeout: 15000 });
+      await page.goto(base + id, { waitUntil: 'load', timeout: 30000 });
+      await page.locator(`[data-b42-screen="${id}"] h1`).waitFor({ timeout: 30000 });
+      if (p) { await page.getByRole('button', { name: '설명 (P)' }).first().click(); await page.locator('#story-explanation').waitFor(); }
       await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(150);
       rows.push({ name, ...(await page.evaluate(measure)), errors });
       await page.screenshot({ path: path.join(out, name + '.png'), fullPage: !p });
     } catch (e) { rows.push({ name, errors: [...errors, e.message.split('\n')[0]] }); }
     await page.close();
   }
 }
-await Promise.all(Array.from({ length: 4 }, worker));
-await browser.close(); server.close();
+await Promise.all(Array.from({ length: 6 }, worker));
+await browser.close();
 rows.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }));
 const bad = r => r.errors.length || r.overflowX || r.small?.length || r.overlaps?.length || r.outside?.length;
 fs.writeFileSync(path.join(out, 'metrics.json'), JSON.stringify(rows, null, 1) + '\n');

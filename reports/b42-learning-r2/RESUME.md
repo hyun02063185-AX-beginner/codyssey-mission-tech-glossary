@@ -1,46 +1,53 @@
-# RESUME — B4-2 / 학습 재구성 R1 (21 → 12페이지)
+# RESUME — B4-2 / 학습 재구성 R2 (12페이지 웹 구현 · 동료평가 문서 연동)
 
 - Updated: 2026-12-24
 - Repo / Branch / Base: `codyssey-mission-tech-glossary` · `content/b42-linux-learning-r2` · base `b795776`(main) / `Codyssey_B4-2` · `docs/b42-peer-review-r2` · base `87242d8`(main). HEAD는 `git log -1`로 확인
-- Notion: [미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 표준 v1.4. 카드는 미션 PR #6을 미병합으로 적고 있으나 Git `main`(`87242d8`)에는 병합되어 있다. Notion은 수정하지 않았다
-- Phase / Gate: START PASS(2026-12-11 Owner) · STORY · VISUAL_DESIGN · CONTENT = **R1 Owner 승인 대기** · VISUAL_QA · RELEASE 미진행
-- Environment: Windows 11 · PowerShell 7 / Git Bash · Herdr 0.9.5 · Codex CLI 0.179.0 · `gpt-6.2-sol` high · sandbox `workspace-write` · approval `on-request`(Full Access 쓰지 않음) · Node v24.16.0 · 캡처는 설치된 Chrome — 2026-12-24 확인
-- WORK_LEVEL L3 · LEAD_AGENT Claude Opus 5.6(지시서 · 독립 검토 · 커밋) · 작성 Codex · REVIEW_AGENT Claude(원고와 시안을 작성하지 않음) · REUSED_BASELINE 증적 `Codyssey_B4-2@6659f45`, v14 셸 · USAGE 미측정
+- Notion: [미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 표준 v1.4
+- Phase / Gate: START PASS(2026-12-11 Owner) · STORY · CONTENT · VISUAL_DESIGN PASS(**2026-12-24 Owner가 12페이지 원고와 대표 시안 4개 승인**) · VISUAL_QA Claude 독립 검수 PASS · RELEASE **GPT 검수와 Owner 승인 대기**
+- WORK_LEVEL L3 · LEAD_AGENT Claude Opus 5.6(지시서 · 독립 검토 · 커밋) · 구현 Codex CLI 0.180.0 `gpt-6.2-sol` high(sandbox `workspace-write`, 승인 요청 없음, Full Access 쓰지 않음) · Windows 11 · Herdr 0.9.5 · Node v24.16.0 · USAGE 미측정
 
-## 산출물
+## 결과
 
 | 산출물 | 위치 |
 | --- | --- |
-| 21 → 12 대응표 · 화면 ID 호환 계획 | `content/mission-stories/main-m08/story-r2-mapping-v0.1.md` |
-| 12페이지 원고 | `content/mission-stories/main-m08/story-r2-content-v0.1.md` |
-| 대표 시안 2 · 5 · 8 · 12 | `content/mission-stories/main-m08/visual-design/r2/screen-*.html` |
-| 시안 캡처(1440, Dark/Light) | `reports/b42-learning-r2/shots/` |
-| 동료평가 재구성안 | `Codyssey_B4-2/docs/peer-review-r2-draft.md` |
-| 독립 검토 | `reports/b42-learning-r2/claude-review.md` |
+| 본편 12 + Side Quest 3 화면 | `src/b42Story/` (문장 `mainCopy.ts`, 그림 `mainVisuals.tsx`, 옛 주소 별칭 `navigation.ts`) |
+| 승인 원고 · 대응표 | `content/mission-stories/main-m08/story-r2-content-v0.1.md` · `story-r2-mapping-v0.1.md` (바꾸지 않음) |
+| 화면 캡처 | `reports/b42-learning-r2/shots/` |
+| 독립 검토 | `reports/b42-learning-r2/r2-review.md` (R1 검토는 `claude-review.md`) |
+| 작업 지시서 | `r2-story-brief.md` · `r2-docs-brief.md` |
+| 동료평가 문서 | `Codyssey_B4-2`의 `docs/peer-review.md` · `peer-review-checklist.md` · `peer-review-command-guide.md` · `README.md` · `docs/mission/ai-assessment-r2.md` |
 
-바꾸지 않은 것: `src/` 전체, 기존 원고 · v14 시안, 미션 저장소의 증적 · 리포트 · 현재 `peer-review.md`.
+바꾸지 않은 것: 공통 셸 `src/missionUI/`, 실측 데이터 `evidenceData.ts`, 미션 저장소의 증적 · 리포트 · 요구사항 판정(6 PASS · 1 PARTIAL · 2 작성·검토 대기).
 
-## 검증 다시 하기
+## 화면 보기와 검증 다시 하기
 
 ```bash
+npx vite --host 127.0.0.1 --port 4173
+# http://127.0.0.1:4173/#/missions/main-M08/story
+
+# 다른 터미널, 저장소 루트
+node --experimental-strip-types reports/b42-learning-r2/check-story.mjs
+node reports/b42-learning-r2/capture.mjs <캡처 폴더>
 node reports/b42-learning-r2/check-docs.mjs <Codyssey_B4-2 경로>
-node reports/b42-learning-r2/check-figures.mjs
 node reports/b42-learning-r2/check-record-commands.mjs <Codyssey_B4-2 경로> [bash 경로]
-node reports/b42-learning-r2/capture.mjs   # Chrome 필요. shots/에 40장을 만들며 대표 8장만 커밋
+PLAYWRIGHT_CHANNEL=chrome npx playwright test playwright/b42-story.spec.ts --fully-parallel --workers=4
 ```
 
-결과와 확인하지 못한 것은 [독립 검토](claude-review.md)의 2차 판정에 있다. 웹 코드는 바꾸지 않아 단위 시험 · 빌드 · Playwright는 돌리지 않았다.
+## 공개 순서 (GPT 검수와 Owner 승인 뒤)
 
-## Owner 결정 필요
+1. 이 브랜치를 `main`에 병합하고 스토리를 배포한다.
+2. 공개 주소에서 새 화면 `1`~`12`, `SQ-1`~`SQ-3`과 옛 주소를 확인한다.
+3. `Codyssey_B4-2`의 `docs/b42-peer-review-r2`를 병합하고 양방향 이동을 확인한다.
 
-1. 12페이지 원고와 대표 시안 4개의 방향 승인
-2. 동료평가 재구성안(STEP 0~7) 승인
+순서를 바꾸면 시연 문서의 `1`~`12` 링크가 해당 화면이 아니라 스토리 첫 화면을 연다.
 
-## 다음 작업 (승인 뒤 R2)
+## 미해결
 
-1. 12페이지 웹 구현, 구 ID 21개 별칭, 시험 갱신(범위는 대응표에 있음)
-2. 좁은 화면에서 2페이지 그림의 세로 배치
-3. 독립 화면 검수 → 배포 → 그 뒤에 미션 문서의 스토리 링크와 STEP 앵커 교체
-4. 재구성안을 `docs/peer-review.md`에 적용할 때 공통 셸 함수를 먼저 `peer-review-command-guide.md`로 옮긴다. 현재 재구성안은 기존 `peer-review.md`의 함수를 참조한다
+- AI 사전평가 2차 18/20. #5 · #15 미통과 사유와 평가 원문 미확보, 남은 기회 1회. 재평가하지 않았다
+- 요구사항 4 PARTIAL(OS CPU 급상승 미관측), 스택 추적 미확보 — 한계 유지
+- 공식 동료평가 문항 미확보, 실시간 명령과 시연 15분 미검증
+- 전체 단위 시험의 용어사전 데이터 6건 실패. 변경 전에도 같았고 이번 범위 밖
 
-Push · merge · publish: 없음(로컬 커밋만). `main` 병합은 Owner 결정.
+## 다음 작업
+
+Owner가 `Codyssey_B4-2/docs/peer-review.md`의 STEP 0부터 따라가며 질문한다. 거기서 드러난 문제만 고친다. 새 기능은 더하지 않는다.

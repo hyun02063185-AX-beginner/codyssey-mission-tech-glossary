@@ -8,9 +8,9 @@ export const workTypes = [
 export const introCopy = {
   code: 'B4-2',
   title: '컴퓨터가 갑자기 느려지거나 멈췄을 때 원인 찾기',
-  lead: "이 미션은 제공 프로그램으로 세 가지 장애 — 메모리 누수(Memory Leak), CPU 과점유(CPU Spike), 교착상태(Deadlock) — 를 일부러 일으키고, 각 장애의 원인을 관찰 기록으로 설명합니다.",
+  lead: "Linux의 자원 관리와 시스템 장애 분석",
   question: "컴퓨터가 갑자기 느려지거나 멈췄을 때, 무엇을 관찰해야 원인을 알아낼 수 있을까?",
-  flow: '1 문제 인식 → 2 운영체제와 실행 자원 → 3 장애 관제 시스템 → 4 Memory Leak과 OOM → 5 CPU Spike → 6 Deadlock → 7 세 장애 비교와 원인 분석 · Side Quest 스케줄링 추론',
+  flow: '장애 분석 준비 → 메모리 → CPU → 교착상태 → 종합 · 보너스 스케줄링 추론',
   goals: [
     "메모리 구조를 이해하고, 메모리 누수가 시스템 전체에 미치는 영향을 설명할 수 있다.",
     "특정 프로세스의 CPU 과점유가 시스템 지연을 유발하는 원리를 설명할 수 있다.",
