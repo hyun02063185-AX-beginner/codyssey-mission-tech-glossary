@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 R2 시안 · 2 실습 환경과 프로그램</title>
+<link rel="stylesheet" href="../v14/shell.css">
+<link rel="stylesheet" href="r2.css">
+</head>
+<body>
+<template id="figure">
+<figure class="r2-figure" aria-label="Linux 실습 환경과 프로그램의 역할">
+  <svg class="v-svg r2-program" viewBox="0 0 1120 372" role="img" aria-label="Linux 실습 환경 개념도. Wrapper는 Agent와 Watch를 실행합니다. Agent의 상태는 /proc에 공개되고 Watch가 읽습니다. 각 프로그램은 자신의 기록을 남깁니다.">
+    <defs><marker id="r2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path fill="var(--presentation-ink)" d="M0 0L10 5L0 10Z"/></marker></defs>
+    <rect x="10" y="10" width="1100" height="350" rx="12" class="r2-svg-frame"/>
+    <text x="35" y="40" class="u-key">Linux 실습 환경</text><text x="250" y="40" class="u-sub muted">개념도</text>
+    <g class="r2-svg-box"><rect x="440" y="60" width="240" height="64" rx="8"/><text x="560" y="98" text-anchor="middle" class="u-key">Wrapper(직접 개발)</text></g>
+    <g class="r2-svg-box"><rect x="835" y="60" width="240" height="64" rx="8"/><text x="955" y="98" text-anchor="middle" class="u-key">실험 기록(Wrapper)</text></g>
+    <g class="r2-svg-box"><rect x="45" y="174" width="240" height="70" rx="8"/><text x="165" y="214" text-anchor="middle" class="u-key">Agent(제공 프로그램)</text></g>
+    <g class="r2-svg-box"><rect x="440" y="174" width="240" height="70" rx="8"/><text x="560" y="200" text-anchor="middle" class="u-key">/proc</text><text x="560" y="227" text-anchor="middle" class="u-sub">(Linux 커널이 보여 주는 정보)</text></g>
+    <g class="r2-svg-box"><rect x="835" y="174" width="240" height="70" rx="8"/><text x="955" y="214" text-anchor="middle" class="u-key">Watch(직접 개발)</text></g>
+    <g class="r2-svg-box"><rect x="45" y="294" width="240" height="50" rx="8"/><text x="165" y="326" text-anchor="middle" class="u-key">앱 로그(Agent)</text></g>
+    <g class="r2-svg-box"><rect x="835" y="294" width="240" height="50" rx="8"/><text x="955" y="326" text-anchor="middle" class="u-key">관제 데이터(Watch)</text></g>
+    <g class="r2-svg-arrows" marker-end="url(#r2-arrow)">
+      <path d="M440 92H165V174"/><path d="M680 115H790V152H955V174"/><path d="M680 80H835"/>
+      <path d="M285 210H440"/><path d="M835 210H680"/><path d="M165 244V294"/><path d="M955 244V294"/>
+    </g>
+    <g class="u-sub" text-anchor="middle"><text x="305" y="82">실행</text><text x="742" y="140">실행</text><text x="757" y="70">기록</text><text x="362" y="198">상태 공개</text><text x="757" y="198">읽기</text><text x="195" y="275">기록</text><text x="985" y="275">기록</text></g>
+  </svg>
+</figure>
+</template>
+<script>
+window.SCREEN = {
+  "id": 2,
+  "title": "실습 환경과 프로그램",
+  "from": "시간에 따른 변화를 기록하려면 실행 주체와 관찰 주체가 필요합니다.",
+  "core": "Agent는 제공된 실습 프로그램입니다. 직접 개발한 Wrapper는 실행과 종료를 관리하고 Watch는 Linux 커널이 공개하는 /proc 정보를 읽습니다.",
+  "figure": "개념도 · Linux 실습 환경 안에서 Wrapper가 Agent와 Watch를 실행하고, Agent의 상태가 /proc에 공개됩니다. Watch가 /proc을 읽으며 각 프로그램에서 자신의 기록으로 화살표를 연결합니다.",
+  "labels": "Linux 실습 환경 · 개념도 · Wrapper(직접 개발) · Agent(제공 프로그램) · Watch(직접 개발) · /proc(Linux 커널이 보여 주는 정보) · 실행 · 상태 공개 · 읽기 · 기록 · 실험 기록(Wrapper) · 앱 로그(Agent) · 관제 데이터(Watch)",
+  "actual": "보존된 14회 실행에서 앱의 여섯 단계 부팅 점검을 통과했습니다.",
+  "caution": "앱 로그는 Agent가 스스로 쓴 값이고, 관제 데이터는 Watch가 운영체제에서 읽은 값입니다.",
+  "next": "환경변수로 세 장애의 실험 조건을 정합니다.",
+  "explain": "세 종류의 기록을 각각 누가 왜 남기는지 설명해 봅니다.",
+  "detail": "<span class=\"r2-detail-row\"><strong>관측</strong> macOS OrbStack의 Ubuntu 24.04 Linux 게스트에서 일반 사용자 agent-runner로 실행했습니다. 관제 도구 자체 시험 145/145(조건부 5개 제외)는 합성 시험입니다.</span><span class=\"r2-detail-row\"><strong>해석</strong> Agent(agent-leak-app)는 교육용 장애 재현 프로그램입니다. Wrapper(run-agent.sh·supervise.py)는 앱 실행, Watch 연결, 시간 제한, run.txt 기록을 담당합니다. Watch(monitor.sh watch)는 B4-1의 health에 추가했으며 /proc을 1초마다 읽어 CSV를 기록합니다.</span><span class=\"r2-detail-row\"><strong>미확인</strong> 제공 앱의 내부 구현은 확인하지 않았습니다. 디컴파일은 금지입니다.</span><span class=\"r2-detail-row\"><strong>조치</strong> 사전 점검에서 일반 사용자·키 파일·포트·로그 조건을 확인합니다. 포트 노출 확인과 실행 승인은 동료평가 안내서의 실습 절차를 따릅니다.</span>",
+  "commands": "<code class=\"r2-command\">check-env.sh</code><code class=\"r2-command\">run-agent.sh</code><code class=\"r2-command\">monitor.sh watch</code>",
+  "refs": [
+    [
+      "E-README-ARCH",
+      "README.md",
+      69,
+      122
+    ],
+    [
+      "E-SELFTEST",
+      "docs/mission/evidence.md",
+      25,
+      28
+    ],
+    [
+      "E-BOOT",
+      "ev/first-run.txt",
+      50,
+      82
+    ],
+    [
+      "E-GUIDE-0",
+      "docs/hands-on-guide.md",
+      10,
+      80
+    ]
+  ],
+  "notes": "제공 프로그램과 직접 개발 도구를 화살표 순서대로 짚습니다. 세 기록의 주체를 구별합니다."
+};
+</script>
+<script src="shell.js"></script>
+
+</body>
+</html>

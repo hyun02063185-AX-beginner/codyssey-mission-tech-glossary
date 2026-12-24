@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 R2 시안 · 5 메모리 누수</title>
+<link rel="stylesheet" href="../v14/shell.css">
+<link rel="stylesheet" href="r2.css">
+</head>
+<body>
+<template id="figure">
+<figure class="r2-figure" aria-label="할당과 해제 개념 및 Heap과 RSS 실측">
+  <div class="r2-model">
+    <p class="u-meta">개념도 · 메모리 사용</p>
+    <div class="r2-flow"><span>할당</span><b>→</b><span>사용</span><b>→</b><span>해제</span><b>→</b><span class="u-sub">다른 작업에 사용 가능</span></div>
+    <div class="r2-flow"><span>할당</span><b>→</b><span>사용</span><b>→</b><span class="warning">해제 누락</span><b>→</b><span>누적</span><b>→</b><span>다른 프로그램이 쓸 메모리 감소</span></div>
+  </div>
+  <p class="u-sub"><span class="tag">실측</span> MEMORY_LIMIT=256 · 부모 시작 후 시간(초) · 점은 기록된 표본</p>
+  <div class="r2-grid">
+    <div class="r2-chart"><p class="u-key">Heap · 동적 메모리 영역</p><p class="u-sub">Agent 로그 Current Heap · MB</p>
+    <svg id="heap" class="v-svg" viewBox="0 0 500 210" role="img" aria-label="Heap 로그 증가">
+      <line class="grid" x1="78" x2="476" y1="176" y2="176"/><text class="u-sub muted" x="71" y="182" text-anchor="end">0</text>
+      <line class="grid" x1="78" x2="476" y1="122.33333333333334" y2="122.33333333333334"/><text class="u-sub muted" x="71" y="128.33333333333334" text-anchor="end">100</text>
+      <line class="grid" x1="78" x2="476" y1="68.66666666666667" y2="68.66666666666667"/><text class="u-sub muted" x="71" y="74.66666666666667" text-anchor="end">200</text>
+      <line class="grid" x1="78" x2="476" y1="15" y2="15"/><text class="u-sub muted" x="71" y="21" text-anchor="end">300</text>
+      <line class="grid" x1="78" x2="78" y1="15" y2="176"/><text class="u-sub muted" x="78" y="200" text-anchor="middle">0</text>
+      <line class="grid" x1="191.71428571428572" x2="191.71428571428572" y1="15" y2="176"/><text class="u-sub muted" x="191.71428571428572" y="200" text-anchor="middle">10</text>
+      <line class="grid" x1="305.42857142857144" x2="305.42857142857144" y1="15" y2="176"/><text class="u-sub muted" x="305.42857142857144" y="200" text-anchor="middle">20</text>
+      <line class="grid" x1="419.1428571428571" x2="419.1428571428571" y1="15" y2="176"/><text class="u-sub muted" x="419.1428571428571" y="200" text-anchor="middle">30</text>
+      <line class="grid" x1="476" x2="476" y1="15" y2="176"/><text class="u-sub muted" x="476" y="200" text-anchor="middle">35</text>
+      <path class="axis" fill="none" d="M78 15V176H476"/>
+      <circle class="pt" cx="102.77834285714286" cy="162.58333333333334" r="3.2"><title>Current Heap (MB): 2.179초, 25</title></circle>
+      <circle class="pt" cx="137.52942857142858" cy="149.16666666666666" r="3.2"><title>Current Heap (MB): 5.235초, 50</title></circle>
+      <circle class="pt" cx="172.2350285714286" cy="135.75" r="3.2"><title>Current Heap (MB): 8.287초, 75</title></circle>
+      <circle class="pt" cx="206.9633714285714" cy="122.33333333333334" r="3.2"><title>Current Heap (MB): 11.341초, 100</title></circle>
+      <circle class="pt" cx="241.68034285714288" cy="108.91666666666666" r="3.2"><title>Current Heap (MB): 14.394초, 125</title></circle>
+      <circle class="pt" cx="276.3859428571428" cy="95.5" r="3.2"><title>Current Heap (MB): 17.446초, 150</title></circle>
+      <circle class="pt" cx="311.1029142857143" cy="82.08333333333333" r="3.2"><title>Current Heap (MB): 20.499초, 175</title></circle>
+      <circle class="pt" cx="345.7971428571429" cy="68.66666666666667" r="3.2"><title>Current Heap (MB): 23.55초, 200</title></circle>
+      <circle class="pt" cx="380.5141142857143" cy="55.25" r="3.2"><title>Current Heap (MB): 26.603초, 225</title></circle>
+      <circle class="pt" cx="415.19697142857143" cy="41.833333333333314" r="3.2"><title>Current Heap (MB): 29.653초, 250</title></circle>
+      <circle class="pt" cx="449.90257142857143" cy="28.416666666666686" r="3.2"><title>Current Heap (MB): 32.705초, 275</title></circle>
+      <line class="event-line" x1="449.9594285714286" x2="449.9594285714286" y1="15" y2="176"><title>부모 종료 32.71초</title></line>
+    </svg>
+    <p class="u-result">25 → 275 MB</p><p class="u-sub">앱 로그의 메모리 값 증가</p></div>
+    <div class="r2-chart"><p class="u-key">RSS · 물리 메모리에 올라온 양</p><p class="u-sub">Watch · Worker /proc · MiB</p>
+    <svg id="rss" class="v-svg" viewBox="0 0 500 210" role="img" aria-label="Worker RSS 증가 (MiB)">
+      <line class="grid" x1="78" x2="476" y1="176" y2="176"/><text class="u-sub muted" x="71" y="182" text-anchor="end">0</text>
+      <line class="grid" x1="78" x2="476" y1="122.33333333333334" y2="122.33333333333334"/><text class="u-sub muted" x="71" y="128.33333333333334" text-anchor="end">100</text>
+      <line class="grid" x1="78" x2="476" y1="68.66666666666667" y2="68.66666666666667"/><text class="u-sub muted" x="71" y="74.66666666666667" text-anchor="end">200</text>
+      <line class="grid" x1="78" x2="476" y1="15" y2="15"/><text class="u-sub muted" x="71" y="21" text-anchor="end">300</text>
+      <line class="grid" x1="78" x2="78" y1="15" y2="176"/><text class="u-sub muted" x="78" y="200" text-anchor="middle">0</text>
+      <line class="grid" x1="191.71428571428572" x2="191.71428571428572" y1="15" y2="176"/><text class="u-sub muted" x="191.71428571428572" y="200" text-anchor="middle">10</text>
+      <line class="grid" x1="305.42857142857144" x2="305.42857142857144" y1="15" y2="176"/><text class="u-sub muted" x="305.42857142857144" y="200" text-anchor="middle">20</text>
+      <line class="grid" x1="419.1428571428571" x2="419.1428571428571" y1="15" y2="176"/><text class="u-sub muted" x="419.1428571428571" y="200" text-anchor="middle">30</text>
+      <line class="grid" x1="476" x2="476" y1="15" y2="176"/><text class="u-sub muted" x="476" y="200" text-anchor="middle">35</text>
+      <path class="axis" fill="none" d="M78 15V176H476"/>
+      <circle class="pt" cx="80.44485714285715" cy="166.34419270833334" r="3.2"><title>Worker RSS: 0.215초, 18.0 MiB</title></circle>
+      <circle class="pt" cx="91.80491428571429" cy="166.34419270833334" r="3.2"><title>Worker RSS: 1.214초, 18.0 MiB</title></circle>
+      <circle class="pt" cx="103.1536" cy="152.9254296875" r="3.2"><title>Worker RSS: 2.212초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="114.51365714285714" cy="152.9254296875" r="3.2"><title>Worker RSS: 3.211초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="125.87371428571429" cy="152.9254296875" r="3.2"><title>Worker RSS: 4.21초, 43.0 MiB</title></circle>
+      <circle class="pt" cx="137.23377142857143" cy="148.45390625" r="3.2"><title>Worker RSS: 5.209초, 51.3 MiB</title></circle>
+      <circle class="pt" cx="148.6734285714286" cy="139.50666666666666" r="3.2"><title>Worker RSS: 6.215초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="160.03348571428572" cy="139.50666666666666" r="3.2"><title>Worker RSS: 7.214초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="171.39354285714285" cy="139.50666666666666" r="3.2"><title>Worker RSS: 8.213초, 68.0 MiB</title></circle>
+      <circle class="pt" cx="182.74222857142857" cy="126.08790364583334" r="3.2"><title>Worker RSS: 9.211초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="194.10228571428573" cy="126.08790364583334" r="3.2"><title>Worker RSS: 10.21초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="205.5533142857143" cy="126.08790364583334" r="3.2"><title>Worker RSS: 11.217초, 93.0 MiB</title></circle>
+      <circle class="pt" cx="216.89062857142858" cy="112.669140625" r="3.2"><title>Worker RSS: 12.214초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="228.26205714285715" cy="112.669140625" r="3.2"><title>Worker RSS: 13.214초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="239.61074285714284" cy="112.669140625" r="3.2"><title>Worker RSS: 14.212초, 118.0 MiB</title></circle>
+      <circle class="pt" cx="250.94805714285712" cy="99.25037760416667" r="3.2"><title>Worker RSS: 15.209초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="262.4104571428571" cy="99.25037760416667" r="3.2"><title>Worker RSS: 16.217초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="273.7705142857143" cy="99.25037760416667" r="3.2"><title>Worker RSS: 17.216초, 143.0 MiB</title></circle>
+      <circle class="pt" cx="285.13057142857144" cy="85.83161458333333" r="3.2"><title>Worker RSS: 18.215초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="296.47925714285714" cy="85.83161458333333" r="3.2"><title>Worker RSS: 19.213초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="307.8393142857143" cy="85.83161458333333" r="3.2"><title>Worker RSS: 20.212초, 168.0 MiB</title></circle>
+      <circle class="pt" cx="319.1993714285714" cy="72.4128515625" r="3.2"><title>Worker RSS: 21.211초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="330.54805714285715" cy="72.4128515625" r="3.2"><title>Worker RSS: 22.209초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="342.05594285714284" cy="72.4128515625" r="3.2"><title>Worker RSS: 23.221초, 193.0 MiB</title></circle>
+      <circle class="pt" cx="353.2909142857143" cy="58.99408854166667" r="3.2"><title>Worker RSS: 24.209초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="364.7646857142857" cy="58.99408854166667" r="3.2"><title>Worker RSS: 25.218초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="376.102" cy="58.99408854166667" r="3.2"><title>Worker RSS: 26.215초, 218.0 MiB</title></circle>
+      <circle class="pt" cx="387.46205714285713" cy="45.57532552083333" r="3.2"><title>Worker RSS: 27.214초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="398.8334857142857" cy="45.57532552083333" r="3.2"><title>Worker RSS: 28.214초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="410.1821714285714" cy="45.57532552083333" r="3.2"><title>Worker RSS: 29.212초, 243.0 MiB</title></circle>
+      <circle class="pt" cx="421.55359999999996" cy="32.15656250000001" r="3.2"><title>Worker RSS: 30.212초, 268.0 MiB</title></circle>
+      <circle class="pt" cx="432.8909142857143" cy="32.15656250000001" r="3.2"><title>Worker RSS: 31.209초, 268.0 MiB</title></circle>
+      <circle class="pt" cx="444.36468571428577" cy="32.15656250000001" r="3.2"><title>Worker RSS: 32.218초, 268.0 MiB</title></circle>
+      <line class="event-line" x1="449.9594285714286" x2="449.9594285714286" y1="15" y2="176"><title>부모 종료 32.71초</title></line>
+    </svg>
+    <p class="u-result">약 18.0 → 268.0 MiB</p><p class="u-sub">OS가 잰 물리 메모리 사용량 증가</p></div>
+  </div>
+  <p class="u-meta">원본 KiB를 1024로 나눔(표시값은 소수 첫째 자리) · 점선은 부모 종료 32.710초</p>
+</figure>
+</template>
+<script>
+window.SCREEN = {
+  "id": 5,
+  "title": "메모리 누수",
+  "from": "Worker에서 메모리 사용량이 계속 증가하는 것을 확인했습니다.",
+  "core": "프로그램이 필요할 때 메모리를 할당하고 사용이 끝나면 해제합니다. 해제하지 않은 메모리가 계속 쌓이는 현상을 메모리 누수라고 합니다.",
+  "figure": "개념도 · 할당→사용→해제와 해제 누락→누적→다른 프로그램이 쓸 메모리 감소. 실측 · MEMORY_LIMIT=256 동일 실행의 두 점 그래프에 독립 세로축과 공통 시간축을 사용합니다.",
+  "labels": "개념도 · 메모리 사용 · 할당 → 사용 → 해제 → 다른 작업에 사용 가능 · 해제 누락 → 누적 → 다른 프로그램이 쓸 메모리 감소 · 실측 · MEMORY_LIMIT=256 · 부모 시작 후 시간(초) · 점은 기록된 표본 · Heap · 동적 메모리 영역 · Agent 로그 Current Heap · MB · 25 → 275 MB · 앱 로그의 메모리 값 증가 · RSS · 물리 메모리에 올라온 양 · Watch · Worker /proc · MiB · 약 18.0 → 268.0 MiB · OS가 잰 물리 메모리 사용량 증가 · 원본 KiB를 1024로 나눔(표시값은 소수 첫째 자리) · 점선은 부모 종료 32.710초",
+  "actual": "Heap 로그는 25→275 MB, Worker RSS 표본은 약 18.0→268.0 MiB로 증가했습니다.",
+  "caution": "앱이 Heap을 계산하는 방식은 확인하지 못했습니다.",
+  "next": "메모리가 계속 늘어난 실행에서 누가 종료했는지 확인합니다.",
+  "explain": "두 메모리 지표의 뜻과 기록 주체를 구별하여 말해 봅니다.",
+  "detail": "<span class=\"r2-detail-row\"><strong>관측</strong> 256 실행의 Heap 로그는 2.179초에 25 MB, 32.705초에 275 MB였습니다. Watch의 RSS는 0.215초에 18,424 KiB, 32.218초에 274,464 KiB였습니다. 512/30/false 실행에서는 메모리 정리 로그와 RSS 감소를 관찰했습니다.</span><span class=\"r2-detail-row\"><strong>해석</strong> Heap은 실행 중 동적으로 할당하는 메모리 영역입니다. RSS(Resident Set Size)는 현재 물리 메모리에 올라온 양입니다. Heap 로그와 RSS의 측정 기준과 단위가 다릅니다. 누수가 계속되면 다른 프로그램이 사용할 수 있는 메모리가 줄어듭니다.</span><span class=\"r2-detail-row\"><strong>미확인</strong> 앱 내부 자료구조와 할당·해제 구현, Heap의 계산 방식은 확인하지 못했습니다.</span><span class=\"r2-detail-row\"><strong>조치</strong> 다음 페이지에서 앱이 먼저 종료한 증거와 커널의 보호 기능을 확인합니다.</span>",
+  "commands": "<code class=\"r2-command\">cut -d, -f1,10 &quot;$D/worker/proc.csv&quot;</code><code class=\"r2-command\">runlog &quot;$D&quot; | grep -E 'MemoryWorker|MemoryGuard'</code>",
+  "refs": [
+    [
+      "E-OOM-256",
+      "ev/oom-memoryguard.txt",
+      186,
+      293
+    ],
+    [
+      "E-MON-6",
+      "docs/monitoring.md",
+      133,
+      138
+    ],
+    [
+      "E-FLUSH",
+      "ev/cpu-threshold.txt",
+      208,
+      560
+    ]
+  ],
+  "notes": "두 축 단위와 기록 주체를 먼저 읽고 누수의 원인 구현은 추론임을 확인합니다."
+};
+</script>
+<script src="shell.js"></script>
+</body>
+</html>
