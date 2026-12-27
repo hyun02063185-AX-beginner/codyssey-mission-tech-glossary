@@ -95,12 +95,6 @@
   .log-row.future .log-time { color:var(--muted); font-weight:400; }
   .log-row.future .log-text { visibility:hidden; }
   .log-text { font-size:16px; overflow-wrap:anywhere; line-height:1.35; margin-top:3px; }
-  .record-note { color:var(--real); margin-top:12px; font-size:16px; }
-  .compare { width:100%; border-collapse:collapse; font-size:17px; table-layout:fixed; }
-  .compare th,.compare td { border-bottom:1px solid var(--line); padding:9px 5px; overflow-wrap:anywhere; text-align:left; vertical-align:top; }
-  .compare th:first-child { width:42%; }
-  .compare thead th { color:var(--python); }
-  .common { margin-top:10px; font-size:16px; overflow-wrap:anywhere; }
   .timeline { border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-top:16px; padding:10px 12px; display:grid; grid-template-columns:180px minmax(0,1fr); align-items:stretch; }
   .axis-labels { min-width:0; display:flex; flex-direction:column; padding-right:10px; }
   .axis-head { height:36px; }
@@ -112,25 +106,64 @@
   #timelineSvg { display:block; max-width:100%; }
   .axis-text { font-size:15px; fill:var(--muted); }
   .axis-current { font-size:15px; fill:var(--python); font-weight:700; }
-  .axis-end { font-size:15px; fill:var(--real); font-weight:700; }
   .axis-line { stroke:var(--line); stroke-width:1; }
   .axis-dot { fill:var(--muted); }
   .axis-log { fill:var(--ink); }
   .axis-selected { fill:var(--python); stroke:var(--bg); stroke-width:1.5; }
   .axis-guide { stroke:var(--python); stroke-width:1.5; }
   .axis-termination { stroke:var(--real); stroke-width:2; stroke-dasharray:4 4; }
-  #falseNote { grid-column:1 / -1; min-height:24px; font-size:15px; color:var(--muted); margin-top:5px; }
   .caution { color:var(--real); font-size:17px; min-height:3em; margin-top:12px; }
   .source { font-size:15px; min-height:24px; color:var(--muted); overflow-wrap:anywhere; }
   .footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0 24px; }
   .links,.page-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
   .links a { font-size:16px; }
+  main[data-screen="11"] h1 { margin-bottom:34px; }
+  main[data-screen="11"] .step-copy { min-height:85px; margin:34px 0 38px; }
+  main[data-screen="11"] .copy-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+  main[data-screen="11"] .records { display:flex; flex-direction:column; padding:16px; overflow:visible; scrollbar-gutter:auto; line-height:1.35; }
+  main[data-screen="11"] .diagnostic-graph { display:block; width:100%; height:220px; min-height:0; max-height:244px; flex:1 1 220px; margin-bottom:10px; }
+  main[data-screen="11"] .diagnostic-graph.threads { height:150px; max-height:170px; flex-basis:150px; }
+  main[data-screen="11"] .graph-label { font-size:17px; fill:var(--ink); }
+  main[data-screen="11"] .graph-result { font-size:21px; font-weight:700; fill:var(--ink); }
+  main[data-screen="11"] .graph-result.enter { animation:edge-label-show 250ms ease-out both; }
+  main[data-screen="11"] .graph-gap { fill:var(--python-soft); }
+  main[data-screen="11"] .graph-cell { stroke:var(--muted); fill:none; }
+  main[data-screen="11"] .graph-cell.filled { fill:var(--python); stroke:var(--python); }
+  main[data-screen="11"] .graph-flow-box { fill:var(--bg); stroke:var(--line); stroke-width:1.5; }
+  main[data-screen="11"] .graph-flow-detail { font-size:15px; fill:var(--muted); }
+  main[data-screen="11"] .graph-flow-line { stroke:var(--ink); stroke-width:2; fill:none; }
+  main[data-screen="11"] .diagnostic-copy { flex:none; font-size:17px; overflow-wrap:anywhere; }
+  main[data-screen="11"] .diagnostic-copy strong { margin-inline-end:4px; }
+  main[data-screen="11"] .diagnostic-copy + .diagnostic-copy { margin-top:8px; }
+  main[data-screen="11"] .diagnostic-copy.judgment { color:var(--real); border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
+  main[data-screen="11"] .judgment-basis { flex:none; margin-top:8px; }
+  main[data-screen="11"] .judgment-basis ul { list-style:none; padding:0; margin:2px 0 0; }
+  main[data-screen="11"] .svg-frame.diagnostic-focus,main[data-screen="11"] .node.diagnostic-focus { stroke:var(--python); stroke-width:3; }
+  main[data-screen="11"] .terminated .svg-frame { stroke-dasharray:7 5; }
+  main[data-screen="11"] .terminated .node,main[data-screen="11"] .terminated .stack { fill:var(--bg); }
+  main[data-screen="11"] .terminated .svg-label { fill:var(--muted); }
+  main[data-screen="11"] .evidence-details { margin-top:12px; padding:8px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  main[data-screen="11"] .evidence-details summary { cursor:pointer; font-weight:700; }
+  main[data-screen="11"] .evidence-details ul { margin:8px 0; padding-left:24px; }
+  @media (max-height:800px) {
+    main[data-screen="11"] h1 { margin:4px 0; }
+    main[data-screen="11"] .step-copy { min-height:86px; margin:6px 0; }
+  }
+  @media (min-width:1000px) and (max-width:1239px) {
+    main[data-screen="11"] .stage { grid-template-columns:minmax(0,1fr) minmax(365px,38%); }
+    main[data-screen="11"] .records { height:auto; }
+  }
+  @media (max-width:1239px) {
+    main[data-screen="11"] .diagnostic-graph { flex:none; }
+    main[data-screen="11"] .diagnostic-graph.threads { height:190px; max-height:none; }
+  }
   @media (max-width:999px) {
     .stage { grid-template-columns:minmax(0,1fr); }
     #relation { margin-inline:auto; }
     .records { height:auto; overflow:visible; min-height:440px; }
     .header-row { justify-content:flex-start; }
     .theme { margin-left:auto; }
+    main[data-screen="11"] .records { height:auto; }
   }
   @media (max-width:600px) {
     .shell { padding-inline:24px; }
@@ -185,10 +218,14 @@
   <section class="timeline" id="timeline" aria-label="시간축" hidden>
     <div class="axis-labels" id="axisLabels"></div>
     <div class="plot" id="plot"><svg id="timelineSvg" role="img" aria-label="시간축"></svg></div>
-    <p id="falseNote"></p>
   </section>
   <p class="caution" id="caution"></p>
   <p class="source" id="source"></p>
+  <details class="evidence-details" id="details" hidden>
+    <summary>상세 증적 보기</summary>
+    <ul id="detailsValues"></ul>
+    <p class="source" id="detailsSource"></p>
+  </details>
   <footer class="footer">
     <div class="links">
       <a id="original" target="_blank" rel="noopener">현재 스토리의 해당 화면</a>
@@ -231,20 +268,6 @@
     "② 점유 대기 · 자원을 가진 채 다른 자원을 기다린다",
     "③ 비선점 · 다른 스레드가 가진 자원을 빼앗을 수 없다",
     "④ 순환 대기 · 기다리는 관계가 고리를 이룬다"
-  ];
-  const observations = [
-    "부모 PID 48523 · Worker PID 48536",
-    "마지막 앱 로그 9.192초",
-    "Worker 마지막 관측 89.220초",
-    "CPU 0%",
-    "RSS 18,560 → 18,528 KiB",
-    ...[48601, 48602].map(tid => {
-      const entries = deadlock.threads.filter(sample => sample.tid === tid);
-      const waiting = entries.find(sample => sample.wchan === "futex_wait").samples;
-      const total = entries.reduce((sum, sample) => sum + sample.samples, 0);
-      return `TID ${tid} futex_wait ${waiting}/${total}`;
-    }),
-    "종료 90.026초(Wrapper 시간 제한)"
   ];
   const screens = {
     9: {
@@ -332,62 +355,50 @@
     },
     11: {
       title:"교착상태 진단과 대응",
-      lead:"프로세스가 살아 있어도 내부 작업은 멈출 수 있다. 앱 로그와 Linux 관제 기록을 함께 보아야 어디서 멈췄는지 추론할 수 있다.",
       steps:[
         {
-          title:"마지막 로그가 남은 순간",
-          description:"9.192초의 대기 관계이다. 이 그림을 그대로 두고 그 뒤의 기록을 살펴본다.",
-          mark:"실측 로그 + 해석 도식", edges:cycle, strong:true, result:"순환 대기"
+          title:"프로그램이 살아 있어도 작업은 멈출 수 있다",
+          description:"실제 장애에서는 이런 그림이 보이지 않는다. 작업이 어디까지 진행되었는지 알기 위해 앱이 남긴 로그를 보고, 프로그램이 아직 실행 중인지는 Linux에서 따로 확인한다.",
+          meaning:"프로세스는 실행 중인 프로그램이다. 살아 있다는 것은 아직 종료되지 않았다는 뜻이며, 작업이 진행된다는 뜻은 아니다.",
+          judgment:"프로그램은 종료되지 않았지만 작업은 멈춘 것으로 보인다. 계산이 오래 걸리는 것일 수도 있어 더 확인한다.",
+          edges:cycle, strong:true, result:"순환 대기", focus:"process", process:"프로세스 · 살아 있음",
+          details:["부모 PID 48523 · Worker PID 48536","마지막 앱 로그 9.192초","Worker 마지막 관측 89.220초","시각은 부모 프로세스가 시작된 뒤 지난 시간"]
         },
         {
-          title:"로그는 멈추고 프로세스는 남았다",
-          description:"시간축을 90초까지 넓힌다. 앱 로그는 9.192초에서 끝났지만 Worker는 89.220초까지 계속 관측되었다.",
-          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,3)
+          title:"Linux에서 프로세스의 활동을 확인한다",
+          description:"프로세스가 계산하면 CPU를 쓰고, 데이터를 새로 만들면 메모리를 더 쓸 수 있다. 로그가 없는 동안 일을 하고 있었는지 알아보기 위해 두 값을 확인한다.",
+          meaning:"로그가 멈춘 뒤 일을 진행하는 징후가 거의 없다. 오래 걸리는 계산을 하는 중은 아닌 것으로 보인다.",
+          judgment:"이것만으로 교착상태라고 할 수는 없다. 응답을 기다리는 정상 프로세스도 이렇게 보일 수 있고, 이 앱은 로그가 남던 동안에도 CPU가 0%였다.",
+          edges:cycle, strong:true, result:"순환 대기", focus:"process", process:"프로세스 · 활동 징후 거의 없음",
+          details:["CPU 사용률 표본 89개 모두 0%","RSS 18,560 KiB → 18,528 KiB(72.231초부터)","대상 Worker PID 48536"]
         },
         {
-          title:"CPU와 메모리도 움직이지 않았다",
-          description:"마지막 로그 이후 Worker의 CPU 사용률 표본은 모두 0%이다. RSS(실제 메모리 사용량)도 18,560 KiB에서 18,528 KiB로 거의 변하지 않았다.",
-          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,5)
+          title:"스레드의 대기 상태를 확인한다",
+          description:"스레드는 프로세스 안에서 실제로 일하는 단위이다. Linux에서는 각 스레드가 실행 중인지, 기다린다면 어떤 지점에서 기다리는지 볼 수 있다. 그래서 작업 스레드 둘을 살펴본다.",
+          mark:"실측과 해석",
+          meaning:"futex_wait는 Lock 같은 동기화 자원을 기다릴 때 나타날 수 있는 대기 지점이다. 숫자는 확인한 횟수이며 기다린 시간이 아니다.",
+          basis:["로그 · 서로 상대의 자원을 기다린다","프로세스 · 살아 있지만 활동 징후가 거의 없다","스레드 · 둘 다 같은 대기 지점에 있다"],
+          judgment:"세 결과가 맞물리므로 교착상태로 추론한다. 스택 추적이 없어 멈춘 코드의 위치까지는 알 수 없다.",
+          edges:cycle, strong:true, result:"순환 대기", focus:"threads", process:"프로세스",
+          details:["TID 48601 · futex_wait 81/83, do_select 2/83","TID 48602 · futex_wait 81/83, do_select 2/83","어느 TID가 그림의 스레드 1인지는 기록에 없다","주 스레드의 futex_wait는 정상 실행에서도 나타나 근거에서 뺐다"]
         },
         {
-          title:"두 스레드가 기다린 지점",
-          description:"futex_wait는 Linux가 보여 주는 스레드의 대기 지점으로, Lock 같은 동기화를 기다릴 때 나타난다. 두 작업 스레드 모두 표본 83개 중 81개가 futex_wait였다.",
-          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,7),
-          recordNote:"어느 TID가 로그의 스레드 1인지는 기록에 없다. 그림의 스레드에는 TID를 붙이지 않는다.",
-          caution:"대기 시간을 초과한 횟수나 스택 추적 결과가 아니다."
+          title:"멈춘 프로그램을 종료한다",
+          description:"작업은 스스로 끝나지 않았다. 실험을 시작할 때 실행 시간을 90초로 제한해 두었으므로, 앱을 실행한 Wrapper 프로그램이 시간이 되자 종료 신호를 보냈다.",
+          meaning:"프로세스는 약 1초마다 확인한다. 그래서 마지막으로 확인한 시각은 실제로 종료된 시각보다 조금 빠르다.",
+          judgment:"작업을 마친 것도, 앱이 스스로 끝낸 것도 아니다. 메모리와 CPU 실험에서는 앱의 보호 기능이 종료했지만, 이번에는 앱 밖에서 종료했다.",
+          edges:[], locks:[], terminated:true, process:"프로세스 · 종료됨", statuses:["종료됨","종료됨"], result:"실행 종료",
+          details:["부모 PID 48523 · Worker PID 48536","Worker 마지막 관측 89.220초","실행 종료 90.026초","종료 신호 TERM, 이유 시간 제한 90초"]
         },
         {
-          title:"작업이 끝나서 종료된 것이 아니다",
-          description:"실행을 감싼 Wrapper가 90초 제한에 따라 종료 신호를 보냈고, 90.026초에 실행이 끝났다.",
-          edges:cycle, strong:true, result:"순환 대기", records:observations
-        },
-        {
-          title:"세 기록을 모아 추론한다",
-          description:"하나의 기록만으로는 교착상태라고 판단할 수 없다. 세 기록이 같은 방향을 가리킬 때 순환 대기로 작업이 멈췄다고 추론한다.",
-          mark:"해석", edges:cycle, strong:true, result:"순환 대기",
-          recordTitle:"판단 근거",
-          records:[
-            "앱 로그 · 두 스레드가 서로 상대의 자원을 기다린다고 남겼다",
-            "프로세스 관제 · 살아 있지만 CPU 사용률은 0%이다",
-            "스레드 관제 · 두 작업 스레드가 동기화를 기다렸다"
-          ],
-          caution:"스택 추적은 확보하지 못했다. 앱 내부의 어느 코드에서 멈췄는지는 확인하지 못했다."
-        },
-        {
-          title:"설정을 바꾼 실행과 비교한다",
-          description:"MULTI_THREAD_ENABLE을 false로 바꾼 실행이다. 작업 스레드는 여전히 둘이지만 락 확보와 대기 로그가 없고, 앱 로그가 계속 남았다.",
-          edges:[], result:"락 대기 로그 없음", compare:true, pid:45832, locks:[],
-          threadName:"작업 스레드", statuses:["주로 do_select","주로 do_select"], resourceStatus:"락 로그 없음"
-        },
-        {
-          title:"임시 회피와 근본 해결",
-          description:"false 설정은 교착이 생기는 실행을 피한 임시 조치이다. 근본 해결로는 두 스레드가 항상 자원 A, 자원 B 순서로 Lock을 얻게 하는 방법을 제안한다.",
-          mark:"개념도 · 제공 앱에서 시험하지 않은 제안", edges:[holdA,edge(1,"B","hold"),waitA], result:"고리가 없음", pid:null, stacks:[null,null],
-          records:[
-            "임시 회피 · MULTI_THREAD_ENABLE=false · 비교 실행으로 확인",
-            "근본 해결 제안 · 락 획득 순서 통일 · 시험하지 않음",
-            "스레드 2는 아무 자원도 갖지 않고 기다린다. 스레드 1이 두 자원을 쓰고 해제하면 이어서 진행한다."
-          ]
+          title:"설정을 변경하고 다시 확인한다",
+          description:"환경변수는 프로그램을 시작할 때 전달하는 설정값이다. MULTI_THREAD_ENABLE이 true인 실행과 false인 실행을 같은 처음 90초 구간에서 비교한다.",
+          meaning:"false 실행에서는 로그가 계속 기록되었고 Lock을 기다린다는 로그가 없었다. 작업 스레드는 false에서도 두 개였다.",
+          judgment:"설정 변경은 교착상태가 나타난 실행을 피하는 임시 조치이다. 모든 교착상태를 막는 방법은 아니다.",
+          proposal:"근본 해결 제안 · 모든 스레드가 같은 순서로 Lock을 얻게 한다. 시험하지 않았다.",
+          edges:[], locks:[], result:"로그가 계속됨", process:"프로세스 · false 실행",
+          threadName:"작업 스레드", statuses:["락 대기 로그 없음","락 대기 로그 없음"], resourceStatus:"락 로그 없음",
+          details:["공통 MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30","시간 제한 true 90초, false 150초","마지막 앱 로그 true 9.192초, false 149.992초","작업 스레드의 주된 대기 지점 true futex_wait, false do_select","false 그래프는 앱 부하(Current Load) 로그만 그렸다","false 실행을 먼저 기록했다(12:11, true는 12:16)"]
         }
       ]
     }
@@ -396,7 +407,7 @@
     for (const step of screen.steps) {
       step.mark ??= number === "9" ? conceptMark : number === "10" ? logMark : "실측";
       step.locks ??= number === "9" ? [] : ["A","B"];
-      step.stacks ??= number === "9" ? ["읽은 값 없음","읽은 값 없음"] : ["기록 없음","기록 없음"];
+      step.stacks ??= number === "9" ? ["읽은 값 없음","읽은 값 없음"] : number === "10" ? ["기록 없음","기록 없음"] : [null,null];
     }
   }
 
@@ -434,6 +445,7 @@
   function drawRelation(number, step, previousEdges, animate) {
     const root = byId("relation");
     root.replaceChildren();
+    root.classList.toggle("terminated",number===11 && !!step.terminated);
     const title = svg(root,"title",{},screens[number].title + " · " + step.title);
     root.setAttribute("aria-label",title.textContent);
     const defs = svg(root,"defs");
@@ -441,9 +453,8 @@
       const marker = svg(defs,"marker",{id:"arrow-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:10,markerHeight:10,markerUnits:"userSpaceOnUse",orient:"auto-start-reverse"});
       svg(marker,"path",{d:"M0 0 L10 5 L0 10 Z",fill:color});
     }
-    svg(root,"rect",{x:4,y:4,width:752,height:432,rx:12,class:"svg-frame"});
-    const pid = step.pid === undefined ? 48536 : step.pid;
-    const process = number === 9 ? "프로세스 하나" : number === 11 && pid ? `Worker 프로세스 · PID ${pid}` : "Worker 프로세스";
+    svg(root,"rect",{x:4,y:4,width:752,height:432,rx:12,class:"svg-frame"+(number===11 && step.focus==="process"?" diagnostic-focus":"")});
+    const process = number === 9 ? "프로세스 하나" : number === 11 ? step.process : "Worker 프로세스";
     svgText(root,18,28,process,"svg-small","start");
     const prev = new Set(previousEdges.map(edgeKey));
     for (const e of step.edges) {
@@ -501,7 +512,7 @@
       const parts = [...held.map(r=>r+" 확보"),...waiting.map(r=>r+" 대기")];
       const status = step.statuses?.[thread-1] ?? (parts.join(" · ") || "실행 중");
       const role = waiting.length ? "wait" : held.length ? "hold" : "";
-      svg(root,"rect",{x:x-98,y:145,width:196,height:150,rx:9,class:"node "+role+(step.conditions?" focus":"")});
+      svg(root,"rect",{x:x-98,y:145,width:196,height:150,rx:9,class:"node "+role+(step.conditions?" focus":"")+(number===11 && step.focus==="threads"?" diagnostic-focus":"")});
       svgText(root,x,176,step.threadName ?? "스레드 "+thread,"svg-label");
       svgText(root,x,204,status,"svg-small "+(role?"svg-"+role:""));
       svg(root,"rect",{x:x-82,y:215,width:164,height:64,rx:6,class:"stack"});
@@ -521,12 +532,11 @@
     }
   }
 
-  function renderList(title, items, note) {
+  function renderList(title, items) {
     const root = byId("records");
     elt("h2","",title,root);
     const list = elt("ul","record-list",undefined,root);
     for (const item of items) elt("li","",item,list);
-    if (note) elt("p","record-note",note,root);
   }
   function renderLogs(reached,current=reached) {
     const root = byId("records");
@@ -542,25 +552,150 @@
       if(future) message.setAttribute("aria-hidden","true");
     });
   }
-  function renderComparison() {
-    const root = byId("records");
-    elt("h2","","true / false 비교",root);
-    const table = elt("table","compare",undefined,root);
-    const head = elt("tr","",undefined,elt("thead","",undefined,table));
-    for (const value of ["","true","false"]) elt("th","",value,head).scope = "col";
-    const body = elt("tbody","",undefined,table);
-    for (const values of [
-      ["작업 스레드","2개","2개"],
-      ["주된 대기 지점","futex_wait","do_select"],
-      ["마지막 앱 로그","9.192초","149.992초"],
-      ["시간 제한","90초","150초"]
-    ]) {
-      const row = elt("tr","",undefined,body);
-      elt("th","",values[0],row).scope="row";
-      elt("td","",values[1],row);
-      elt("td","",values[2],row);
+  function drawDiagnosticGraph(index,animate=false) {
+    const graph = byId("diagnosticGraph");
+    const width = Math.floor(graph.clientWidth);
+    const height = Math.floor(graph.clientHeight);
+    if(width<=8 || height<=0) return;
+    const left = 4, right = width-4;
+    const x = time => left+(right-left)*time/90;
+    const lastLog = Math.max(...deadlock.logTimes);
+    const narrow = width < 365;
+    graph.replaceChildren();
+    function label(y,content) { svgText(graph,0,y,content,"graph-label","start"); }
+    function interpretation(cx,y,content,anchor="middle") {
+      return svgText(graph,cx,y,content,"graph-result"+(animate?" enter":""),anchor);
     }
-    elt("p","common","공통: MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30",root);
+    function baseline(y) { svg(graph,"line",{x1:left,x2:right,y1:y,y2:y,class:"axis-line"}); }
+    function dot(cx,cy,content,className="axis-dot",radius=2.2) {
+      const point = svg(graph,"circle",{cx,cy,r:radius,class:className});
+      svg(point,"title",{},content);
+    }
+    function gap(top,bottom) {
+      svg(graph,"rect",{x:x(lastLog),y:top,width:right-x(lastLog),height:bottom-top,class:"graph-gap"});
+    }
+    function axis(y) {
+      baseline(y-16);
+      for(const tick of [0,30,60,90]) {
+        svg(graph,"line",{x1:x(tick),x2:x(tick),y1:y-16,y2:y-12,class:"axis-line"});
+        svgText(graph,x(tick),y,tick+"초","axis-text",tick===0?"start":tick===90?"end":"middle");
+      }
+    }
+    function logs(y) {
+      baseline(y);
+      for(const time of deadlock.logTimes) dot(x(time),y,time.toFixed(3)+"초","axis-log",3);
+    }
+    if(index===0 || index===4) {
+      const compare = index===4;
+      const row2 = Math.round((height-22)/2);
+      const gapTop = 27, gapBottom = Math.max(gapTop,row2-7);
+      const sampleY = height-(compare?32:50);
+      label(17,compare?"true · 앱 로그":"앱 로그 · 앱이 남긴 기록");
+      gap(gapTop,gapBottom);
+      interpretation((x(lastLog)+right)/2,(gapTop+gapBottom)/2,compare?"약 9초 뒤 새 로그 없음":"새 로그 없음").setAttribute("dominant-baseline","central");
+      logs(gapBottom-5);
+      label(row2+17,compare?"false · 앱 로그 일부":"프로세스 · Linux에서 1초마다 확인");
+      interpretation(width/2,(row2+24+sampleY-7)/2,compare?"로그가 계속 기록됨":"프로세스 살아 있음").setAttribute("dominant-baseline","central");
+      baseline(sampleY);
+      if(compare) {
+        for(const [time,load] of healthy.load) if(time<=90) dot(x(time),sampleY,time+"초 · Current Load "+load+"%","axis-log",3);
+      } else {
+        for(const [time] of deadlock.rss) dot(x(time),sampleY,time+"초 · Worker 관측");
+        svgText(graph,x(deadlock.lastSeen),height-29,"약 89초","graph-label","end");
+      }
+      axis(height-2);
+    } else if(index===1) {
+      const cpuTop = 32, rssTop = Math.round((height-22+cpuTop)/2);
+      const cpuY = rssTop-10, rssY = height-31;
+      gap(1,Math.max(1,height-23));
+      interpretation((x(lastLog)+right)/2,16,"새 로그 없음").setAttribute("dominant-baseline","central");
+      label(cpuTop+17,"CPU 사용률");
+      interpretation(width/2,(cpuTop+24+cpuY-7)/2,"CPU 0% 유지").setAttribute("dominant-baseline","central");
+      baseline(cpuY);
+      for(const [time,cpu] of deadlock.workerCpu) if(cpu!==null) dot(x(time),cpuY-cpu/100*12,time+"초 · "+cpu+"%");
+      label(rssTop+17,"메모리 사용량(RSS) · 약 18 MiB");
+      interpretation(width/2,(rssTop+24+rssY-10)/2,"메모리 거의 변화 없음").setAttribute("dominant-baseline","central");
+      baseline(rssY);
+      for(const [time,rss] of deadlock.rss) dot(x(time),rssY-rss/40000*10,time+"초 · "+rss+" KiB");
+      axis(height-2);
+    } else if(index===2) {
+      const rowHeight = (height-22)/2;
+      const columns = 28;
+      [48601,48602].forEach((tid,i)=>{
+        const entries = deadlock.threads.filter(sample=>sample.tid===tid);
+        const total = entries.reduce((sum,sample)=>sum+sample.samples,0);
+        const count = entries.find(sample=>sample.wchan==="futex_wait").samples;
+        const top = i*rowHeight;
+        label(top+22,i===0?"작업 스레드 하나":"다른 작업 스레드");
+        interpretation(right,top+(narrow?46:22),`${total}번 중 ${count}번 futex_wait`,"end");
+        const cellTop = narrow?53:30;
+        const rows = Math.ceil(total/columns);
+        const pitch = Math.max(3,Math.min(14,width/columns,(rowHeight-cellTop-3)/rows));
+        const size = Math.max(1,pitch-3);
+        for(let cell=0;cell<total;cell++) {
+          svg(graph,"rect",{x:.5+(cell%columns)*pitch,y:top+cellTop+Math.floor(cell/columns)*pitch,width:size,height:size,class:"graph-cell"+(cell<count?" filled":"")});
+        }
+      });
+      label(height-3,"칸은 시간 순서가 아니다");
+    } else {
+      const compactFlow = width<330;
+      const flowHeight = compactFlow?76:58;
+      const wrapperWidth = Math.min(178,Math.round(width*.43));
+      const appWidth = Math.min(144,Math.round(width*.32));
+      const appX = width-appWidth-1;
+      const wrapperCenter = wrapperWidth/2+1;
+      const appCenter = appX+appWidth/2;
+      const flowCenter = (wrapperWidth+1+appX)/2;
+      svg(graph,"rect",{x:1,y:1,width:wrapperWidth,height:flowHeight,rx:6,class:"graph-flow-box"});
+      svg(graph,"rect",{x:appX,y:1,width:appWidth,height:flowHeight,rx:6,class:"graph-flow-box"});
+      svgText(graph,wrapperCenter,24,"Wrapper","graph-label");
+      if(compactFlow) {
+        svgText(graph,wrapperCenter,44,"직접 만든","graph-flow-detail");
+        svgText(graph,wrapperCenter,62,"실행 도구","graph-flow-detail");
+        svgText(graph,appCenter,30,"앱","graph-label");
+        svgText(graph,appCenter,51,"프로세스","graph-label");
+      } else {
+        svgText(graph,wrapperCenter,45,"직접 만든 실행 도구","graph-flow-detail");
+        svgText(graph,appCenter,flowHeight/2+1,"앱 프로세스","graph-label").setAttribute("dominant-baseline","central");
+      }
+      const arrowY = flowHeight/2+10;
+      svgText(graph,flowCenter,arrowY-9,"종료 신호","graph-label");
+      svg(graph,"path",{d:`M${wrapperWidth+5} ${arrowY} H${appX-5} m-6 -5 l6 5 -6 5`,class:"graph-flow-line"});
+      const zoom = time => left+(right-left)*(time-87)/4;
+      const zoomTop = flowHeight+24, sampleY = height-24;
+      label(zoomTop,"종료 직전 확대 · 87~91초");
+      const observed = zoom(deadlock.lastSeen), ended = zoom(deadlock.endS);
+      const endedY = zoomTop+27;
+      const observedY = endedY+28;
+      svg(graph,"line",{x1:observed,x2:observed,y1:observedY+4,y2:sampleY,class:"axis-guide"});
+      svg(graph,"line",{x1:ended,x2:ended,y1:endedY+4,y2:sampleY+6,class:"axis-termination"});
+      interpretation(narrow?0:observed,observedY,"마지막 확인 "+deadlock.lastSeen.toFixed(3)+"초",narrow?"start":"end");
+      interpretation(ended,endedY,"종료 "+deadlock.endS.toFixed(3)+"초","end");
+      baseline(sampleY);
+      for(const [time,rss] of deadlock.rss) if(time>=87 && time<=91) dot(zoom(time),sampleY,time.toFixed(3)+"초 · "+rss+" KiB","axis-dot",4);
+      svgText(graph,left,height-3,"87초","axis-text","start");
+      svgText(graph,right,height-3,"91초","axis-text","end");
+    }
+    graph.setAttribute("viewBox",`0 0 ${width} ${height}`);
+  }
+  function renderDiagnosis(index,step) {
+    const root = byId("records");
+    svg(root,"svg",{id:"diagnosticGraph",class:"diagnostic-graph"+(index===2?" threads":""),role:"img","aria-label":step.title+" · 실측 그래프"});
+    function paragraph(label,content,className="") {
+      const p = elt("p","diagnostic-copy "+className,undefined,root);
+      if(label) elt("strong","",label,p);
+      p.append(label?" "+content:content);
+    }
+    paragraph("의미",step.meaning);
+    if(step.basis) {
+      const group = elt("div","judgment-basis",undefined,root);
+      elt("strong","","지금까지 확인한 것",group);
+      const basis = elt("ul","",undefined,group);
+      for(const item of step.basis) elt("li","",item,basis);
+    }
+    paragraph("판단",step.judgment,"judgment");
+    if(step.proposal) paragraph("",step.proposal);
+    drawDiagnosticGraph(index,true);
   }
   function renderRecords(number,index,step) {
     const root = byId("records");
@@ -570,56 +705,32 @@
     else if(number===10) {
       if(step.conditions) renderList("교착상태의 네 조건",conditions);
       else renderLogs(Math.min(index-1,deadlock.steps.length-1),index===5?-1:index-1);
-    } else if(index===0) renderLogs(deadlock.steps.length-1);
-    else if(step.compare) renderComparison();
-    else renderList(step.recordTitle ?? (index===7?step.title:"관제 기록"),step.records,step.recordNote);
+    } else renderDiagnosis(index,step);
   }
 
   const ROW = 58, AXIS_HEAD = 36;
-  let axisAnimation = 0;
-  let domain = 10;
   const rowY = index => AXIS_HEAD + index*ROW;
-  function axisRows(number,index) {
-    if(number===10) return [{label:"앱 로그",scales:["스레드 1","스레드 2"]}];
-    return [
-      {label:index>=6?"true 앱 로그":"앱 로그"},
-      {label:index>=6?"true Worker 관측":index>=1?"Worker 관측":""},
-      {label:index>=6?"false 앱 부하 로그":index>=2?"CPU 사용률":"",scales:index>=2&&index<6?["0~100%"]:[]},
-      {label:index>=6?"false Worker 관측":index>=2?"RSS":"",scales:index>=2&&index<6?["0~40,000 KiB"]:[]}
-    ];
-  }
-  function renderAxisLabels(number,index) {
+  function renderAxisLabels() {
     const labels = byId("axisLabels");
     labels.replaceChildren();
-    elt("div","axis-head",number===10?"앱 로그":"",labels);
-    for (const row of axisRows(number,index)) {
-      const block = elt("div","axis-row"+(number===10?" lanes":""),undefined,labels);
-      if(number!==10) elt("span","",row.label,block);
-      for (const scale of row.scales || []) elt("span","axis-scale",scale,block);
-    }
-    const falseNote = byId("falseNote");
-    falseNote.hidden = number===10;
-    falseNote.textContent = number===11 && index>=6 ? "false 실행은 150초까지 진행했으며 같은 90초 구간만 그렸다. 앱 부하(Current Load) 로그만 그렸다." : "";
+    elt("div","axis-head","앱 로그",labels);
+    const block = elt("div","axis-row lanes",undefined,labels);
+    for (const scale of ["스레드 1","스레드 2"]) elt("span","axis-scale",scale,block);
   }
-  function plotAxis(number,index,max) {
+  function plotAxis(index) {
     const plot = byId("plot");
     const root = byId("timelineSvg");
     const width = Math.max(1,Math.floor(plot.clientWidth));
-    const rows = number===10?1:4;
-    const height = AXIS_HEAD+rows*ROW;
+    const height = AXIS_HEAD+ROW;
+    const max = 10;
     root.setAttribute("width",width);
     root.setAttribute("height",height);
     root.setAttribute("viewBox",`0 0 ${width} ${height}`);
     root.replaceChildren();
     const left = 12, right = Math.max(left+1,width-24);
     const x = time => left + (right-left)*time/max;
-    const yMid = row => rowY(row)+ROW/2;
-    const margin = 8;
-    const yValue = (row,value,limit) => rowY(row)+ROW-margin-(ROW-2*margin)*value/limit;
-    for (let row=0;row<rows;row++) {
-      svg(root,"line",{x1:left,y1:rowY(row)+ROW-1,x2:right,y2:rowY(row)+ROW-1,class:"axis-line"});
-    }
-    const step = max<=10? (width>450?2:5) : max<=30?(width>450?5:15):(width>600?15:30);
+    svg(root,"line",{x1:left,y1:rowY(0)+ROW-1,x2:right,y2:rowY(0)+ROW-1,class:"axis-line"});
+    const step = width>450?2:5;
     for(let tick=0;tick<=max;tick+=step) {
       svg(root,"line",{x1:x(tick),y1:AXIS_HEAD-3,x2:x(tick),y2:height-1,class:"axis-line"});
       svgText(root,x(tick),30,tick+"초","axis-text",tick===0?"start":tick===max?"end":"middle");
@@ -629,73 +740,26 @@
       const dot = svg(root,"circle",{cx:x(time),cy:y,r:radius,class:className});
       svg(dot,"title",{},label);
     }
-    if(number===10) {
-      const current = index-1;
-      const lane = [0,1,0,1];
-      const laneY = [rowY(0)+16,rowY(0)+42];
-      laneY.forEach(y=>svg(root,"line",{x1:left,x2:right,y1:y,y2:y,class:"axis-line"}));
-      deadlock.steps.forEach((event,i)=>{
-        if(i>current) return;
-        point(event.t,laneY[lane[i]],i===current?"axis-selected":"axis-log",event.t.toFixed(3)+"초 · "+event.text,i===current?5.5:4.5);
-      });
-      if(current>=0 && current<deadlock.steps.length) {
-        const event = deadlock.steps[current];
-        svg(root,"line",{x1:x(event.t),x2:x(event.t),y1:16,y2:height,class:"axis-guide"});
-        svgText(root,x(event.t),13,event.t.toFixed(3)+"초","axis-current","end");
-      }
-      return;
-    }
-    const plottedEvents=new Set();
-    for(const time of deadlock.logTimes) {
-      // The four known lock events use separate lanes in the opening 10-second view.
-      const eventIndex = deadlock.steps.findIndex(event=>event.t===time);
-      const knownEvent = eventIndex>=0 && !plottedEvents.has(time);
-      if(knownEvent) plottedEvents.add(time);
-      const y = index===0 && knownEvent ? rowY(0)+(eventIndex%2===0?16:42) : yMid(0);
-      point(time,y,"axis-log",time.toFixed(3)+"초",4.5);
-    }
-    if(index>=1) {
-      for(const [time] of deadlock.rss) point(time,yMid(1),"axis-dot",time+"초 · Worker 관측",3);
-    }
-    if(index>=2 && index<6) {
-      for(const [time,cpu] of deadlock.workerCpu) {
-        if(cpu!==null) point(time,yValue(2,cpu,100),"axis-dot",time+"초 · "+cpu+"%",3);
-      }
-      for(const [time,rss] of deadlock.rss) point(time,yValue(3,rss,40000),"axis-dot",time+"초 · "+rss+" KiB",3);
-    }
-    if(index>=6) {
-      for(const [time,load] of healthy.load) point(time,yMid(2),"axis-log",time+"초 · Current Load "+load+"%",4.5);
-      for(const [time,rss] of healthy.rss) point(time,yMid(3),"axis-dot",time+"초 · "+rss+" KiB",3);
-    }
-    if(index>=4 && max>=90) {
-      const end = x(deadlock.endS);
-      svg(root,"line",{x1:end,x2:end,y1:16,y2:index>=6?rowY(2):height,class:"axis-termination"});
-      svgText(root,end,13,"종료 "+deadlock.endS.toFixed(3)+"초","axis-end","end");
+    const current = index-1;
+    const lane = [0,1,0,1];
+    const laneY = [rowY(0)+16,rowY(0)+42];
+    laneY.forEach(y=>svg(root,"line",{x1:left,x2:right,y1:y,y2:y,class:"axis-line"}));
+    deadlock.steps.forEach((event,i)=>{
+      if(i>current) return;
+      point(event.t,laneY[lane[i]],i===current?"axis-selected":"axis-log",event.t.toFixed(3)+"초 · "+event.text,i===current?5.5:4.5);
+    });
+    if(current>=0 && current<deadlock.steps.length) {
+      const event = deadlock.steps[current];
+      svg(root,"line",{x1:x(event.t),x2:x(event.t),y1:16,y2:height,class:"axis-guide"});
+      svgText(root,x(event.t),13,event.t.toFixed(3)+"초","axis-current","end");
     }
   }
-  function renderTimeline(number,index,expand) {
-    cancelAnimationFrame(axisAnimation);
-    axisAnimation=0;
+  function renderTimeline(number,index) {
     const root = byId("timeline");
-    root.hidden = number===9;
-    if (number===9) return;
-    renderAxisLabels(number,index);
-    const target = number===10 || index===0 ? 10 : 90;
-    if(expand && !motion.matches) {
-      const start = performance.now();
-      const from = domain;
-      const frame = now=>{
-        const fraction = Math.min(1,(now-start)/600);
-        domain = from+(target-from)*fraction;
-        plotAxis(number,index,domain);
-        if(fraction<1) axisAnimation=requestAnimationFrame(frame);
-        else axisAnimation=0;
-      };
-      axisAnimation=requestAnimationFrame(frame);
-    } else {
-      domain=target;
-      plotAxis(number,index,domain);
-    }
+    root.hidden = number!==10;
+    if (number!==10) return;
+    renderAxisLabels();
+    plotAxis(index);
   }
 
   const themeKey = "codyssey-presentation-theme";
@@ -754,6 +818,15 @@
   function renderCopy() {
     const root = byId("stepCopy");
     root.replaceChildren();
+    if(screenNumber===11) {
+      const step = currentStep();
+      const copy = elt("div","copy active",undefined,root);
+      const heading = elt("div","copy-heading",undefined,copy);
+      elt("h2","",step.title,heading);
+      elt("span","badge"+(step.mark.includes("해석")?" interpretation":""),step.mark,heading);
+      elt("p","",step.description,copy);
+      return;
+    }
     currentScreen().steps.forEach((step,index)=>{
       const active = index===stepIndex;
       const copy=elt("div","copy"+(active?" active":""),undefined,root);
@@ -765,31 +838,50 @@
     });
   }
   const sourceBase = "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/";
+  function appendSource(parent,file) {
+    const link=elt("a","","Codyssey_B4-2@6659f45 · "+file,parent);
+    link.href=sourceBase+file+(file==="deadlock.txt"?"#L1-L170":"#L208-L560");
+    link.target="_blank";
+    link.rel="noopener";
+  }
   function renderSource() {
     const source=byId("source");
     source.replaceChildren();
-    source.hidden=screenNumber===9;
-    if(screenNumber!==9) {
-      const compare = screenNumber===11 && stepIndex>=6;
+    source.hidden=screenNumber!==10;
+    if(screenNumber===10) {
       source.append("출처 · ");
-      const link=elt("a","","Codyssey_B4-2@6659f45 · "+(compare?"cpu-threshold.txt":"deadlock.txt"),source);
-      link.href=sourceBase+(compare?"cpu-threshold.txt#L208-L560":"deadlock.txt#L1-L170");
-      link.target="_blank";
-      link.rel="noopener";
+      appendSource(source,"deadlock.txt");
+    }
+    const details=byId("details");
+    details.hidden=screenNumber!==11;
+    details.open=false;
+    byId("detailsValues").replaceChildren();
+    byId("detailsSource").replaceChildren();
+    if(screenNumber===11) {
+      for(const value of currentStep().details) elt("li","",value,byId("detailsValues"));
+      const parent=byId("detailsSource");
+      parent.append("출처 · ");
+      appendSource(parent,"deadlock.txt");
+      if(stepIndex===4) {
+        parent.append(" · ");
+        appendSource(parent,"cpu-threshold.txt");
+      }
     }
     byId("original").href="https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen="+screenNumber;
-    byId("caution").hidden=screenNumber===9;
+    byId("caution").hidden=screenNumber!==10;
     byId("caution").replaceChildren();
     if(currentStep().caution) {
       elt("strong","","주의",byId("caution"));
       byId("caution").append(" · "+currentStep().caution);
     }
   }
-  function render(screenChanged,expand,focus) {
+  function render(screenChanged,focus) {
     const step = currentStep();
     if(screenChanged || !rendered) {
       byId("title").textContent=screenNumber+". "+currentScreen().title;
-      byId("lead").textContent=currentScreen().lead;
+      document.querySelector("main").dataset.screen=screenNumber;
+      byId("lead").hidden=screenNumber===11;
+      byId("lead").textContent=currentScreen().lead ?? "";
       for(const button of byId("screenNav").children) {
         if(Number(button.dataset.screen)===screenNumber) button.setAttribute("aria-current","page");
         else button.removeAttribute("aria-current");
@@ -805,10 +897,10 @@
       });
     }
     renderCopy();
-    drawRelation(screenNumber,step,previousEdges,rendered);
+    drawRelation(screenNumber,step,previousEdges,rendered && screenNumber!==11);
     previousEdges=step.edges;
     renderRecords(screenNumber,stepIndex,step);
-    renderTimeline(screenNumber,stepIndex,expand);
+    renderTimeline(screenNumber,stepIndex);
     renderSource();
     setControlState();
     rendered=true;
@@ -823,10 +915,9 @@
     if(manual) stop();
     const next=Math.max(0,Math.min(lastIndex(),index));
     if(next===stepIndex) return;
-    const expand=screenNumber===11 && stepIndex===0 && next===1;
     stepIndex=next;
     writeHash();
-    render(false,expand,false);
+    render(false,false);
     if(stepIndex===lastIndex()) stop();
   }
   function goScreen(number,index=0) {
@@ -836,13 +927,13 @@
     screenNumber=number;
     stepIndex=index;
     writeHash(true);
-    render(true,false,true);
+    render(true,true);
   }
   function togglePlay() {
     if(motion.matches) return;
     if(timer!==null) { stop(); return; }
     if(stepIndex===lastIndex()) goStep(0);
-    timer=setInterval(()=>goStep(stepIndex+1,false),3500);
+    timer=setInterval(()=>goStep(stepIndex+1,false),screenNumber===11?8000:3500);
     setControlState();
   }
   function restore() {
@@ -856,7 +947,7 @@
     screenNumber=number;
     stepIndex=index;
     writeHash();
-    render(changed,false,rendered&&changed);
+    render(changed,rendered&&changed);
   }
   for(const [number,screen] of Object.entries(screens)) {
     const button=elt("button","",number+". "+screen.title,byId("screenNav"));
@@ -881,13 +972,19 @@
   motion.addEventListener("change",()=>{
     if(motion.matches) {
       stop();
-      renderTimeline(screenNumber,stepIndex,false);
+      renderTimeline(screenNumber,stepIndex);
     }
     setControlState();
   });
   new ResizeObserver(()=>{
-    if(rendered && screenNumber!==9) plotAxis(screenNumber,stepIndex,domain);
+    if(rendered && screenNumber===10) plotAxis(stepIndex);
   }).observe(byId("plot"));
+  new ResizeObserver(()=>{
+    if(rendered && screenNumber===11) {
+      const graph=byId("diagnosticGraph");
+      if(graph && (Math.floor(graph.clientWidth)!==graph.viewBox.baseVal.width || Math.floor(graph.clientHeight)!==graph.viewBox.baseVal.height)) drawDiagnosticGraph(stepIndex);
+    }
+  }).observe(byId("records"));
   restore();
 </script>
 </body>

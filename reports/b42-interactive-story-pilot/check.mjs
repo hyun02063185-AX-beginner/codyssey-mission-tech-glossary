@@ -12,7 +12,7 @@ fs.mkdirSync(out, { recursive: true });
 const file = path.resolve('prototypes/b42-deadlock-pilot/index.html');
 const url = pathToFileURL(file).href;
 const design = fs.readFileSync('reports/b42-interactive-story-pilot/design.md', 'utf8');
-const steps = { 9: 7, 10: 7, 11: 8 };
+const steps = { 9: 7, 10: 7, 11: 5 };
 const fails = [], notes = [];
 const ok = (cond, msg) => { if (!cond) fails.push(msg); };
 const norm = s => s.replace(/\s+/g, ' ').trim();
@@ -21,7 +21,8 @@ const norm = s => s.replace(/\s+/g, ' ').trim();
 const copy = {};
 for (const n of [9, 10, 11]) {
   const part = design.split(new RegExp(`^### ${n}\\. `, 'm'))[1].split(/^### /m)[0];
-  copy[n] = { title: part.split('\n')[0].trim(), lead: part.match(/핵심 문장: (.+)/)[1].trim(),
+  copy[n] = { title: part.split('\n')[0].trim(), lead: n === 11 ? '' : part.match(/핵심 문장: (.+)/)[1].trim(),
+    extra: n === 11 ? ['의미', '판단'].map(k => [...part.matchAll(new RegExp(`^   ${k}: (.+)$`, 'gm'))].map(m => m[1].trim())) : null,
     steps: [...part.matchAll(/^\d+\. \*\*(.+?)\*\* — (.+)$/gm)].map(m => [m[1], m[2].split(' [표식]')[0].trim()]) };
   ok(copy[n].steps.length === steps[n], `원고 ${n} 단계 수 ${copy[n].steps.length}`);
 }
@@ -54,10 +55,12 @@ function measure() {
   }
   const clipped = [...document.querySelectorAll('body *')].filter(e => vis(e) && !e.closest('svg') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0 && getComputedStyle(e).display !== 'inline').map(e => e.tagName + '.' + e.className);
   const targets = [...document.querySelectorAll('button')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(e => e.textContent.trim() || e.ariaLabel);
+  const panel = document.querySelector('.stage')?.lastElementChild;
   const big = [...document.querySelectorAll('svg')].sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0]?.getBoundingClientRect();
   return { small, overlaps, outside, clipped, targets, overflow: document.documentElement.scrollWidth - innerWidth,
     text: document.body.innerText.replace(/\s+/g, ' '), stage: big && [Math.round(big.left), Math.round(big.top + scrollY), Math.round(big.width), Math.round(big.height)],
-    docH: document.documentElement.scrollHeight, vh: innerHeight };
+    docH: document.documentElement.scrollHeight, panelBottom: panel ? Math.round(panel.getBoundingClientRect().bottom + scrollY) : 0,
+    scrolls: [...document.querySelectorAll('.stage *')].filter(e => e.clientHeight && e.scrollHeight > e.clientHeight + 2 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowY)).map(e => e.className), vh: innerHeight };
 }
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -79,7 +82,7 @@ for (const n of [9, 10, 11]) for (let s = 1; s <= steps[n]; s++) {
 }
 for (const n of [9, 10, 11]) for (const [w, h] of [[1000, 720], [390, 844], [360, 800]]) jobs.push({ n, s: steps[n], w, h, theme: 'dark', min: true });
 const stages = {};
-const queue = [...jobs];
+const queue = [...jobs]; let compared = 0;
 async function worker() {
   for (let j; (j = queue.shift());) {
     const id = `${j.n}-${j.s}-${j.w}-${j.theme}`, page = await open(`${j.n}-${j.s}`, { ...j, reduced: 'reduce' });
@@ -87,12 +90,23 @@ async function worker() {
     const m = await page.evaluate(measure);
     ok(m.overflow <= 0, `${id} 가로 넘침 ${m.overflow}`);
     if (!j.min) {
-      for (const k of ['small', 'overlaps', 'outside', 'clipped', 'targets']) ok(!m[k].length, `${id} ${k}: ${[...new Set(m[k])].slice(0, 4).join(' | ')}`);
+      for (const k of [...(j.n === 11 ? ['scrolls'] : []), 'small', 'overlaps', 'outside', 'clipped', 'targets']) ok(!m[k].length, `${id} ${k}: ${[...new Set(m[k])].slice(0, 4).join(' | ')}`);
       const [title, body] = copy[j.n].steps[j.s - 1];
+      if (j.n === 11) {
+        for (const e of copy[11].extra) { ok(e.length === 5, '원고 11 의미·판단 수'); ok(m.text.includes(norm(e[j.s - 1])), `${id} 원고 누락: ${e[j.s - 1].slice(0, 40)}`); }
+        const [x, y, w, h] = m.stage;
+        ok(w === 760 && h === 440, `${id} 그림 크기 ${m.stage}`);
+        if (j.h > 800) ok(y === 359, `${id} 그림 y ${y} (10은 359)`); else ok(Math.max(y + h, m.panelBottom) <= j.h, `${id} 첫 화면에 안 들어옴: 그림 끝 ${y + h}, 칸 끝 ${m.panelBottom}`);
+        ok(!/PID|TID|KiB|스택 기록 없음/.test(m.text), `${id} 상세 증적이 접힘 밖에 보임`);
+      }
       for (const t of [copy[j.n].title, copy[j.n].lead, title, body]) ok(m.text.includes(norm(t)), `${id} 원고 누락: ${t.slice(0, 40)}`);
       (stages[`${j.w}-${j.theme}`] ??= {})[`${j.n}-${j.s}`] = [...m.stage, m.docH].join(',');
     }
     await page.screenshot({ path: path.join(out, id + '.png'), fullPage: true });
+    if (j.n === 11 && !j.min) await page.screenshot({ path: path.join(out, id + '-viewport.png') });
+    // 9·10 무변경: BASELINE 폴더의 기준 캡처와 바이트 비교
+    const base = process.env.BASELINE && path.join(process.env.BASELINE, id + '.png');
+    if (j.n !== 11 && base) { compared++; ok(fs.existsSync(base) && fs.readFileSync(base).equals(fs.readFileSync(path.join(out, id + '.png'))), `${id} 기준 화면과 다름`); }
     await page.context().close();
   }
 }
@@ -125,6 +139,14 @@ async function play() {
   ok(await btn(r, '재생').isDisabled(), '동작 줄이기에서 재생 비활성'); await btn(r, '다음 단계').click(); ok(await at(r) === '#9-2', '동작 줄이기 단계 이동');
   await r.context().close();
 }
+async function eleven() {
+  const p = await open('11-8'); ok(await p.evaluate(() => /5 \/ 5/.test(document.body.innerText)), '#11-8 → 마지막 단계');
+  const d = p.locator('details').first(); ok(!(await d.evaluate(e => e.open)), '상세 증적 기본 닫힘');
+  await d.locator('summary').click(); ok(/149\.992/.test(await d.innerText()), '상세 증적 열기');
+  await btn(p, '이전 단계').click(); ok(!(await p.locator('details').first().evaluate(e => e.open)), '단계 이동 뒤 닫힘');
+  await p.locator('details').first().locator('summary').click(); ok(/90\.026/.test(await p.locator('details').first().innerText()), '4단계 상세 증적');
+  await p.context().close();
+}
 async function links() {
   for (const n of [9, 10, 11]) {
     const p = await open(`${n}-1`), hrefs = await p.$$eval('a[href]', a => a.map(x => x.href));
@@ -133,12 +155,12 @@ async function links() {
     await p.context().close();
   }
 }
-await Promise.all([...Array.from({ length: 6 }, worker), behaviour(), play(), links()]);
+await Promise.all([...Array.from({ length: 6 }, worker), behaviour(), play(), eleven(), links()]);
 for (const [k, v] of Object.entries(stages)) {
   for (const n of [9, 10, 11]) { const set = new Set(Object.entries(v).filter(([i]) => i.startsWith(n + '-')).map(([, x]) => x)); ok(set.size === 1, `${k} 화면 ${n} 그림 위치·문서 높이 변동: ${[...set].join(' / ')}`); }
   const pos = new Set(Object.values(v).map(x => x.split(',').slice(0, 4).join())); notes.push(`${k} 세 화면의 그림 위치 [x,y,w,h]: ${[...pos].join(' / ')}`);
 }
 await browser.close();
-console.log(`캡처 ${jobs.length}장 → ${out}`); notes.forEach(n => console.log(n));
+console.log(`캡처 ${jobs.length}장 → ${out}, 9·10 기준 비교 ${compared}장`); notes.forEach(n => console.log(n));
 console.log(fails.length ? `FAIL ${fails.length}\n` + [...new Set(fails)].slice(0, 60).join('\n') : 'PASS');
 process.exitCode = fails.length ? 1 : 0;

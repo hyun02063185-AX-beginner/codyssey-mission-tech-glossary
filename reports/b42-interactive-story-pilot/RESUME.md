@@ -15,11 +15,11 @@ Notion 카드는 R2를 "병합 · 배포 대기"로 적고 있으나 실제로�
 | 파일 | 내용 |
 | --- | --- |
 | `prototypes/b42-deadlock-pilot/index.html` | 시안. 파일 하나로 실행 |
-| `design.md` | 장면 연결 계획과 화면 원고 v0.2 (화면 문장의 정본) |
+| `design.md` | 장면 연결 계획과 화면 원고 v0.3(11을 5단계로 개선) (화면 문장의 정본) |
 | `evidence-map.md` | 실측 근거 대응 |
 | `review.md` · `shots/` | 독립 검토와 화면 캡처 |
 | `owner-review.md` | Owner가 정할 것 |
-| `brief.md` · `fix-1.md` | Codex 지시서 |
+| `brief.md` · `fix-1.md` ~ `fix-3.md` | Codex 지시서 |
 
 ## 보기와 검사
 
@@ -32,10 +32,17 @@ node --experimental-strip-types reports/b42-interactive-story-pilot/check.mjs
 node reports/b42-interactive-story-pilot/check-motion.mjs
 ```
 
+9 · 10이 바뀌지 않았는지 보려면 기준 커밋의 캡처 폴더를 `BASELINE=<폴더>`로 준다. 전체 실행 때 글자 가장자리의 미세한 차이가 드물게 나오므로, 다르면 한 번 더 실행해 확인한다.
+
+## 진행
+
+- `fb816e3` 첫 시안 → Owner 학습 검토: 9 · 10 이해됨, 11 어려움
+- 2026-12-27 11을 8단계 → 5단계로 개선(9 · 10 무변경). Owner 검토 대기
+
 ## 지키는 것
 
 기존 본편 · 공개 route · 공통 UI · 미션 저장소 · 증적은 바꾸지 않았다. 새 실험과 AI 사전평가도 하지 않았다. push · 병합 · 배포는 하지 않았다.
 
 ## 다음 작업
 
-Owner가 시안을 보고 `owner-review.md`의 다섯 가지를 정한다. 승인 전에는 정식 반영을 시작하지 않는다.
+Owner가 시안을 보고 `owner-review.md`의 항목을 정한다. 승인 전에는 정식 반영을 시작하지 않는다.

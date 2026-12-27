@@ -10,7 +10,7 @@ async function motion([from, tag]) {
 async function contrast(theme) {
   const low = new Set(), p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await p.addInitScript(t => localStorage.setItem('codyssey-presentation-theme', t), theme);
-  for (const [n, k] of [[9, 7], [10, 7], [11, 8]]) for (let s = 1; s <= k; s++) {
+  for (const [n, k] of [[9, 7], [10, 7], [11, 5]]) for (let s = 1; s <= k; s++) {
     await p.goto('about:blank'); await p.goto(`${url}#${n}-${s}`); await p.waitForTimeout(750);
     const r = await p.evaluate(() => {
       const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), L = c => { const f = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
