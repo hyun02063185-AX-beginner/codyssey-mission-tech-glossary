@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 미션 스토리 · 검토용 시안</title>
+<style>
+  :root {
+    --bg:#fbfaf7; --panel:#fff; --ink:#14161a; --muted:#5e626b; --faint:#62666f; --line:#d9d7d0;
+    --chip:#eeece6; --chip-hover:#e4e1d8;
+    --accent:#b83d0b; --accent-soft:#fdebe1; --python:#1f5fbf; --python-soft:#e3ecfa;
+    --app:#0b7a55; --app-soft:#ddf2e9; --real:#6b4e16; --real-soft:#f6eedc; --on-strong:#fff;
+    --font-body:"Pretendard VF",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color-scheme:light;
+  }
+  :root[data-theme="dark"] {
+    --bg:#111827; --panel:#1d2736; --ink:#eef2f7; --muted:#bdc8d7; --faint:#9cabbf; --line:#64748b;
+    --chip:#293549; --chip-hover:#344359;
+    --accent:#ffad86; --accent-soft:#4b2c26; --python:#9cc8ff; --python-soft:#203957;
+    --app:#86dfb0; --app-soft:#183f32; --real:#edcf8e; --real-soft:#403622; --on-strong:#111827;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--font-body); word-break:keep-all; }
+  button,select { font:inherit; font-size:16px; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:8px; min-height:44px; min-width:44px; padding:7px 12px; cursor:pointer; }
+  button:hover:not(:disabled),select:hover { background:var(--chip-hover); }
+  button:disabled { color:var(--faint); cursor:default; }
+  button[aria-current],button.selected { background:var(--python-soft); border-color:var(--python); color:var(--python); font-weight:700; }
+  button.primary { background:var(--python); border-color:var(--python); color:var(--on-strong); font-weight:700; }
+  button.primary:hover:not(:disabled) { background:var(--python-soft); color:var(--python); }
+  :focus-visible { outline:3px solid var(--python); outline-offset:3px; }
+  a { color:var(--accent); text-underline-offset:3px; }
+  h1,h2,p { margin:0; }
+  h1 { font-size:34px; line-height:1.25; margin:20px 0 10px; }
+  h2 { font-size:21px; line-height:1.35; }
+  .shell { max-width:1328px; margin-inline:auto; padding-inline:24px; }
+  header { border-bottom:1px solid var(--line); }
+  .header-row { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-block:8px; font-size:16px; }
+  .brand { font-weight:700; }
+  .screen-nav { display:flex; flex-wrap:wrap; gap:6px; }
+  .theme { display:flex; align-items:center; gap:8px; }
+  .lead { font-size:18px; line-height:1.5; margin-bottom:16px; }
+  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .transport,.steps { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  #play { min-width:96px; }
+  .position { font-size:16px; font-weight:700; margin-inline:8px 2px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .motion-note { font-size:16px; color:var(--muted); }
+  .step-dot { width:44px; height:44px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; }
+  .step-dot::before { content:""; width:12px; height:12px; border:2px solid var(--muted); border-radius:50%; }
+  .step-dot.past::before { background:var(--muted); }
+  .step-dot[aria-current]::before { width:16px; height:16px; border-color:var(--python); background:var(--python); box-shadow:0 0 0 3px var(--python-soft); }
+  .step-copy { display:grid; margin:10px 0 12px; min-height:116px; }
+  .copy { grid-area:1 / 1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:5px; visibility:hidden; }
+  .copy.active { visibility:visible; }
+  .copy p { font-size:17px; overflow-wrap:anywhere; }
+  .badge { display:inline-block; font-size:16px; color:var(--app); background:var(--app-soft); padding:2px 8px; border-radius:5px; }
+  .badge.interpretation { color:var(--real); background:var(--real-soft); }
+  .badge.concept { color:var(--python); background:var(--python-soft); }
+  .stage { display:grid; grid-template-columns:760px minmax(0,1fr); gap:16px; align-items:start; }
+  #relation { display:block; width:760px; max-width:100%; height:auto; }
+  svg { font-family:inherit; }
+  .svg-frame { fill:var(--bg); stroke:var(--line); stroke-width:1.5; }
+  .node { fill:var(--panel); stroke:var(--line); stroke-width:1.5; }
+  .node.hold { fill:var(--app-soft); stroke:var(--app); stroke-width:2; }
+  .node.wait { fill:var(--accent-soft); stroke:var(--accent); stroke-width:2.5; stroke-dasharray:7 5; }
+  .node.focus { stroke:var(--real); stroke-width:2.5; }
+  .stack { fill:var(--bg); stroke:var(--line); stroke-width:1; }
+  .svg-label { fill:var(--ink); font-size:21px; font-weight:700; }
+  .svg-small { fill:var(--muted); font-size:17px; }
+  .svg-result { fill:var(--real); font-size:26px; font-weight:700; }
+  .svg-hold { fill:var(--app); }
+  .svg-wait { fill:var(--accent); }
+  .svg-real { fill:var(--real); }
+  .edge { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; }
+  .edge.strong { stroke-width:5; }
+  .edge-label { fill:currentColor; font-size:17px; font-weight:700; }
+  .edge-hold { color:var(--app); }
+  .edge-wait { color:var(--accent); }
+  .edge-neutral { color:var(--muted); }
+  .edge-enter { animation:edge-draw 400ms ease-out both; }
+  @keyframes edge-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  .edge-label-enter { animation:edge-label-show 400ms ease-out both; }
+  @keyframes edge-label-show { from { opacity:0; } to { opacity:1; } }
+  .records { border:1px solid var(--line); background:var(--panel); border-radius:10px; min-height:440px; height:440px; padding:16px; overflow:auto; scrollbar-gutter:stable both-edges; }
+  .records h2 { margin-bottom:12px; }
+  .record-list { padding:0; margin:0; list-style:none; display:grid; gap:0; }
+  .record-list li { padding:9px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; line-height:1.4; }
+  .record-list li:first-child { border-top:0; padding-top:0; }
+  .record-list li:last-child { padding-bottom:0; }
+  .log-list { display:grid; gap:8px; }
+  .log-row { border:1px solid var(--line); border-radius:6px; padding:7px 10px; min-height:79px; }
+  .log-row.current { border:2px solid var(--python); background:var(--python-soft); padding:6px 9px; }
+  .log-time { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; display:block; }
+  .log-row.future .log-time { color:var(--muted); font-weight:400; }
+  .log-row.future .log-text { visibility:hidden; }
+  .log-text { font-size:16px; overflow-wrap:anywhere; line-height:1.35; margin-top:3px; }
+  .record-note { color:var(--real); margin-top:12px; font-size:16px; }
+  .compare { width:100%; border-collapse:collapse; font-size:17px; table-layout:fixed; }
+  .compare th,.compare td { border-bottom:1px solid var(--line); padding:9px 5px; overflow-wrap:anywhere; text-align:left; vertical-align:top; }
+  .compare th:first-child { width:42%; }
+  .compare thead th { color:var(--python); }
+  .common { margin-top:10px; font-size:16px; overflow-wrap:anywhere; }
+  .timeline { border:1px solid var(--line); border-radius:10px; background:var(--panel); margin-top:16px; padding:10px 12px; display:grid; grid-template-columns:180px minmax(0,1fr); align-items:stretch; }
+  .axis-labels { min-width:0; display:flex; flex-direction:column; padding-right:10px; }
+  .axis-head { height:36px; }
+  .axis-row { height:58px; display:flex; flex-direction:column; justify-content:center; font-size:16px; line-height:1.25; }
+  .axis-row.lanes { justify-content:space-around; }
+  .axis-row span { display:block; }
+  .axis-scale { color:var(--muted); font-size:15px; }
+  .plot { min-width:0; }
+  #timelineSvg { display:block; max-width:100%; }
+  .axis-text { font-size:15px; fill:var(--muted); }
+  .axis-current { font-size:15px; fill:var(--python); font-weight:700; }
+  .axis-end { font-size:15px; fill:var(--real); font-weight:700; }
+  .axis-line { stroke:var(--line); stroke-width:1; }
+  .axis-dot { fill:var(--muted); }
+  .axis-log { fill:var(--ink); }
+  .axis-selected { fill:var(--python); stroke:var(--bg); stroke-width:1.5; }
+  .axis-guide { stroke:var(--python); stroke-width:1.5; }
+  .axis-termination { stroke:var(--real); stroke-width:2; stroke-dasharray:4 4; }
+  #falseNote { grid-column:1 / -1; min-height:24px; font-size:15px; color:var(--muted); margin-top:5px; }
+  .caution { color:var(--real); font-size:17px; min-height:3em; margin-top:12px; }
+  .source { font-size:15px; min-height:24px; color:var(--muted); overflow-wrap:anywhere; }
+  .footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0 24px; }
+  .links,.page-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .links a { font-size:16px; }
+  @media (max-width:999px) {
+    .stage { grid-template-columns:minmax(0,1fr); }
+    #relation { margin-inline:auto; }
+    .records { height:auto; overflow:visible; min-height:440px; }
+    .header-row { justify-content:flex-start; }
+    .theme { margin-left:auto; }
+  }
+  @media (max-width:600px) {
+    .shell { padding-inline:24px; }
+    .screen-nav { width:100%; }
+    .screen-nav button { flex:1 1 100%; text-align:left; }
+    .theme { margin-left:0; }
+    h1 { font-size:34px; }
+    .controls { gap:8px; }
+    .transport { gap:4px; }
+    .transport button { padding-inline:8px; }
+    .steps { gap:0; }
+    .timeline { padding-inline:8px; grid-template-columns:112px minmax(0,1fr); }
+    .axis-labels { padding-right:5px; }
+    .axis-row { font-size:15px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="shell header-row">
+    <div class="brand">B4-2 미션 스토리 · 검토용 시안</div>
+    <nav class="screen-nav" id="screenNav" aria-label="화면 이동"></nav>
+    <label class="theme">강의 화면 테마
+      <select id="theme" aria-label="강의 화면 테마"><option value="dark">Dark</option><option value="light">Light</option></select>
+    </label>
+  </div>
+</header>
+<main class="shell">
+  <h1 id="title" tabindex="-1"></h1>
+  <p class="lead" id="lead"></p>
+  <section aria-label="단계 조작">
+    <div class="controls">
+      <div class="transport">
+        <button id="restart" type="button">처음부터</button>
+        <button id="prevStep" type="button">이전 단계</button>
+        <button id="play" type="button">재생</button>
+        <button id="nextStep" type="button">다음 단계</button>
+      </div>
+      <span id="position" class="position"></span>
+      <div class="steps" id="steps" aria-label="단계 이동"></div>
+      <span id="motionNote" class="motion-note" role="status" hidden>동작 줄이기 설정으로 재생이 꺼져 있다.</span>
+    </div>
+    <div id="stepCopy" class="step-copy" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <div class="stage">
+    <svg id="relation" width="760" height="440" viewBox="0 0 760 440" role="img" aria-label="스레드와 공유 자원의 관계"></svg>
+    <section id="records" class="records" aria-label="기록"></section>
+  </div>
+  <section class="timeline" id="timeline" aria-label="시간축" hidden>
+    <div class="axis-labels" id="axisLabels"></div>
+    <div class="plot" id="plot"><svg id="timelineSvg" role="img" aria-label="시간축"></svg></div>
+    <p id="falseNote"></p>
+  </section>
+  <p class="caution" id="caution"></p>
+  <p class="source" id="source"></p>
+  <footer class="footer">
+    <div class="links">
+      <a id="original" target="_blank" rel="noopener">현재 스토리의 해당 화면</a>
+      <a href="https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/peer-review.md#step-5-deadlock" target="_blank" rel="noopener">동료평가 STEP 5</a>
+    </div>
+    <div class="page-controls">
+      <button id="prevScreen" type="button">이전 화면</button>
+      <button id="nextScreen" type="button">다음 화면</button>
+    </div>
+  </footer>
+</main>
+<script type="application/json" id="evidence">{"deadlock":{"steps":[{"clock":"12:16:43.865","t":7.18,"text":"[Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)","line":59},{"clock":"12:16:43.866","t":7.181,"text":"[Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)","line":63},{"clock":"12:16:45.876","t":9.191,"text":"[Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)","line":66},{"clock":"12:16:45.877","t":9.192,"text":"[Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)","line":68}],"logTimes":[0.141,0.141,2.153,2.153,7.18,7.18,7.18,7.181,7.181,7.181,7.181,9.191,9.191,9.192,9.192],"workerCpu":[[0.215,null],[1.224,0],[2.224,0],[3.224,0],[4.224,0],[5.223,0],[6.223,0],[7.222,0],[8.221,0],[9.222,0],[10.222,0],[11.222,0],[12.222,0],[13.223,0],[14.223,0],[15.222,0],[16.222,0],[17.222,0],[18.222,0],[19.222,0],[20.222,0],[21.222,0],[22.223,0],[23.224,0],[24.225,0],[25.225,0],[26.226,0],[27.227,0],[28.227,0],[29.227,0],[30.226,0],[31.227,0],[32.226,0],[33.226,0],[34.226,0],[35.226,0],[36.226,0],[37.226,0],[38.228,0],[39.218,0],[40.218,0],[41.227,0],[42.227,0],[43.226,0],[44.224,0],[45.222,0],[46.222,0],[47.223,0],[48.222,0],[49.223,0],[50.223,0],[51.223,0],[52.223,0],[53.223,0],[54.223,0],[55.224,0],[56.223,0],[57.223,0],[58.223,0],[59.222,0],[60.221,0],[61.221,0],[62.222,0],[63.223,0],[64.224,0],[65.225,0],[66.238,0],[67.224,0],[68.23,0],[69.226,0],[70.218,0],[71.225,0],[72.231,0],[73.226,0],[74.234,0],[75.231,0],[76.228,0],[77.225,0],[78.231,0],[79.226,0],[80.232,0],[81.229,0],[82.224,0],[83.231,0],[84.228,0],[85.224,0],[86.228,0],[87.224,0],[88.23,0],[89.22,0]],"rss":[[0.215,18480],[1.224,18480],[2.224,18480],[3.224,18480],[4.224,18480],[5.223,18480],[6.223,18480],[7.222,18560],[8.221,18560],[9.222,18560],[10.222,18560],[11.222,18560],[12.222,18560],[13.223,18560],[14.223,18560],[15.222,18560],[16.222,18560],[17.222,18560],[18.222,18560],[19.222,18560],[20.222,18560],[21.222,18560],[22.223,18560],[23.224,18560],[24.225,18560],[25.225,18560],[26.226,18560],[27.227,18560],[28.227,18560],[29.227,18560],[30.226,18560],[31.227,18560],[32.226,18560],[33.226,18560],[34.226,18560],[35.226,18560],[36.226,18560],[37.226,18560],[38.228,18560],[39.218,18560],[40.218,18560],[41.227,18560],[42.227,18560],[43.226,18560],[44.224,18560],[45.222,18560],[46.222,18560],[47.223,18560],[48.222,18560],[49.223,18560],[50.223,18560],[51.223,18560],[52.223,18560],[53.223,18560],[54.223,18560],[55.224,18560],[56.223,18560],[57.223,18560],[58.223,18560],[59.222,18560],[60.221,18560],[61.221,18560],[62.222,18560],[63.223,18560],[64.224,18560],[65.225,18560],[66.238,18560],[67.224,18560],[68.23,18560],[69.226,18560],[70.218,18560],[71.225,18560],[72.231,18528],[73.226,18528],[74.234,18528],[75.231,18528],[76.228,18528],[77.225,18528],[78.231,18528],[79.226,18528],[80.232,18528],[81.229,18528],[82.224,18528],[83.231,18528],[84.228,18528],[85.224,18528],[86.228,18528],[87.224,18528],[88.23,18528],[89.22,18528]],"lastSeen":89.22,"endS":90.026,"threads":[{"tid":48536,"state":"S","wchan":"do_select","samples":7},{"tid":48536,"state":"S","wchan":"futex_wait","samples":83},{"tid":48601,"state":"S","wchan":"do_select","samples":2},{"tid":48601,"state":"S","wchan":"futex_wait","samples":81},{"tid":48602,"state":"S","wchan":"do_select","samples":2},{"tid":48602,"state":"S","wchan":"futex_wait","samples":81}]},"healthy30":{"load":[[3.259,5],[6.377,9],[9.496,16.05],[12.614,21.4],[15.732,24.65],[18.851,30],[21.969,23.34],[25.086,15.94],[28.203,7.41],[31.321,5],[34.467,13.78],[37.585,13.86],[40.703,20.82],[43.819,28.77],[46.937,30],[50.06,21.39],[53.178,15.45],[56.297,8.02],[59.416,5],[62.534,13.19],[65.653,17.55],[68.771,22.15],[71.887,30],[75.004,24.72],[78.123,19.01],[81.241,9.79],[84.359,5],[87.478,7.4],[90.642,14.63],[93.759,22.41],[96.877,27.9],[99.995,30],[103.112,20.56],[106.23,14.99],[109.347,5.92],[112.467,5],[115.586,9.41],[118.702,14.69],[121.82,21.59],[124.938,23.06],[128.127,27.81],[131.269,30],[134.393,24.17],[137.511,14.23],[140.632,13.26],[143.751,5.45],[146.872,5],[149.992,13.99]],"rss":[[0.22,18476],[1.228,18476],[2.227,18540],[3.227,23228],[4.226,44376],[5.226,44376],[6.223,44376],[7.222,69984],[8.222,69984],[9.221,69984],[10.22,95588],[11.219,95588],[12.219,95588],[13.22,121192],[14.22,121192],[15.22,121192],[16.22,146796],[17.221,146796],[18.226,146796],[19.227,172400],[20.225,172400],[21.225,172400],[22.223,198004],[23.222,198004],[24.22,198004],[25.218,223608],[26.227,223608],[27.228,223608],[28.227,249212],[29.225,249212],[30.225,249212],[31.224,274816],[32.223,274816],[33.226,274816],[34.226,300420],[35.226,300420],[36.226,300420],[37.224,326024],[38.224,326024],[39.223,326024],[40.223,351628],[41.221,351628],[42.222,351628],[43.222,377232],[44.222,377232],[45.222,377232],[46.222,402836],[47.222,402836],[48.221,402836],[49.22,428440],[50.22,428440],[51.219,428440],[52.219,454044],[53.219,454044],[54.218,454044],[55.219,479648],[56.219,479648],[57.219,479648],[58.219,505252],[59.227,505252],[60.227,505252],[61.228,505252],[62.227,530856],[63.227,530856],[64.227,530856],[65.226,18776],[66.225,18776],[67.226,18776],[68.226,18776],[69.226,18776],[70.225,44368],[71.225,44368],[72.224,44368],[73.224,69968],[74.224,69964],[75.224,69964],[76.224,95580],[77.224,95580],[78.224,95580],[79.223,121168],[80.221,121168],[81.22,121168],[82.219,146784],[83.219,146784],[84.219,146784],[85.227,172372],[86.228,172372],[87.228,172372],[88.227,197988],[89.227,197988],[90.227,197988],[91.227,223576],[92.227,223576],[93.228,223576],[94.226,249192],[95.225,249192],[96.224,249192],[97.225,274780],[98.225,274780],[99.224,274780],[100.224,300396],[101.225,300396],[102.224,300396],[103.222,325984],[104.221,325984],[105.221,325984],[106.221,351600],[107.221,351600],[108.22,351600],[109.22,377188],[110.22,377188],[111.221,377188],[112.222,402804],[113.221,402804],[114.222,402804],[115.222,428392],[116.222,428392],[117.223,428392],[118.224,454008],[119.224,452892],[120.226,452892],[121.224,478480],[122.224,478480],[123.224,478480],[124.225,478480],[125.226,504096],[126.239,504096],[127.228,504096],[128.237,529684],[129.24,529684],[130.281,529684],[131.232,68848],[132.226,68848],[133.226,68848],[134.226,68848],[135.225,68848],[136.225,68848],[137.226,68848],[138.226,68848],[139.226,68848],[140.228,68848],[141.228,68848],[142.228,94464],[143.228,94464],[144.228,94464],[145.228,120052],[146.229,120052],[147.218,120052],[148.227,145668],[149.227,145668]],"threads":[{"tid":45832,"state":"S","wchan":"do_select","samples":3},{"tid":45832,"state":"S","wchan":"futex_wait","samples":147},{"tid":45865,"state":"R","wchan":"","samples":1},{"tid":45865,"state":"S","wchan":"","samples":1},{"tid":45865,"state":"S","wchan":"do_select","samples":145},{"tid":45870,"state":"S","wchan":"do_select","samples":146}]}}</script>
+<script>
+  "use strict";
+  const evidence = JSON.parse(document.getElementById("evidence").textContent);
+  const deadlock = evidence.deadlock;
+  const healthy = evidence.healthy30;
+  const byId = id => document.getElementById(id);
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const conceptMark = "개념 시뮬레이션 · 숫자는 교육용 가상 예시";
+  const logMark = "실측 · 앱 로그";
+  const inferenceMark = "해석 · 로그의 확보와 대기 순서에서 추론";
+  const edge = (thread, resource, kind) => ({thread, resource, kind});
+  const holdA = edge(1, "A", "hold");
+  const holdB = edge(2, "B", "hold");
+  const waitB = edge(1, "B", "wait");
+  const waitA = edge(2, "A", "wait");
+  const cycle = [holdA, holdB, waitB, waitA];
+  const sharing = [
+    "스레드마다 따로: 스택(함수 호출 기록과 지역 변수), 실행 위치",
+    "함께 사용: 코드, 데이터, Heap"
+  ];
+  const reads = ["스레드 1 · 10 읽음", "스레드 2 · 10 읽음"];
+  const writes = [...reads, "스레드 1 · 11 저장", "스레드 2 · 11 저장"];
+  const locked = ["스레드 1 · Lock 획득, 10 읽음", "스레드 2 · 대기"];
+  const secondStored = [...locked, "스레드 1 · 11 저장, 해제", "스레드 2 · Lock 획득, 11 읽음", "스레드 2 · 12 저장"];
+  const released = [...secondStored, "스레드 2 · 해제"];
+  const conditions = [
+    "① 상호 배제 · 자원 하나를 한 번에 한 스레드만 쓴다",
+    "② 점유 대기 · 자원을 가진 채 다른 자원을 기다린다",
+    "③ 비선점 · 다른 스레드가 가진 자원을 빼앗을 수 없다",
+    "④ 순환 대기 · 기다리는 관계가 고리를 이룬다"
+  ];
+  const observations = [
+    "부모 PID 48523 · Worker PID 48536",
+    "마지막 앱 로그 9.192초",
+    "Worker 마지막 관측 89.220초",
+    "CPU 0%",
+    "RSS 18,560 → 18,528 KiB",
+    ...[48601, 48602].map(tid => {
+      const entries = deadlock.threads.filter(sample => sample.tid === tid);
+      const waiting = entries.find(sample => sample.wchan === "futex_wait").samples;
+      const total = entries.reduce((sum, sample) => sum + sample.samples, 0);
+      return `TID ${tid} futex_wait ${waiting}/${total}`;
+    }),
+    "종료 90.026초(Wrapper 시간 제한)"
+  ];
+  const screens = {
+    9: {
+      title: "스레드와 공유 자원",
+      lead: "스레드는 한 프로세스 안의 실행 단위이며 메모리를 공유한다. Lock은 공유 자원에 한 작업씩 접근하게 해 경쟁 상태를 막는다.",
+      steps: [
+        {
+          title:"한 프로세스 안의 두 스레드",
+          description:"스택은 스레드마다 따로 있고, 자원 A는 두 스레드가 함께 쓴다.",
+          edges:[], value:10, records:sharing
+        },
+        {
+          title:"자원을 공유하는 이유",
+          description:"두 스레드가 일을 나누어 하고 결과를 한곳에 모은다. 같은 메모리를 보므로 값을 복사해 주고받지 않아도 된다.",
+          edges:[edge(1,"A","share"),edge(2,"A","share")], value:10, records:sharing
+        },
+        {
+          title:"Lock이 없을 때 — 같은 값을 읽는다",
+          description:"두 스레드가 처리 건수를 1씩 늘리려 한다. 스레드 1이 저장하기 전에 스레드 2도 값을 읽어, 두 스택에 모두 10이 남는다.",
+          edges:[edge(1,"A","read"),edge(2,"A","read")], value:10, stacks:["읽은 값 10","읽은 값 10"], records:reads
+        },
+        {
+          title:"한 번의 결과가 사라진다",
+          description:"두 스레드가 각각 11을 저장한다. 두 번 늘렸지만 값은 12가 아니라 11이다. 접근 순서에 따라 결과가 달라지는 이 현상을 경쟁 상태라고 한다.",
+          edges:[edge(1,"A","write"),edge(2,"A","write")], value:11, stacks:["저장할 값 11","저장할 값 11"], result:"경쟁 상태", records:writes
+        },
+        {
+          title:"Lock을 얻은 스레드만 접근한다",
+          description:"값을 10으로 되돌리고 Lock을 사용한다. 스레드 1이 Lock을 얻어 자원 A를 쓰는 동안 스레드 2는 기다린다.",
+          edges:[holdA,waitA], value:10, locks:["A"], stacks:["읽은 값 10","읽은 값 없음"], records:locked
+        },
+        {
+          title:"해제하면 다음 스레드가 이어서 쓴다",
+          description:"스레드 1이 11을 저장하고 Lock을 해제한다. 기다리던 스레드 2가 Lock을 얻어 11을 읽고 12를 저장한다.",
+          edges:[edge(2,"A","hold")], value:12, locks:["A"], stacks:["읽은 값 없음","저장한 값 12"], statuses:["사용 끝","확보"], records:secondStored
+        },
+        {
+          title:"기다림이 곧 교착상태는 아니다",
+          description:"스레드 2의 대기는 Lock이 해제되자 끝났다. 이제 자원 B도 Lock으로 보호하고, 두 스레드가 자원 두 개를 모두 필요로 하는 경우를 본다.",
+          edges:[], value:12, locks:["A","B"], statuses:["사용 끝","사용 끝"], records:released
+        }
+      ]
+    },
+    10: {
+      title:"교착상태의 발생",
+      lead:"교착상태는 서로 상대가 가진 자원을 기다려 어느 쪽도 진행하지 못하는 상태이다.",
+      steps:[
+        {
+          title:"두 스레드와 두 자원",
+          description:"제공 앱을 MULTI_THREAD_ENABLE=true로 실행한 기록이다. 로그에는 작업 스레드 둘과 자원 둘이 나온다.",
+          edges:[]
+        },
+        {
+          title:"7.180초 · 스레드 1이 자원 A를 확보",
+          description:"스레드 1이 자원 A의 Lock을 얻었다. 아직 기다리는 스레드는 없다.",
+          edges:[holdA]
+        },
+        {
+          title:"7.181초 · 스레드 2가 자원 B를 확보",
+          description:"스레드 2는 자원 B의 Lock을 얻었다. 두 스레드가 서로 다른 자원을 먼저 잡았다.",
+          edges:[holdA,holdB]
+        },
+        {
+          title:"9.191초 · 스레드 1이 자원 B를 기다림",
+          description:"스레드 1은 자원 A를 가진 채 기다린다. 스레드 2가 자원 B를 해제하면 풀리는 대기이다.",
+          edges:[holdA,holdB,waitB]
+        },
+        {
+          title:"9.192초 · 스레드 2가 자원 A를 기다림",
+          description:"자원 B를 해제해야 할 스레드 2도 기다리기 시작했다.",
+          edges:cycle
+        },
+        {
+          title:"순환 대기",
+          description:"화살표를 따라가면 출발한 스레드로 돌아온다. 서로 상대의 해제를 기다리므로 어느 쪽도 먼저 나아가지 못한다.",
+          edges:cycle, strong:true, result:"순환 대기", mark:inferenceMark
+        },
+        {
+          title:"교착상태의 네 조건",
+          description:"네 조건이 모두 성립해야 교착상태가 생긴다. 하나라도 깨면 막을 수 있다.",
+          edges:cycle, strong:true, result:"순환 대기", mark:inferenceMark, conditions:true,
+          caution:"앱 내부의 락 구현은 확인하지 못했다. 네 조건은 로그에 나타난 관계를 일반 개념에 맞춰 본 해석이다."
+        }
+      ]
+    },
+    11: {
+      title:"교착상태 진단과 대응",
+      lead:"프로세스가 살아 있어도 내부 작업은 멈출 수 있다. 앱 로그와 Linux 관제 기록을 함께 보아야 어디서 멈췄는지 추론할 수 있다.",
+      steps:[
+        {
+          title:"마지막 로그가 남은 순간",
+          description:"9.192초의 대기 관계이다. 이 그림을 그대로 두고 그 뒤의 기록을 살펴본다.",
+          mark:"실측 로그 + 해석 도식", edges:cycle, strong:true, result:"순환 대기"
+        },
+        {
+          title:"로그는 멈추고 프로세스는 남았다",
+          description:"시간축을 90초까지 넓힌다. 앱 로그는 9.192초에서 끝났지만 Worker는 89.220초까지 계속 관측되었다.",
+          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,3)
+        },
+        {
+          title:"CPU와 메모리도 움직이지 않았다",
+          description:"마지막 로그 이후 Worker의 CPU 사용률 표본은 모두 0%이다. RSS(실제 메모리 사용량)도 18,560 KiB에서 18,528 KiB로 거의 변하지 않았다.",
+          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,5)
+        },
+        {
+          title:"두 스레드가 기다린 지점",
+          description:"futex_wait는 Linux가 보여 주는 스레드의 대기 지점으로, Lock 같은 동기화를 기다릴 때 나타난다. 두 작업 스레드 모두 표본 83개 중 81개가 futex_wait였다.",
+          edges:cycle, strong:true, result:"순환 대기", records:observations.slice(0,7),
+          recordNote:"어느 TID가 로그의 스레드 1인지는 기록에 없다. 그림의 스레드에는 TID를 붙이지 않는다.",
+          caution:"대기 시간을 초과한 횟수나 스택 추적 결과가 아니다."
+        },
+        {
+          title:"작업이 끝나서 종료된 것이 아니다",
+          description:"실행을 감싼 Wrapper가 90초 제한에 따라 종료 신호를 보냈고, 90.026초에 실행이 끝났다.",
+          edges:cycle, strong:true, result:"순환 대기", records:observations
+        },
+        {
+          title:"세 기록을 모아 추론한다",
+          description:"하나의 기록만으로는 교착상태라고 판단할 수 없다. 세 기록이 같은 방향을 가리킬 때 순환 대기로 작업이 멈췄다고 추론한다.",
+          mark:"해석", edges:cycle, strong:true, result:"순환 대기",
+          recordTitle:"판단 근거",
+          records:[
+            "앱 로그 · 두 스레드가 서로 상대의 자원을 기다린다고 남겼다",
+            "프로세스 관제 · 살아 있지만 CPU 사용률은 0%이다",
+            "스레드 관제 · 두 작업 스레드가 동기화를 기다렸다"
+          ],
+          caution:"스택 추적은 확보하지 못했다. 앱 내부의 어느 코드에서 멈췄는지는 확인하지 못했다."
+        },
+        {
+          title:"설정을 바꾼 실행과 비교한다",
+          description:"MULTI_THREAD_ENABLE을 false로 바꾼 실행이다. 작업 스레드는 여전히 둘이지만 락 확보와 대기 로그가 없고, 앱 로그가 계속 남았다.",
+          edges:[], result:"락 대기 로그 없음", compare:true, pid:45832, locks:[],
+          threadName:"작업 스레드", statuses:["주로 do_select","주로 do_select"], resourceStatus:"락 로그 없음"
+        },
+        {
+          title:"임시 회피와 근본 해결",
+          description:"false 설정은 교착이 생기는 실행을 피한 임시 조치이다. 근본 해결로는 두 스레드가 항상 자원 A, 자원 B 순서로 Lock을 얻게 하는 방법을 제안한다.",
+          mark:"개념도 · 제공 앱에서 시험하지 않은 제안", edges:[holdA,edge(1,"B","hold"),waitA], result:"고리가 없음", pid:null, stacks:[null,null],
+          records:[
+            "임시 회피 · MULTI_THREAD_ENABLE=false · 비교 실행으로 확인",
+            "근본 해결 제안 · 락 획득 순서 통일 · 시험하지 않음",
+            "스레드 2는 아무 자원도 갖지 않고 기다린다. 스레드 1이 두 자원을 쓰고 해제하면 이어서 진행한다."
+          ]
+        }
+      ]
+    }
+  };
+  for (const [number, screen] of Object.entries(screens)) {
+    for (const step of screen.steps) {
+      step.mark ??= number === "9" ? conceptMark : number === "10" ? logMark : "실측";
+      step.locks ??= number === "9" ? [] : ["A","B"];
+      step.stacks ??= number === "9" ? ["읽은 값 없음","읽은 값 없음"] : ["기록 없음","기록 없음"];
+    }
+  }
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function svg(parent, tag, attrs = {}, content) {
+    const node = document.createElementNS(SVG_NS,tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+    if (content !== undefined) node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+  function elt(tag, className, content, parent) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = content;
+    if (parent) parent.append(node);
+    return node;
+  }
+  function svgText(parent,x,y,content,className,anchor="middle") {
+    return svg(parent,"text",{x,y,class:className,"text-anchor":anchor},content);
+  }
+  const curves = {
+    "1A": {from:[261,86], c1:[190,86], c2:[118,104], to:[118,140], label:[142,76]},
+    "1B": {from:[261,354], c1:[190,354], c2:[118,336], to:[118,300], label:[142,375]},
+    "2B": {from:[499,354], c1:[570,354], c2:[642,336], to:[642,300], label:[618,375]},
+    "2A": {from:[499,86], c1:[570,86], c2:[642,104], to:[642,140], label:[618,76]}
+  };
+  const kindLabels = {hold:"확보",wait:"대기",share:"함께 사용",read:"읽기",write:"저장"};
+  const edgeKey = e => `${e.thread}${e.resource}${e.kind}`;
+  function drawLock(parent,x,y) {
+    svg(parent,"path",{d:`M ${x+4} ${y+10} v-5 a6 6 0 0 1 12 0 v5`,fill:"none",stroke:"currentColor","stroke-width":2});
+    svg(parent,"rect",{x,y:y+10,width:20,height:15,rx:3,fill:"none",stroke:"currentColor","stroke-width":2});
+    svg(parent,"circle",{cx:x+10,cy:y+17,r:2,fill:"currentColor"});
+  }
+  function drawRelation(number, step, previousEdges, animate) {
+    const root = byId("relation");
+    root.replaceChildren();
+    const title = svg(root,"title",{},screens[number].title + " · " + step.title);
+    root.setAttribute("aria-label",title.textContent);
+    const defs = svg(root,"defs");
+    for (const [id,color] of [["hold","var(--app)"],["wait","var(--accent)"],["neutral","var(--muted)"]]) {
+      const marker = svg(defs,"marker",{id:"arrow-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:10,markerHeight:10,markerUnits:"userSpaceOnUse",orient:"auto-start-reverse"});
+      svg(marker,"path",{d:"M0 0 L10 5 L0 10 Z",fill:color});
+    }
+    svg(root,"rect",{x:4,y:4,width:752,height:432,rx:12,class:"svg-frame"});
+    const pid = step.pid === undefined ? 48536 : step.pid;
+    const process = number === 9 ? "프로세스 하나" : number === 11 && pid ? `Worker 프로세스 · PID ${pid}` : "Worker 프로세스";
+    svgText(root,18,28,process,"svg-small","start");
+    const prev = new Set(previousEdges.map(edgeKey));
+    for (const e of step.edges) {
+      const curve = curves[e.thread + e.resource];
+      const toResource = e.kind === "wait" || e.kind === "write";
+      const [start,c1,c2,end] = toResource ? [curve.to,curve.c2,curve.c1,curve.from] : [curve.from,curve.c1,curve.c2,curve.to];
+      const color = ["hold","wait"].includes(e.kind) ? e.kind : "neutral";
+      const group = svg(root,"g",{class:"edge-"+color});
+      const d = `M${start.join(" ")} C${c1.join(" ")} ${c2.join(" ")} ${end.join(" ")}`;
+      const isNew = animate && !prev.has(edgeKey(e)) && !motion.matches;
+      // A mask reveals the path, including the dashed waiting pattern, in one pass.
+      const pathAttrs = {d,class:"edge"+(step.strong ? " strong" : "")};
+      if (e.kind === "wait") pathAttrs["stroke-dasharray"] = "7 6";
+      if (e.kind !== "share") pathAttrs["marker-end"] = "url(#arrow-"+color+")";
+      if (isNew) {
+        const maskId = "reveal-"+edgeKey(e);
+        const mask = svg(defs,"mask",{id:maskId,maskUnits:"userSpaceOnUse",x:0,y:0,width:760,height:440,style:"mask-type:alpha"});
+        svg(mask,"path",{d,pathLength:1,fill:"none",stroke:"var(--ink)","stroke-width":24,"stroke-linecap":"round","stroke-dasharray":"1 1",class:"edge-enter"});
+        pathAttrs.mask = "url(#"+maskId+")";
+      }
+      svg(group,"path",pathAttrs);
+      svgText(group,...curve.label,kindLabels[e.kind],"edge-label"+(isNew?" edge-label-enter":""));
+    }
+    for (const [resource,y] of [["A",86],["B",354]]) {
+      const owned = step.edges.find(e => e.resource === resource && e.kind === "hold");
+      const hasLock = step.locks.includes(resource);
+      const x = 265;
+      svg(root,"rect",{x,y:y-44,width:230,height:88,rx:9,class:"node"+(owned?" hold":"")+(step.conditions?" focus":"")});
+      const rows = [{text:"자원 "+resource,className:"svg-label"}];
+      if (number !== 9) rows.push({text:resource === "A" ? "Shared_Memory_A" : "Socket_Pool_B",className:"svg-small"});
+      if (number === 9 && resource === "A" && step.value !== undefined) rows.push({text:"값 "+step.value,className:"svg-label"});
+      if (hasLock) {
+        rows.push({
+          text:owned ? `스레드 ${owned.thread}${owned.thread===1?"이":"가"} 확보` : "확보한 스레드 없음",
+          className:owned?"svg-small svg-hold":"svg-small",
+          lock:true
+        });
+      } else if (step.resourceStatus) {
+        rows.push({text:step.resourceStatus,className:"svg-small"});
+      } else if (number === 9 && resource === "B") {
+        rows.push({text:"아직 사용하지 않음",className:"svg-small"});
+      }
+      rows.forEach((row,index)=>{
+        const lineY = y+(index-(rows.length-1)/2)*25;
+        if(row.lock) {
+          const lock = svg(root,"g",{class:"edge-"+(owned?"hold":"neutral")});
+          drawLock(lock,x+12,lineY-12);
+        }
+        svgText(root,row.lock?390:380,lineY,row.text,row.className).setAttribute("dominant-baseline","central");
+      });
+    }
+    for (const [thread,x] of [[1,118],[2,642]]) {
+      const held = step.edges.filter(e=>e.thread===thread && e.kind==="hold").map(e=>e.resource);
+      const waiting = step.edges.filter(e=>e.thread===thread && e.kind==="wait").map(e=>e.resource);
+      const parts = [...held.map(r=>r+" 확보"),...waiting.map(r=>r+" 대기")];
+      const status = step.statuses?.[thread-1] ?? (parts.join(" · ") || "실행 중");
+      const role = waiting.length ? "wait" : held.length ? "hold" : "";
+      svg(root,"rect",{x:x-98,y:145,width:196,height:150,rx:9,class:"node "+role+(step.conditions?" focus":"")});
+      svgText(root,x,176,step.threadName ?? "스레드 "+thread,"svg-label");
+      svgText(root,x,204,status,"svg-small "+(role?"svg-"+role:""));
+      svg(root,"rect",{x:x-82,y:215,width:164,height:64,rx:6,class:"stack"});
+      const stackValue = step.stacks[thread-1];
+      if(stackValue) {
+        svgText(root,x,238,"스택","svg-small");
+        svgText(root,x,263,stackValue,"svg-small");
+      } else {
+        svgText(root,x,247,"스택","svg-small").setAttribute("dominant-baseline","central");
+      }
+    }
+    if (step.result) svgText(root,380,229,step.result,"svg-result");
+    if (step.conditions) {
+      for (const [x,y,label] of [[286,59,"①"],[286,327,"①"],[93,137,"②"],[667,137,"②"],[217,120,"③"],[543,337,"③"],[380,192,"④"]]) {
+        svgText(root,x,y,label,"svg-label svg-real");
+      }
+    }
+  }
+
+  function renderList(title, items, note) {
+    const root = byId("records");
+    elt("h2","",title,root);
+    const list = elt("ul","record-list",undefined,root);
+    for (const item of items) elt("li","",item,list);
+    if (note) elt("p","record-note",note,root);
+  }
+  function renderLogs(reached,current=reached) {
+    const root = byId("records");
+    elt("h2","","앱 로그",root);
+    const list = elt("div","log-list",undefined,root);
+    deadlock.steps.forEach((event,index)=>{
+      const isCurrent = current === index;
+      const future = reached < index;
+      const row = elt("div","log-row"+(isCurrent?" current":future?" future":""),undefined,list);
+      if(isCurrent) row.setAttribute("aria-current","step");
+      elt("span","log-time",event.t.toFixed(3)+"초",row);
+      const message=elt("div","log-text",event.text,row);
+      if(future) message.setAttribute("aria-hidden","true");
+    });
+  }
+  function renderComparison() {
+    const root = byId("records");
+    elt("h2","","true / false 비교",root);
+    const table = elt("table","compare",undefined,root);
+    const head = elt("tr","",undefined,elt("thead","",undefined,table));
+    for (const value of ["","true","false"]) elt("th","",value,head).scope = "col";
+    const body = elt("tbody","",undefined,table);
+    for (const values of [
+      ["작업 스레드","2개","2개"],
+      ["주된 대기 지점","futex_wait","do_select"],
+      ["마지막 앱 로그","9.192초","149.992초"],
+      ["시간 제한","90초","150초"]
+    ]) {
+      const row = elt("tr","",undefined,body);
+      elt("th","",values[0],row).scope="row";
+      elt("td","",values[1],row);
+      elt("td","",values[2],row);
+    }
+    elt("p","common","공통: MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30",root);
+  }
+  function renderRecords(number,index,step) {
+    const root = byId("records");
+    root.replaceChildren();
+    root.scrollTop = 0;
+    if(number===9) renderList("사건 순서",step.records);
+    else if(number===10) {
+      if(step.conditions) renderList("교착상태의 네 조건",conditions);
+      else renderLogs(Math.min(index-1,deadlock.steps.length-1),index===5?-1:index-1);
+    } else if(index===0) renderLogs(deadlock.steps.length-1);
+    else if(step.compare) renderComparison();
+    else renderList(step.recordTitle ?? (index===7?step.title:"관제 기록"),step.records,step.recordNote);
+  }
+
+  const ROW = 58, AXIS_HEAD = 36;
+  let axisAnimation = 0;
+  let domain = 10;
+  const rowY = index => AXIS_HEAD + index*ROW;
+  function axisRows(number,index) {
+    if(number===10) return [{label:"앱 로그",scales:["스레드 1","스레드 2"]}];
+    return [
+      {label:index>=6?"true 앱 로그":"앱 로그"},
+      {label:index>=6?"true Worker 관측":index>=1?"Worker 관측":""},
+      {label:index>=6?"false 앱 부하 로그":index>=2?"CPU 사용률":"",scales:index>=2&&index<6?["0~100%"]:[]},
+      {label:index>=6?"false Worker 관측":index>=2?"RSS":"",scales:index>=2&&index<6?["0~40,000 KiB"]:[]}
+    ];
+  }
+  function renderAxisLabels(number,index) {
+    const labels = byId("axisLabels");
+    labels.replaceChildren();
+    elt("div","axis-head",number===10?"앱 로그":"",labels);
+    for (const row of axisRows(number,index)) {
+      const block = elt("div","axis-row"+(number===10?" lanes":""),undefined,labels);
+      if(number!==10) elt("span","",row.label,block);
+      for (const scale of row.scales || []) elt("span","axis-scale",scale,block);
+    }
+    const falseNote = byId("falseNote");
+    falseNote.hidden = number===10;
+    falseNote.textContent = number===11 && index>=6 ? "false 실행은 150초까지 진행했으며 같은 90초 구간만 그렸다. 앱 부하(Current Load) 로그만 그렸다." : "";
+  }
+  function plotAxis(number,index,max) {
+    const plot = byId("plot");
+    const root = byId("timelineSvg");
+    const width = Math.max(1,Math.floor(plot.clientWidth));
+    const rows = number===10?1:4;
+    const height = AXIS_HEAD+rows*ROW;
+    root.setAttribute("width",width);
+    root.setAttribute("height",height);
+    root.setAttribute("viewBox",`0 0 ${width} ${height}`);
+    root.replaceChildren();
+    const left = 12, right = Math.max(left+1,width-24);
+    const x = time => left + (right-left)*time/max;
+    const yMid = row => rowY(row)+ROW/2;
+    const margin = 8;
+    const yValue = (row,value,limit) => rowY(row)+ROW-margin-(ROW-2*margin)*value/limit;
+    for (let row=0;row<rows;row++) {
+      svg(root,"line",{x1:left,y1:rowY(row)+ROW-1,x2:right,y2:rowY(row)+ROW-1,class:"axis-line"});
+    }
+    const step = max<=10? (width>450?2:5) : max<=30?(width>450?5:15):(width>600?15:30);
+    for(let tick=0;tick<=max;tick+=step) {
+      svg(root,"line",{x1:x(tick),y1:AXIS_HEAD-3,x2:x(tick),y2:height-1,class:"axis-line"});
+      svgText(root,x(tick),30,tick+"초","axis-text",tick===0?"start":tick===max?"end":"middle");
+    }
+    function point(time,y,className,label,radius=3.5) {
+      if(time>max) return;
+      const dot = svg(root,"circle",{cx:x(time),cy:y,r:radius,class:className});
+      svg(dot,"title",{},label);
+    }
+    if(number===10) {
+      const current = index-1;
+      const lane = [0,1,0,1];
+      const laneY = [rowY(0)+16,rowY(0)+42];
+      laneY.forEach(y=>svg(root,"line",{x1:left,x2:right,y1:y,y2:y,class:"axis-line"}));
+      deadlock.steps.forEach((event,i)=>{
+        if(i>current) return;
+        point(event.t,laneY[lane[i]],i===current?"axis-selected":"axis-log",event.t.toFixed(3)+"초 · "+event.text,i===current?5.5:4.5);
+      });
+      if(current>=0 && current<deadlock.steps.length) {
+        const event = deadlock.steps[current];
+        svg(root,"line",{x1:x(event.t),x2:x(event.t),y1:16,y2:height,class:"axis-guide"});
+        svgText(root,x(event.t),13,event.t.toFixed(3)+"초","axis-current","end");
+      }
+      return;
+    }
+    const plottedEvents=new Set();
+    for(const time of deadlock.logTimes) {
+      // The four known lock events use separate lanes in the opening 10-second view.
+      const eventIndex = deadlock.steps.findIndex(event=>event.t===time);
+      const knownEvent = eventIndex>=0 && !plottedEvents.has(time);
+      if(knownEvent) plottedEvents.add(time);
+      const y = index===0 && knownEvent ? rowY(0)+(eventIndex%2===0?16:42) : yMid(0);
+      point(time,y,"axis-log",time.toFixed(3)+"초",4.5);
+    }
+    if(index>=1) {
+      for(const [time] of deadlock.rss) point(time,yMid(1),"axis-dot",time+"초 · Worker 관측",3);
+    }
+    if(index>=2 && index<6) {
+      for(const [time,cpu] of deadlock.workerCpu) {
+        if(cpu!==null) point(time,yValue(2,cpu,100),"axis-dot",time+"초 · "+cpu+"%",3);
+      }
+      for(const [time,rss] of deadlock.rss) point(time,yValue(3,rss,40000),"axis-dot",time+"초 · "+rss+" KiB",3);
+    }
+    if(index>=6) {
+      for(const [time,load] of healthy.load) point(time,yMid(2),"axis-log",time+"초 · Current Load "+load+"%",4.5);
+      for(const [time,rss] of healthy.rss) point(time,yMid(3),"axis-dot",time+"초 · "+rss+" KiB",3);
+    }
+    if(index>=4 && max>=90) {
+      const end = x(deadlock.endS);
+      svg(root,"line",{x1:end,x2:end,y1:16,y2:index>=6?rowY(2):height,class:"axis-termination"});
+      svgText(root,end,13,"종료 "+deadlock.endS.toFixed(3)+"초","axis-end","end");
+    }
+  }
+  function renderTimeline(number,index,expand) {
+    cancelAnimationFrame(axisAnimation);
+    axisAnimation=0;
+    const root = byId("timeline");
+    root.hidden = number===9;
+    if (number===9) return;
+    renderAxisLabels(number,index);
+    const target = number===10 || index===0 ? 10 : 90;
+    if(expand && !motion.matches) {
+      const start = performance.now();
+      const from = domain;
+      const frame = now=>{
+        const fraction = Math.min(1,(now-start)/600);
+        domain = from+(target-from)*fraction;
+        plotAxis(number,index,domain);
+        if(fraction<1) axisAnimation=requestAnimationFrame(frame);
+        else axisAnimation=0;
+      };
+      axisAnimation=requestAnimationFrame(frame);
+    } else {
+      domain=target;
+      plotAxis(number,index,domain);
+    }
+  }
+
+  const themeKey = "codyssey-presentation-theme";
+  function readTheme() {
+    try { return localStorage.getItem(themeKey)==="light"?"light":"dark"; }
+    catch { return "dark"; }
+  }
+  function setTheme(value,persist) {
+    document.documentElement.dataset.theme=value;
+    byId("theme").value=value;
+    if(persist) {
+      try { localStorage.setItem(themeKey,value); } catch { /* Theme still changes locally. */ }
+    }
+  }
+  setTheme(readTheme(),false);
+  byId("theme").addEventListener("change",event=>setTheme(event.target.value,true));
+  window.addEventListener("storage",event=>{if(event.key===themeKey || event.key===null) setTheme(readTheme(),false);});
+
+  let screenNumber=9, stepIndex=0, timer=null, rendered=false, previousEdges=[];
+  const currentScreen = () => screens[screenNumber];
+  const lastIndex = () => currentScreen().steps.length-1;
+  const currentStep = () => currentScreen().steps[stepIndex];
+  function hashState() {
+    const match = location.hash.match(/^#(9|10|11)-(\d+)$/);
+    if(!match) return {number:9,index:0};
+    const number=Number(match[1]);
+    return {number,index:Math.max(0,Math.min(screens[number].steps.length-1,Number(match[2])-1))};
+  }
+  function writeHash(push=false) {
+    const hash = "#"+screenNumber+"-"+(stepIndex+1);
+    if(location.hash!==hash) {
+      if(push) history.pushState(null,"",hash);
+      else history.replaceState(null,"",hash);
+    }
+  }
+  function setControlState() {
+    byId("position").textContent = (stepIndex+1)+" / "+currentScreen().steps.length;
+    byId("prevStep").disabled=stepIndex===0;
+    byId("nextStep").disabled=stepIndex===lastIndex();
+    byId("prevScreen").disabled=screenNumber===9;
+    byId("nextScreen").disabled=screenNumber===11;
+    byId("nextScreen").classList.toggle("primary",stepIndex===lastIndex()&&screenNumber<11);
+    const play=byId("play");
+    play.disabled=motion.matches;
+    play.textContent=timer===null?"재생":"일시정지";
+    play.classList.toggle("selected",timer!==null);
+    byId("motionNote").hidden=!motion.matches;
+    if(motion.matches) play.setAttribute("aria-describedby","motionNote");
+    else play.removeAttribute("aria-describedby");
+    [...byId("steps").children].forEach((button,index)=>{
+      button.classList.toggle("past",index<stepIndex);
+      if(index===stepIndex) button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  function renderCopy() {
+    const root = byId("stepCopy");
+    root.replaceChildren();
+    currentScreen().steps.forEach((step,index)=>{
+      const active = index===stepIndex;
+      const copy=elt("div","copy"+(active?" active":""),undefined,root);
+      if(!active) copy.setAttribute("aria-hidden","true");
+      elt("h2","",step.title,copy);
+      elt("p","",step.description,copy);
+      const style = step.mark.includes("해석") ? " interpretation" : step.mark.includes("개념") ? " concept" : "";
+      elt("span","badge"+style,step.mark,copy);
+    });
+  }
+  const sourceBase = "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/";
+  function renderSource() {
+    const source=byId("source");
+    source.replaceChildren();
+    source.hidden=screenNumber===9;
+    if(screenNumber!==9) {
+      const compare = screenNumber===11 && stepIndex>=6;
+      source.append("출처 · ");
+      const link=elt("a","","Codyssey_B4-2@6659f45 · "+(compare?"cpu-threshold.txt":"deadlock.txt"),source);
+      link.href=sourceBase+(compare?"cpu-threshold.txt#L208-L560":"deadlock.txt#L1-L170");
+      link.target="_blank";
+      link.rel="noopener";
+    }
+    byId("original").href="https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen="+screenNumber;
+    byId("caution").hidden=screenNumber===9;
+    byId("caution").replaceChildren();
+    if(currentStep().caution) {
+      elt("strong","","주의",byId("caution"));
+      byId("caution").append(" · "+currentStep().caution);
+    }
+  }
+  function render(screenChanged,expand,focus) {
+    const step = currentStep();
+    if(screenChanged || !rendered) {
+      byId("title").textContent=screenNumber+". "+currentScreen().title;
+      byId("lead").textContent=currentScreen().lead;
+      for(const button of byId("screenNav").children) {
+        if(Number(button.dataset.screen)===screenNumber) button.setAttribute("aria-current","page");
+        else button.removeAttribute("aria-current");
+      }
+      const dots=byId("steps");
+      dots.replaceChildren();
+      currentScreen().steps.forEach((data,index)=>{
+        const button=elt("button","step-dot",undefined,dots);
+        button.type="button";
+        button.title=(index+1)+". "+data.title;
+        button.setAttribute("aria-label",button.title);
+        button.addEventListener("click",()=>goStep(index));
+      });
+    }
+    renderCopy();
+    drawRelation(screenNumber,step,previousEdges,rendered);
+    previousEdges=step.edges;
+    renderRecords(screenNumber,stepIndex,step);
+    renderTimeline(screenNumber,stepIndex,expand);
+    renderSource();
+    setControlState();
+    rendered=true;
+    if(focus) byId("title").focus();
+  }
+  function stop() {
+    if(timer!==null) clearInterval(timer);
+    timer=null;
+    setControlState();
+  }
+  function goStep(index,manual=true) {
+    if(manual) stop();
+    const next=Math.max(0,Math.min(lastIndex(),index));
+    if(next===stepIndex) return;
+    const expand=screenNumber===11 && stepIndex===0 && next===1;
+    stepIndex=next;
+    writeHash();
+    render(false,expand,false);
+    if(stepIndex===lastIndex()) stop();
+  }
+  function goScreen(number,index=0) {
+    if(!screens[number]) return;
+    if(number===screenNumber) { goStep(index); return; }
+    stop();
+    screenNumber=number;
+    stepIndex=index;
+    writeHash(true);
+    render(true,false,true);
+  }
+  function togglePlay() {
+    if(motion.matches) return;
+    if(timer!==null) { stop(); return; }
+    if(stepIndex===lastIndex()) goStep(0);
+    timer=setInterval(()=>goStep(stepIndex+1,false),3500);
+    setControlState();
+  }
+  function restore() {
+    const {number,index}=hashState();
+    const changed=number!==screenNumber;
+    if(rendered && !changed && index===stepIndex) {
+      writeHash();
+      return;
+    }
+    stop();
+    screenNumber=number;
+    stepIndex=index;
+    writeHash();
+    render(changed,false,rendered&&changed);
+  }
+  for(const [number,screen] of Object.entries(screens)) {
+    const button=elt("button","",number+". "+screen.title,byId("screenNav"));
+    button.type="button";
+    button.dataset.screen=number;
+    button.addEventListener("click",()=>goScreen(Number(number)));
+  }
+  byId("restart").addEventListener("click",()=>goStep(0));
+  byId("prevStep").addEventListener("click",()=>goStep(stepIndex-1));
+  byId("nextStep").addEventListener("click",()=>goStep(stepIndex+1));
+  byId("play").addEventListener("click",togglePlay);
+  byId("prevScreen").addEventListener("click",()=>goScreen(screenNumber-1,screens[screenNumber-1].steps.length-1));
+  byId("nextScreen").addEventListener("click",()=>goScreen(screenNumber+1));
+  window.addEventListener("popstate",restore);
+  window.addEventListener("hashchange",restore);
+  window.addEventListener("keydown",event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest?.("button,a,input,select,textarea,[contenteditable]")) return;
+    if(event.key==="ArrowLeft") {event.preventDefault();goStep(stepIndex-1);}
+    if(event.key==="ArrowRight") {event.preventDefault();goStep(stepIndex+1);}
+    if(event.code==="Space") {event.preventDefault();togglePlay();}
+  });
+  motion.addEventListener("change",()=>{
+    if(motion.matches) {
+      stop();
+      renderTimeline(screenNumber,stepIndex,false);
+    }
+    setControlState();
+  });
+  new ResizeObserver(()=>{
+    if(rendered && screenNumber!==9) plotAxis(screenNumber,stepIndex,domain);
+  }).observe(byId("plot"));
+  restore();
+</script>
+</body>
+</html>
