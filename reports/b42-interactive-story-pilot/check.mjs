@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
+import { measure } from './measure.mjs';
 import { b42Evidence as E } from '../../src/b42Story/evidenceData.ts';
 
 const out = path.resolve(process.argv[2] ?? 'test-results/b42-deadlock-pilot');
@@ -37,36 +38,6 @@ for (const [key, fields] of [['deadlock', ['steps', 'logTimes', 'workerCpu', 'rs
   for (const f of fields) ok(JSON.stringify(data[key]?.[f]) === JSON.stringify(E[key][f]), `데이터 불일치 ${key}.${f}`);
 ok(!/<script[^>]+src=|<link[^>]+href="http|@import|fetch\(/.test(html), '외부 자원 사용');
 
-function measure() {
-  const vis = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && +s.opacity > 0.05; };
-  const small = [];
-  for (const e of document.body.querySelectorAll('*')) {
-    if (!vis(e) || !['SCRIPT', 'STYLE'].every(t => e.tagName !== t) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
-    let px = parseFloat(getComputedStyle(e).fontSize);
-    if (e.closest('svg')) { const m = e.getScreenCTM?.(); px *= m ? Math.hypot(m.c, m.d) : 1; }
-    if (e.closest('.diagnostic-copy') && px < 16.95) small.push('본문 ' + px + ':' + e.textContent.trim().slice(0, 20));
-    if (px < 14.95) small.push(px.toFixed(1) + ':' + e.textContent.trim().slice(0, 20));
-  }
-  const overlaps = [], outside = [];
-  for (const svg of document.querySelectorAll('svg')) {
-    const b = svg.getBoundingClientRect();
-    const t = [...svg.querySelectorAll('text')].filter(vis).map(e => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() })).filter(x => x.t);
-    for (const { t: s, r } of t) if (r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 4 || r.bottom > b.bottom + 4) outside.push(s);
-    for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
-      const p = t[i].r, q = t[j].r, x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
-      if (x > 3 && y > Math.min(p.height, q.height) * .3) overlaps.push(t[i].t + ' × ' + t[j].t);
-    }
-  }
-  const clipped = [...document.querySelectorAll('body *')].filter(e => vis(e) && !e.closest('svg') && e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0 && getComputedStyle(e).display !== 'inline').map(e => e.tagName + '.' + e.className);
-  const targets = [...document.querySelectorAll('button')].filter(vis).filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(e => e.textContent.trim() || e.ariaLabel);
-  const panel = document.querySelector('.stage')?.lastElementChild;
-  const big = [...document.querySelectorAll('svg')].sort((a, b) => b.getBoundingClientRect().height - a.getBoundingClientRect().height)[0]?.getBoundingClientRect();
-  return { small, overlaps, outside, clipped, targets, overflow: document.documentElement.scrollWidth - innerWidth,
-    text: document.body.innerText.replace(/\s+/g, ' '), stage: big && [Math.round(big.left), Math.round(big.top + scrollY), Math.round(big.width), Math.round(big.height)],
-    docH: document.documentElement.scrollHeight, panelBottom: panel ? Math.round(panel.getBoundingClientRect().bottom + scrollY) : 0,
-    scrolls: [...document.querySelectorAll('.stage *')].filter(e => e.clientHeight && e.scrollHeight > e.clientHeight + 2 && /auto|scroll|hidden/.test(getComputedStyle(e).overflowY)).map(e => e.className), vh: innerHeight };
-}
-
 const browser = await chromium.launch({ channel: 'chrome' });
 async function open(hash, { w = 1440, h = 900, theme = 'dark', reduced = 'no-preference' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduced });
@@ -86,7 +57,7 @@ for (const n of [9, 10, 11]) for (let s = 1; s <= steps[n]; s++) {
 }
 for (const n of [9, 10, 11]) for (const [w, h] of [[1000, 720], [390, 844], [360, 800]]) jobs.push({ n, s: steps[n], w, h, theme: 'dark', min: true });
 const stages = {};
-const queue = [...jobs]; let compared = 0;
+const queue = [...jobs]; let compared = 0, retaken = 0;
 async function worker() {
   for (let j; (j = queue.shift());) {
     const id = `${j.n}-${j.s}-${j.w}-${j.theme}`, page = await open(`${j.n}-${j.s}`, { ...j, reduced: 'reduce' });
@@ -110,7 +81,13 @@ async function worker() {
     if (j.n === 11 && !j.min) await page.screenshot({ path: path.join(out, id + '-viewport.png') });
     // 9·10 무변경: BASELINE 폴더의 기준 캡처와 바이트 비교
     const base = process.env.BASELINE && path.join(process.env.BASELINE, id + '.png');
-    if (j.n !== 11 && base) { compared++; ok(fs.existsSync(base) && fs.readFileSync(base).equals(fs.readFileSync(path.join(out, id + '.png'))), `${id} 기준 화면과 다름`); }
+    if (j.n !== 11 && base) {
+      compared++;
+      const shot = path.join(out, id + '.png'), same = () => fs.existsSync(base) && fs.readFileSync(base).equals(fs.readFileSync(shot));
+      // 글자 가장자리 렌더링이 드물게 흔들리므로 다르면 두 번까지 다시 찍고 횟수를 보고한다
+      for (let i = 0; i < 2 && !same(); i++) { retaken++; await page.waitForTimeout(200); await page.screenshot({ path: shot, fullPage: true }); }
+      ok(same(), `${id} 기준 화면과 다름`);
+    }
     // 11-5 근본 해결 개념도: 같은 배치 기준으로 한 번 더 잰다
     if (j.n === 11 && j.s === 5) {
       ok(/작업 스레드 2개[\s\S]*작업 스레드 2개/.test(m.text), `${id} 두 실행의 작업 스레드 수`);
@@ -182,6 +159,6 @@ for (const [k, v] of Object.entries(stages)) {
   const pos = new Set(Object.values(v).map(x => x.split(',').slice(0, 4).join())); notes.push(`${k} 세 화면의 그림 위치 [x,y,w,h]: ${[...pos].join(' / ')}`);
 }
 await browser.close();
-console.log(`캡처 ${jobs.length}장 → ${out}, 9·10 기준 비교 ${compared}장`); notes.forEach(n => console.log(n));
+console.log(`캡처 ${jobs.length}장 → ${out}, 9·10 기준 비교 ${compared}장(다시 찍음 ${retaken}회)`); notes.forEach(n => console.log(n));
 console.log(fails.length ? `FAIL ${fails.length}\n` + [...new Set(fails)].slice(0, 60).join('\n') : 'PASS');
 process.exitCode = fails.length ? 1 : 0;

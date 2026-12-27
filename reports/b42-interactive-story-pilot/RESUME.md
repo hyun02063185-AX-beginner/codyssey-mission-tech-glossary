@@ -1,4 +1,4 @@
-# RESUME — B4-2 교착상태 인터랙티브 파일럿
+# RESUME — B4-2 인터랙티브 파일럿 (교착상태 9~11 · 메모리 5~6)
 
 - Updated: 2026-12-27
 - Repo / Branch / Base: `codyssey-mission-tech-glossary` · `content/b42-interactive-story-pilot` · base `6a950d6`(main). HEAD는 `git log -1`로 확인
@@ -19,6 +19,9 @@ Notion 카드는 R2를 "병합 · 배포 대기"로 적고 있으나 실제로�
 | `evidence-map.md` | 실측 근거 대응 |
 | `review.md` · `shots/` | 독립 검토와 화면 캡처 |
 | `owner-review.md` | Owner가 정할 것 |
+| `prototypes/b42-memory-pilot/index.html` | 메모리 시안. 파일 하나로 실행 |
+| `design-memory.md` · `review-memory.md` | 메모리 화면 원고 v0.2 · 독립 검토 |
+| `brief-memory.md` · `fix-memory-1.md` | 메모리 Codex 지시서 |
 | `brief.md` · `fix-1.md` ~ `fix-5.md` | Codex 지시서 |
 
 ## 보기와 검사
@@ -30,6 +33,7 @@ npx vite --host 127.0.0.1 --port 4174
 # http://127.0.0.1:4174/prototypes/b42-deadlock-pilot/index.html   (#10-6 처럼 화면-단계 지정)
 node --experimental-strip-types reports/b42-interactive-story-pilot/check.mjs
 node reports/b42-interactive-story-pilot/check-motion.mjs
+node --experimental-strip-types reports/b42-interactive-story-pilot/check-memory.mjs   # 메모리 시안
 ```
 
 9 · 10이 바뀌지 않았는지 보려면 기준 커밋의 캡처 폴더를 `BASELINE=<폴더>`로 준다. 전체 실행 때 글자 가장자리의 미세한 차이가 드물게 나오므로, 다르면 한 번 더 실행해 확인한다.
@@ -38,7 +42,8 @@ node reports/b42-interactive-story-pilot/check-motion.mjs
 
 - `fb816e3` 첫 시안 → Owner 학습 검토: 9 · 10 이해됨, 11 어려움
 - 2026-12-27 11을 8단계 → 5단계로 개선(9 · 10 무변경), `191679e`
-- 2026-12-27 11의 3 · 4 · 5단계를 발견 중심으로 개선, 근본 해결 개념도 추가(9 · 10 무변경). **Owner 검토 대기.** 승인 뒤 확대 적용
+- 2026-12-27 11의 3 · 4 · 5단계를 발견 중심으로 개선, 근본 해결 개념도 추가(9 · 10 무변경). `d31c236`. **Owner 학습 검토 통과**(메모리 작업지시서에 명시)
+- 2026-12-27 메모리 5 · 6페이지 시안을 같은 방식으로 제작. **Owner 검토 대기**
 
 ## 지키는 것
 
@@ -46,4 +51,4 @@ node reports/b42-interactive-story-pilot/check-motion.mjs
 
 ## 다음 작업
 
-Owner가 시안을 보고 `owner-review.md`의 항목을 정한다. 승인 전에는 정식 반영을 시작하지 않는다.
+Owner가 메모리 시안을 보고 `owner-review.md`의 메모리 항목을 정한다. 승인 전에는 정식 본편 반영, CPU 장면(7 · 8) 개선, main 병합을 시작하지 않는다.

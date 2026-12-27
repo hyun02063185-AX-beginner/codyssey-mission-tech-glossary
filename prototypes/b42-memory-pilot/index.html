@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4-2 미션 스토리 · 검토용 시안</title>
+<style>
+  :root {
+    --bg:#fbfaf7; --panel:#fff; --ink:#14161a; --muted:#5e626b; --faint:#62666f; --line:#d9d7d0;
+    --chip:#eeece6; --chip-hover:#e4e1d8;
+    --accent:#b83d0b; --accent-soft:#fdebe1; --python:#1f5fbf; --python-soft:#e3ecfa;
+    --app:#0b7a55; --app-soft:#ddf2e9; --real:#6b4e16; --real-soft:#f6eedc; --on-strong:#fff;
+    --font-body:"Pretendard VF",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color-scheme:light;
+  }
+  :root[data-theme="dark"] {
+    --bg:#111827; --panel:#1d2736; --ink:#eef2f7; --muted:#bdc8d7; --faint:#9cabbf; --line:#64748b;
+    --chip:#293549; --chip-hover:#344359;
+    --accent:#ffad86; --accent-soft:#4b2c26; --python:#9cc8ff; --python-soft:#203957;
+    --app:#86dfb0; --app-soft:#183f32; --real:#edcf8e; --real-soft:#403622; --on-strong:#111827;
+    color-scheme:dark;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.5 var(--font-body); word-break:keep-all; }
+  button,select { font:inherit; font-size:16px; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:8px; min-height:44px; min-width:44px; padding:7px 12px; cursor:pointer; }
+  button:hover:not(:disabled),select:hover { background:var(--chip-hover); }
+  button:disabled { color:var(--faint); cursor:default; }
+  button[aria-current],button.selected { background:var(--python-soft); border-color:var(--python); color:var(--python); font-weight:700; }
+  :focus-visible { outline:3px solid var(--python); outline-offset:3px; }
+  a { color:var(--accent); text-underline-offset:3px; }
+  h1,h2,p { margin:0; }
+  h1 { font-size:34px; line-height:1.25; margin:20px 0 34px; }
+  h2 { font-size:21px; line-height:1.35; }
+  .shell { max-width:1328px; margin-inline:auto; padding-inline:24px; }
+  header { border-bottom:1px solid var(--line); }
+  .header-row { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-block:8px; font-size:16px; }
+  .brand { font-weight:700; }
+  .screen-nav { display:flex; flex-wrap:wrap; gap:6px; }
+  .theme { display:flex; align-items:center; gap:8px; }
+  .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .transport,.steps { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  #play { min-width:96px; }
+  .position { font-size:16px; font-weight:700; margin-inline:8px 2px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .motion-note { font-size:16px; color:var(--muted); }
+  .step-dot { width:44px; height:44px; padding:0; display:grid; place-items:center; border-color:transparent; background:transparent; }
+  .step-dot::before { content:""; width:12px; height:12px; border:2px solid var(--muted); border-radius:50%; }
+  .step-dot.past::before { background:var(--muted); }
+  .step-dot[aria-current]::before { width:16px; height:16px; border-color:var(--python); background:var(--python); box-shadow:0 0 0 3px var(--python-soft); }
+  .step-copy { min-height:85px; margin:34px 0 38px; }
+  .copy { display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0; }
+  .copy-heading { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; }
+  .copy p { font-size:17px; overflow-wrap:anywhere; }
+  .badge { display:inline-block; font-size:16px; color:var(--app); background:var(--app-soft); padding:2px 8px; border-radius:5px; }
+  .badge.interpretation { color:var(--real); background:var(--real-soft); }
+  .badge.concept { color:var(--python); background:var(--python-soft); }
+  .stage { display:grid; grid-template-columns:760px minmax(0,1fr); gap:16px; align-items:start; }
+  #figure { display:block; width:760px; max-width:100%; height:auto; }
+  svg { font-family:inherit; }
+  .svg-frame { fill:var(--bg); stroke:var(--line); stroke-width:1.5; }
+  .concept-figure .svg-frame { stroke-dasharray:7 5; }
+  .node { fill:var(--panel); stroke:var(--line); stroke-width:1.5; }
+  .node.real { fill:var(--real-soft); stroke:var(--real); stroke-width:2.5; }
+  .svg-label { fill:var(--ink); font-size:21px; font-weight:700; }
+  .svg-small { fill:var(--muted); font-size:17px; }
+  .svg-axis { fill:var(--muted); font-size:15px; }
+  .svg-result { fill:var(--real); font-size:26px; font-weight:700; }
+  .svg-real { fill:var(--real); }
+  .svg-time { fill:var(--python); font-size:17px; font-weight:700; }
+  .cell { stroke-width:2; }
+  .cell.other { fill:var(--chip-hover); stroke:var(--muted); }
+  .cell.used { fill:var(--app-soft); stroke:var(--app); }
+  .cell.retained { fill:url(#retainedPattern); stroke:var(--accent); }
+  .cell.empty { fill:none; stroke:var(--muted); stroke-dasharray:5 4; }
+  .hatch-bg { fill:var(--accent-soft); }
+  .hatch-line { stroke:var(--accent); stroke-width:2; }
+  .axis-line { stroke:var(--muted); stroke-width:1; }
+  .grid-line { stroke:var(--line); stroke-width:1; }
+  .sample.heap { fill:var(--app); }
+  .sample.rss { fill:var(--python); }
+  .limit-line { stroke:var(--accent); stroke-width:2; stroke-dasharray:7 4; }
+  .limit-label { fill:var(--accent); }
+  .end-line { stroke:var(--real); stroke-width:2; stroke-dasharray:5 4; }
+  .end-connection { fill:none; stroke:var(--real); stroke-width:2; stroke-linejoin:round; }
+  .records { display:flex; flex-direction:column; border:1px solid var(--line); background:var(--panel); border-radius:10px; min-height:440px; height:440px; padding:16px; overflow:visible; line-height:1.35; min-width:0; }
+  .records h2 { margin-bottom:8px; }
+  .diagnostic-copy { flex:none; font-size:17px; overflow-wrap:anywhere; }
+  .diagnostic-copy strong { margin-inline-end:4px; }
+  .diagnostic-copy + .diagnostic-copy { margin-top:8px; }
+  .diagnostic-copy.judgment { color:var(--real); border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
+  .diagnostic-copy.limit { color:var(--real); }
+  .concept-copy .diagnostic-copy + .diagnostic-copy { margin-top:6px; }
+  .comparison-toggle { flex:none; margin-top:8px; min-height:44px; }
+  .legend { display:grid; gap:8px; margin:0 0 12px; padding:0; list-style:none; }
+  .legend li { display:flex; align-items:center; gap:10px; }
+  .swatch { width:28px; height:24px; border:2px solid var(--muted); border-radius:3px; flex:none; }
+  .swatch.used { background:var(--app-soft); border-color:var(--app); }
+  .swatch.retained { border-color:var(--accent); background:repeating-linear-gradient(135deg,var(--accent-soft) 0 5px,var(--accent) 5px 7px,var(--accent-soft) 7px 10px); }
+  .swatch.empty { border-style:dashed; }
+  .swatch.other { background:var(--chip-hover); }
+  .comparison-table { width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:10px; font-size:17px; text-align:left; }
+  .comparison-table th,.comparison-table td { padding:6px 5px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; vertical-align:top; }
+  .comparison-table th { font-weight:700; }
+  .comparison-table tbody th { width:32%; }
+  .comparison-table tbody tr:first-child th:nth-child(2) { color:var(--app); }
+  .comparison-table tbody tr:first-child th:nth-child(3) { color:var(--python); }
+  .termination-table tbody tr:first-child th:nth-child(2) { color:var(--ink); }
+  .termination-table tbody tr:first-child th:nth-child(3),.termination-table td:nth-child(3) { color:var(--real); }
+  .termination-table tbody tr:last-child { font-weight:700; }
+  .source { font-size:15px; color:var(--muted); overflow-wrap:anywhere; }
+  .evidence-details { margin-top:12px; padding:8px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .evidence-details summary { cursor:pointer; font-weight:700; }
+  .evidence-details ul { margin:8px 0; padding-left:24px; }
+  .footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 0 24px; }
+  .links,.page-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .links a { font-size:16px; }
+  @media (max-height:800px) {
+    h1 { margin:4px 0; }
+    .step-copy { min-height:86px; margin:6px 0; }
+  }
+  @media (min-width:1000px) and (max-width:1239px) {
+    .stage { grid-template-columns:minmax(0,1fr) minmax(365px,38%); }
+    .records { height:auto; }
+  }
+  @media (max-width:999px) {
+    .stage { grid-template-columns:minmax(0,1fr); }
+    #figure { margin-inline:auto; }
+    .records { height:auto; }
+    .header-row { justify-content:flex-start; }
+    .theme { margin-left:auto; }
+  }
+  @media (max-width:600px) {
+    .screen-nav { width:100%; }
+    .screen-nav button { flex:1 1 100%; text-align:left; }
+    .theme { margin-left:0; }
+    .transport { gap:4px; }
+    .transport button { padding-inline:8px; }
+    .steps { gap:0; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="shell header-row">
+    <div class="brand">B4-2 미션 스토리 · 검토용 시안</div>
+    <nav class="screen-nav" id="screenNav" aria-label="화면 이동">
+      <button type="button" data-step="0">5. 메모리 누수</button>
+      <button type="button" data-step="2">6. 메모리 보호와 종료</button>
+    </nav>
+    <label class="theme">강의 화면 테마
+      <select id="theme" aria-label="강의 화면 테마"><option value="dark">Dark</option><option value="light">Light</option></select>
+    </label>
+  </div>
+</header>
+<main class="shell">
+  <h1 id="title" tabindex="-1"></h1>
+  <section aria-label="단계 조작">
+    <div class="controls">
+      <div class="transport">
+        <button id="restart" type="button">처음부터</button>
+        <button id="prevStep" type="button">이전 단계</button>
+        <button id="play" type="button">재생</button>
+        <button id="nextStep" type="button">다음 단계</button>
+      </div>
+      <span id="position" class="position"></span>
+      <div class="steps" id="steps" aria-label="단계 이동"></div>
+      <span id="motionNote" class="motion-note" role="status" hidden>동작 줄이기 설정으로 재생이 꺼져 있다.</span>
+    </div>
+    <div id="stepCopy" class="step-copy" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <div class="stage">
+    <svg id="figure" width="760" height="440" viewBox="0 0 760 440" role="img"></svg>
+    <section id="records" class="records" aria-label="해석과 설명"></section>
+  </div>
+  <details class="evidence-details" id="details" hidden>
+    <summary>상세 증적 보기</summary>
+    <ul id="detailsValues"></ul>
+    <p class="source" id="detailsSource"></p>
+  </details>
+  <footer class="footer">
+    <div class="links">
+      <a id="original" target="_blank" rel="noopener">현재 스토리의 해당 화면</a>
+      <a href="https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/peer-review.md#step-3" target="_blank" rel="noopener">동료평가 STEP 3</a>
+      <a href="https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/reports/issue-1-oom-memoryguard.md" target="_blank" rel="noopener">기술 리포트</a>
+    </div>
+    <div class="page-controls">
+      <button id="prevScreen" type="button">이전 화면</button>
+      <button id="nextScreen" type="button">다음 화면</button>
+    </div>
+  </footer>
+</main>
+<script type="application/json" id="evidence">{"sim1":[{"limit":128,"run":"20261204T120909-m12-oom-limit128","sourceLines":[1,88],"durationMs":17467,"endS":17.468,"signal":"KILL","wrapperSent":"none","samples":[[0.217,18348],[1.216,18348],[2.215,43952],[3.215,43952],[4.215,43952],[5.216,50820],[6.213,69556],[7.212,69556],[8.211,69556],[9.22,95160],[10.217,95160],[11.22,95160],[12.217,120764],[13.216,120764],[14.215,120764],[15.212,146368],[16.21,146368],[17.218,146368]],"guard":[{"t":17.465,"text":"Memory limit exceeded (150MB >= 128MB) / (Recommend Over 256MB)"},{"t":17.465,"text":"Self-terminating process 44521 to prevent system instability."}],"lastSeen":17.218,"firstMissing":18.216},{"limit":200,"run":"20261204T120928-m12-oom-limit200","sourceLines":[89,183],"durationMs":23480,"endS":23.48,"signal":"KILL","wrapperSent":"none","samples":[[0.213,18456],[1.212,18456],[2.21,44060],[3.217,44060],[4.215,44060],[5.212,69664],[6.211,69664],[7.21,69664],[8.22,95268],[9.222,95268],[10.219,95268],[11.217,95268],[12.216,120872],[13.215,120872],[14.213,120872],[15.213,146476],[16.211,146476],[17.21,146476],[18.219,172080],[19.219,172080],[20.216,172080],[21.215,197684],[22.215,197684],[23.215,197684]],"guard":[{"t":23.475,"text":"Memory limit exceeded (200MB >= 200MB) / (Recommend Over 256MB)"},{"t":23.475,"text":"Self-terminating process 44806 to prevent system instability."}],"lastSeen":23.215,"firstMissing":24.214},{"limit":256,"run":"20261204T120548-m12-oom-limit256","sourceLines":[184,291],"durationMs":32709,"endS":32.71,"signal":"KILL","wrapperSent":"none","samples":[[0.215,18424],[1.214,18424],[2.212,44028],[3.211,44028],[4.21,44028],[5.209,52560],[6.215,69632],[7.214,69632],[8.213,69632],[9.211,95236],[10.21,95236],[11.217,95236],[12.214,120840],[13.214,120840],[14.212,120840],[15.209,146444],[16.217,146444],[17.216,146444],[18.215,172048],[19.213,172048],[20.212,172048],[21.211,197652],[22.209,197652],[23.221,197652],[24.209,223256],[25.218,223256],[26.215,223256],[27.214,248860],[28.214,248860],[29.212,248860],[30.212,274464],[31.209,274464],[32.218,274464]],"guard":[{"t":32.705,"text":"Memory limit exceeded (275MB >= 256MB) / (Recommend Over 256MB)"},{"t":32.705,"text":"Self-terminating process 42496 to prevent system instability."}],"lastSeen":32.218,"firstMissing":33.217}],"heap256":[[2.179,25],[5.235,50],[8.287,75],[11.341,100],[14.394,125],[17.446,150],[20.499,175],[23.55,200],[26.603,225],[29.653,250],[32.705,275]],"oomEnd256":{"endS":32.71,"lastSeen":32.218,"firstMissing":33.217,"signal":"KILL"}}</script>
+<script>
+  "use strict";
+  const { sim1, heap256, oomEnd256 } = JSON.parse(document.getElementById("evidence").textContent);
+  const rss256 = sim1[2].samples;
+  const steps = [
+    {
+      hash:"5-1", screen:5,
+      title:"메모리의 할당과 해제", mark:"개념 모형",
+      description:"프로그램은 작업할 공간으로 메모리를 빌려 쓴다(할당). 다 쓴 공간을 돌려주면(해제) 다음 작업이 다시 쓸 수 있다. 돌려주지 않아 계속 쌓이는 현상이 메모리 누수이다.",
+      paragraphs:[
+        ["의미","서버의 메모리는 여러 프로그램이 함께 쓴다. 한 프로그램이 계속 차지하면 빈 공간이 줄어, 다른 프로그램과 서버 전체가 느려지거나 멈출 수 있다."],
+        ["다음 확인","누수가 있으면 메모리 사용량이 계속 늘어날 것이다. 실제 실험에서도 그런지 확인한다."],
+        ["한계","원리를 설명하는 모형이다. 제공된 앱의 내부 구조를 확인한 그림은 아니다."]
+      ]
+    },
+    {
+      hash:"5-2", screen:5,
+      title:"실제 메모리 증가 관찰", mark:"실측",
+      description:"미션은 대상 프로세스의 메모리 증가를 관찰하도록 요구한다. 앱에서 실제 작업을 하는 프로세스가 Worker이다. 같은 Worker를 앱의 로그와 Linux 두 곳에서 확인했다.",
+      paragraphs:[
+        ["발견","앱이 남긴 값과 Linux에서 확인한 값이 모두 계속 늘었다. 숫자가 서로 달라도 괜찮다. 재는 주체와 범위, 단위, 시각이 다르기 때문이다."],
+        ["판단","앞에서 본 누수의 특징이 실제 기록에도 나타났다. 다만 앱 안에서 무엇이 왜 쌓였는지는 확인하지 못했다."]
+      ],
+      comparison:{
+        title:"두 기록은 무엇이 다른가",
+        rows:[
+          ["누가 기록하나","Agent","Watch"],
+          ["무엇을 재나","앱이 쓰려고 빌린 공간(Heap)","실제 메모리에 올라온 양(RSS)"],
+          ["단위","MB","MiB"],
+          ["언제","약 3초마다","약 1초마다"]
+        ]
+      },
+      details:[
+        "Worker PID 42496",
+        "Heap 첫 기록 2.179초 25 MB, 마지막 32.705초 275 MB",
+        "RSS 첫 표본 0.215초 18,424 KiB, 마지막 32.218초 274,464 KiB",
+        "설정 MEMORY_LIMIT=256, CPU_MAX_OCCUPY=80, MULTI_THREAD_ENABLE=false",
+        "앱이 Heap을 계산하는 방식은 확인하지 못했다",
+        "시각은 부모 프로세스가 시작된 뒤 지난 시간"
+      ]
+    },
+    {
+      hash:"6-3", screen:6,
+      title:"메모리 한도를 초과한 프로그램의 종료", mark:"실측과 해석",
+      description:"메모리가 늘던 프로그램이 약 33초에 갑자기 끝났다. 서버의 메모리가 부족해 Linux가 종료했을 수도 있고, 앱이 스스로 종료했을 수도 있다. 종료할 수 있는 세 주체의 기록을 확인한다.",
+      paragraphs:[
+        ["의미","둘 다 메모리 때문에 프로그램을 종료하지만, 종료하는 주체와 이유가 다르다. 그래서 고쳐야 할 곳도 달라진다."],
+        ["판단","Linux의 OOM Killer가 아니라 앱의 MemoryGuard에 따른 자체 종료로 판단한다. MemoryGuard가 어떤 메모리 값을 재는지는 확인하지 못했다."]
+      ],
+      comparison:{
+        title:"두 종료는 무엇이 다른가",
+        className:"termination-table",
+        rows:[
+          ["이름","OOM Killer","MemoryGuard"],
+          ["누가 종료하나","Linux","앱 스스로"],
+          ["언제","서버의 메모리가 부족할 때","앱에 정한 한도에 이를 때"],
+          ["이번 기록","종료 없음","자체 종료"]
+        ]
+      },
+      details:[
+        "32.705초 Memory limit exceeded (275MB >= 256MB)",
+        "32.705초 Self-terminating process 42496 to prevent system instability.",
+        "Worker 마지막 관측 32.218초, 처음 보이지 않은 관측 33.217초",
+        "부모 프로세스 종료 32.710초, 종료 신호 KILL. 이 신호는 부모의 종료 상태이며 Worker가 직접 받은 신호는 확인하지 못했다",
+        "실행 전후 oom_kill 0 → 0, 커널 로그에 OOM 기록 없음",
+        "OOM Killer는 서버 전체가 아니라 프로세스 묶음(cgroup)의 한도를 넘을 때도 동작할 수 있다"
+      ]
+    },
+    {
+      hash:"6-4", screen:6,
+      title:"메모리 한도를 변경하고 비교한다", mark:"실측과 해석",
+      description:"미션은 MEMORY_LIMIT을 바꿔 프로그램이 살아 있는 시간이 어떻게 달라지는지 확인하도록 요구한다. 다른 설정은 그대로 두고 한도만 128, 200, 256 MB로 바꿨다.",
+      paragraphs:[
+        ["발견","한도가 높을수록 더 오래 실행되었다. 세 실행 모두 메모리가 비슷한 속도로 계속 늘었고, 한도가 높으면 그만큼 늦게 닿았다."],
+        ["판단","한도를 높이는 것은 종료를 늦추는 임시 조치이다. 늘어나는 모습은 그대로이므로 누수가 해결된 것은 아니다."],
+        ["","300 · 512 MB 실행은 CPU 장애 상황으로 달라져 이 비교에서 뺐다."]
+      ],
+      details:[
+        "생존 시간은 전체 실행(부모 프로세스)의 시간이다",
+        "공통 CPU_MAX_OCCUPY=80, MULTI_THREAD_ENABLE=false",
+        "Worker RSS 최대 표본 146,368 · 197,684 · 274,464 KiB",
+        "앱 로그의 비교 150MB >= 128MB, 200MB >= 200MB, 275MB >= 256MB",
+        "세 실행 모두 wrapper_sent=none, oom_kill 0 → 0",
+        "256과 300 MB 사이는 시험하지 않아 상황이 바뀌는 기준을 알 수 없다"
+      ]
+    }
+  ];
+  const concept = {
+    title:"근본 해결 제안 · 다 쓴 메모리 돌려주기",
+    description:"누수는 다 쓴 메모리를 돌려주지 않아 생긴다. 1단계의 정상 그림처럼 다 쓴 공간을 돌려주면 같은 공간을 다시 쓸 수 있다.",
+    paragraphs:[
+      ["방법","더 쓰지 않는 메모리를 해제하거나 다시 쓰도록 프로그램의 자원 관리 방식을 고친다."],
+      ["결과","작업을 반복해도 차지하는 공간이 계속 늘지 않는다."],
+      ["차이","한도를 높이면 종료가 늦어질 뿐, 빈 공간은 계속 줄어든다."],
+      ["한계","실제 앱에 적용하거나 검증하지 않았다."]
+    ]
+  };
+  const screenTitles = {5:"메모리 누수",6:"메모리 보호와 종료"};
+  const byId = id => document.getElementById(id);
+  const figure = byId("figure");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  let stepIndex = 0, showConcept = false, elapsed = 0, timer = null, rendered = false;
+  const currentStep = () => steps[stepIndex];
+  const isModel = () => stepIndex===0 || showConcept;
+  const modelSeconds = 4.8;
+  function sceneDuration() {
+    if(isModel()) return modelSeconds;
+    if(stepIndex===1) return heap256.at(-1)[0];
+    if(stepIndex===2) return oomEnd256.endS;
+    return Math.max(...sim1.map(run=>run.endS));
+  }
+  function elt(tag, className, content, parent) {
+    const element = document.createElement(tag);
+    if(className) element.className = className;
+    if(content!==undefined) element.textContent = content;
+    if(parent) parent.append(element);
+    return element;
+  }
+  function svg(tag, attrs, content, parent=figure) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+    if(content!==undefined) element.textContent = content;
+    parent.append(element);
+    return element;
+  }
+  function label(x,y,content,className="svg-small",anchor="start") {
+    return svg("text",{x,y,class:className,"text-anchor":anchor},content);
+  }
+  function box(x,y,width,height,className="node") {
+    return svg("rect",{x,y,width,height,rx:8,class:className});
+  }
+  function line(x1,y1,x2,y2,className) {
+    return svg("line",{x1,y1,x2,y2,class:className});
+  }
+  function drawFrame(title) {
+    box(1,1,758,438,"svg-frame");
+    if(title) label(20,29,title,"svg-small");
+    if(!isModel() && elapsed<sceneDuration()) label(738,29,Math.floor(elapsed)+"초","svg-time","end");
+  }
+  function drawMemory() {
+    const work = Math.min(8,1+Math.floor(elapsed/(modelSeconds/8)));
+    drawFrame(showConcept?"개념도 · 실제 앱에서 검증하지 않음":"");
+    const defs = svg("defs",{});
+    const pattern = svg("pattern",{id:"retainedPattern",width:8,height:8,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},undefined,defs);
+    svg("rect",{width:8,height:8,class:"hatch-bg"},undefined,pattern);
+    svg("line",{x1:0,y1:0,x2:0,y2:8,class:"hatch-line"},undefined,pattern);
+    label(380,57,"작업 "+work+"번 뒤","svg-label","middle");
+    const panels = [
+      {x:18,title:showConcept?"근본 해결 · 다 쓰면 돌려준다":"정상 · 다 쓰면 돌려준다",flow:"할당 → 사용 → 해제 → 다시 사용",leak:false},
+      {x:386,title:showConcept?"한도만 높임 · 계속 쌓인다":"누수 · 돌려주지 않는다",flow:"할당 → 사용 → 계속 쌓임",leak:true}
+    ];
+    for(const {x,title,flow,leak} of panels) {
+      box(x,76,356,344);
+      label(x+178,107,title,"svg-label","middle");
+      for(let i=0;i<24;i++) {
+        let state = "empty";
+        if(i<8) state = "other";
+        else if(leak && i<8+(work-1)*2) state = "retained";
+        else if(i<8+(leak?work*2:2)) state = "used";
+        svg("rect",{x:x+21+(i%8)*40,y:130+Math.floor(i/8)*48,width:34,height:40,rx:3,class:"cell "+state});
+      }
+      const free = leak?16-work*2:14;
+      label(x+178,290,flow,"svg-small","middle");
+      label(x+178,338,"빈 공간 "+free+"칸","svg-result","middle");
+      if(!leak) label(x+178,384,"다른 프로그램도 쓸 수 있다","svg-small","middle");
+      else if(free===0) label(x+178,384,"다른 프로그램이 쓸 공간도 없다","svg-small svg-real","middle");
+    }
+  }
+  // Every plotted point is one original sample; only the RSS drawing converts KiB to MiB.
+  const plotLeft = 240, plotRight = 708, maxTime = 35, maxValue = 300;
+  const timeX = t => plotLeft+(plotRight-plotLeft)*t/maxTime;
+  const valueY = (v,top,bottom) => bottom-(bottom-top)*v/maxValue;
+  const heapLayout = {top:70,bottom:206};
+  function drawAxes({top,bottom},values=[0,100,200,300]) {
+    for(const value of values) {
+      const y = valueY(value,top,bottom);
+      line(plotLeft,y,plotRight,y,value===0?"axis-line":"grid-line");
+      label(plotLeft-9,y+5,String(value),"svg-axis","end");
+    }
+    line(plotLeft,top,plotLeft,bottom,"axis-line");
+    for(let t=0;t<=maxTime;t+=5) {
+      const x = timeX(t);
+      line(x,bottom,x,bottom+5,"axis-line");
+      label(x,bottom+22,t===maxTime?"35초":String(t),"svg-axis","middle");
+    }
+  }
+  function drawSamples(series,samples,{top,bottom}) {
+    const heap = series==="heap256";
+    for(const [t,v] of samples) {
+      if(t>elapsed) break;
+      svg("circle",{cx:timeX(t),cy:valueY(heap?v:v/1024,top,bottom),r:3.5,
+        class:"sample "+(heap?"heap":"rss"),"data-series":series,"data-t":t,"data-v":v});
+    }
+  }
+  function observerBox(y,title,origin,measurement) {
+    box(20,y,183,106);
+    label(111.5,y+28,title,"svg-label","middle");
+    label(111.5,y+55,origin,"svg-axis","middle");
+    label(111.5,y+82,measurement,"svg-axis","middle");
+  }
+  function drawObservation() {
+    drawFrame("같은 Worker 하나 · 메모리 한도 256 MB");
+    observerBox(85,"Agent","교육기관이 제공한 앱","앱이 스스로 적은 Heap");
+    observerBox(279,"Watch","우리가 만든 관찰 도구","Linux에서 읽은 RSS");
+    const rssLayout = {top:264,bottom:400};
+    label(plotLeft,57,"Heap (MB)","svg-axis");
+    label(plotLeft,251,"RSS (MiB)","svg-axis");
+    drawAxes(heapLayout);
+    drawAxes(rssLayout);
+    drawSamples("heap256",heap256,heapLayout);
+    drawSamples("rss256",rss256,rssLayout);
+    if(elapsed>=heap256.at(-1)[0]) label(plotLeft+15,heapLayout.top+26,"25 → 275 MB 계속 증가","svg-label");
+    if(elapsed>=rss256.at(-1)[0]) label(plotLeft+15,rssLayout.top+26,"약 18 → 268 MiB 계속 증가","svg-label");
+  }
+  function drawTermination() {
+    drawFrame("같은 Worker 하나 · 메모리 한도 256 MB");
+    const ended = elapsed>=oomEnd256.endS;
+    const {top,bottom} = heapLayout;
+    label(plotLeft,57,"Heap (MB)","svg-axis");
+    drawAxes(heapLayout);
+    const limitY = valueY(sim1[2].limit,top,bottom);
+    line(plotLeft,limitY,plotRight,limitY,"limit-line");
+    label(198,limitY+5,"한도 256 MB","svg-small limit-label","end");
+    if(ended) {
+      const endX = timeX(oomEnd256.endS);
+      label(708,57,"실행 종료 약 33초","svg-small svg-real","end");
+      line(endX,top,endX,bottom,"end-line");
+      svg("path",{d:"M "+endX+" "+bottom+" V 238 H 135 V 244",class:"end-connection"});
+    }
+    drawSamples("heap256",heap256,heapLayout);
+    const actors = [
+      {x:20,title:"Agent",outcome:["스스로 종료한다고","기록"],records:["275MB >= 256MB","Self-terminating"],real:true},
+      {x:265,title:"Linux 커널",outcome:["OOM Killer","종료 없음"],records:["oom_kill 0 → 0"]},
+      {x:510,title:"Wrapper",outcome:["종료 신호","보내지 않음"],records:["wrapper_sent=none","우리가 만든 실행 도구"]}
+    ];
+    for(const actor of actors) {
+      const center = actor.x+115;
+      box(actor.x,244,230,172,ended&&actor.real?"node real":"node");
+      label(center,273,actor.title,"svg-label","middle");
+      const resultClass = ended&&actor.real?"svg-label svg-real":"svg-label";
+      if(!ended) {
+        label(center,322,"확인 전",resultClass,"middle");
+        continue;
+      }
+      actor.outcome.forEach((text,i)=>label(center,310+i*26,text,resultClass,"middle"));
+      actor.records.forEach((text,i)=>label(center,366+i*25,text,"svg-axis","middle"));
+    }
+  }
+  function drawComparison() {
+    drawFrame("한도만 바꾼 세 실행 · Linux에서 읽은 Worker의 RSS");
+    sim1.forEach((run,index)=>{
+      const top = 55+index*126, bottom = top+76;
+      const layout = {top,bottom};
+      label(20,top+24,"한도 "+run.limit+" MB","svg-label");
+      drawAxes(layout,[0,150,300]);
+      if(elapsed>=run.endS) {
+        const endX = timeX(run.endS);
+        line(endX,top,endX,bottom,"end-line");
+        label(endX,top-7,"한도 도달 · 종료","svg-axis svg-real","middle");
+        label(20,top+61,(run.durationMs/1000).toFixed(3)+"초","svg-result");
+      }
+      drawSamples("rss"+run.limit,run.samples,layout);
+    });
+    label(20,420,"RSS (MiB)","svg-axis");
+  }
+  function drawFigure() {
+    figure.replaceChildren();
+    figure.classList.toggle("concept-figure",showConcept);
+    figure.setAttribute("aria-label",showConcept?concept.title:currentStep().title);
+    if(isModel()) drawMemory();
+    else if(stepIndex===1) drawObservation();
+    else if(stepIndex===2) drawTermination();
+    else drawComparison();
+  }
+  function renderLegend(root) {
+    const list = elt("ul","legend",undefined,root);
+    for(const [state,title] of [["used","사용 중"],["retained","다 썼지만 돌려주지 않음"],["empty","빈 공간"],["other","다른 프로그램"]]) {
+      const item = elt("li","",undefined,list);
+      elt("span","swatch "+state,undefined,item).setAttribute("aria-hidden","true");
+      elt("span","",title,item);
+    }
+  }
+  function renderComparisonTable(root,{title,rows,className=""}) {
+    elt("h2","",title,root);
+    const table = elt("table","comparison-table "+className,undefined,root);
+    const body = elt("tbody","",undefined,table);
+    rows.forEach(([name,left,right],index)=>{
+      const row = elt("tr","",undefined,body);
+      elt("th","",name,row).scope="row";
+      if(index===0) {
+        elt("th","",left,row).scope="col";
+        elt("th","",right,row).scope="col";
+      } else {
+        elt("td","",left,row);
+        elt("td","",right,row);
+      }
+    });
+  }
+  function renderRecords() {
+    const root = byId("records");
+    root.replaceChildren();
+    root.classList.toggle("concept-copy",showConcept);
+    if(showConcept) elt("h2","",concept.title,root);
+    else if(stepIndex===0) renderLegend(root);
+    else if(currentStep().comparison) renderComparisonTable(root,currentStep().comparison);
+    for(const [name,content] of (showConcept?concept.paragraphs:currentStep().paragraphs)) {
+      const style = name==="판단"?" judgment":name==="한계"?" limit":"";
+      const p = elt("p","diagnostic-copy"+style,undefined,root);
+      if(name) elt("strong","",name+" ",p);
+      p.append(content);
+    }
+    if(stepIndex===3) {
+      const button = elt("button","comparison-toggle",showConcept?"실측 비교로 돌아가기":"근본 해결 제안 보기",root);
+      button.type = "button";
+      button.setAttribute("aria-expanded",String(showConcept));
+      button.addEventListener("click",()=>{
+        stop();
+        showConcept = !showConcept;
+        elapsed = sceneDuration();
+        renderScene();
+        root.querySelector("button").focus({preventScroll:true});
+      });
+    }
+  }
+  function renderCopy() {
+    const step = currentStep();
+    const root = byId("stepCopy");
+    root.replaceChildren();
+    const copy = elt("div","copy",undefined,root);
+    const heading = elt("div","copy-heading",undefined,copy);
+    elt("h2","",step.title,heading);
+    const mark = showConcept?"개념":step.mark;
+    const style = mark.includes("개념")?" concept":mark.includes("해석")?" interpretation":"";
+    elt("span","badge"+style,mark,heading);
+    elt("p","",showConcept?concept.description:step.description,copy);
+  }
+  const sourceBase = "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/";
+  function appendSource(parent,file,lines="") {
+    const link = elt("a","","Codyssey_B4-2@6659f45 · "+file,parent);
+    link.href = sourceBase+file+lines;
+    link.target = "_blank";
+    link.rel = "noopener";
+  }
+  function renderSource() {
+    const details = byId("details");
+    details.hidden = !currentStep().details || showConcept;
+    details.open = false;
+    byId("detailsValues").replaceChildren();
+    const source = byId("detailsSource");
+    source.replaceChildren();
+    if(!details.hidden) {
+      for(const value of currentStep().details) elt("li","",value,byId("detailsValues"));
+      source.append("출처 · ");
+      appendSource(source,"oom-memoryguard.txt",stepIndex===3?"#L1-L291":"#L184-L291");
+      if(stepIndex>=2) {
+        source.append(" · ");
+        appendSource(source,"wrapper-and-kernel-checks.txt");
+      }
+    }
+    byId("original").href = "https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen="+currentStep().screen;
+  }
+  function updateControls() {
+    byId("position").textContent = (stepIndex+1)+" / "+steps.length;
+    byId("prevStep").disabled = stepIndex===0;
+    byId("nextStep").disabled = stepIndex===steps.length-1;
+    byId("prevScreen").disabled = currentStep().screen===5;
+    byId("nextScreen").disabled = currentStep().screen===6;
+    const play = byId("play"), restart = byId("restart");
+    play.disabled = restart.disabled = motion.matches;
+    play.textContent = timer===null?"재생":"일시정지";
+    play.classList.toggle("selected",timer!==null);
+    byId("motionNote").hidden = !motion.matches;
+    for(const button of [play,restart]) {
+      if(motion.matches) button.setAttribute("aria-describedby","motionNote");
+      else button.removeAttribute("aria-describedby");
+    }
+    for(const button of byId("screenNav").children) {
+      if(steps[Number(button.dataset.step)].screen===currentStep().screen) button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+    }
+    [...byId("steps").children].forEach((button,index)=>{
+      button.classList.toggle("past",index<stepIndex);
+      if(index===stepIndex) button.setAttribute("aria-current","step");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  function renderScene() {
+    byId("title").textContent = currentStep().screen+". "+screenTitles[currentStep().screen];
+    document.querySelector("main").dataset.screen = currentStep().screen;
+    renderCopy();
+    drawFigure();
+    renderRecords();
+    renderSource();
+    updateControls();
+  }
+  function stop() {
+    if(timer!==null) clearInterval(timer);
+    timer = null;
+    updateControls();
+  }
+  function restartScene() {
+    if(motion.matches) return;
+    stop();
+    elapsed = 0;
+    drawFigure();
+  }
+  function togglePlay() {
+    if(motion.matches) return;
+    if(timer!==null) { stop(); return; }
+    const duration = sceneDuration();
+    if(elapsed>=duration) elapsed = 0;
+    const startElapsed = elapsed, startTime = performance.now();
+    const speed = isModel()?1:4;
+    drawFigure();
+    timer = setInterval(()=>{
+      elapsed = Math.min(duration,startElapsed+(performance.now()-startTime)*speed/1000);
+      drawFigure();
+      if(elapsed>=duration) stop();
+    },40);
+    updateControls();
+  }
+  function hashIndex() {
+    const exact = steps.findIndex(step=>"#"+step.hash===location.hash);
+    if(exact!==-1) return exact;
+    const match = location.hash.match(/^#(\d+)(?:-(-?\d+))?$/);
+    if(!match) return 0;
+    const screen = Number(match[1]);
+    const first = screen<=5?0:2;
+    if(match[2]===undefined) return first;
+    return Math.max(first,Math.min(first+1,Number(match[2])-1));
+  }
+  function writeHash(push=false) {
+    const hash = "#"+currentStep().hash;
+    if(location.hash!==hash) {
+      if(push) history.pushState(null,"",hash);
+      else history.replaceState(null,"",hash);
+    }
+  }
+  function goStep(index,{historyEntry="auto",keepFocus=false}={}) {
+    const next = Math.max(0,Math.min(steps.length-1,index));
+    const changedScreen = steps[next].screen!==currentStep().screen;
+    stop();
+    if(rendered && next===stepIndex && historyEntry==="auto" && !showConcept) return;
+    stepIndex = next;
+    showConcept = false;
+    elapsed = sceneDuration();
+    writeHash(historyEntry==="auto"&&changedScreen);
+    renderScene();
+    if(rendered&&changedScreen&&!keepFocus) byId("title").focus({preventScroll:true});
+    rendered = true;
+  }
+  function restore() {
+    const index = hashIndex();
+    if(rendered&&index===stepIndex&&location.hash==="#"+steps[index].hash) return;
+    goStep(index,{historyEntry:"restore"});
+  }
+  const themeKey = "codyssey-presentation-theme";
+  function readTheme() {
+    try { return localStorage.getItem(themeKey)==="light"?"light":"dark"; }
+    catch { return "dark"; }
+  }
+  function setTheme(value,persist) {
+    document.documentElement.dataset.theme = value;
+    byId("theme").value = value;
+    if(persist) {
+      try { localStorage.setItem(themeKey,value); } catch { /* Theme still changes locally. */ }
+    }
+  }
+  setTheme(readTheme(),false);
+  byId("theme").addEventListener("change",event=>setTheme(event.target.value,true));
+  window.addEventListener("storage",event=>{if(event.key===themeKey || event.key===null) setTheme(readTheme(),false);});
+  steps.forEach((step,index)=>{
+    const button = elt("button","step-dot",undefined,byId("steps"));
+    button.type = "button";
+    button.title = (index+1)+". "+step.title;
+    button.setAttribute("aria-label",button.title);
+    button.addEventListener("click",()=>goStep(index,{keepFocus:true}));
+  });
+  for(const button of byId("screenNav").children) {
+    button.addEventListener("click",()=>goStep(Number(button.dataset.step)));
+  }
+  byId("restart").addEventListener("click",restartScene);
+  byId("play").addEventListener("click",togglePlay);
+  byId("prevStep").addEventListener("click",()=>goStep(stepIndex-1,{keepFocus:true}));
+  byId("nextStep").addEventListener("click",()=>goStep(stepIndex+1,{keepFocus:true}));
+  byId("prevScreen").addEventListener("click",()=>goStep(1));
+  byId("nextScreen").addEventListener("click",()=>goStep(2));
+  window.addEventListener("popstate",restore);
+  window.addEventListener("hashchange",restore);
+  window.addEventListener("keydown",event=>{
+    if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest?.("button,a,input,select,textarea,[contenteditable]")) return;
+    if(event.key==="ArrowLeft") { event.preventDefault(); goStep(stepIndex-1); }
+    if(event.key==="ArrowRight") { event.preventDefault(); goStep(stepIndex+1); }
+    if(event.code==="Space") { event.preventDefault(); togglePlay(); }
+  });
+  motion.addEventListener("change",()=>{
+    if(motion.matches) {
+      stop();
+      elapsed = sceneDuration();
+      drawFigure();
+    }
+    updateControls();
+  });
+  restore();
+</script>
+</body>
+</html>
