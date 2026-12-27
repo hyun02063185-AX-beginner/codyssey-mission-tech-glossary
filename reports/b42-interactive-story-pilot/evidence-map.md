@@ -47,7 +47,7 @@
 
 ## 메모리 파일럿 (5 · 6페이지, `design-memory.md`)
 
-근거 `Codyssey_B4-2@6659f45`의 `docs/evidence/m1.2-m1.4/`. 화면 데이터는 `evidenceData.ts`의 `sim1` · `heap256` · `oomEnd256`을 그대로 넣었고 `check-memory.mjs`가 대조한다.
+근거 `Codyssey_B4-2@6659f45`의 `docs/evidence/m1.2-m1.4/`. 화면 데이터는 `evidenceData.ts`의 `sim1` · `heap256` · `oomEnd256`을 그대로 넣었고 `check-replay.mjs memory`가 대조한다.
 
 | 화면의 값 | 원본 | 확인 |
 | --- | --- | --- |
@@ -66,3 +66,27 @@
 - 증가 기록만으로 누수의 원인을 확정하지 않는다. "누수의 특징이 나타났다"로 적었다.
 - 256과 300 MB 사이에서 상황이 바뀌는 기준.
 - 200 MB 실행은 `200MB >= 200MB`에서 끝났으므로 "한도를 넘을 때"가 아니라 "한도에 이를 때"로 적었다.
+
+## CPU 파일럿 (7 · 8페이지, `design-cpu.md`)
+
+근거 `Codyssey_B4-2@6659f45`. 화면 데이터는 `evidenceData.ts`의 `cpu`와 `healthy30`이며 `check-replay.mjs cpu`가 대조한다. 행 번호는 `docs/evidence/m1.2-m1.4/cpu-threshold.txt` 기준이다.
+
+| 화면의 값 | 원본 | 확인 |
+| --- | --- | --- |
+| Current Load 5 → 50.61%, 약 3초마다 | 168~175행 | 일치 |
+| 24.043초 CPU Threshold Violated! | 176행, 시작 시각 129행 | 일치 |
+| Worker CPU 사용률 최대 4.01%, 표본 23개 | 같은 실행의 worker `proc.csv` | 일치. 첫 표본은 계산값 없음 |
+| 시스템 전체 최대 1.17%, CPU 시간 0.32초 | 같은 실행의 `proc.csv`, `ru_utime_s` 0.31 + `ru_stime_s` 0.01 | 일치 |
+| 24.046초 종료, TERM, wrapper_sent=none | 142~145행 | 일치 |
+| 30% 실행 150.023초, 감소 반복 5번 | 235~239행, `Cooldown complete` 5건 | 일치 |
+| 10% 실행 150.112초, 감소 반복 14번 | 588~592행, `Cooldown complete` 14건 | 일치 |
+| Worker CPU 사용률 최대 10.02%(30%), 6.00%(10%) | 각 실행의 `proc.csv` | 일치 |
+| 80% 실행 5회 50.62~54.52%, 위반 6회의 Worker 최대 4~5% | `docs/reports/issue-2-cpu-threshold.md`의 표 | 일치 |
+| 계산식과 100%의 기준 | `docs/monitoring.md` 119~132행 | 일치 |
+
+화면에서 단정하지 않는 것:
+- Current Load의 계산 방식. 가상의 값이라고도, 실제 CPU 사용률이라고도 적지 않았다.
+- 실제 CPU 급상승. 관측하지 못했으므로 MC4는 PARTIAL이다.
+- 종료 주체와 Watchdog이라는 이름. TERM은 부모의 종료 상태로만 적었다.
+- 약 50%의 내부 기준. 추론으로 표시했다.
+- 한도를 낮춰 실제 CPU 사용률이 나아졌다는 주장. 30% · 10% 실행의 최대값이 오히려 높다. 두 실행에서는 메모리 작업도 함께 진행되어 원인을 비교할 수 없다.
