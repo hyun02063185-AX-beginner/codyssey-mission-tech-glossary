@@ -23,8 +23,8 @@ Notion 카드는 R2를 "병합 · 배포 대기"로 적고 있으나 실제로�
 | `design-memory.md` · `review-memory.md` | 메모리 화면 원고 v0.2 · 독립 검토 |
 | `brief-memory.md` · `fix-memory-1.md` | 메모리 Codex 지시서 |
 | `prototypes/b42-cpu-pilot/index.html` | CPU 시안. 파일 하나로 실행 |
-| `design-cpu.md` · `review-cpu.md` | CPU 화면 원고 v0.2 · 독립 검토 |
-| `brief-cpu.md` · `fix-cpu-1.md` | CPU Codex 지시서 |
+| `design-cpu.md` · `review-cpu.md` | CPU 화면 원고 v0.3 · 독립 검토 |
+| `brief-cpu.md` · `fix-cpu-1.md` · `fix-cpu-2.md` | CPU Codex 지시서 |
 | `brief.md` · `fix-1.md` ~ `fix-5.md` | Codex 지시서 |
 
 ## 보기와 검사
@@ -47,7 +47,8 @@ node --experimental-strip-types reports/b42-interactive-story-pilot/check-replay
 - 2026-12-27 11을 8단계 → 5단계로 개선(9 · 10 무변경), `191679e`
 - 2026-12-27 11의 3 · 4 · 5단계를 발견 중심으로 개선, 근본 해결 개념도 추가(9 · 10 무변경). `d31c236`. **Owner 학습 검토 통과**(메모리 작업지시서에 명시)
 - 2026-12-27 메모리 5 · 6페이지 시안을 같은 방식으로 제작. `dc94cb5`. **Owner 학습 검토 통과**(CPU 작업지시서에 명시)
-- 2026-12-28 CPU 7 · 8페이지 시안 제작. **Owner 검토 대기**. MC4는 PARTIAL 유지
+- 2026-12-28 CPU 7 · 8페이지 시안 제작. `4a64964`. MC4는 PARTIAL 유지
+- 2026-12-28 CPU 시안 2차 개선(원고 v0.3): 측정 경로와 네 역할, 예상과 실측, 두 기준, 두 종료를 구분. **Owner 재검토 대기**. Owner 지시로 현재 브랜치에 push
 
 ## 지키는 것
 

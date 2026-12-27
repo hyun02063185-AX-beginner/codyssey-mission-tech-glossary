@@ -23,7 +23,7 @@ const pilots = {
     series: { load100: E.cpu.load, cpu100: E.cpu.workerCpu.filter(x => x[1] !== null), load30: E.healthy30.load },
     shown: [[], ['load100', 'cpu100'], ['load100'], ['load100', 'load30']],
     data: d => [...pick(d.cpu, E.cpu, Object.keys(E.cpu)), ...pick(d.healthy30, E.healthy30, ['run', 'durationMs', 'stopReason', 'wrapperSent', 'load'])],
-    model: [/50%[\s\S]*칸 1개[\s\S]*100%[\s\S]*칸 25개/, /75%[\s\S]*칸 1개[\s\S]*100%[\s\S]*칸 25개/], details: /24\.043초 CPU Threshold Violated!/,
+    model: [/50%[\s\S]*합계 1개[\s\S]*100%[\s\S]*합계 25개/, /75%[\s\S]*합계 1개[\s\S]*100%[\s\S]*합계 25개/], details: /24\.043초 CPU Threshold Violated!/,
     links: ['peer-review.md#step-4', 'issue-2-cpu-threshold.md'],
   },
 };
@@ -39,7 +39,7 @@ const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, norm = s => s.repla
 // 원고: 단계별 제목 · 설명 · 이름 붙은 문장
 const steps = design.split(/^(?=\d\. \*\*)/m).slice(1).map(b => b.split(/^\[근본|^### /m)[0]).map(b => {
   const [, title, body] = b.match(/^\d\. \*\*(.+?)\*\* — (.+?) \[표식\]/);
-  return [title, body, ...[...b.matchAll(/^   (?:의미|발견|판단|다음 확인|한계|제외): (.+)$/gm)].map(m => m[1])];
+  return [title, body, ...[...b.matchAll(/^   (?:의미|발견|판단|다음 확인|한계|제외|미션 요구|예상|실측|추론): (.+)$/gm)].map(m => m[1])];
 });
 const concept = [...design.split('[근본 해결 개념도]')[1].matchAll(/^- (?:설명|방법|결과|차이|한계): (.+)$/gm)].map(m => m[1]);
 ok(steps.length === 4 && concept.length === 5, `원고 구조 ${steps.length} ${concept.length}`);

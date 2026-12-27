@@ -90,3 +90,12 @@
 - 종료 주체와 Watchdog이라는 이름. TERM은 부모의 종료 상태로만 적었다.
 - 약 50%의 내부 기준. 추론으로 표시했다.
 - 한도를 낮춰 실제 CPU 사용률이 나아졌다는 주장. 30% · 10% 실행의 최대값이 오히려 높다. 두 실행에서는 메모리 작업도 함께 진행되어 원인을 비교할 수 없다.
+
+### v0.3에서 더한 근거
+
+| 화면의 값 | 원본 | 확인 |
+| --- | --- | --- |
+| 반복 6회의 CPU 사용 시간 0.32~0.49초, 실행 시간 24~37초 | `ru_utime_s` + `ru_stime_s`, `duration_ms`. `cpu-threshold.txt`(m12-oom-limit512, m13-cpu-occ100), `oom-memoryguard.txt`(m12-oom-limit300), `other-runs.txt`(limit512-r2 · r3 · r4) | 일치 |
+| 6회 모두 SIGTERM, wrapper_sent=none | 같은 기록의 `signal`, `wrapper_sent` | 일치 |
+
+"모의 재현"은 원본 리포트의 추론("앱 내부에서 만든 값으로 보인다")과 같은 수준으로만 적었다.
