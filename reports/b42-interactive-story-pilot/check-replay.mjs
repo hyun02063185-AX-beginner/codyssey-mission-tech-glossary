@@ -1,5 +1,5 @@
-// 메모리 파일럿 자동 검사 + 캡처. 저장소 루트에서:
-//   node --experimental-strip-types reports/b42-interactive-story-pilot/check-memory.mjs [캡처 폴더]
+// 실측 재생형 시안(메모리 · CPU) 자동 검사 + 캡처. 저장소 루트에서:
+//   node --experimental-strip-types reports/b42-interactive-story-pilot/check-replay.mjs memory|cpu [캡처 폴더]
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -7,12 +7,34 @@ import { chromium } from '@playwright/test';
 import { measure, lowContrast } from './measure.mjs';
 import { b42Evidence as E } from '../../src/b42Story/evidenceData.ts';
 
-const out = path.resolve(process.argv[2] ?? 'test-results/b42-memory-pilot');
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const pick = (d, src, fields) => fields.filter(f => !same(d?.[f], src[f]));
+const pilots = {
+  memory: {
+    ids: ['5-1', '5-2', '6-3', '6-4'],
+    series: { heap256: E.heap256, rss128: E.sim1[0].samples, rss200: E.sim1[1].samples, rss256: E.sim1[2].samples },
+    shown: [[], ['heap256', 'rss256'], ['heap256'], ['rss128', 'rss200', 'rss256']],
+    data: d => [...E.sim1.flatMap((r, i) => pick(d.sim1?.[i], r, ['limit', 'samples', 'durationMs', 'endS', 'lastSeen', 'firstMissing', 'guard', 'wrapperSent'])), ...pick(d, E, ['heap256', 'oomEnd256'])],
+    model: [/빈 공간 14칸[\s\S]*빈 공간 0칸/, /빈 공간 14칸[\s\S]*빈 공간 0칸/], details: /Self-terminating process 42496/,
+    links: ['peer-review.md#step-3', 'issue-1-oom-memoryguard.md'],
+  },
+  cpu: {
+    ids: ['7-1', '7-2', '8-3', '8-4'],
+    series: { load100: E.cpu.load, cpu100: E.cpu.workerCpu.filter(x => x[1] !== null), load30: E.healthy30.load },
+    shown: [[], ['load100', 'cpu100'], ['load100'], ['load100', 'load30']],
+    data: d => [...pick(d.cpu, E.cpu, Object.keys(E.cpu)), ...pick(d.healthy30, E.healthy30, ['run', 'durationMs', 'stopReason', 'wrapperSent', 'load'])],
+    model: [/50%[\s\S]*칸 1개[\s\S]*100%[\s\S]*칸 25개/, /75%[\s\S]*칸 1개[\s\S]*100%[\s\S]*칸 25개/], details: /24\.043초 CPU Threshold Violated!/,
+    links: ['peer-review.md#step-4', 'issue-2-cpu-threshold.md'],
+  },
+};
+const name = process.argv[2], P = pilots[name];
+if (!P) { console.error('memory 또는 cpu를 지정한다'); process.exit(2); }
+const { ids, series } = P, [firstScreen, lastScreen] = [ids[0], ids[3]].map(i => i.split('-')[0]);
+const out = path.resolve(process.argv[3] ?? `test-results/b42-${name}-pilot`);
 fs.mkdirSync(out, { recursive: true });
-const file = path.resolve('prototypes/b42-memory-pilot/index.html'), url = pathToFileURL(file).href;
-const design = fs.readFileSync('reports/b42-interactive-story-pilot/design-memory.md', 'utf8');
+const file = path.resolve(`prototypes/b42-${name}-pilot/index.html`), url = pathToFileURL(file).href;
+const design = fs.readFileSync(`reports/b42-interactive-story-pilot/design-${name}.md`, 'utf8');
 const fails = [], ok = (c, m) => { if (!c) fails.push(m); }, norm = s => s.replace(/\s+/g, ' ').trim();
-const ids = ['5-1', '5-2', '6-3', '6-4'];
 
 // 원고: 단계별 제목 · 설명 · 이름 붙은 문장
 const steps = design.split(/^(?=\d\. \*\*)/m).slice(1).map(b => b.split(/^\[근본|^### /m)[0]).map(b => {
@@ -25,11 +47,9 @@ ok(steps.length === 4 && concept.length === 5, `원고 구조 ${steps.length} ${
 // 데이터
 const html = fs.readFileSync(file, 'utf8');
 const data = JSON.parse(html.match(/<script[^>]*id="evidence"[^>]*>([\s\S]*?)<\/script>/)[1]);
-E.sim1.forEach((r, i) => { for (const f of ['limit', 'samples', 'durationMs', 'endS', 'lastSeen', 'firstMissing', 'guard', 'wrapperSent']) ok(JSON.stringify(data.sim1?.[i]?.[f]) === JSON.stringify(r[f]), `데이터 sim1[${i}].${f}`); });
-for (const k of ['heap256', 'oomEnd256']) ok(JSON.stringify(data[k]) === JSON.stringify(E[k]), `데이터 ${k}`);
+ok(!P.data(data).length, `데이터 불일치 ${P.data(data)}`);
 ok(!/<script[^>]+src=|<link[^>]+href="http|@import|fetch\(/.test(html), '외부 자원 사용');
-const series = { heap256: E.heap256, rss128: E.sim1[0].samples, rss200: E.sim1[1].samples, rss256: E.sim1[2].samples };
-const expected = { '5-1': [], '5-2': ['heap256', 'rss256'], '6-3': ['heap256'], '6-4': ['rss128', 'rss200', 'rss256'] };
+const expected = Object.fromEntries(ids.map((id, i) => [id, P.shown[i]]));
 const dots = p => p.$$eval('#figure circle[data-series]', a => a.map(c => [c.dataset.series, +c.dataset.t, +c.dataset.v]));
 const real = d => d.every(([s, t, v]) => series[s]?.some(x => x[0] === t && x[1] === v));
 
@@ -69,7 +89,9 @@ async function worker() {
     const tag = `${j.id}-${j.w}-${j.theme}`, n = ids.indexOf(j.id), d = await dots(p);
     ok(real(d) && d.length === expected[j.id].reduce((a, s) => a + series[s].length, 0), `${tag} 표본 점 ${d.length}`);
     await inspect(p, j, tag, steps[n]);
-    if (n === 3) { await btn(p, '근본 해결 제안 보기').click(); await p.waitForTimeout(60); await inspect(p, j, tag + '-concept', concept); }
+    const model = async re => ok(re.test((await p.locator('#figure text').allTextContents()).join('\n')), `${tag} 개념 그림의 숫자`);
+    if (n === 0) await model(P.model[0]);
+    if (n === 3) { await btn(p, '근본 해결 제안 보기').click(); await p.waitForTimeout(60); await inspect(p, j, tag + '-concept', concept); await model(P.model[1]); }
     await p.context().close();
   }
 }
@@ -82,7 +104,7 @@ async function playback(id) {
   await btn(p, '재생').click(); await p.waitForTimeout(3000); await btn(p, '일시정지').click();
   const mid = await dots(p), frame = await text(); ok(real(mid) && (full === 0 || (mid.length > 0 && mid.length < full)), `${id} 재생 중 표본 ${mid.length}/${full}`);
   await p.screenshot({ path: path.join(out, `${id}-playing.png`) });
-  ok(/^\d+초$/m.test((await p.locator('#figure text').allTextContents()).join('\n')) === (full > 0), `${id} 지난 시간은 실측 단계에만`);
+  ok(/^\d+초( · \d+배속)?$/m.test((await p.locator('#figure text').allTextContents()).join('\n')) === (full > 0), `${id} 지난 시간은 실측 단계에만`);
   await p.waitForTimeout(700); ok(await text() === frame, `${id} 일시정지 뒤 움직임`);
   await btn(p, '재생').click(); await p.waitForTimeout(150); ok((await dots(p)).length >= mid.length, `${id} 이어서 재생하지 않음`);
   await btn(p, '재생').waitFor({ timeout: 15000 }).catch(() => fails.push(`${id} 재생이 끝나지 않음`));
@@ -90,19 +112,19 @@ async function playback(id) {
   await p.context().close();
 }
 async function behaviour() {
-  const p = await open('5-1');
-  await btn(p, '다음 단계').click(); ok(await at(p) === '#5-2', '다음 단계'); await btn(p, '다음 단계').click(); ok(await at(p) === '#6-3', '화면을 넘는 다음 단계 ' + await at(p));
+  const p = await open(ids[0]);
+  await btn(p, '다음 단계').click(); ok(await at(p) === '#' + ids[1], '다음 단계'); await btn(p, '다음 단계').click(); ok(await at(p) === '#' + ids[2], '화면을 넘는 다음 단계 ' + await at(p));
   ok(/3 \/ 4/.test(await p.innerText('body')), '위치 3 / 4');
-  await btn(p, '이전 단계').click(); ok(await at(p) === '#5-2', '화면을 넘는 이전 단계');
-  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('ArrowRight'); ok(await at(p) === '#6-3', '→ 키'); await p.keyboard.press('ArrowLeft'); ok(await at(p) === '#5-2', '← 키');
+  await btn(p, '이전 단계').click(); ok(await at(p) === '#' + ids[1], '화면을 넘는 이전 단계');
+  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('ArrowRight'); ok(await at(p) === '#' + ids[2], '→ 키'); await p.keyboard.press('ArrowLeft'); ok(await at(p) === '#' + ids[1], '← 키');
   await btn(p, '재생').click(); await btn(p, '다음 단계').click(); ok(await btn(p, '재생').isVisible(), '단계 이동 뒤 재생 멈춤');
-  await btn(p, '이전 화면').click(); ok((await at(p)).startsWith('#5'), '이전 화면'); await p.goBack(); ok((await at(p)).startsWith('#6'), '뒤로 가기 ' + await at(p));
+  await btn(p, '이전 화면').click(); ok((await at(p)).startsWith('#' + firstScreen), '이전 화면'); await p.goBack(); ok((await at(p)).startsWith('#' + lastScreen), '뒤로 가기 ' + await at(p));
   const d = p.locator('details').first(); ok(!(await d.evaluate(e => e.open)), '상세 증적 닫힘');
-  await d.locator('summary').click(); ok(/Self-terminating process 42496/.test(await d.innerText()), '상세 증적 내용'); await p.context().close();
-  const q = await open('6-9'); ok(await at(q) === '#6-4', '잘못된 주소 ' + await at(q));
-  await btn(q, '근본 해결 제안 보기').click(); await btn(q, '실측 비교로 돌아가기').click(); ok((await dots(q)).length === 75, '실측 비교 복귀');
-  const h = await q.$$eval('a[href]', a => a.map(x => x.href)); for (const e of ['story?screen=6', 'peer-review.md#step-3', 'issue-1-oom-memoryguard.md']) ok(h.some(x => x.endsWith(e)), '링크 ' + e); await q.context().close();
-  const r = await open('5-2', { reduced: 'reduce' }); ok(await btn(r, '재생').isDisabled() && await btn(r, '처음부터').isDisabled(), '동작 줄이기'); await r.context().close();
+  await d.locator('summary').click(); ok(P.details.test(await d.innerText()), '상세 증적 내용'); await p.context().close();
+  const q = await open(lastScreen + '-9'); ok(await at(q) === '#' + ids[3], '잘못된 주소 ' + await at(q));
+  await btn(q, '근본 해결 제안 보기').click(); await btn(q, '실측 비교로 돌아가기').click(); ok((await dots(q)).length === P.shown[3].reduce((a, s) => a + series[s].length, 0), '실측 비교 복귀');
+  const h = await q.$$eval('a[href]', a => a.map(x => x.href)); for (const e of [`story?screen=${lastScreen}`, ...P.links]) ok(h.some(x => x.endsWith(e)), '링크 ' + e); await q.context().close();
+  const r = await open(ids[1], { reduced: 'reduce' }); ok(await btn(r, '재생').isDisabled() && await btn(r, '처음부터').isDisabled(), '동작 줄이기'); await r.context().close();
 }
 await Promise.all([...Array.from({ length: 4 }, worker), ...ids.map(playback), behaviour()]);
 for (const [k, v] of Object.entries(stage)) ok(v.size === 1, `${k} 무대 위치 · 크기 변동: ${[...v].join(' / ')}`);
