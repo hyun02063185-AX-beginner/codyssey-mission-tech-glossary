@@ -44,3 +44,25 @@
 - 작업 로그의 이름은 true가 `Worker-Thread-1 · 2`, false가 `MemoryWorker · CpuWorker`이다. 두 실행의 스레드가 같은 작업을 했다고 볼 근거가 없어 상세 증적에 밝혔다.
 - "관측 없음"은 약 1초마다 본 표본에서 `futex_wait`가 없었다는 뜻이다. 표본 사이의 짧은 대기까지 없었다는 뜻은 아니다.
 - "자원을 얻고 기다리는 방식이 중요하다"는 true 실행의 락 로그와 일반 개념을 합친 해석이다. 그래서 표식을 "실측과 해석"으로 했다.
+
+## 메모리 파일럿 (5 · 6페이지, `design-memory.md`)
+
+근거 `Codyssey_B4-2@6659f45`의 `docs/evidence/m1.2-m1.4/`. 화면 데이터는 `evidenceData.ts`의 `sim1` · `heap256` · `oomEnd256`을 그대로 넣었고 `check-memory.mjs`가 대조한다.
+
+| 화면의 값 | 원본 | 확인 |
+| --- | --- | --- |
+| Heap 25 → 275 MB, 약 3초마다 | `oom-memoryguard.txt` 238~248행 | 일치 |
+| RSS 약 18 → 268 MiB, 약 1초마다 | 같은 파일 256 실행 worker `proc.csv` 18,424 → 274,464 KiB | 일치(1024로 나눔) |
+| 275MB >= 256MB, Self-terminating | 249 · 250행 | 일치 |
+| oom_kill 0 → 0, 커널 로그 OOM 없음 | `wrapper-and-kernel-checks.txt` 12~18행 | 일치 |
+| wrapper_sent=none, 부모 signal=KILL | 214 · 216행 | 일치 |
+| 생존 시간 17.467 · 23.480 · 32.709초 | 30 · 118 · 213행 `duration_ms` | 일치. 부모 프로세스 기준 |
+| 비슷한 속도로 증가 | 세 실행 모두 Heap이 약 3.05초마다 25 MB 증가 | 일치 |
+| MEMORY_LIMIT 변경은 미션 요구 | `docs/mission/evidence.md` 필수 요구사항 2 · 3번 | 일치 |
+
+화면에서 단정하지 않는 것:
+- MemoryGuard가 재는 값과 Heap의 계산 방식. 그래서 한도선은 앱 로그가 직접 비교한 Heap 그래프에만 긋고 RSS 그래프에는 긋지 않았다.
+- Worker가 직접 받은 종료 신호. KILL은 부모의 종료 상태로만 적었다.
+- 증가 기록만으로 누수의 원인을 확정하지 않는다. "누수의 특징이 나타났다"로 적었다.
+- 256과 300 MB 사이에서 상황이 바뀌는 기준.
+- 200 MB 실행은 `200MB >= 200MB`에서 끝났으므로 "한도를 넘을 때"가 아니라 "한도에 이를 때"로 적었다.
