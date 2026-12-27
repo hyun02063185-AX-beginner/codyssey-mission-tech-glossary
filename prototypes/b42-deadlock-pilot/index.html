@@ -138,6 +138,13 @@
   main[data-screen="11"] .diagnostic-copy.judgment { color:var(--real); border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
   main[data-screen="11"] .judgment-basis { flex:none; margin-top:8px; }
   main[data-screen="11"] .judgment-basis ul { list-style:none; padding:0; margin:2px 0 0; }
+  main[data-screen="11"] .comparison-content { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; min-width:0; }
+  main[data-screen="11"] .comparison-content .diagnostic-graph { flex-basis:150px; height:150px; max-height:none; }
+  main[data-screen="11"] .concept-copy h2 { margin-bottom:8px; }
+  main[data-screen="11"] .concept-copy .diagnostic-copy + .diagnostic-copy { margin-top:6px; }
+  main[data-screen="11"] .concept-copy .diagnostic-copy.limit { color:var(--real); }
+  main[data-screen="11"] .comparison-toggle { flex:none; margin-top:8px; min-height:44px; }
+  main[data-screen="11"] .concept-relation .svg-frame { stroke-dasharray:7 5; }
   main[data-screen="11"] .svg-frame.diagnostic-focus,main[data-screen="11"] .node.diagnostic-focus { stroke:var(--python); stroke-width:3; }
   main[data-screen="11"] .terminated .svg-frame { stroke-dasharray:7 5; }
   main[data-screen="11"] .terminated .node,main[data-screen="11"] .terminated .stack { fill:var(--bg); }
@@ -152,10 +159,12 @@
   @media (min-width:1000px) and (max-width:1239px) {
     main[data-screen="11"] .stage { grid-template-columns:minmax(0,1fr) minmax(365px,38%); }
     main[data-screen="11"] .records { height:auto; }
+    main[data-screen="11"] .records.comparison { height:520px; }
   }
   @media (max-width:1239px) {
     main[data-screen="11"] .diagnostic-graph { flex:none; }
     main[data-screen="11"] .diagnostic-graph.threads { height:190px; max-height:none; }
+    main[data-screen="11"] .comparison-content .diagnostic-graph { height:190px; flex:none; }
   }
   @media (max-width:999px) {
     .stage { grid-template-columns:minmax(0,1fr); }
@@ -376,29 +385,28 @@
           title:"스레드의 대기 상태를 확인한다",
           description:"스레드는 프로세스 안에서 실제로 일하는 단위이다. Linux에서는 각 스레드가 실행 중인지, 기다린다면 어떤 지점에서 기다리는지 볼 수 있다. 그래서 작업 스레드 둘을 살펴본다.",
           mark:"실측과 해석",
-          meaning:"futex_wait는 Lock 같은 동기화 자원을 기다릴 때 나타날 수 있는 대기 지점이다. 숫자는 확인한 횟수이며 기다린 시간이 아니다.",
-          basis:["로그 · 서로 상대의 자원을 기다린다","프로세스 · 살아 있지만 활동 징후가 거의 없다","스레드 · 둘 다 같은 대기 지점에 있다"],
+          meaning:"futex_wait는 Lock 같은 동기화 자원을 기다릴 때 나타날 수 있는 대기 지점이다. 같은 자원을 기다렸다는 뜻은 아니며, 숫자는 확인한 횟수이다.",
+          basis:["로그 · 서로 상대의 자원을 기다린다","프로세스 · 살아 있지만 활동 징후가 거의 없다","스레드 · 각각 83번 중 81번 동기화 대기로 관측되었다"],
           judgment:"세 결과가 맞물리므로 교착상태로 추론한다. 스택 추적이 없어 멈춘 코드의 위치까지는 알 수 없다.",
           edges:cycle, strong:true, result:"순환 대기", focus:"threads", process:"프로세스",
-          details:["TID 48601 · futex_wait 81/83, do_select 2/83","TID 48602 · futex_wait 81/83, do_select 2/83","어느 TID가 그림의 스레드 1인지는 기록에 없다","주 스레드의 futex_wait는 정상 실행에서도 나타나 근거에서 뺐다"]
+          details:["칸은 시간 순서가 아니다","TID 48601 · futex_wait 81/83, do_select 2/83","TID 48602 · futex_wait 81/83, do_select 2/83","어느 TID가 그림의 스레드 1인지는 기록에 없다","주 스레드의 futex_wait는 정상 실행에서도 나타나 근거에서 뺐다"]
         },
         {
           title:"멈춘 프로그램을 종료한다",
-          description:"작업은 스스로 끝나지 않았다. 실험을 시작할 때 실행 시간을 90초로 제한해 두었으므로, 앱을 실행한 Wrapper 프로그램이 시간이 되자 종료 신호를 보냈다.",
-          meaning:"프로세스는 약 1초마다 확인한다. 그래서 마지막으로 확인한 시각은 실제로 종료된 시각보다 조금 빠르다.",
-          judgment:"작업을 마친 것도, 앱이 스스로 끝낸 것도 아니다. 메모리와 CPU 실험에서는 앱의 보호 기능이 종료했지만, 이번에는 앱 밖에서 종료했다.",
+          description:"장애를 일으키는 앱은 교육기관이 제공했다. Wrapper는 이 앱을 실행하고 기록하기 위해 우리가 만든 실행 관리 도구이다. 90초가 지나도 앱이 끝나지 않자 Wrapper가 종료 신호를 보냈다.",
+          meaning:"90초 제한은 미션의 필수 요구사항이 아니다. 장애 증거를 충분히 모은 뒤 앱이 무한정 실행되지 않도록 추가한 기능이다.",
+          judgment:"앱이 작업을 마치거나 스스로 끝낸 것이 아니다. 메모리와 CPU 실험에서는 앱의 보호 기능이 종료했지만, 이번에는 앱 밖의 Wrapper가 종료했다.",
           edges:[], locks:[], terminated:true, process:"프로세스 · 종료됨", statuses:["종료됨","종료됨"], result:"실행 종료",
-          details:["부모 PID 48523 · Worker PID 48536","Worker 마지막 관측 89.220초","실행 종료 90.026초","종료 신호 TERM, 이유 시간 제한 90초"]
+          details:["Worker는 앱이 만든 자식 프로세스이다. 약 1초마다 확인하므로 마지막 확인은 종료보다 조금 빠르다","부모 PID 48523 · Worker PID 48536","Worker 마지막 관측 89.220초","실행 종료 90.026초","종료 신호 TERM, 이유 시간 제한 90초"]
         },
         {
-          title:"설정을 변경하고 다시 확인한다",
-          description:"환경변수는 프로그램을 시작할 때 전달하는 설정값이다. MULTI_THREAD_ENABLE이 true인 실행과 false인 실행을 같은 처음 90초 구간에서 비교한다.",
-          meaning:"false 실행에서는 로그가 계속 기록되었고 Lock을 기다린다는 로그가 없었다. 작업 스레드는 false에서도 두 개였다.",
-          judgment:"설정 변경은 교착상태가 나타난 실행을 피하는 임시 조치이다. 모든 교착상태를 막는 방법은 아니다.",
-          proposal:"근본 해결 제안 · 모든 스레드가 같은 순서로 Lock을 얻게 한다. 시험하지 않았다.",
-          edges:[], locks:[], result:"로그가 계속됨", process:"프로세스 · false 실행",
-          threadName:"작업 스레드", statuses:["락 대기 로그 없음","락 대기 로그 없음"], resourceStatus:"락 로그 없음",
-          details:["공통 MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30","시간 제한 true 90초, false 150초","마지막 앱 로그 true 9.192초, false 149.992초","작업 스레드의 주된 대기 지점 true futex_wait, false do_select","false 그래프는 앱 부하(Current Load) 로그만 그렸다","false 실행을 먼저 기록했다(12:11, true는 12:16)"]
+          title:"스레드 수보다 중요한 자원 사용 방식",
+          description:"미션은 환경변수 MULTI_THREAD_ENABLE을 바꿔 교착상태의 재현과 회피를 비교하도록 요구한다. 이름만 보면 false에서는 작업 스레드를 쓰지 않을 것으로 예상할 수 있다.",
+          mark:"실측과 해석",
+          discovery:"두 실행 모두 작업 스레드는 2개였지만 대기 상태와 로그 진행은 달랐다. 스레드 수보다 자원을 얻고 기다리는 방식이 중요하다.",
+          judgment:"false 설정은 이번 교착상태를 피한 임시 조치이다. 항상 막아 준다고 볼 수 없고, 앱 안에서 무엇이 바뀌는지는 확인하지 못했다.",
+          edges:[], locks:[], comparison:true,
+          details:["공통 MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30","시간 제한 true 90초, false 150초","마지막 앱 로그 true 9.192초, false 149.992초","작업 스레드별 futex_wait 관측 true 81/83 · 81/83, false 0/147 · 0/146","false의 주된 대기 지점 do_select","작업 로그의 이름은 true Worker-Thread-1 · 2, false MemoryWorker · CpuWorker. 두 실행의 스레드가 같은 작업을 했다고 볼 근거는 없다","false 그래프는 앱 부하(Current Load) 로그만 그렸다","false 실행을 먼저 기록했다(12:11, true는 12:16)"]
         }
       ]
     }
@@ -410,6 +418,20 @@
       step.stacks ??= number === "9" ? ["읽은 값 없음","읽은 값 없음"] : number === "10" ? ["기록 없음","기록 없음"] : [null,null];
     }
   }
+
+  const solutionConcept = {
+    title:"근본 해결 제안 · 자원 확보 순서 통일",
+    description:"이번 교착상태에서는 두 스레드가 자원 두 개를 서로 반대 순서로 얻으려 했다. 얻는 순서를 하나로 맞추면 순환 대기가 생기지 않는다.",
+    concept:true, edges:[holdA,edge(1,"B","hold"),waitA], locks:["A","B"], stacks:[null,null],
+    process:"개념도 · 실제 앱에서 검증하지 않음", result:"순환 없음",
+    paragraphs:[
+      ["순서","모든 스레드가 자원 A를 먼저, 자원 B를 나중에 얻는다."],
+      ["진행","스레드 1이 A를 가지면 스레드 2는 B를 얻지 않은 채 A를 기다린다. 스레드 1은 B까지 얻어 작업을 마칠 수 있다."],
+      ["결과","서로 상대의 자원을 기다리는 고리가 생기지 않는다. 스레드 1이 해제하면 스레드 2가 이어서 진행한다."],
+      ["차이","임시 조치는 설정을 바꿔 문제가 나타난 실행을 피한다. 근본 해결은 자원을 얻는 순서를 고쳐 순환 대기를 없앤다."],
+      ["한계","실제 앱에 적용하거나 검증하지 않았다."]
+    ]
+  };
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   function svg(parent, tag, attrs = {}, content) {
@@ -446,6 +468,7 @@
     const root = byId("relation");
     root.replaceChildren();
     root.classList.toggle("terminated",number===11 && !!step.terminated);
+    root.classList.toggle("concept-relation",number===11 && !!step.concept);
     const title = svg(root,"title",{},screens[number].title + " · " + step.title);
     root.setAttribute("aria-label",title.textContent);
     const defs = svg(root,"defs");
@@ -532,6 +555,75 @@
     }
   }
 
+  function workerWaitCounts(run,mainTid) {
+    const tids = [...new Set(run.threads.map(sample=>sample.tid))].filter(tid=>tid!==mainTid);
+    return tids.map(tid=>{
+      const samples = run.threads.filter(sample=>sample.tid===tid);
+      return {
+        total:samples.reduce((sum,sample)=>sum+sample.samples,0),
+        waiting:samples.filter(sample=>sample.wchan==="futex_wait").reduce((sum,sample)=>sum+sample.samples,0)
+      };
+    });
+  }
+  function drawComparisonRelation() {
+    const root = byId("relation");
+    root.replaceChildren();
+    root.classList.remove("terminated","concept-relation");
+    const title = "true 실행과 false 실행의 작업 스레드와 자원 관계 비교";
+    svg(root,"title",{},title);
+    root.setAttribute("aria-label",title);
+    const defs = svg(root,"defs");
+    for(const [kind,color] of [["hold","var(--app)"],["wait","var(--accent)"]]) {
+      const marker = svg(defs,"marker",{id:"arrow-"+kind,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:10,markerHeight:10,markerUnits:"userSpaceOnUse",orient:"auto-start-reverse"});
+      svg(marker,"path",{d:"M0 0 L10 5 L0 10 Z",fill:color});
+    }
+    const runs = [
+      {name:"true 실행",counts:workerWaitCounts(deadlock,48536),observedCycle:true},
+      {name:"false 실행",counts:workerWaitCounts(healthy,45832),observedCycle:false}
+    ];
+    runs.forEach((run,index)=>{
+      const half = svg(root,"g",{transform:`translate(${index*380} 0)`});
+      const centeredText = (x,y,content,className) => svg(half,"text",{x,y,class:className,"text-anchor":"middle","dominant-baseline":"central"},content);
+      svg(half,"rect",{x:4,y:4,width:372,height:432,rx:12,class:"svg-frame"});
+      svgText(half,18,28,run.name,"svg-small","start");
+      svgText(half,190,64,`작업 스레드 ${run.counts.length}개`,"svg-label");
+      if(run.observedCycle) {
+        const paths = [
+          ["hold","M100 129 C65 129 45 154 85 186",47,126],
+          ["hold","M280 386 C315 386 335 329 295 291",333,402],
+          ["wait","M85 291 C45 329 65 386 100 386",47,402],
+          ["wait","M295 186 C335 154 315 129 280 129",333,126]
+        ];
+        for(const [kind,d,x,y] of paths) {
+          const group = svg(half,"g",{class:"edge-"+kind});
+          const attrs = {d,class:"edge","marker-end":`url(#arrow-${kind})`};
+          if(kind==="wait") attrs["stroke-dasharray"]="7 6";
+          svg(group,"path",attrs);
+          svgText(group,x,y,kindLabels[kind],"edge-label");
+        }
+      }
+      for(const [resource,y,name,owner] of [["A",90,"Shared_Memory_A","스레드 1이 확보"],["B",347,"Socket_Pool_B","스레드 2가 확보"]]) {
+        svg(half,"rect",{x:100,y,width:180,height:78,rx:9,class:"node"+(run.observedCycle?" hold":"")});
+        if(run.observedCycle) {
+          centeredText(190,y+17,"자원 "+resource,"svg-label");
+          centeredText(190,y+40,name,"svg-small").style.fontSize="15px";
+          centeredText(190,y+62,owner,"svg-small svg-hold").style.fontSize="15px";
+        } else {
+          centeredText(190,y+26,"자원 "+resource,"svg-label");
+          centeredText(190,y+52,"락 로그 없음","svg-small");
+        }
+      }
+      run.counts.forEach((count,i)=>{
+        const x = i===0?85:295;
+        svg(half,"rect",{x:x-73,y:190,width:146,height:97,rx:9,class:"node"+(run.observedCycle?" wait":"")});
+        centeredText(x,215,run.observedCycle?"스레드 "+(i+1):"작업 스레드","svg-label");
+        centeredText(x,239,"동기화 대기","svg-small"+(run.observedCycle?" svg-wait":""));
+        centeredText(x,263,count.waiting?`${count.total}번 중 ${count.waiting}번`:"관측 없음","svg-small");
+      });
+      if(run.observedCycle) centeredText(190,317,"순환 대기","svg-label svg-real");
+    });
+  }
+
   function renderList(title, items) {
     const root = byId("records");
     elt("h2","",title,root);
@@ -585,24 +677,35 @@
       baseline(y);
       for(const time of deadlock.logTimes) dot(x(time),y,time.toFixed(3)+"초","axis-log",3);
     }
-    if(index===0 || index===4) {
-      const compare = index===4;
+    if(index===0) {
       const row2 = Math.round((height-22)/2);
       const gapTop = 27, gapBottom = Math.max(gapTop,row2-7);
-      const sampleY = height-(compare?32:50);
-      label(17,compare?"true · 앱 로그":"앱 로그 · 앱이 남긴 기록");
+      const sampleY = height-50;
+      label(17,"앱 로그 · 앱이 남긴 기록");
       gap(gapTop,gapBottom);
-      interpretation((x(lastLog)+right)/2,(gapTop+gapBottom)/2,compare?"약 9초 뒤 새 로그 없음":"새 로그 없음").setAttribute("dominant-baseline","central");
+      interpretation((x(lastLog)+right)/2,(gapTop+gapBottom)/2,"새 로그 없음").setAttribute("dominant-baseline","central");
       logs(gapBottom-5);
-      label(row2+17,compare?"false · 앱 로그 일부":"프로세스 · Linux에서 1초마다 확인");
-      interpretation(width/2,(row2+24+sampleY-7)/2,compare?"로그가 계속 기록됨":"프로세스 살아 있음").setAttribute("dominant-baseline","central");
+      svgText(graph,x(lastLog)+5,gapBottom-7,"약 9초","graph-label","start");
+      label(row2+17,"프로세스 · Linux에서 1초마다 확인");
+      interpretation(width/2,(row2+24+sampleY-7)/2,"프로세스 살아 있음").setAttribute("dominant-baseline","central");
       baseline(sampleY);
-      if(compare) {
-        for(const [time,load] of healthy.load) if(time<=90) dot(x(time),sampleY,time+"초 · Current Load "+load+"%","axis-log",3);
-      } else {
-        for(const [time] of deadlock.rss) dot(x(time),sampleY,time+"초 · Worker 관측");
-        svgText(graph,x(deadlock.lastSeen),height-29,"약 89초","graph-label","end");
-      }
+      for(const [time] of deadlock.rss) dot(x(time),sampleY,time+"초 · Worker 관측");
+      svgText(graph,x(deadlock.lastSeen),height-29,"약 89초","graph-label","end");
+      axis(height-2);
+    } else if(index===4) {
+      interpretation(0,21,"같은 90초 동안의 앱 로그","start");
+      const gapTop = 38, secondY = height-26;
+      const gapBottom = (gapTop+secondY)/2;
+      const centerX = (x(lastLog)+right)/2;
+      const trueY = (gapTop+gapBottom)/2, falseY = (gapBottom+secondY)/2;
+      gap(gapTop,gapBottom);
+      svgText(graph,0,trueY,"true","graph-label","start").setAttribute("dominant-baseline","central");
+      interpretation(centerX,trueY,"약 9초 뒤 새 로그 없음").setAttribute("dominant-baseline","central");
+      logs(gapBottom-4);
+      svgText(graph,0,falseY,"false","graph-label","start").setAttribute("dominant-baseline","central");
+      interpretation(centerX,falseY,"로그가 계속 기록됨").setAttribute("dominant-baseline","central");
+      baseline(secondY);
+      for(const [time,load] of healthy.load) if(time<=90) dot(x(time),secondY,time+"초 · Current Load "+load+"%","axis-log",3);
       axis(height-2);
     } else if(index===1) {
       const cpuTop = 32, rssTop = Math.round((height-22+cpuTop)/2);
@@ -619,7 +722,7 @@
       for(const [time,rss] of deadlock.rss) dot(x(time),rssY-rss/40000*10,time+"초 · "+rss+" KiB");
       axis(height-2);
     } else if(index===2) {
-      const rowHeight = (height-22)/2;
+      const rowHeight = height/2;
       const columns = 28;
       [48601,48602].forEach((tid,i)=>{
         const entries = deadlock.threads.filter(sample=>sample.tid===tid);
@@ -636,7 +739,6 @@
           svg(graph,"rect",{x:.5+(cell%columns)*pitch,y:top+cellTop+Math.floor(cell/columns)*pitch,width:size,height:size,class:"graph-cell"+(cell<count?" filled":"")});
         }
       });
-      label(height-3,"칸은 시간 순서가 아니다");
     } else {
       const compactFlow = width<330;
       const flowHeight = compactFlow?76:58;
@@ -650,27 +752,38 @@
       svg(graph,"rect",{x:appX,y:1,width:appWidth,height:flowHeight,rx:6,class:"graph-flow-box"});
       svgText(graph,wrapperCenter,24,"Wrapper","graph-label");
       if(compactFlow) {
-        svgText(graph,wrapperCenter,44,"직접 만든","graph-flow-detail");
-        svgText(graph,wrapperCenter,62,"실행 도구","graph-flow-detail");
-        svgText(graph,appCenter,30,"앱","graph-label");
-        svgText(graph,appCenter,51,"프로세스","graph-label");
+        svgText(graph,wrapperCenter,44,"우리가 만든","graph-flow-detail");
+        svgText(graph,wrapperCenter,62,"도구","graph-flow-detail");
+        svgText(graph,appCenter,24,"앱","graph-label");
+        svgText(graph,appCenter,44,"교육기관","graph-flow-detail");
+        svgText(graph,appCenter,62,"제공","graph-flow-detail");
       } else {
-        svgText(graph,wrapperCenter,45,"직접 만든 실행 도구","graph-flow-detail");
-        svgText(graph,appCenter,flowHeight/2+1,"앱 프로세스","graph-label").setAttribute("dominant-baseline","central");
+        svgText(graph,wrapperCenter,45,"우리가 만든 도구","graph-flow-detail");
+        svgText(graph,appCenter,24,"앱","graph-label");
+        svgText(graph,appCenter,45,"교육기관 제공","graph-flow-detail");
       }
       const arrowY = flowHeight/2+10;
       svgText(graph,flowCenter,arrowY-9,"종료 신호","graph-label");
       svg(graph,"path",{d:`M${wrapperWidth+5} ${arrowY} H${appX-5} m-6 -5 l6 5 -6 5`,class:"graph-flow-line"});
       const zoom = time => left+(right-left)*(time-87)/4;
-      const zoomTop = flowHeight+24, sampleY = height-24;
-      label(zoomTop,"종료 직전 확대 · 87~91초");
+      let zoomTop = flowHeight+24;
+      const sampleY = height-24;
+      if(narrow) {
+        label(zoomTop,"종료 직전 확대 ·");
+        zoomTop+=20;
+        label(zoomTop,"Worker를 약 1초마다 확인");
+      } else label(zoomTop,"종료 직전 확대 · Worker를 약 1초마다 확인");
       const observed = zoom(deadlock.lastSeen), ended = zoom(deadlock.endS);
       const endedY = zoomTop+27;
       const observedY = endedY+28;
       svg(graph,"line",{x1:observed,x2:observed,y1:observedY+4,y2:sampleY,class:"axis-guide"});
       svg(graph,"line",{x1:ended,x2:ended,y1:endedY+4,y2:sampleY+6,class:"axis-termination"});
-      interpretation(narrow?0:observed,observedY,"마지막 확인 "+deadlock.lastSeen.toFixed(3)+"초",narrow?"start":"end");
-      interpretation(ended,endedY,"종료 "+deadlock.endS.toFixed(3)+"초","end");
+      const observedLabel = interpretation(0,observedY,"Worker 마지막 확인 "+deadlock.lastSeen.toFixed(3)+"초","start");
+      const endedLabel = interpretation(narrow?right:ended,endedY,"전체 실행 종료 "+deadlock.endS.toFixed(3)+"초","end");
+      if(narrow) {
+        observedLabel.style.fontSize="17px";
+        endedLabel.style.fontSize="17px";
+      }
       baseline(sampleY);
       for(const [time,rss] of deadlock.rss) if(time>=87 && time<=91) dot(zoom(time),sampleY,time.toFixed(3)+"초 · "+rss+" KiB","axis-dot",4);
       svgText(graph,left,height-3,"87초","axis-text","start");
@@ -678,29 +791,61 @@
     }
     graph.setAttribute("viewBox",`0 0 ${width} ${height}`);
   }
-  function renderDiagnosis(index,step) {
-    const root = byId("records");
+  function diagnosticParagraph(root,label,content,className="") {
+    const p = elt("p","diagnostic-copy "+className,undefined,root);
+    elt("strong","",label,p);
+    p.append(" "+content);
+  }
+  function renderDiagnosisContent(root,index,step) {
+    root.replaceChildren();
     svg(root,"svg",{id:"diagnosticGraph",class:"diagnostic-graph"+(index===2?" threads":""),role:"img","aria-label":step.title+" · 실측 그래프"});
-    function paragraph(label,content,className="") {
-      const p = elt("p","diagnostic-copy "+className,undefined,root);
-      if(label) elt("strong","",label,p);
-      p.append(label?" "+content:content);
-    }
-    paragraph("의미",step.meaning);
+    diagnosticParagraph(root,step.comparison?"발견":"의미",step.discovery ?? step.meaning);
     if(step.basis) {
       const group = elt("div","judgment-basis",undefined,root);
       elt("strong","","지금까지 확인한 것",group);
       const basis = elt("ul","",undefined,group);
       for(const item of step.basis) elt("li","",item,basis);
     }
-    paragraph("판단",step.judgment,"judgment");
-    if(step.proposal) paragraph("",step.proposal);
+    diagnosticParagraph(root,"판단",step.judgment,"judgment");
     drawDiagnosticGraph(index,true);
+  }
+  function renderComparisonContent(content,button,step) {
+    content.classList.toggle("concept-copy",showConcept);
+    button.textContent=showConcept?"실측 비교로 돌아가기":"근본 해결 제안 보기";
+    if(showConcept) {
+      content.replaceChildren();
+      elt("h2","",solutionConcept.title,content);
+      for(const [label,paragraph] of solutionConcept.paragraphs) {
+        diagnosticParagraph(content,label,paragraph,label==="한계"?"limit":"");
+      }
+    } else renderDiagnosisContent(content,4,step);
+  }
+  function renderDiagnosis(index,step) {
+    const root = byId("records");
+    if(!step.comparison) {
+      renderDiagnosisContent(root,index,step);
+      return;
+    }
+    const content = elt("div","comparison-content",undefined,root);
+    const button = elt("button","comparison-toggle",undefined,root);
+    button.type="button";
+    renderComparisonContent(content,button,step);
+    button.addEventListener("click",()=>{
+      stop();
+      showConcept=!showConcept;
+      renderCopy();
+      if(showConcept) drawRelation(11,solutionConcept,[],false);
+      else drawComparisonRelation();
+      renderComparisonContent(content,button,step);
+      renderSource();
+      button.focus({preventScroll:true});
+    });
   }
   function renderRecords(number,index,step) {
     const root = byId("records");
     root.replaceChildren();
     root.scrollTop = 0;
+    root.classList.toggle("comparison",number===11 && !!step.comparison);
     if(number===9) renderList("사건 순서",step.records);
     else if(number===10) {
       if(step.conditions) renderList("교착상태의 네 조건",conditions);
@@ -778,7 +923,7 @@
   byId("theme").addEventListener("change",event=>setTheme(event.target.value,true));
   window.addEventListener("storage",event=>{if(event.key===themeKey || event.key===null) setTheme(readTheme(),false);});
 
-  let screenNumber=9, stepIndex=0, timer=null, rendered=false, previousEdges=[];
+  let screenNumber=9, stepIndex=0, timer=null, rendered=false, previousEdges=[], showConcept=false;
   const currentScreen = () => screens[screenNumber];
   const lastIndex = () => currentScreen().steps.length-1;
   const currentStep = () => currentScreen().steps[stepIndex];
@@ -823,8 +968,8 @@
       const copy = elt("div","copy active",undefined,root);
       const heading = elt("div","copy-heading",undefined,copy);
       elt("h2","",step.title,heading);
-      elt("span","badge"+(step.mark.includes("해석")?" interpretation":""),step.mark,heading);
-      elt("p","",step.description,copy);
+      elt("span","badge"+(showConcept?" concept":step.mark.includes("해석")?" interpretation":""),showConcept?"개념":step.mark,heading);
+      elt("p","",showConcept?solutionConcept.description:step.description,copy);
       return;
     }
     currentScreen().steps.forEach((step,index)=>{
@@ -853,7 +998,7 @@
       appendSource(source,"deadlock.txt");
     }
     const details=byId("details");
-    details.hidden=screenNumber!==11;
+    details.hidden=screenNumber!==11 || showConcept;
     details.open=false;
     byId("detailsValues").replaceChildren();
     byId("detailsSource").replaceChildren();
@@ -876,6 +1021,7 @@
     }
   }
   function render(screenChanged,focus) {
+    showConcept=false;
     const step = currentStep();
     if(screenChanged || !rendered) {
       byId("title").textContent=screenNumber+". "+currentScreen().title;
@@ -897,7 +1043,8 @@
       });
     }
     renderCopy();
-    drawRelation(screenNumber,step,previousEdges,rendered && screenNumber!==11);
+    if(screenNumber===11 && step.comparison) drawComparisonRelation();
+    else drawRelation(screenNumber,step,previousEdges,rendered && screenNumber!==11);
     previousEdges=step.edges;
     renderRecords(screenNumber,stepIndex,step);
     renderTimeline(screenNumber,stepIndex);

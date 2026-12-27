@@ -15,11 +15,11 @@ Notion 카드는 R2를 "병합 · 배포 대기"로 적고 있으나 실제로�
 | 파일 | 내용 |
 | --- | --- |
 | `prototypes/b42-deadlock-pilot/index.html` | 시안. 파일 하나로 실행 |
-| `design.md` | 장면 연결 계획과 화면 원고 v0.3(11을 5단계로 개선) (화면 문장의 정본) |
+| `design.md` | 장면 연결 계획과 화면 원고 v0.4(11을 발견 중심 5단계로 개선) (화면 문장의 정본) |
 | `evidence-map.md` | 실측 근거 대응 |
 | `review.md` · `shots/` | 독립 검토와 화면 캡처 |
 | `owner-review.md` | Owner가 정할 것 |
-| `brief.md` · `fix-1.md` ~ `fix-3.md` | Codex 지시서 |
+| `brief.md` · `fix-1.md` ~ `fix-5.md` | Codex 지시서 |
 
 ## 보기와 검사
 
@@ -37,7 +37,8 @@ node reports/b42-interactive-story-pilot/check-motion.mjs
 ## 진행
 
 - `fb816e3` 첫 시안 → Owner 학습 검토: 9 · 10 이해됨, 11 어려움
-- 2026-12-27 11을 8단계 → 5단계로 개선(9 · 10 무변경). Owner 검토 대기
+- 2026-12-27 11을 8단계 → 5단계로 개선(9 · 10 무변경), `191679e`
+- 2026-12-27 11의 3 · 4 · 5단계를 발견 중심으로 개선, 근본 해결 개념도 추가(9 · 10 무변경). **Owner 검토 대기.** 승인 뒤 확대 적용
 
 ## 지키는 것
 

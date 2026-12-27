@@ -22,10 +22,13 @@ const copy = {};
 for (const n of [9, 10, 11]) {
   const part = design.split(new RegExp(`^### ${n}\\. `, 'm'))[1].split(/^### /m)[0];
   copy[n] = { title: part.split('\n')[0].trim(), lead: n === 11 ? '' : part.match(/핵심 문장: (.+)/)[1].trim(),
-    extra: n === 11 ? ['의미', '판단'].map(k => [...part.matchAll(new RegExp(`^   ${k}: (.+)$`, 'gm'))].map(m => m[1].trim())) : null,
+    extra: n === 11 ? ['(?:의미|발견)', '판단'].map(k => [...part.matchAll(new RegExp(`^   ${k}: (.+)$`, 'gm'))].map(m => m[1].trim())) : null,
     steps: [...part.matchAll(/^\d+\. \*\*(.+?)\*\* — (.+)$/gm)].map(m => [m[1], m[2].split(' [표식]')[0].trim()]) };
   ok(copy[n].steps.length === steps[n], `원고 ${n} 단계 수 ${copy[n].steps.length}`);
 }
+
+const concept = [...design.split('[근본 해결 개념도]')[1].matchAll(/^- (?:설명|순서|진행|결과|차이|한계): (.+)$/gm)].map(m => m[1]);
+ok(concept.length === 6, '개념도 문장 수');
 
 // 데이터
 const html = fs.readFileSync(file, 'utf8');
@@ -41,6 +44,7 @@ function measure() {
     if (!vis(e) || !['SCRIPT', 'STYLE'].every(t => e.tagName !== t) || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
     let px = parseFloat(getComputedStyle(e).fontSize);
     if (e.closest('svg')) { const m = e.getScreenCTM?.(); px *= m ? Math.hypot(m.c, m.d) : 1; }
+    if (e.closest('.diagnostic-copy') && px < 16.95) small.push('본문 ' + px + ':' + e.textContent.trim().slice(0, 20));
     if (px < 14.95) small.push(px.toFixed(1) + ':' + e.textContent.trim().slice(0, 20));
   }
   const overlaps = [], outside = [];
@@ -107,6 +111,20 @@ async function worker() {
     // 9·10 무변경: BASELINE 폴더의 기준 캡처와 바이트 비교
     const base = process.env.BASELINE && path.join(process.env.BASELINE, id + '.png');
     if (j.n !== 11 && base) { compared++; ok(fs.existsSync(base) && fs.readFileSync(base).equals(fs.readFileSync(path.join(out, id + '.png'))), `${id} 기준 화면과 다름`); }
+    // 11-5 근본 해결 개념도: 같은 배치 기준으로 한 번 더 잰다
+    if (j.n === 11 && j.s === 5) {
+      ok(/작업 스레드 2개[\s\S]*작업 스레드 2개/.test(m.text), `${id} 두 실행의 작업 스레드 수`);
+      await btn(page, '근본 해결 제안 보기').click(); await page.waitForTimeout(60);
+      const c = await page.evaluate(measure);
+      ok(c.overflow <= 0, `${id} 개념도 가로 넘침`);
+      ok(/검증하지 않았다/.test(c.text) && /순환 없음/.test(c.text), `${id} 개념도 문구`);
+      for (const t of concept) ok(c.text.includes(norm(t)), `${id} 개념도 원고 누락: ${t.slice(0, 30)}`);
+      if (!j.min) {
+        for (const k of ['scrolls', 'small', 'overlaps', 'outside', 'clipped', 'targets']) ok(!c[k].length, `${id} 개념도 ${k}: ${[...new Set(c[k])].slice(0, 4).join(' | ')}`);
+        ok(c.stage.join() === m.stage.join() && c.panelBottom === m.panelBottom, `${id} 개념도 무대 크기 ${c.stage} ${c.panelBottom}`);
+      }
+      await page.screenshot({ path: path.join(out, id + '-concept.png') });
+    }
     await page.context().close();
   }
 }
@@ -143,6 +161,9 @@ async function eleven() {
   const p = await open('11-8'); ok(await p.evaluate(() => /5 \/ 5/.test(document.body.innerText)), '#11-8 → 마지막 단계');
   const d = p.locator('details').first(); ok(!(await d.evaluate(e => e.open)), '상세 증적 기본 닫힘');
   await d.locator('summary').click(); ok(/149\.992/.test(await d.innerText()), '상세 증적 열기');
+  await btn(p, '근본 해결 제안 보기').click(); ok(await p.evaluate(() => /실측 비교로 돌아가기/.test(document.activeElement?.textContent)), '개념도 단추 초점');
+  await btn(p, '실측 비교로 돌아가기').click(); ok(await p.getByText('로그가 계속 기록됨').isVisible(), '실측 비교로 복귀');
+  await btn(p, '근본 해결 제안 보기').click(); await btn(p, '이전 단계').click(); await btn(p, '다음 단계').click(); ok(await btn(p, '근본 해결 제안 보기').isVisible(), '단계 이동 뒤 실측 비교');
   await btn(p, '이전 단계').click(); ok(!(await p.locator('details').first().evaluate(e => e.open)), '단계 이동 뒤 닫힘');
   await p.locator('details').first().locator('summary').click(); ok(/90\.026/.test(await p.locator('details').first().innerText()), '4단계 상세 증적');
   await p.context().close();
