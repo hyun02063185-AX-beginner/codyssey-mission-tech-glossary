@@ -150,7 +150,7 @@ export function MemoryFigure({stepIndex,showConcept,elapsed: time,title}: {stepI
       if(elapsed>=run.endS) {
         const endX = timeX(run.endS);
         line(endX,top,endX,bottom,"end-line");
-        label(endX,top-7,"한도 도달 · 종료","svg-axis svg-real","middle");
+        label(endX,top-7,"앱의 보호 종료","svg-axis svg-real","middle");
         label(20,top+61,(run.durationMs/1000).toFixed(3)+"초","svg-result");
       }
       drawSamples("rss"+run.limit,run.samples,layout);

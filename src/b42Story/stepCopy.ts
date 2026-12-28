@@ -35,7 +35,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       "paragraphs": [
         [
           "발견",
-          "앱이 남긴 값과 Linux에서 확인한 값이 모두 계속 늘었다. 숫자가 서로 달라도 괜찮다. 재는 주체와 범위, 단위, 시각이 다르기 때문이다."
+          "두 값이 모두 계속 늘었다. 275 MB와 약 268 MiB는 단위부터 다르다(268 MiB는 약 281 MB). 재는 범위와 시점도 달라 크기를 바로 비교할 수 없다."
         ],
         [
           "판단",
@@ -48,7 +48,8 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
         "Heap 첫 기록 2.179초 25 MB, 마지막 32.705초 275 MB",
         "RSS 첫 표본 0.215초 18,424 KiB, 마지막 32.218초 274,464 KiB",
         "설정 MEMORY_LIMIT=256, CPU_MAX_OCCUPY=80, MULTI_THREAD_ENABLE=false",
-        "앱이 Heap을 계산하는 방식은 확인하지 못했다",
+        "RSS 274,464 KiB는 약 268 MiB이고, MB로 바꾸면 약 281 MB이다",
+        "앱이 Heap과 MB를 계산하는 방식은 확인하지 못했다",
         "시각은 부모 프로세스가 시작된 뒤 지난 시간"
       ],
       "table": {
@@ -62,7 +63,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
           [
             "무엇을 재나",
             "앱이 쓰려고 빌린 공간(Heap)",
-            "실제 메모리에 올라온 양(RSS)"
+            "실제 RAM에 올라온 양(RSS)"
           ],
           [
             "단위",
@@ -135,7 +136,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       "paragraphs": [
         [
           "발견",
-          "한도가 높을수록 더 오래 실행되었다. 세 실행 모두 메모리가 비슷한 속도로 계속 늘었고, 한도가 높으면 그만큼 늦게 닿았다."
+          "한도가 높을수록 더 오래 실행되었다. 세 실행 모두 메모리가 비슷한 속도로 계속 늘었고, 한도가 높으면 보호 종료가 그만큼 늦어졌다."
         ],
         [
           "판단",
@@ -182,7 +183,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
     {
       "title": "Agent의 CPU 부하 시뮬레이션으로 추정한 이유",
       "mark": "실측과 추론",
-      "description": "Agent가 남긴 기록과 Linux에서 잰 값을 같은 시간에 맞추어 비교한 결과이다.",
+      "description": "Agent가 남긴 기록과 Linux에서 잰 값을 같은 시간에 맞추어 비교했다. 예상과 달리 실제 CPU 급상승은 관측되지 않았다.",
       "paragraphs": [
         [
           "미션 요구",
@@ -194,7 +195,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
         ],
         [
           "추론",
-          "CPU를 실제로 많이 썼다면 누적 CPU 사용 시간도 길어야 한다. 6번 모두 0.5초보다 짧았으므로 측정 순간을 놓친 것이 아니라 모의 재현으로 추정한다."
+          "CPU를 실제로 많이 썼다면 누적 CPU 사용 시간도 길어야 한다. 6번 모두 0.5초보다 짧아 측정 시차만으로는 차이를 설명하기 어렵다. 그래서 모의 재현으로 추정한다."
         ],
         [
           "한계",
@@ -211,7 +212,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
         "시스템 전체 사용률은 논리 CPU 6개를 모두 쓰면 100%이다. 이 실행에서는 최대 1.17%",
         "반복 6회는 임계 위반이 기록된 실행이다. 한도 80%로 5회, 100%로 1회이며 메모리 한도는 300 또는 512 MB이다",
         "6회의 Worker CPU 사용률은 최대 4~5%였다",
-        "6회의 실행 시간은 24~37초, 실행이 끝날 때 집계한 CPU 사용 시간은 0.32~0.49초였다. 이 합계는 측정 시각과 상관없다"
+        "6회의 실행 시간은 24~37초, 실행이 끝날 때 집계한 CPU 사용 시간은 0.32~0.49초였다. 이 합계는 1초 간격 측정과 따로 집계된다"
       ],
       "key": "Agent는 실제 CPU를 많이 사용하는 대신, 내부 부하 수치로 CPU 과점유 상황을 모의 재현하는 것으로 보인다.",
       "table": {
@@ -360,7 +361,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       "paragraphs": [],
       "lists": [
         {
-          "title": "사건 순서",
+          "title": "따로 가지는 것과 함께 쓰는 것",
           "items": [
             "스레드마다 따로: 스택(함수 호출 기록과 지역 변수), 실행 위치",
             "함께 사용: 코드, 데이터, Heap"
@@ -376,7 +377,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       "paragraphs": [],
       "lists": [
         {
-          "title": "사건 순서",
+          "title": "따로 가지는 것과 함께 쓰는 것",
           "items": [
             "스레드마다 따로: 스택(함수 호출 기록과 지역 변수), 실행 위치",
             "함께 사용: 코드, 데이터, Heap"
@@ -631,7 +632,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
         ],
         [
           "판단",
-          "앱이 작업을 마치거나 스스로 끝낸 것이 아니다. 메모리와 CPU 실험에서는 앱의 보호 기능이 종료한 것으로 판단했지만, 이번에는 앱 밖의 Wrapper가 종료했다."
+          "앱이 작업을 마치거나 스스로 끝낸 것이 아니다. 메모리 실험에서는 앱의 보호 종료로 판단했고 CPU 실험에서는 보호 종료로 추론했지만, 이번에는 앱 밖의 Wrapper가 종료했다."
         ]
       ],
       "lists": [],
@@ -650,7 +651,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       "paragraphs": [
         [
           "발견",
-          "두 실행 모두 작업 스레드는 2개였지만 대기 상태와 로그 진행은 달랐다. 스레드 수보다 자원을 얻고 기다리는 방식이 중요하다."
+          "false에서도 작업 스레드는 2개였다. 그러나 두 스레드에서 futex_wait는 관측되지 않았고 로그도 계속 남았다. 스레드를 쓰는지보다 자원을 확보하고 기다리는 방식이 중요하다."
         ],
         [
           "판단",
@@ -659,6 +660,7 @@ export const stepCopy: Record<string, readonly StepCopy[]> = {
       ],
       "lists": [],
       "details": [
+        "futex_wait 관측 없음은 약 1초마다 본 표본에 없었다는 뜻이다. 표본 사이의 짧은 대기까지 없었다는 뜻은 아니다",
         "공통 MEMORY_LIMIT=512, CPU_MAX_OCCUPY=30",
         "시간 제한 true 90초, false 150초",
         "마지막 앱 로그 true 9.192초, false 149.992초",
@@ -762,15 +764,21 @@ export const summaryTable = {
       "교착상태"
     ],
     [
-      "관찰한 동작",
-      "실제 물리 메모리 사용량 증가",
-      "내부 부하 수치만 증가. 모의 재현으로 추정",
-      "스레드의 자원 대기, 작업 진행 정지"
+      "프로그램의 로그",
+      "Heap 증가, 한도 초과와 자체 종료 기록",
+      "내부 부하 50.61%, 임계치 위반 기록",
+      "서로 상대의 자원을 기다린 뒤 로그 정지"
+    ],
+    [
+      "Linux의 기록",
+      "실제 물리 메모리 증가, OOM Killer 종료 없음",
+      "실제 CPU 사용률 최대 4.01%",
+      "프로세스 생존, CPU 0%, 스레드 대기"
     ],
     [
       "진단",
-      "한도에 이르러 앱의 MemoryGuard가 스스로 종료한 것으로 판단",
-      "약 50%의 내부 기준에 따른 보호 종료로 추론",
+      "메모리 누수. 앱의 MemoryGuard가 스스로 종료한 것으로 판단",
+      "내부 부하를 이용한 모의 재현과 약 50% 기준의 보호 종료로 추론",
       "순환 대기에 따른 교착상태로 추론"
     ],
     [
@@ -793,3 +801,47 @@ export const summaryTable = {
     ]
   ]
 };
+
+export const memoryPrerequisites: readonly { title: string; sentences: readonly string[]; table?: StepCopy["table"] }[] = [
+  {
+    "title": "메모리 할당과 실제 사용",
+    "sentences": [
+      "Heap은 프로그램이 실행 중에 필요한 만큼 할당받아 쓰는 메모리 영역이다.",
+      "할당했다고 해서 전체가 실제 메모리(RAM)에 올라와 있는 것은 아니다.",
+      "RSS는 Heap, Code, Data, Stack 등에서 실제 RAM에 올라와 있는 부분을 모두 포함한다.",
+      "그래서 Heap과 RSS는 같은 프로그램에서도 값이 다를 수 있다."
+    ]
+  },
+  {
+    "title": "메모리 단위",
+    "sentences": [
+      "Agent의 275 MB와 Watch의 약 268 MiB는 단위부터 다르다. RSS 원본 274,464 KiB를 MB로 바꾸면 약 281 MB이다.",
+      "Agent가 MB를 어떤 기준으로 계산하는지는 확인하지 못했다. 그래서 어느 쪽이 얼마나 큰지 단정하지 않는다."
+    ],
+    "table": {
+      "title": "메모리 단위",
+      "rows": [
+        [
+          "단위",
+          "기준"
+        ],
+        [
+          "1 KB",
+          "1,000 Byte"
+        ],
+        [
+          "1 KiB",
+          "1,024 Byte"
+        ],
+        [
+          "1 MB",
+          "1,000,000 Byte"
+        ],
+        [
+          "1 MiB",
+          "1,048,576 Byte"
+        ]
+      ]
+    }
+  }
+];

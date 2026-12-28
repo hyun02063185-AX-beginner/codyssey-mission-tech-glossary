@@ -28,6 +28,13 @@ const texts = block => [block.split('\n')[0].replace(/^(단계 \d+|근본 해결
 const manuscript = (s, i) => texts(section(s).split(/^### /m).slice(1)[i - 1]);
 const conceptText = s => texts(section(s).split(/^### /m).at(-1));
 
+// 최종 정비에서 일부러 바꾼 라벨. 시안의 글자를 이 표로 바꾼 뒤 비교하므로 그 밖의 차이는 그대로 잡힌다.
+const relabel = { '6-2': [['한도 도달 · 종료', '앱의 보호 종료', 3]], '11-5': [['동기화 대기', 'futex_wait', 2, e => +e.split('|')[1].split(',')[0] > 380]] };
+function expected(tag, list) {
+  for (const [from, to, count, where = () => true] of relabel[tag] ?? []) { let n = 0; list = list.map(e => e.includes('|' + from + ' ') && where(e) ? (n++, e.replace('|' + from + ' ', '|' + to + ' ')) : e); ok(n === count, `${tag} 바뀐 라벨 "${to}" ${n}/${count}`); }
+  return list;
+}
+
 const browser = await chromium.launch({ channel: 'chrome' });
 async function newPage({ w = 1440, h = 900, theme = 'dark', reduced = 'reduce' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduced });
@@ -38,7 +45,8 @@ async function newPage({ w = 1440, h = 900, theme = 'dark', reduced = 'reduce' }
   return p;
 }
 // 11의 오른쪽 그래프는 남는 높이에 맞추므로 글꼴 차이로 반올림 한 눈금(0.5)은 달라질 수 있다.
-const near = (o, e) => { const [p, q] = [o.split('|'), e.split('|')], [g, h] = [p.splice(1, 1)[0].split(','), q.splice(1, 1)[0].split(',')]; return p.join('|') === q.join('|') && g.every((v, i) => Math.abs(v - h[i]) <= .5); };
+// 11-5의 그래프는 최종 정비에서 문장이 한 줄 늘어 그만큼 낮아졌다. 세로 위치와 높이만 빼고 비교한다.
+const near = (o, e, anyHeight = false) => { const [p, q] = [o.split('|'), e.split('|')], [g, h] = [p.splice(1, 1)[0].split(','), q.splice(1, 1)[0].split(',')]; return p.join('|') === q.join('|') && g.every((v, i) => (anyHeight && i % 2) || Math.abs(v - h[i]) <= .5); };
 const btn = (p, name) => p.getByRole('button', { name, exact: true }).first();
 async function show(p, s, i) {
   await p.goto(at(s, i));
@@ -74,7 +82,7 @@ if (part === 'figures') {
         await b.waitForTimeout(80);
         const [x, y] = [await a.evaluate(shapes, 'main'), await b.evaluate(shapes, '[data-b42-visual]')];
         ok(x.length === y.length, `${label} 그림 수 ${x.length} → ${y.length}`);
-        x.forEach((list, n) => { const other = [...(y[n] ?? [])], miss = list.filter(e => { const k = other.findIndex(o => near(o, e)); if (k >= 0) other.splice(k, 1); return k < 0; });
+        x.forEach((pilotList, n) => { const list = n ? pilotList : expected(label, pilotList); const other = [...(y[n] ?? [])], miss = list.filter(e => { const k = other.findIndex(o => near(o, e, label === '11-5' && n === 1)); if (k >= 0) other.splice(k, 1); return k < 0; });
           ok(!miss.length && !other.length, `${label} 그림 ${n + 1}: 시안에만 ${miss.length} / 본편에만 ${other.length}\n   - ${miss.slice(0, 2).join('\n   - ')}\n   + ${other.slice(0, 2).join('\n   + ')}`); });
       };
       await compare(tag);
@@ -110,6 +118,10 @@ if (part === 'matrix') {
       await p.screenshot({ path: path.join(out, `${s}-${i}-${size.w}-${size.theme}.png`), fullPage: true });
       if (hasConcept(s, i)) { await btn(p, '근본 해결 제안 보기').click(); tops[s].add(await inspect(`${s}-개념`, conceptText(s))); await p.screenshot({ path: path.join(out, `${s}-concept-${size.w}-${size.theme}.png`), fullPage: true }); }
     }
+    for (const s of ['SQ-1', 'SQ-2', 'SQ-3']) { await show(p, s); await inspect(s, [md.match(new RegExp(`^- ${s} 핵심: (.+)$`, 'm'))[1]], true); }
+    await show(p, 5, 2);
+    for (const d of await p.locator('[data-b42-visual] details summary').filter({ hasText: '먼저 알기' }).all()) await d.click();
+    await inspect('5-먼저알기', [...section(5).matchAll(/^- 문장: (.+)$/gm)].map(m => m[1])); await p.screenshot({ path: path.join(out, `5-prior-${size.w}-${size.theme}.png`), fullPage: true });
     for (const [s, v] of Object.entries(tops)) ok(v.size === 1, `${s} ${size.w} ${size.theme} 단계마다 그림 위치가 다름: ${[...v]}`);
   }));
 }

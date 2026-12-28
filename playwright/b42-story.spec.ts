@@ -420,7 +420,7 @@ for(const [width,height] of [[1920,1080],[1440,900],[1280,720]]) {
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
         const small=await page.locator('.b42s-scene').evaluate(root=>Array.from(root.querySelectorAll('*')).filter(node=>getComputedStyle(node).visibility!=='hidden' && node.getBoundingClientRect().width && Array.from(node.childNodes).some(child=>child.nodeType===Node.TEXT_NODE&&child.textContent?.trim())&&parseFloat(getComputedStyle(node).fontSize)<15).map(node=>node.textContent));
         expect(small).toEqual([]);
-        if(id===7&&i===2) {
+        if(((id===5||id===7)&&i===2)||(id===11&&i===5)) {
           const panel=await page.locator('[data-step-panel]').evaluate(node=>({height:node.getBoundingClientRect().height,content:node.scrollHeight,client:node.clientHeight}));
           expect(panel.height).toBeLessThanOrEqual(441);
           expect(panel.content).toBeLessThanOrEqual(panel.client+1);
@@ -441,4 +441,47 @@ test('no horizontal overflow on narrow screens (minimum operation)', async ({ pa
       expect(scroll, `${id ?? 'intro'} ${width}px`).toBeLessThanOrEqual(client + 1);
     }
   }
+});
+
+test('memory prerequisites stay closed initially and preserve figure position across steps', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, '5');
+  const details = page.locator('.b42s-prerequisite');
+  const figure = page.locator('[data-step-figure]');
+  await expect(details).toHaveCount(2);
+  await expect(details.nth(0).locator('summary')).toHaveText('먼저 알기 · 메모리 할당과 실제 사용');
+  await expect(details.nth(1).locator('summary')).toHaveText('먼저 알기 · 메모리 단위');
+  for (const detail of await details.all()) {
+    await expect(detail).not.toHaveAttribute('open', '');
+  }
+  const documentPosition = (element: Element) => {
+    const { x, y, width } = element.getBoundingClientRect();
+    return { x: x + window.scrollX, y: y + window.scrollY, width };
+  };
+  const first = await figure.evaluate(documentPosition);
+  const secondDetail = await details.nth(1).evaluate(documentPosition);
+  await details.nth(0).locator('summary').click();
+  await expect(details.nth(0)).toHaveAttribute('open', '');
+  await expect(details.nth(0).locator('.b42s-prerequisite-body')).toBeVisible();
+  const unchanged = await details.nth(1).evaluate(documentPosition);
+  expect(unchanged).toEqual(secondDetail);
+  await details.nth(0).locator('summary').click();
+  await details.nth(1).locator('summary').click();
+  await expect(details.nth(1)).toHaveAttribute('open', '');
+  await expect(details.nth(1).getByRole('table')).toBeVisible();
+  await details.nth(1).locator('summary').click();
+  await page.getByRole('button', { name: '다음 단계', exact: true }).click();
+  await expect(page.locator('.b42s-position')).toHaveText('2 / 2');
+  const second = await figure.evaluate(documentPosition);
+  expect(second.x).toBeCloseTo(first.x, 0);
+  expect(second.y).toBeCloseTo(first.y, 0);
+});
+
+test('corrected memory and deadlock figure labels', async ({ page }) => {
+  await open(page, '6&step=2');
+  await expect(page.locator('[data-step-figure]')).toContainText('앱의 보호 종료');
+  await open(page, '11&step=5');
+  const figure = page.locator('[data-step-figure]');
+  await expect(figure.getByText('futex_wait', { exact: true })).toHaveCount(2);
+  await expect(figure.getByText('동기화 대기', { exact: true })).toHaveCount(2);
 });

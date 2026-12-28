@@ -29,6 +29,6 @@ export function PlaybackControls({ playback, onReset }: {
           onReset?.();
         }}>초기화</button>
     </div>
-    {reduced && <p className="b42v-control-label">동작 줄이기 설정으로 자동 재생을 끕니다. 한 단계와 끝으로는 사용할 수 있습니다.</p>}
+    {reduced && <p className="b42v-control-label">동작 줄이기 설정으로 자동 재생을 끈다. 한 단계와 끝으로는 사용할 수 있다.</p>}
   </div>;
 }

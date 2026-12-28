@@ -1,14 +1,14 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { b42Evidence as evidence } from '../evidenceData';
-import { stepCopy, proposals, type StepCopy } from '../stepCopy';
+import { stepCopy, proposals, memoryPrerequisites, type StepCopy } from '../stepCopy';
 import { MemoryFigure } from './memoryFigures';
 import { CpuFigure } from './cpuFigures';
 import { DeadlockFigure, DiagnosticGraph, Timeline } from './deadlockFigures';
 import './steps.css';
 
-export function StepTable({ table, noHeader = false, termination = false }: { table: NonNullable<StepCopy['table']>; noHeader?: boolean; termination?: boolean }) {
-  return <><h2>{table.title}</h2><table className={'b42s-table b42s-comparison-table'+(termination?' b42s-termination-table':'')}><tbody>{table.rows.slice(noHeader ? 1 : 0).map((row,i)=>
+export function StepTable({ table, noHeader = false, termination = false, noTitle = false }: { table: NonNullable<StepCopy['table']>; noHeader?: boolean; termination?: boolean; noTitle?: boolean }) {
+  return <>{!noTitle&&<h2>{table.title}</h2>}<table aria-label={noTitle?table.title:undefined} className={'b42s-table b42s-comparison-table'+(termination?' b42s-termination-table':'')}><tbody>{table.rows.slice(noHeader ? 1 : 0).map((row,i)=>
     <tr key={i}>{row.map((cell,j)=>j===0 || (!noHeader && i===0) ? <th key={j} scope={i===0&&!noHeader?'col':'row'}>{cell}</th> : <td key={j}>{cell}</td>)}</tr>
   )}</tbody></table></>;
 }
@@ -146,6 +146,10 @@ export function StepScene({page}: {page:number}) {
       <div className="b42s-heading"><h2>{entry===proposals[String(page)]?'근본 해결 제안 · ':''}{entry.title}</h2><span className={'b42s-mark'+(entry.mark.startsWith('개념')?' b42s-concept-mark':entry.mark.includes('해석')||entry.mark.includes('추론')?' b42s-inference-mark':'')}>{entry.mark}</span></div>
       {entry.key&&<p className="b42s-key">{entry.key}</p>}<p>{entry.description}</p>
     </div>)}</div>
+    {page===5&&<div className="b42s-prerequisites">{memoryPrerequisites.map(item=><details key={item.title} className="b42s-prerequisite">
+      <summary>먼저 알기 · {item.title}</summary>
+      <div className="b42s-prerequisite-body">{item.sentences.map(sentence=><p key={sentence}>{sentence}</p>)}{item.table&&<StepTable table={item.table} noTitle/>}</div>
+    </details>)}</div>}
     <div className="b42s-stage">
       {page<=6?<MemoryFigure stepIndex={global} showConcept={concept} elapsed={reduced?Infinity:elapsed} title={current.title}/>:page<=8?<CpuFigure stepIndex={global} showConcept={concept} elapsed={reduced?Infinity:elapsed} title={current.title}/>:<DeadlockFigure number={page} index={index} concept={concept} title={current.title}/>}
       <div data-step-panel className={'b42s-records'+(concept?' b42s-concept-copy':'')+(observation?' b42s-observation-copy':'')+(page===8&&!concept?(index===0?' b42s-termination-copy':' b42s-run-comparison'):'')}>

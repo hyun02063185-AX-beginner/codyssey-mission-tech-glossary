@@ -153,7 +153,7 @@ export function DeadlockFigure({number,index,concept,title}: {number:number;inde
         const x = i===0?85:295;
         svg(half,"rect",{x:x-73,y:190,width:146,height:97,rx:9,class:"node"+(run.observedCycle?" wait":"")});
         centeredText(x,215,run.observedCycle?"스레드 "+(i+1):"작업 스레드","svg-label");
-        centeredText(x,239,"동기화 대기","svg-small"+(run.observedCycle?" svg-wait":""));
+        centeredText(x,239,run.observedCycle?"동기화 대기":"futex_wait","svg-small"+(run.observedCycle?" svg-wait":""));
         centeredText(x,263,count.waiting?`${count.total}번 중 ${count.waiting}번`:"관측 없음","svg-small");
       });
       if(run.observedCycle) centeredText(190,317,"순환 대기","svg-label svg-real");

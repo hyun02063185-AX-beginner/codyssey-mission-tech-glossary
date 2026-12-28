@@ -1,3 +1,5 @@
+import { Children, isValidElement, type ReactNode } from 'react';
+import { Tag } from './tag';
 import { describe, expect, it } from 'vitest';
 import manuscript from '../../content/mission-stories/main-m08/story-r3-content-v0.1.md?raw';
 import oldManuscript from '../../content/mission-stories/main-m08/story-s1-content-v0.1.md?raw';
@@ -5,7 +7,7 @@ import mapping from '../../content/mission-stories/main-m08/story-r2-mapping-v0.
 import { legacyAliases, mainScreens, screenOrder, sideScreens } from './navigation';
 import { screenGroups, sideCopy } from './screenCopy';
 import { mainCopy } from './mainCopy';
-import { stepCopy, proposals, summaryTable } from './stepCopy';
+import { stepCopy, proposals, summaryTable, memoryPrerequisites } from './stepCopy';
 import { introCopy } from './introCopy';
 import { placement, screenSentences } from './placement';
 
@@ -78,5 +80,49 @@ describe('B4-2 approved screen copy', () => {
     const { byId } = screenSentences(id);
     const slots = placement[id];
     expect([...slots.moved, ...(slots.caution ? [slots.caution] : [])].sort()).toEqual(Object.keys(byId).sort());
+  });
+});
+
+function prose(node: ReactNode): string {
+  return Children.toArray(node).map(child => {
+    if (typeof child === 'string' || typeof child === 'number') return String(child);
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type !== Tag) return prose(child.props.children);
+    return '';
+  }).join('').trimEnd();
+}
+
+describe('B4-2 final content corrections', () => {
+  it('preserves both memory prerequisites verbatim', () => {
+    const section = manuscript.split('## 5. ')[1].split('## 6. ')[0];
+    const chunks = [...section.matchAll(/^### 먼저 알기 \d+\. (.+)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)];
+    expect(chunks).toHaveLength(2);
+    expect(memoryPrerequisites).toEqual(chunks.map(([, title, body]) => {
+      const sentences = [...body.matchAll(/^- 문장: (.+)$/gm)].map(match => match[1]);
+      const table = body.match(/^표: (.+)\n\n((?:\|.*\|\n?)+)/m);
+      return { title, sentences, ...(table ? { table: {
+        title: table[1],
+        rows: table[2].trim().split('\n').filter(row => !/^\|\s*---/.test(row)).map(row => row.slice(1,-1).split('|').map(cell => cell.trim())),
+      } } : {}) };
+    }));
+  });
+
+  it.each(sideScreens)('%s matches every final manuscript sentence', id => {
+    const copy = sideCopy[id];
+    const field = (label: string) => manuscript.match(new RegExp('^- '+id+' '+label+': (.+)$', 'm'))![1];
+    expect(copy.question).toBe(field('제목'));
+    expect(copy.message).toBe(field('핵심'));
+    expect(prose(copy.intro)).toBe(field('도입'));
+    expect(copy.supplement.map(prose)).toEqual([field('보충 1'), field('보충 2')]);
+    expect(prose(copy.next)).toBe(field('다음'));
+    expect(prose(copy.detail)).toBe(field('상세'));
+  });
+
+  it('uses plain speech in story source text', () => {
+    const sources = import.meta.glob<string>('./**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+    for (const [path, content] of Object.entries(sources)) {
+      if (path.endsWith('.test.ts')) continue;
+      const lines = content.split('\n').filter(line => !/^\s*(?:\/\/|\*|\/\*)/.test(line));
+      expect(lines.join('\n'), path).not.toMatch(/(?<!아)니다|까[요]/);
+    }
   });
 });

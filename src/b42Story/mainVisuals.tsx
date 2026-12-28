@@ -82,7 +82,7 @@ function Observation() {
   return <figure className="r2-figure" aria-label="주기 점검과 연속 관찰">
     <p className="u-meta">개념도</p>
     <div className="r2-observation">
-      <Card title="B4-1 서버 상태 점검(1분 간격)">
+      <Card title="이전 미션 B4-1 · 1분 간격 점검">
         <ResponsiveSvg label="1분 간격 점검" height={110}>{width => <>
           <line className="b42-axis-base" x1={30} x2={width - 30} y1={48} y2={48}/>
           {[0, 1].map(v => <g key={v}><circle className="r2-point" r={8} cx={30 + v * (width - 60)} cy={48}/><text x={30 + v * (width - 60)} y={78} textAnchor="middle">{v}분</text></g>)}
@@ -91,7 +91,7 @@ function Observation() {
         </>}</ResponsiveSvg>
       </Card>
       <span className="r2-observation-arrow" aria-hidden="true">→</span>
-      <Card title="B4-2 연속 관찰(1초 간격)">
+      <Card title="이번 미션 B4-2 · 1초 간격 관찰">
         <ResponsiveSvg label="1초 간격 연속 관찰" height={110}>{width => <>
           <line className="b42-axis-base" x1={30} x2={width - 30} y1={48} y2={48}/>
           {Array.from({ length: 61 }, (_, i) => <circle key={i} className="r2-point" r={Math.max(0, Math.min(3, (width - 60) / 180))} cx={30 + i * (width - 60) / 60} cy={48}/>)}
@@ -99,13 +99,13 @@ function Observation() {
         </>}</ResponsiveSvg>
       </Card>
     </div>
-    <div className="r2-box"><p className="u-key">구별할 장애</p><p>메모리 누수 / CPU 과점유 / 교착상태</p></div>
+    <div className="r2-box"><p className="u-key">구별할 장애</p><p><b>메모리 누수</b> · 다 쓴 메모리를 돌려주지 않아 계속 쌓인다</p><p><b>CPU 과점유</b> · 한 프로그램이 CPU를 오래 차지한다</p><p><b>교착상태</b> · 서로 상대의 자원을 기다려 작업이 멈춘다</p></div>
     <p className="u-key">이번 미션의 순서</p><Flow items={["장애 실험","관찰","진단","조치","검증","보고"]}/>
   </figure>;
 }
 
 function ProgramStructure() {
-  const label = 'Linux 실습 환경 개념도. Wrapper는 Agent와 Watch를 실행합니다. Agent의 상태는 /proc에 공개되고 Watch가 읽습니다. 각 프로그램은 자신의 기록을 남깁니다.';
+  const label = 'Linux 실습 환경 개념도. Wrapper는 Agent와 Watch를 실행한다. Linux 커널은 Agent의 자원을 관리하고 사용 상태를 /proc으로 제공한다. Watch가 /proc을 읽는다. 각 프로그램은 자신의 기록을 남긴다.';
   return <figure className="r2-figure r2-program" aria-label={label}>
     <svg className="r2-program-wide" viewBox="0 0 1120 372" role="img" aria-label={label}>
       <defs><marker id="r2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -120,12 +120,12 @@ function ProgramStructure() {
       ].map(([x,y,h,title]) => <g key={String(title)} className="r2-svg-box"><rect x={x} y={y} width="240" height={h} rx="8"/>
         <text x={Number(x)+120} y={Number(y)+Number(h)/2+7} textAnchor="middle" className="u-key">{title}</text></g>)}
       <g className="r2-svg-box"><rect x="440" y="174" width="240" height="70" rx="8"/>
-        <text x="560" y="200" textAnchor="middle" className="u-key">/proc</text><text x="560" y="227" textAnchor="middle" className="u-sub">(Linux 커널이 보여 주는 정보)</text></g>
+        <text x="560" y="200" textAnchor="middle" className="u-key">Linux 커널</text><text x="560" y="227" textAnchor="middle" className="u-sub">(/proc으로 사용 상태 제공)</text></g>
       <g className="r2-svg-arrows" markerEnd="url(#r2-arrow)">
-        {['M440 92H165V174','M680 115H790V152H955V174','M680 80H835','M285 210H440','M835 210H680','M165 244V294','M955 244V294'].map(d => <path key={d} d={d}/>)}
+        {['M440 92H165V174','M680 115H790V152H955V174','M680 80H835','M440 210H285','M835 210H680','M165 244V294','M955 244V294'].map(d => <path key={d} d={d}/>)}
       </g>
       <g className="u-sub" textAnchor="middle">
-        <text x="305" y="82">실행</text><text x="742" y="140">실행</text><text x="757" y="70">기록</text><text x="362" y="198">상태 공개</text>
+        <text x="305" y="82">실행</text><text x="742" y="140">실행</text><text x="757" y="70">기록</text><text x="362" y="198">자원 관리</text>
         <text x="757" y="198">읽기</text><text x="195" y="275">기록</text><text x="985" y="275">기록</text>
       </g>
     </svg>
@@ -134,16 +134,16 @@ function ProgramStructure() {
       <Card title="Wrapper(직접 개발)"><p>↓ 기록 · 실험 기록(Wrapper)</p></Card>
       <p className="r2-link">↓ 실행</p>
       <Card title="Agent(제공 프로그램)"><p>↓ 기록 · 앱 로그(Agent)</p></Card>
-      <p className="r2-link">↓ 상태 공개</p>
-      <Card title="/proc"><p>Linux 커널이 보여 주는 정보</p></Card>
+      <p className="r2-link">↑ 자원 관리</p>
+      <Card title="Linux 커널"><p>(/proc으로 사용 상태 제공)</p></Card>
       <p className="r2-link">↑ 읽기</p>
       <Card title="Watch(직접 개발)"><p>Wrapper → 실행</p><p>↓ 기록 · 관제 데이터(Watch)</p></Card>
     </div>
     <div className="b42s-roles">{[
-      ['Agent(제공)','장애 상황을 만들고 자신의 로그를 남긴다'],
-      ['Linux(운영체제)','메모리와 CPU 시간을 나누어 주고 사용량을 기록한다'],
-      ['Watch(직접 개발)','Linux의 기록을 1초마다 읽고 CPU 사용률을 계산한다'],
-      ['Wrapper(직접 개발)','Agent를 실행하고 제한 시간이 지나면 종료한다'],
+      ['Agent(제공)','장애 상황을 재현하고 자신의 로그를 남긴다'],
+      ['Linux(운영체제)','프로그램을 실행하고 자원을 관리하며 실제 사용 상태를 기록한다'],
+      ['Watch(직접 개발)','Linux의 기록을 1초마다 읽어 자원 사용률을 기록한다'],
+      ['Wrapper(직접 개발)','실험의 실행과 종료를 관리하고 실행 결과를 기록한다'],
     ].map(([name,role])=><Card key={name} title={name}><p>{role}</p></Card>)}</div>
   </figure>;
 }
@@ -152,7 +152,7 @@ function Conditions() {
   const cards = [
     ['메모리 누수','MEMORY_LIMIT을 바꿔 생존 시간을 비교한다','128 → 200 → 256 MB','고정 CPU_MAX_OCCUPY 80%, MULTI_THREAD_ENABLE false','실제 물리 메모리 사용량이 증가했다','실측'],
     ['CPU 과점유','CPU_MAX_OCCUPY를 바꿔 전후를 비교한다','100 → 30%','고정 MEMORY_LIMIT 512 MB, MULTI_THREAD_ENABLE false','실제 과점유 대신 내부 부하 수치로 모의 재현한 것으로 추정한다','실측과 추론'],
-    ['교착상태','MULTI_THREAD_ENABLE을 바꿔 재현과 회피를 비교한다','true → false','고정 MEMORY_LIMIT 512 MB, CPU_MAX_OCCUPY 30%','스레드가 서로의 자원을 기다리며 작업 진행이 멈췄다','실측과 해석'],
+    ['교착상태','MULTI_THREAD_ENABLE을 바꿔 재현과 회피를 비교한다','true → false','고정 MEMORY_LIMIT 512 MB, CPU_MAX_OCCUPY 30%','작업을 나누어 맡은 스레드들이 서로의 자원을 기다리며 진행이 멈췄다','실측과 해석'],
   ];
   return <figure className="r2-figure">
     <p className="u-key">공통 · 일반 사용자 / 키 / 포트 15034 / 로그 · 비교할 값은 우리가 정했다</p>
@@ -170,7 +170,7 @@ function ProcessTarget() {
       <Card title="부모 · PID"/>
       <p className="r2-target-link">생성 <span aria-hidden="true">→</span></p>
       <div className="r2-box r2-target-worker"><p className="u-key">자식 Worker · PID</p><p>실제 작업 · 관찰 대상</p></div>
-      <p className="r2-target-link">상태 공개 <span aria-hidden="true">→</span></p>
+      <p className="r2-target-link">커널이 기록 <span aria-hidden="true">→</span></p>
       <Card title="/proc"/>
       <p className="r2-target-link">읽기 <span aria-hidden="true">←</span></p>
       <Card title="Watch"/>

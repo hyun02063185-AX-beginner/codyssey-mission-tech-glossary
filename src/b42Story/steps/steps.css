@@ -305,3 +305,34 @@
   .b42s-cpu .b42s-figure { margin-inline:auto; }
 }
 .b42s-diagnosis .b42s-judgment-basis .b42s-record-list li { line-height:1.35; }
+
+.b42s-prerequisites {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:8px;
+  margin-bottom:12px;
+}
+.b42s-prerequisite {
+  min-width:0;
+  border:1px solid var(--presentation-line);
+  border-radius:8px;
+  background:var(--presentation-panel);
+  font-size:17px;
+  overflow-wrap:anywhere;
+}
+.b42s-prerequisite summary {
+  min-height:44px;
+  padding:9px 12px;
+  cursor:pointer;
+  font-weight:700;
+  box-sizing:border-box;
+}
+.b42s-prerequisite-body { padding:0 12px 12px; }
+.b42s-prerequisite-body p { margin:0 0 8px; }
+.b42s-memory .b42s-prerequisite-body .b42s-comparison-table { margin:0; }
+.b42s-memory .b42s-prerequisite-body .b42s-comparison-table th, .b42s-memory .b42s-prerequisite-body .b42s-comparison-table td { padding-block:3px; }
+.b42s-memory .b42s-prerequisite-body .b42s-comparison-table tbody tr:first-child th { color:var(--presentation-ink); }
+@container page (max-width:600px) {
+  .b42s-prerequisites { grid-template-columns:minmax(0,1fr); }
+}
