@@ -109,14 +109,15 @@ export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }
     </ol>}
     sceneTitle={bonus ? `${bonus.part} · ${bonus.short}` : null}
     question={title}
-    lead={<p className="story-lead">{main?.lead ?? bonus!.message}</p>}
+    lead={(main ? main.lead : bonus?.message) && <p className="story-lead">{main ? main.lead : bonus?.message}</p>}
     visual={sourceLink => <>
       <section className="b42v-visual" data-b42-visual={id} aria-label="화면 시각화" key={id}>
         {children}
       </section>
-      {main ? <p className="story-caution"><b>주의</b> {main.caution}</p> : <SideCaution id={id as SideScreenId}/>}
+      {main ? main.caution && <p className="story-caution"><b>주의</b> {main.caution}</p> : <SideCaution id={id as SideScreenId}/>}
       <p className="story-source">{main ? <>출처 · Codyssey_B4-2@6659f45</> : bonus!.source}{' · 상세 설명과 근거 전문은 '}{sourceLink('설명 (P)')}</p>
-      <PeerReview steps={main?.steps ?? [7]}/>
+      {main && Number(id)>=5 && Number(id)<=11 ? <div className="b42s-report-row"><PeerReview steps={main.steps}/>
+      {main && Number(id)>=5 && Number(id)<=11 && <a className="b42v-report" href={'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/reports/'+(Number(id)<=6?'issue-1-oom-memoryguard.md':Number(id)<=8?'issue-2-cpu-threshold.md':'issue-3-deadlock.md')}>기술 리포트</a>}</div> : <PeerReview steps={main?.steps ?? [7]}/>}
       {terms.length > 0 && <p className="b42v-terms"><b>용어사전</b>{terms.map(slug =>
         <Link key={slug} to={'/terms/' + slug}>{termTitles[slug] ?? slug}</Link>)}</p>}
     </>}

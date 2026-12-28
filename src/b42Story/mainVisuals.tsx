@@ -3,6 +3,9 @@ import { b42Evidence as evidence } from './evidenceData';
 import { Axes, ResponsiveSvg, plotScale, type Sample } from './figures';
 import { Tag } from './tag';
 import type { MainScreenId } from './navigation';
+import { StepScene, StepTable } from './steps/StepScene';
+import { summaryTable } from './stepCopy';
+import { introCopy } from './introCopy';
 
 const rss = evidence.worker256.samples.map(([t, kib]) => [t, kib / 1024] as const);
 const cpu = evidence.cpu.workerCpu.flatMap(([t, value]) => value === null ? [] : [[t, value] as const]);
@@ -96,7 +99,8 @@ function Observation() {
         </>}</ResponsiveSvg>
       </Card>
     </div>
-    <div className="r2-box"><p className="u-key">원인 추론</p><p>메모리 증가 / 연산 부하 / 작업 멈춤</p></div>
+    <div className="r2-box"><p className="u-key">구별할 장애</p><p>메모리 누수 / CPU 과점유 / 교착상태</p></div>
+    <p className="u-key">이번 미션의 순서</p><Flow items={["장애 실험","관찰","진단","조치","검증","보고"]}/>
   </figure>;
 }
 
@@ -135,17 +139,27 @@ function ProgramStructure() {
       <p className="r2-link">↑ 읽기</p>
       <Card title="Watch(직접 개발)"><p>Wrapper → 실행</p><p>↓ 기록 · 관제 데이터(Watch)</p></Card>
     </div>
+    <div className="b42s-roles">{[
+      ['Agent(제공)','장애 상황을 만들고 자신의 로그를 남긴다'],
+      ['Linux(운영체제)','메모리와 CPU 시간을 나누어 주고 사용량을 기록한다'],
+      ['Watch(직접 개발)','Linux의 기록을 1초마다 읽고 CPU 사용률을 계산한다'],
+      ['Wrapper(직접 개발)','Agent를 실행하고 제한 시간이 지나면 종료한다'],
+    ].map(([name,role])=><Card key={name} title={name}><p>{role}</p></Card>)}</div>
   </figure>;
 }
 
 function Conditions() {
+  const cards = [
+    ['메모리 누수','MEMORY_LIMIT을 바꿔 생존 시간을 비교한다','128 → 200 → 256 MB','고정 CPU_MAX_OCCUPY 80%, MULTI_THREAD_ENABLE false','실제 물리 메모리 사용량이 증가했다','실측'],
+    ['CPU 과점유','CPU_MAX_OCCUPY를 바꿔 전후를 비교한다','100 → 30%','고정 MEMORY_LIMIT 512 MB, MULTI_THREAD_ENABLE false','실제 과점유 대신 내부 부하 수치로 모의 재현한 것으로 추정한다','실측과 추론'],
+    ['교착상태','MULTI_THREAD_ENABLE을 바꿔 재현과 회피를 비교한다','true → false','고정 MEMORY_LIMIT 512 MB, CPU_MAX_OCCUPY 30%','스레드가 서로의 자원을 기다리며 작업 진행이 멈췄다','실측과 해석'],
+  ];
   return <figure className="r2-figure">
-    <p className="u-key">실측 조건 · 공통: 일반 사용자, 키, 포트 15034, 로그</p>
-    <div className="r2-grid three">
-      <Card title="메모리 누수"><p>MEMORY_LIMIT: 메모리 한도(MB)</p><p className="u-result">128 → 200 → 256</p><p>CPU_MAX_OCCUPY: 80%</p><p>MULTI_THREAD_ENABLE: false</p></Card>
-      <Card title="CPU 장애"><p>CPU_MAX_OCCUPY: CPU 한도(%)</p><p className="u-result">100 → 30</p><p>MEMORY_LIMIT: 512 MB</p><p>MULTI_THREAD_ENABLE: false</p></Card>
-      <Card title="교착상태"><p>MULTI_THREAD_ENABLE: 멀티스레드 관련 설정(true/false)</p><p className="u-result">true → false</p><p>MEMORY_LIMIT: 512 MB</p><p>CPU_MAX_OCCUPY: 30%</p></Card>
-    </div>
+    <p className="u-key">공통 · 일반 사용자 / 키 / 포트 15034 / 로그 · 비교할 값은 우리가 정했다</p>
+    <div className="b42s-conditions">{cards.map(([title,requirement,value,fixed,result,tag])=><div className="b42s-condition" key={title}>
+      <p className="u-key">{title}</p><div><strong>미션이 요구한 실험</strong><p>{requirement}</p><p className="u-result">{value}</p><p>{fixed}</p></div>
+      <div><strong>실험으로 확인한 동작</strong><p>{result}</p><Tag>{tag}</Tag></div>
+    </div>)}</div>
   </figure>;
 }
 
@@ -176,148 +190,6 @@ const memoryTicks = [0, 100, 200, 300];
 const cpuTicks = [0, 25, 50, 75, 100];
 const summaryTicks = [0, 30, 60, 90];
 
-function MemoryLeak() {
-  return <figure className="r2-figure" aria-label="할당과 해제 개념 및 Heap과 RSS 실측">
-    <div className="r2-model">
-      <p className="u-meta">개념도 · 메모리 사용</p>
-      <Flow items={['할당','사용','해제','다른 작업에 사용 가능']}/>
-      <Flow items={['할당','사용','해제 누락','누적','다른 프로그램이 쓸 메모리 감소']} warning="해제 누락"/>
-    </div>
-    <p className="u-sub"><Tag>실측</Tag> MEMORY_LIMIT=256 · 부모 시작 후 시간(초) · 점은 기록된 표본</p>
-    <div className="r2-grid">
-      <div className="r2-chart"><p className="u-key">Heap · 동적 메모리 영역</p><p className="u-sub">Agent 로그 Current Heap · MB</p>
-        <PointChart id="heap" label="Heap 로그 증가" series={[{name:'Current Heap (MB)', samples:evidence.heap256}]} xMax={35} yMax={300} xTicks={[0,10,20,30,35]} yTicks={memoryTicks} end={memoryEnd}/>
-        <p className="u-result">25 → 275 MB</p><p className="u-sub">앱 로그의 메모리 값 증가</p>
-      </div>
-      <div className="r2-chart"><p className="u-key">RSS · 물리 메모리에 올라온 양</p><p className="u-sub">Watch · Worker /proc · MiB</p>
-        <PointChart id="rss" label="Worker RSS 증가 (MiB)" series={[memorySeries]} xMax={35} yMax={300} xTicks={[0,10,20,30,35]} yTicks={memoryTicks} end={memoryEnd}/>
-        <p className="u-result">약 18.0 → 268.0 MiB</p><p className="u-sub">OS가 잰 물리 메모리 사용량 증가</p>
-      </div>
-    </div>
-    <p className="u-meta">원본 KiB를 1024로 나눔(표시값은 소수 첫째 자리) · 점선은 부모 종료 32.710초</p>
-  </figure>;
-}
-
-function MemoryProtection() {
-  return <figure className="r2-figure">
-    <p className="u-meta">실측</p>
-    <div className="r2-grid three">
-      <Card title="앱 로그 · MemoryGuard"><p className="u-key">Self-terminating process</p></Card>
-      <Card title="커널 기록 · oom_kill"><p>커널이 메모리 부족으로 종료한 횟수</p><p className="u-result">0 → 0</p></Card>
-      <Card title="래퍼 기록 · 보낸 종료 신호"><p className="u-key">wrapper_sent=none</p></Card>
-    </div>
-    <p className="u-key">〔해석〕 커널의 메모리 부족 처리 전에 앱이 먼저 종료</p>
-    <div className="r2-chart"><p className="u-key">한도별 부모 실행 생존 시간(ms)</p><p>기록: Wrapper의 run.txt · 가로축 MEMORY_LIMIT(MB) · 점은 기록된 표본</p>
-      <PointChart id="survival" label="한도별 생존 시간" series={[{name:'부모 실행 생존 시간 (ms)',samples:evidence.sim1.map(run => [run.limit,run.durationMs] as const)}]} xMax={300} yMax={40000} xTicks={[0,128,200,256]} yTicks={[0,10000,20000,30000,40000]} xUnit=" MB"/>
-      <p className="u-result">{evidence.sim1.map(run => run.durationMs.toLocaleString('en-US')).join(' / ')} ms</p><p>한도 증가 시 종료 지연</p>
-    </div>
-  </figure>;
-}
-
-function CpuUsage() {
-  return <figure className="r2-figure">
-    <p className="u-meta">개념도 · 논리 CPU 1개</p>
-    <div className="r2-grid">
-      <Card title="실행"><div className="r2-cpu-slots">{['A','A','A','B','C'].map((t,i) => <span key={i}>{t}</span>)}</div></Card>
-      <Card title="대기"><Flow items={['스레드 B','스레드 C']}/></Card>
-    </div>
-    <Flow items={['CPU를 오래 점유','다른 작업 대기 시간 증가','시스템 지연']}/>
-    <div className="r2-grid">
-      <Card title="프로세스 사용률"><p>CPU 사용 시간 / 경과 시간</p><p className="u-result">약 100%</p></Card>
-      <Card title="시스템 사용률"><p>전체 CPU 사용 시간 / 전체 CPU 시간</p><p className="u-result">약 17%</p></Card>
-    </div>
-    <p className="u-sub">〔시험 입력〕 바쁜 스레드 하나 · 논리 CPU 6개 → 프로세스 기준 약 100%, 시스템 기준 약 17% · 제공 앱의 기록이 아님</p>
-  </figure>;
-}
-
-function CpuProtection() {
-  return <figure className="r2-figure" aria-label="CPU 동일 실행의 두 지표 비교 및 한도 변경 전후">
-    <p className="u-meta">실측 · 부모 시작 후 시간(초) · 세로축 % · 점은 기록된 표본</p>
-    <div className="r2-grid">
-      <div className="r2-chart"><p className="u-key">같은 한도 100 실행</p><p className="u-sub">● Current Load(Agent 로그)<br/>○ Worker CPU(Watch · /proc, 논리 CPU 1개=100)</p>
-        <PointChart id="same-run" label="한도 100의 앱 부하와 Worker CPU 같은 시간축" series={[loadSeries,cpuSeries]} xMax={25} yMax={100} xTicks={[0,5,10,15,20,25]} yTicks={cpuTicks} end={cpuEnd}/>
-        <p className="u-result">50.61%에서 위반 후 종료</p><p className="u-sub">Worker CPU 최대 4.01%</p>
-      </div>
-      <div className="r2-chart"><p className="u-key">한도 변경 전후의 앱 Current Load(Agent 로그)</p><p className="r2-legend u-sub"><span>● 한도 100</span><span>■ 한도 30</span></p>
-        <PointChart id="before-after" label="한도 100과 30 앱 부하 변경 전후" series={[{...loadSeries,name:'한도 100 (%)'},{name:'한도 30 (%)',samples:evidence.healthy30.load,shape:'square'}]} xMax={150} yMax={100} xTicks={[0,30,60,90,120,150]} yTicks={cpuTicks} end={cpuEnd}/>
-        <p className="u-sub">한도 100: 부모 24.046초 종료(점선)<br/>한도 30: 30%에 도달하면 다시 낮아졌으며 150초 제한까지 진행</p>
-      </div>
-    </div>
-    <p className="u-sub">〔해석〕 80과 100에서 모두 50% 근처에서 위반했으므로 위반 기준은 설정한 한도와 따로 있는 것으로 보입니다.</p>
-    <div className="r2-status"><p className="u-key">공식 요구 ‘CPU 급상승을 관제 도구로 확인’ — 급상승을 관측하지 못해 <span className="r2-result">PARTIAL</span></p></div>
-  </figure>;
-}
-
-function SharedResources() {
-  return <figure className="r2-figure">
-    <p className="u-meta">개념도</p>
-    <div className="r2-linux"><p className="u-key">프로세스</p>
-      <div className="r2-grid">
-        <div className="r2-box">
-          <p className="u-key">경쟁 상태</p>
-          <div className="r2-thread-columns"><Card title="스레드 A"/><Card title="스레드 B"/></div>
-          <div className="r2-thread-columns r2-thread-arrows"><p>↓</p><p>↓</p></div>
-          <Card title="공유 메모리"/>
-        </div>
-        <div className="r2-box">
-          <p className="u-key">Lock(한 작업씩 접근)</p>
-          <div className="r2-thread-columns"><Card title="스레드 A"/><Card title="스레드 B"/></div>
-          <div className="r2-thread-columns r2-thread-arrows"><p>↓</p><p>↓</p></div>
-          <Card title="Lock"/>
-          <p className="r2-link">↓</p>
-          <Card title="공유 메모리"/>
-        </div>
-      </div>
-    </div>
-    <Flow items={['획득','사용','해제']}/>
-  </figure>;
-}
-
-function CircularWait() {
-  return <figure className="r2-figure">
-    <p className="u-meta">실측 · 앱 로그(Agent) · 부모 시작 후 시간(초)</p>
-    <div className="r2-grid">
-      {deadlock.steps.map(step => <p className="r2-box" key={step.line}><b>{step.t.toFixed(3)}초</b> {step.text}</p>)}
-    </div>
-    <p className="u-key">순환 대기 (해석)</p>
-    <div className="r2-cycle">
-      <div className="r2-box"><p className="u-key">작업 스레드 1</p></div>
-      <div className="r2-cycle-edge r2-held"><span>←</span> 보유</div>
-      <div className="r2-box"><p className="u-key">Shared_Memory_A</p></div>
-      <div className="r2-cycle-edge r2-wait vertical">↓ 대기</div>
-      <div/>
-      <div className="r2-cycle-edge r2-wait vertical">↑ 대기</div>
-      <div className="r2-box"><p className="u-key">Socket_Pool_B</p></div>
-      <div className="r2-cycle-edge r2-held">보유 →</div>
-      <div className="r2-box"><p className="u-key">작업 스레드 2</p></div>
-    </div>
-    <div className="r2-cycle-narrow">
-      <Card title="작업 스레드 1"><p className="r2-held">Shared_Memory_A 보유</p><p className="r2-wait">Socket_Pool_B 대기</p></Card>
-      <Card title="작업 스레드 2"><p className="r2-held">Socket_Pool_B 보유</p><p className="r2-wait">Shared_Memory_A 대기</p></Card>
-    </div>
-  </figure>;
-}
-
-function DeadlockDiagnosis() {
-  return <figure className="r2-figure">
-    <p className="u-meta">실측 · 부모 시작 후 시간(초) · 시간축: true 0~90초, false 0~150초</p>
-    <div className="r2-grid">
-      <div className="r2-chart"><p className="u-key">true: 로그 정지</p>
-        <p className="u-sub">● 로그 · Agent<br/>■ Worker 생존 · Watch</p>
-        <Timeline id="deadlock" compact/>
-        <p className="u-sub">로그 9.192초 · PID 89.220초까지 관측</p>
-        <p>작업 스레드 futex_wait · CPU 0 / RSS 정체</p>
-      </div>
-      <div className="r2-chart"><p className="u-key">false: 진행</p>
-        <p className="u-sub">● 앱 Current Load · Agent<br/>세로축 %</p>
-        <PointChart id="deadlock-false" label="false 실행의 앱 로그 진행" series={[{name:'Current Load (%)',samples:evidence.healthy30.load}]} xMax={150} yMax={100} xTicks={[0,30,60,90,120,150]} yTicks={cpuTicks} compact/>
-        <p>작업 스레드 do_select · 로그 진행</p>
-        <p className="u-result">임시 회피</p>
-      </div>
-    </div>
-  </figure>;
-}
-
 function Summary() {
   return <figure className="r2-figure" aria-label="세 장애의 실측 비교와 장애 대응 절차">
     <p className="u-meta">실측 · 부모 시작 후 0~90초 · 세로축은 각 측정 단위 · 점은 실제 기록</p>
@@ -325,19 +197,20 @@ function Summary() {
       <div className="r2-chart"><p className="u-key">메모리 누수</p><p className="u-sub">Worker RSS · Watch · MiB</p>
         <PointChart id="summary-memory" label="RSS 증가 후 종료 (MiB)" series={[memorySeries]} xMax={90} yMax={300} xTicks={summaryTicks} yTicks={memoryTicks} end={memoryEnd} compact/>
         <p className="u-result">오르다 끊김</p><p className="u-sub">약 18.0 → 268.0 MiB<br/>부모 종료 32.710초 · MemoryGuard<br/>원본 KiB를 1024로 나눔</p></div>
-      <div className="r2-chart"><p className="u-key">CPU 장애</p><p className="u-sub">● 앱 Load · Agent · %<br/>○ Worker CPU · Watch · %</p>
+      <div className="r2-chart"><p className="u-key">CPU 과점유</p><p className="u-sub">● 내부 부하 · Agent · %<br/>○ Worker CPU · Watch · %</p>
         <PointChart id="summary-cpu" label="앱 Load만 증가하고 OS CPU는 낮음" series={[loadSeries,cpuSeries]} xMax={90} yMax={100} xTicks={summaryTicks} yTicks={cpuTicks} end={cpuEnd} compact/>
-        <p className="u-result">앱 부하만 상승</p><p className="u-sub">부모 종료 24.046초<br/>OS가 잰 CPU는 오르지 않음</p></div>
+        <p className="u-result">내부 부하만 상승</p><p className="u-sub">부모 종료 24.046초<br/>OS가 잰 CPU는 급상승하지 않음</p></div>
       <div className="r2-chart"><p className="u-key">교착상태</p><p className="u-sub">● 로그 · Agent · 초<br/>■ Worker 생존 · Watch · 초</p>
         <Timeline id="summary-lock" compact/>
-        <p className="u-result">로그 멈춤 · PID 유지</p><p className="u-sub">로그 9.192초 · PID 89.220초까지 관측<br/>래퍼 시간 제한 종료 90.026초</p></div>
+        <p className="u-result">로그 멈춤 · PID 유지</p><p className="u-sub">로그 9.192초 · PID 89.220초까지 관측<br/>Wrapper 시간 제한 종료 90.026초</p></div>
     </div>
-    <div className="r2-procedure" aria-label="대응 절차"><Flow items={['관찰 대상 확인','증거 확보','장애 구별','임시 조치','전후 확인','근본 해결']}/></div>
+    <StepTable table={summaryTable}/><div className="r2-procedure" aria-label="대응 절차"><Flow items={introCopy.flow.split(' → ')}/></div>
   </figure>;
 }
 
 export const mainVisuals = {
   '1': Observation, '2': ProgramStructure, '3': Conditions, '4': ProcessTarget,
-  '5': MemoryLeak, '6': MemoryProtection, '7': CpuUsage, '8': CpuProtection,
-  '9': SharedResources, '10': CircularWait, '11': DeadlockDiagnosis, '12': Summary,
+  '5': () => <StepScene page={5}/>, '6': () => <StepScene page={6}/>, '7': () => <StepScene page={7}/>,
+  '8': () => <StepScene page={8}/>, '9': () => <StepScene page={9}/>, '10': () => <StepScene page={10}/>,
+  '11': () => <StepScene page={11}/>, '12': Summary,
 } satisfies Record<MainScreenId, () => ReactNode>;
