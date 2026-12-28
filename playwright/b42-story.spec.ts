@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { b42Evidence } from '../src/b42Story/evidenceData';
 import { legacyAliases } from '../src/b42Story/navigation';
 
-const manuscript = readFileSync(new URL('../content/mission-stories/main-m08/story-r2-content-v0.1.md', import.meta.url), 'utf8');
+const manuscript = readFileSync(new URL('../content/mission-stories/main-m08/story-r3-content-v0.1.md', import.meta.url), 'utf8');
 const sections = [...manuscript.matchAll(/^## (\d+)\. (.+)\r?\n([\s\S]*?)(?=^## \d+\.|(?![\s\S]))/gm)];
 
 const production = process.env.B32_PUBLIC_RELEASE === '1';
@@ -170,7 +170,7 @@ test('every old address resolves without rewriting the query or adding history',
   }
 });
 
-test('main screen and P prose exactly match the R2 manuscript', async ({ page }) => {
+test('main screen and P prose exactly match the R3 manuscript', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
   for (const id of main) {
@@ -178,11 +178,13 @@ test('main screen and P prose exactly match the R2 manuscript', async ({ page })
     const field = (label: string) => body.match(new RegExp('^- ' + label + ': (.+)$', 'm'))![1].trimEnd();
     await open(page, id);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title.trimEnd());
-    await expect(page.locator('.story-lead')).toHaveText(field('핵심 문장'));
-    await expect(page.locator('.story-caution')).toHaveText('주의 ' + field('주의'));
+    if (field('핵심 문장') === '없음') await expect(page.locator('.story-lead')).toHaveCount(0);
+    else await expect(page.locator('.story-lead')).toHaveText(field('핵심 문장'));
+    if (Number(id)>=5 && Number(id)<=11) await expect(page.locator('.story-caution')).toHaveCount(0);
+    else await expect(page.locator('.story-caution')).toHaveText('주의 ' + field('주의'));
     await expect(page.locator('.story-next')).toContainText(field('다음 단계'));
     await expect(page.locator('.r2-explain')).toHaveText('설명해 보기 ' + field('설명해 보기'));
-    await expect(page.locator('[data-b42-visual] button')).toHaveCount(0);
+    if (Number(id)<5 || Number(id)>11) await expect(page.locator('[data-b42-visual] button')).toHaveCount(0);
     await page.locator('.story-source').getByRole('button', { name: '설명 (P)' }).click();
     await expect(explanation(page)).toBeVisible();
     await expect(explanation(page).getByText(field('이어받기'), { exact: false })).toBeVisible();
@@ -260,21 +262,34 @@ test('measured graph points match evidence including missing CPU samples and dup
   const cpu = b42Evidence.cpu.workerCpu.flatMap(([t,v]) => v === null ? [] : [`Worker CPU (%): ${t}초, ${v}`]);
   const log = b42Evidence.deadlock.logTimes.map(t => `앱 로그 ${t}초`);
   const pid = b42Evidence.deadlock.rss.map(([t]) => `Worker 관측 ${t}초`);
-  await open(page,'5');
-  await titles('heap','Current Heap (MB)',load('Current Heap (MB)',b42Evidence.heap256));
-  await titles('rss','Worker RSS',rss);
-  await open(page,'6');
-  await titles('survival','부모 실행 생존 시간 (ms)',b42Evidence.sim1.map(run => `부모 실행 생존 시간 (ms): ${run.limit} MB, ${run.durationMs}`));
-  await open(page,'8');
-  await titles('same-run','Current Load (%)',load('Current Load (%)',b42Evidence.cpu.load));
-  await titles('same-run','Worker CPU (%)',cpu);
-  await titles('before-after','한도 100 (%)',load('한도 100 (%)',b42Evidence.cpu.load));
-  await titles('before-after','한도 30 (%)',load('한도 30 (%)',b42Evidence.healthy30.load));
-  await expect(page.locator('.r2-status')).toContainText('PARTIAL');
+  const points = async (series: string, samples: readonly (readonly [number,number])[]) => {
+    // evaluateAll은 화면이 그려지기를 기다리지 않으므로 값이 같아질 때까지 다시 읽는다.
+    await expect.poll(()=>page.locator(`[data-step-figure] [data-series="${series}"]`).evaluateAll(nodes=>nodes.map(node=>[Number(node.getAttribute('data-t')),Number(node.getAttribute('data-v'))]))).toEqual(samples);
+  };
+  await open(page,'5&step=2');
+  await points('heap256',b42Evidence.heap256);
+  await points('rss256',b42Evidence.sim1[2].samples);
+  await open(page,'6&step=2');
+  for(const run of b42Evidence.sim1) await points('rss'+run.limit,run.samples);
+  await open(page,'7&step=2');
+  await points('load100',b42Evidence.cpu.load);
+  await points('cpu100',b42Evidence.cpu.workerCpu.flatMap(([t,v])=>v===null?[]:[[t,v] as const]));
+  await open(page,'8&step=2');
+  await points('load100',b42Evidence.cpu.load);
+  await points('load30',b42Evidence.healthy30.load);
   await open(page,'11');
-  await titles('deadlock','앱 로그',log);
-  await titles('deadlock','Worker 생존',pid);
-  await titles('deadlock-false','Current Load (%)',load('Current Load (%)',b42Evidence.healthy30.load));
+  const graphPoints=page.locator('[data-step-panel] svg circle title');
+  await expect(graphPoints).toHaveCount(b42Evidence.deadlock.logTimes.length+b42Evidence.deadlock.rss.length);
+  expect(await graphPoints.allTextContents()).toEqual([
+    ...b42Evidence.deadlock.logTimes.map(t=>t.toFixed(3)+'초'),
+    ...b42Evidence.deadlock.rss.map(([t])=>t+'초 · Worker 관측'),
+  ]);
+  await open(page,'11&step=5');
+  await expect(graphPoints).toHaveCount(b42Evidence.deadlock.logTimes.length+b42Evidence.healthy30.load.filter(([t])=>t<=90).length);
+  expect(await graphPoints.allTextContents()).toEqual([
+    ...b42Evidence.deadlock.logTimes.map(t=>t.toFixed(3)+'초'),
+    ...b42Evidence.healthy30.load.filter(([t])=>t<=90).map(([t,v])=>t+'초 · Current Load '+v+'%'),
+  ]);
   await open(page,'12');
   await titles('summary-memory','Worker RSS',rss);
   await titles('summary-cpu','Current Load (%)',load('Current Load (%)',b42Evidence.cpu.load));
@@ -317,7 +332,7 @@ test('narrow diagrams remain readable and charts stack', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 850 });
   await expect(page.locator('.r2-program-wide')).toBeHidden();
   await expect(page.locator('.r2-program-narrow')).toBeVisible();
-  for (const id of ['5','8','12']) {
+  for (const id of ['12']) {
     await open(page,id);
     const charts = page.locator('.r2-chart');
     const first = await charts.nth(0).boundingBox();
@@ -325,6 +340,95 @@ test('narrow diagrams remain readable and charts stack', async ({ page }) => {
     expect(second!.y).toBeGreaterThan(first!.y + first!.height - 1);
   }
 });
+
+test('interactive stage address, replay and proposals', async ({page})=>{
+  await open(page,'7&step=99&keep=1');
+  await expect(page.locator('.b42s-position')).toHaveText('2 / 2');
+  const history=await page.evaluate(()=>window.history.length);
+  await expect(page.getByRole('button',{name:'재생',exact:true})).toBeEnabled();
+  await page.getByRole('button',{name:'처음부터',exact:true}).click();
+  await page.getByRole('button',{name:'재생',exact:true}).click();
+  await expect(page.getByRole('button',{name:'일시정지',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'일시정지',exact:true}).click();
+  await page.getByRole('button',{name:'이전 단계',exact:true}).click();
+  await expect(page).toHaveURL(/step=1.*keep=1/);
+  expect(await page.evaluate(()=>window.history.length)).toBe(history);
+  for(const id of ['6','8','11']){
+    await open(page,id+'&step=99');
+    const button=page.getByRole('button',{name:'근본 해결 제안 보기'});
+    await button.click();
+    await expect(page.getByRole('button',{name:'실측 비교로 돌아가기'})).toHaveAttribute('aria-expanded','true');
+    await page.getByRole('button',{name:'이전 단계',exact:true}).click();
+    await expect(page.getByRole('button',{name:'실측 비교로 돌아가기'})).toHaveCount(0);
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page,'5');
+  await expect(page.getByRole('button',{name:'재생',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'처음부터',exact:true})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'다음 단계',exact:true})).toBeEnabled();
+  await open(page,'9');
+  await expect(page.getByRole('button',{name:'단계 자동 넘김',exact:true})).toBeDisabled();
+});
+
+test('record play stops at the final state and step auto advance uses the approved interval', async ({page})=>{
+  await open(page,'5');
+  const figure=page.locator('[data-step-figure]');
+  await expect(figure).toContainText('작업 8번 뒤');
+  await page.getByRole('button',{name:'재생',exact:true}).click();
+  await expect(figure).toContainText('작업 1번 뒤');
+  await expect(page.getByRole('button',{name:'재생',exact:true})).toBeVisible({timeout:6500});
+  await expect(figure).toContainText('작업 8번 뒤');
+  await open(page,'10&step=6');
+  await page.getByRole('button',{name:'단계 자동 넘김',exact:true}).click();
+  await expect(page.locator('.b42s-position')).toHaveText('7 / 7',{timeout:5000});
+  await expect(page.getByRole('button',{name:'단계 자동 넘김',exact:true})).toBeEnabled();
+});
+
+for(const [id,count] of [[9,7],[10,7],[11,5]]) {
+  test(`screen ${id} auto advance restarts from the last step and continues`,async({page})=>{
+    await open(page,`${id}&step=${count}`);
+    const position=page.locator('.b42s-position');
+    await expect(position).toHaveText(`${count} / ${count}`);
+    await page.getByRole('button',{name:'단계 자동 넘김',exact:true}).click();
+    await expect(position).toHaveText(`1 / ${count}`);
+    await expect(page.getByRole('button',{name:'일시정지',exact:true})).toBeVisible();
+    await expect(position).toHaveText(`2 / ${count}`,{timeout:id===11?10000:5500});
+    await expect(page.getByRole('button',{name:'일시정지',exact:true})).toBeVisible();
+  });
+}
+
+test('enabling reduced motion during playback restores the final graph',async({page})=>{
+  await open(page,'5');
+  const figure=page.locator('[data-step-figure]');
+  await page.getByRole('button',{name:'재생',exact:true}).click();
+  await expect(figure).toContainText('작업 1번 뒤');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.getByRole('button',{name:'재생',exact:true})).toBeDisabled();
+  await expect(figure).toContainText('작업 8번 뒤');
+});
+
+for(const [width,height] of [[1920,1080],[1440,900],[1280,720]]) {
+  test(`all interactive steps at ${width}×${height}`,async({page})=>{
+    test.setTimeout(120_000);
+    await page.setViewportSize({width,height});
+    for(const [id,count] of [[5,2],[6,2],[7,2],[8,2],[9,7],[10,7],[11,5]]) {
+      await open(page,String(id));
+      for(let i=1;i<=count;i++){
+        await page.getByRole('button',{name:'단계 '+i,exact:true}).click();
+        await expect(page.locator('.b42s-position')).toHaveText(i+' / '+count);
+        await expect(page.locator('[data-step-figure]')).toBeVisible();
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
+        const small=await page.locator('.b42s-scene').evaluate(root=>Array.from(root.querySelectorAll('*')).filter(node=>getComputedStyle(node).visibility!=='hidden' && node.getBoundingClientRect().width && Array.from(node.childNodes).some(child=>child.nodeType===Node.TEXT_NODE&&child.textContent?.trim())&&parseFloat(getComputedStyle(node).fontSize)<15).map(node=>node.textContent));
+        expect(small).toEqual([]);
+        if(((id===5||id===7)&&i===2)||(id===11&&i===5)) {
+          const panel=await page.locator('[data-step-panel]').evaluate(node=>({height:node.getBoundingClientRect().height,content:node.scrollHeight,client:node.clientHeight}));
+          expect(panel.height).toBeLessThanOrEqual(441);
+          expect(panel.content).toBeLessThanOrEqual(panel.client+1);
+        }
+      }
+    }
+  });
+}
 
 test('no horizontal overflow on narrow screens (minimum operation)', async ({ page }) => {
   test.setTimeout(120_000);
@@ -337,4 +441,47 @@ test('no horizontal overflow on narrow screens (minimum operation)', async ({ pa
       expect(scroll, `${id ?? 'intro'} ${width}px`).toBeLessThanOrEqual(client + 1);
     }
   }
+});
+
+test('memory prerequisites stay closed initially and preserve figure position across steps', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, '5');
+  const details = page.locator('.b42s-prerequisite');
+  const figure = page.locator('[data-step-figure]');
+  await expect(details).toHaveCount(2);
+  await expect(details.nth(0).locator('summary')).toHaveText('먼저 알기 · 메모리 할당과 실제 사용');
+  await expect(details.nth(1).locator('summary')).toHaveText('먼저 알기 · 메모리 단위');
+  for (const detail of await details.all()) {
+    await expect(detail).not.toHaveAttribute('open', '');
+  }
+  const documentPosition = (element: Element) => {
+    const { x, y, width } = element.getBoundingClientRect();
+    return { x: x + window.scrollX, y: y + window.scrollY, width };
+  };
+  const first = await figure.evaluate(documentPosition);
+  const secondDetail = await details.nth(1).evaluate(documentPosition);
+  await details.nth(0).locator('summary').click();
+  await expect(details.nth(0)).toHaveAttribute('open', '');
+  await expect(details.nth(0).locator('.b42s-prerequisite-body')).toBeVisible();
+  const unchanged = await details.nth(1).evaluate(documentPosition);
+  expect(unchanged).toEqual(secondDetail);
+  await details.nth(0).locator('summary').click();
+  await details.nth(1).locator('summary').click();
+  await expect(details.nth(1)).toHaveAttribute('open', '');
+  await expect(details.nth(1).getByRole('table')).toBeVisible();
+  await details.nth(1).locator('summary').click();
+  await page.getByRole('button', { name: '다음 단계', exact: true }).click();
+  await expect(page.locator('.b42s-position')).toHaveText('2 / 2');
+  const second = await figure.evaluate(documentPosition);
+  expect(second.x).toBeCloseTo(first.x, 0);
+  expect(second.y).toBeCloseTo(first.y, 0);
+});
+
+test('corrected memory and deadlock figure labels', async ({ page }) => {
+  await open(page, '6&step=2');
+  await expect(page.locator('[data-step-figure]')).toContainText('앱의 보호 종료');
+  await open(page, '11&step=5');
+  const figure = page.locator('[data-step-figure]');
+  await expect(figure.getByText('futex_wait', { exact: true })).toHaveCount(2);
+  await expect(figure.getByText('동기화 대기', { exact: true })).toHaveCount(2);
 });

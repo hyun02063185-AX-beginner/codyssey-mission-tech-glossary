@@ -186,14 +186,11 @@
 .r2-box { border: 1px solid var(--story-line-control); padding: 12px; border-radius: 8px; background: var(--presentation-panel); min-width: 0; display: grid; gap: 8px; align-content: start; }
 .r2-linux { display: grid; gap: 10px; border: 2px solid var(--story-line-control); border-radius: 12px; padding: 20px; }
 .r2-link { text-align: center; padding: 4px; font-size: var(--story-sub); color: var(--presentation-muted); }
-.r2-model { display: grid; gap: 8px; border-bottom: 1px solid var(--story-line-soft); padding-bottom: 14px; }
 .r2-flow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--story-key); }
 .r2-flow span { background: var(--presentation-chip); padding: 6px 10px; border-radius: 6px; min-width: 0; overflow-wrap: anywhere; }
 .r2-flow b { color: var(--presentation-muted); }
 .r2-flow .warning { border: 2px dashed var(--presentation-accent); background: var(--presentation-accent-soft); }
 .r2-result { color: var(--presentation-accent); }
-.r2-status { border: 2px dashed var(--presentation-real); padding: 10px 14px; border-radius: 8px; }
-.r2-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .r2-procedure { padding: 12px 0; font-weight: 700; }
 .r2-figure .r2-point { fill: var(--presentation-ink); }
 .r2-figure .r2-point.square { fill: var(--presentation-python); stroke: var(--presentation-python); }
@@ -208,39 +205,24 @@
 .r2-program .r2-svg-frame { fill: none; stroke: var(--story-line-control); stroke-width: 2; }
 .r2-program .r2-svg-box rect { fill: var(--presentation-panel); stroke: var(--story-line-control); stroke-width: 2; }
 .r2-program .r2-svg-arrows path { fill: none; stroke: var(--presentation-ink); stroke-width: 2.4; }
-.r2-cpu-slots { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
-.r2-cpu-slots span { background: var(--presentation-app-soft); border: 1px solid var(--presentation-app); border-radius: 6px; padding: 8px; text-align: center; }
-.r2-held { border-bottom: 3px solid var(--presentation-app); }
-.r2-wait { border-bottom: 3px dashed var(--presentation-accent); }
 .story-explanation-body .r2-detail-row { display: block; margin-bottom: 10px; }
 .story-explanation-body .r2-detail-row strong { display: block; margin-bottom: 3px; }
 .story-explanation-body .r2-command { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 6px; }
-[data-b42-screen="8"] .r2-chart > p:first-child { min-height: 2.7em; }
-[data-b42-screen="8"] .r2-chart > p:nth-child(2) { min-height: 2.9em; }
 @container page (max-width: 1000px) {
   .r2-program-wide { display: none; }
   .r2-program-narrow { display: grid; }
 }
 @container page (max-width: 850px) {
   .r2-grid, .r2-grid.three { grid-template-columns: 1fr; }
-  .r2-grid.three .r2-chart > p:nth-child(2), [data-b42-screen="8"] .r2-chart > p { min-height: 0; }
+  .r2-grid.three .r2-chart > p:nth-child(2) { min-height: 0; }
 }
 @container page (max-width: 560px) {
   .r2-linux { padding: 12px; }
   .r2-chart { padding: 8px 0; }
 }
 
-.r2-cycle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, .5fr) minmax(0, 1fr); gap: 12px; align-items: center; }
-.r2-cycle .r2-box { text-align: center; }
-.r2-cycle-edge { text-align: center; font-size: var(--story-sub); padding: 8px; }
-.r2-cycle-edge.vertical { justify-self: center; border-bottom: 0; border-inline-start: 3px dashed var(--presentation-accent); }
-.r2-cycle-narrow { display: none; }
-@container page (max-width: 650px) {
-  .r2-cycle { display: none; }
-  .r2-cycle-narrow { display: grid; gap: 12px; }
-}
 
-.r2-thread-arrows { text-align: center; color: var(--presentation-muted); }
+
 
 .r2-observation { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 14px; align-items: center; }
 .r2-observation-arrow { font-size: var(--story-result); color: var(--presentation-muted); }
@@ -248,7 +230,6 @@
 .r2-target-worker { border: 2px solid var(--presentation-accent); background: var(--presentation-accent-soft); }
 .r2-target-link { display: grid; gap: 2px; justify-items: center; font-size: var(--story-sub); color: var(--presentation-muted); }
 .r2-target-link span { display: inline-block; font-size: var(--story-result); }
-.r2-thread-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 @container page (max-width: 650px) {
   .r2-observation { grid-template-columns: 1fr; }
   .r2-observation-arrow { transform: rotate(90deg); justify-self: center; }

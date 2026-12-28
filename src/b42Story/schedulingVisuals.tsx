@@ -31,7 +31,7 @@ function SchedulerTimeline({ compact = false }: { compact?: boolean }) {
   const rowGap = compact ? 60 : 76;
   const firstRow = compact ? 34 : 64;
   const axisY = firstRow + rowGap * 2 + 46;
-  return <ResponsiveSvg height={axisY + 40} label="Thread A, B, C가 같은 순서로 두 단계씩 실행하고 마지막 차례에 한 단계씩 마칩니다.">{width => {
+  return <ResponsiveSvg height={axisY + 40} label="Thread A, B, C가 같은 순서로 두 단계씩 실행하고 마지막 차례에 한 단계씩 마친다.">{width => {
     const narrow = width < 560;
     const left = narrow ? 40 : 120;
     const x = (time: number) => left + (width - left - 44) * time / logEnd;
@@ -75,17 +75,17 @@ function SchedulerTimeline({ compact = false }: { compact?: boolean }) {
 
 export function SchedulingEvidenceScene() {
   return <figure className="b42-figure">
-    <Legend><Tag>실측</Tag> 로그 사건 · ◇ 시작·재개 · ● 단계 진행 · □ 중단(Preempted) <Tag>해석</Tag> 점선 = 같은 차례로 본 구간 <Tag>계산</Tag> 괄호 = 첫 차례 길이</Legend>
+    <Legend><Tag>실측</Tag> 로그 사건 · ◇ 시작·재개 · ● 단계 진행 · □ 중단(Preempted) <Tag>해석</Tag> 점선 = 같은 차례 안의 실행 구간 <Tag>계산</Tag> 괄호 = 첫 차례 길이</Legend>
     <SchedulerTimeline />
-    <p className="b42-graph-note">첫 차례 길이는 Thread-A의 시작·진행·중단 로그 세 줄(7–9행)에서 첫 시각과 마지막 시각의 차이로 계산했습니다. 관측 범위 = 정상 실행 3회 중 대표 1회.</p>
+    <p className="b42-graph-note">첫 차례 길이는 Thread-A의 시작·진행·중단 로그 세 줄(7–9행)에서 첫 시각과 마지막 시각의 차이로 계산했다. 관측 범위 = 정상 실행 3회 중 대표 1회.</p>
     <p className="b42-source">{run} · {file} {events[0].line}–{events.at(-1)!.line}행 · 첫 로그 {events[0].clock}</p>
   </figure>;
 }
 
 const comparison = {
-  FCFS: '실제 로그에서는 A가 끝나기 전에 B가 시작됐습니다.',
-  'Round-Robin': '실제 로그와 순환 순서 및 한 차례의 몫이 같은 모양입니다.',
-  Priority: '이 가정과 달리 실제 로그에서는 세 작업이 같은 몫을 번갈아 받았습니다. 우선순위 방식 전체를 판정할 수는 없습니다.',
+  FCFS: '실제 로그에서는 A가 끝나기 전에 B가 시작됐다.',
+  'Round-Robin': '실제 로그와 순환 순서 및 한 차례의 몫이 같은 모양이다.',
+  Priority: '이 가정과 달리 실제 로그에서는 세 작업이 같은 몫을 번갈아 받았다. 우선순위 방식 전체를 판정할 수는 없다.',
 };
 
 const schedules = schedulingMethods.map(method => ({ method, ...schedule(method) }));
@@ -107,7 +107,7 @@ export function SchedulingModelScene() {
     <figure className="b42-figure">
       <div className="b42v-model">
       <Legend><Tag>개념 모델</Tag> 실측값 아님 · 앱과 연결되지 않음 <Tag>계산</Tag> 실행·대기·응답</Legend>
-      <p>작업 A·B·C는 동시에 도착하고 각각 {jobs[0].burst}칸을 실행합니다. Round-Robin의 몫은 {roundRobinQuantum}칸이며 비선점 Priority의 우선순위 가정은 C &gt; B &gt; A입니다.</p>
+      <p>작업 A·B·C는 동시에 도착하고 각각 {jobs[0].burst}칸을 실행한다. Round-Robin의 몫은 {roundRobinQuantum}칸이며 비선점 Priority의 우선순위 가정은 C &gt; B &gt; A이다.</p>
       <div className="b42-schedule-model">
         {schedules.map(({ method, segments }) => <div key={method} className="b42-schedule-row"
           data-active={highlight === method}>
@@ -133,11 +133,11 @@ export function SchedulingModelScene() {
             <td>{result.averageWaiting}칸</td><td>{result.averageResponse}칸</td>
           </tr>)}</tbody>
         </table>
-        <p className="b42-graph-note">대기 시간은 완료 시각에서 실행 시간을 뺀 값이며, 응답 시간은 첫 실행까지 걸린 시간입니다. 각 방식에서 세 작업의 평균을 표시합니다.</p>
+        <p className="b42-graph-note">대기 시간은 완료 시각에서 실행 시간을 뺀 값이며, 응답 시간은 첫 실행까지 걸린 시간이다. 각 방식에서 세 작업의 평균을 표시한다.</p>
       </>}
       </div>
       <div className="b42v-measured">
-        <p className="b42v-zone-head"><Tag>실측</Tag> SQ-1 앱 로그 사건 · <code>{file}</code> <Tag>해석</Tag> 점선 = 같은 차례로 본 구간</p>
+        <p className="b42v-zone-head"><Tag>실측</Tag> SQ-1 앱 로그 사건 · <code>{file}</code> <Tag>해석</Tag> 점선 = 같은 차례 안의 실행 구간</p>
         <SchedulerTimeline compact />
         <p><Tag>해석</Tag> A → B → C 순환 · 앞 두 차례는 두 단계씩, 마지막 차례는 한 단계 · 앱 로그만으로 본 순서이며 Linux 커널의 스케줄링 방식은 판단할 수 없음</p>
       </div>
