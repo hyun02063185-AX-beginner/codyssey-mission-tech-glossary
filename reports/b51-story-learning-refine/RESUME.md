@@ -2,8 +2,8 @@
 
 - **Updated:** 2026-12-29 (KST)
 - **Repo / Branch / Base:** `codyssey-mission-tech-glossary` / `content/b51-story-learning-refine` / `origin/main` `16b94f2e949b7183ed9e1c61923fb584076647b9`. 최종 HEAD는 `git log -1 --format=%H`로 확인한다.
-- **단계:** S0 v0.2 — 원고 검토 사항 반영과 대표 학습용 시안 5종 준비 완료. **Owner push·시안 검토 대기**
-- **게이트:** `START_GATE = PASS` · `FEATURE_GATE = PARTIAL`(Python 3.8 실제 실행 미검증) · **`STORY_GATE = PARTIAL`**(학습자 직접 실습·자기 설명 미확인, 연속성 독립 검토 전) · `CONTENT_GATE`·`VISUAL_DESIGN_GATE` 미승인 · `VISUAL_QA_GATE` 미진행
+- **단계:** S0 v0.3 — Owner 학습에서 발견된 설명 부족(해시맵, 배열·연결 리스트) 보강과 시안 v2 준비 완료. **Owner push·시안 검토 대기**
+- **게이트:** 이번 Owner 승인은 **학습 내용과 보강 방향**에 대한 것이며 정식 게이트 승인이 아니다. `START_GATE = PASS` · `FEATURE_GATE = PARTIAL`(Python 3.8 실제 실행 미검증) · **`STORY_GATE = PARTIAL`**(학습자 직접 실습·자기 설명 미확인, 연속성 독립 검토 전) · `CONTENT_GATE`·`VISUAL_DESIGN_GATE` 미승인 · `VISUAL_QA_GATE` 미진행
 - **Notion:** [미션 카드](https://app.notion.com/p/3d462d4e038081219a0fc3358bbdf9f0) · [운영 표준 v1.4](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e). 이번 단계에서는 카드를 고치지 않았다. 카드에는 1차 초안이 push 대기라고 적혀 있으나 `10c20fe`는 push되었다.
 
 ## 이력
@@ -11,16 +11,34 @@
 | 단계 | 커밋 | 내용 |
 | --- | --- | --- |
 | S0 v0.1 | `10c20fe` (push 완료) | 도입 3장면, 기존 14장면 연결 보강, 사이드 퀘스트 4종 |
-| S0 v0.2 | 이 파일을 담은 커밋 | 원고 검토 사항 반영, 대표 시안 V1~V5 |
+| S0 v0.2 | `495befd` (push 완료) | 원고 검토 사항 반영, 대표 시안 V1~V5 |
+| S0 v0.3 | 이 파일을 담은 커밋 | 해시맵·연결 리스트 설명 보강, N1~N3 추가, 시안 v2 |
 
 ## 산출물
 
 | 파일 | 내용 |
 | --- | --- |
-| [story-refine-s0-v0.1.md](../../content/mission-stories/main-m09/story-refine-s0-v0.1.md) | 보강된 전체 이야기 원고 17장면(도입 I1~I3 + 기존 S01~S14) |
+| [story-refine-s0-v0.1.md](../../content/mission-stories/main-m09/story-refine-s0-v0.1.md) | 보강된 전체 이야기 원고 20장면(도입 I1~I3 + 기존 S01~S14 + 추가 N1~N3) |
 | [side-quests-s0-v0.1.md](../../content/mission-stories/main-m09/side-quests-s0-v0.1.md) | 사이드 퀘스트 4종의 학습 목표와 원고, 기존 심화 자료 연결 |
-| [story-refine-design-v0.1.md](../../content/mission-stories/main-m09/story-refine-design-v0.1.md) | 유지·수정·추가 판단표, 바꾼 승인 문장, 공식 목표 대응표, 시각화 후보, 출처, 구현·예시·조사 구분, Owner 결정 요청 |
+| [story-refine-design-v0.1.md](../../content/mission-stories/main-m09/story-refine-design-v0.1.md) | 유지·수정·추가 판단표, 바꾼 승인 문장, 공식 목표 대응표와 **장면별 학습 목표**, 시각화 후보, 출처, 구현·예시·조사 구분, Owner 결정 요청 |
+| [visual-design/v2/](../../content/mission-stories/main-m09/visual-design/v2/README.md) | **현재 시안** 11화면의 이미지 69장, v1 대비 변경, 연결 검토, 기술적 정확성 검토, 확인 스크립트. V5는 v1을 그대로 쓴다 |
 | [visual-design/v1/](../../content/mission-stories/main-m09/visual-design/v1/README.md) | 대표 시안 V1~V5의 이미지 37장, 학습 목표·설명, **장면 간 연결 검토**, HTML 원본, 값 확인·캡처 스크립트 |
+
+## v0.3에서 반영한 내용
+
+| 지시 | 반영한 곳 |
+| --- | --- |
+| 해시값 → 인덱스, 두 충돌, 체이닝, 확장, 재해싱 | S03~S05를 해시값 19·27로 다시 씀, V3-1~V3-3 |
+| 삭제와 버킷 배열의 유지, 상한 없음 | N1, V3-4. 코드와 실행으로 확인 |
+| 축소 정책, 분할 상환 비용 | SQ2 2-5와 시안, SQ1 1-4 |
+| 배열의 칸, 떨어진 노드, 필드, 논리적 순서, 찾기 | N2, V4-1 |
+| 연결 해제와 재연결, 배열의 이동과 비교 | N3, V4-2 |
+| 해시맵과 LRU, GET 단계 조작, O(1)의 조건 | S06, V4-3(GET할 키 선택) |
+| Cache-Aside | I1, V1 |
+| 최대 횟수·이상적인 예시·실측 평균 구분 | SQ1 1-2, V2 |
+| V5 유지 | v1의 V5를 그대로 사용 |
+
+본편으로 옮긴 내용은 SQ2·SQ3에서 줄여 반복을 피했다. 확인용 미션 기준은 `e7492be`이다.
 
 ## v0.2에서 반영한 검토 사항
 
@@ -50,6 +68,7 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 
 ## 주요 판단
 
+- v0.3에서 S03~S06의 그림을 교체하는 시안을 만들었다. 파일럿 화면은 고치지 않았다. 아래는 v0.2까지의 판단이다.
 - 기존 14장면은 순서·그림·시뮬레이션을 유지했다. 제목 2건과 핵심 설명 2건만 검토 지시에 따라 바꾸고, 10장면의 설명을 보강했다.
 - 시안의 색은 공통 UI 기준 v1.4의 토큰만 썼다. 파일럿의 리스트 보라색은 공통 토큰에 없어 결정 요청으로 남겼다.
 - 파일럿의 P 패널 전문은 옮기지 않고 위치만 적었다. 파일럿은 비공개이고 이 저장소는 공개이기 때문이다.
@@ -60,7 +79,11 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 
 | 확인 | 결과 |
 | --- | --- |
-| 승인 문장 보존 | S04·S07·S10에서 일부러 바꾼 4건을 빼고 제목·핵심 설명·다음 질문이 파일럿 원고와 일치 |
+| 승인 문장 보존 | S04·S07·S10에서 일부러 바꾼 4건과 v0.3에서 바꾼 S05의 다음 질문 1건을 빼고 제목·핵심 설명·다음 질문이 파일럿 원고와 일치 |
+| **v0.3** 시안의 값 | `v2/check_values.py`로 미션 소스에서 다시 계산해 일치 |
+| **v0.3** 시안의 화면 | `v2/capture.mjs`: 3개 해상도 × Dark, Light × 모든 단계·P·GET 키 4종, 420개 화면에서 문제 0건 |
+| **v0.3** 시안 이미지 | 작성자가 69장 중 31장을 직접 봄(모든 시안의 대표 단계 포함) |
+| **v0.3** 원고와 P | 옮긴 문장이 원고와 일치, 상대 링크와 앵커 확인 |
 | 이야기의 상태 변화 | 미션 `Store`와 가상 시계로 S01~S12를 실행해 바이트·LRU 순서·힙·TTL·`evicted_keys` 일치 |
 | 사이드 퀘스트의 수치 | 해시값·칸 번호 9개, 비교 횟수, 힙 배열 변화를 미션 소스로 계산해 일치 |
 | 시안의 값 | `check_values.py`로 미션 소스에서 다시 계산해 `data.js`와 일치 |
@@ -86,7 +109,7 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 ## 다음 작업
 
 1. Owner push: `git push origin content/b51-story-learning-refine`
-2. Owner 검토 — 시안 5종과 [결정 요청 7건](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#6-owner-검토-요청)
+2. Owner 검토 — [시안 v2](../../content/mission-stories/main-m09/visual-design/v2/README.md)와 [결정 요청 7건](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#6-owner-검토-요청)
 3. GPT 또는 Owner의 연속성 독립 검토 → 지적 반영
 4. Owner의 직접 실습과 자기 설명 → `STORY_GATE` 판정
 5. 정식 S1: 화면 원고 작성, 시안 방향 확정 뒤 `VISUAL_DESIGN_GATE` 판정
