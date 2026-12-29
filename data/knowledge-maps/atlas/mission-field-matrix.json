@@ -1065,7 +1065,7 @@
     },
     {
       "missionId": "main/M08",
-      "sourceTermCount": 28,
+      "sourceTermCount": 29,
       "primaryField": "systems-runtime",
       "secondaryFields": [
         "programming-foundations",
@@ -1097,11 +1097,11 @@
           "fieldId": "programming-foundations",
           "fieldLabel": "Programming Foundations",
           "role": "secondary",
-          "termCount": 10,
+          "termCount": 11,
           "sourceStatusCounts": {
             "direct": 6,
             "required": 2,
-            "related": 2
+            "related": 3
           },
           "keyTerms": [
             "deadlock",

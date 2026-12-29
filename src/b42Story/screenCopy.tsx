@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { b42Evidence } from './evidenceData';
-import type { ScreenId, SideScreenId } from './navigation';
+import { type ScreenId, type SideScreenId } from './navigation';
 import { mainCopy } from './mainCopy';
 import { Tag } from './tag';
 
@@ -42,8 +42,8 @@ export const screenGroups: readonly { title: string; ids: readonly ScreenId[] }[
   { title: '장애 분석 준비', ids: ['1', '2', '3', '4'] },
   { title: '메모리', ids: ['5', '6'] },
   { title: 'CPU', ids: ['7', '8'] },
-  { title: '교착상태', ids: ['9', '10', '11'] },
-  { title: '종합', ids: ['12'] },
+  { title: '교착상태', ids: ['9', '10', '11', '12'] },
+  { title: '종합', ids: ['13'] },
   { title: '보너스 · Side Quest', ids: ['SQ-1', 'SQ-2', 'SQ-3'] },
 ];
 
@@ -51,6 +51,7 @@ export const termTitles: Record<string, string> = {
   "memory-leak": "Memory Leak",
   "cpu-spike": "CPU Spike",
   "deadlock": "Deadlock",
+  "futex": "Futex",
   "observability": "Observability",
   "process-id": "PID",
   "process": "Process",

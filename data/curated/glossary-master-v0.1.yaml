@@ -8827,6 +8827,35 @@
       ]
     },
     {
+      "id": "futex",
+      "term_ko": "Futex",
+      "term_en": "Futex",
+      "category": "Programming",
+      "type": "concept",
+      "difficulty": 3,
+      "importance": "supporting",
+      "related_terms": [],
+      "content_status": "drafted",
+      "webtoon": {
+        "candidate": false,
+        "status": "none"
+      },
+      "aliases": [
+        "Futex",
+        "futex_wait"
+      ],
+      "mission_refs": [
+        {
+          "course": "main",
+          "mission": "M08",
+          "source_status": "related",
+          "source_term": "futex_wait",
+          "context": "교착상태 실험에서 관측한 futex_wait 대기 지점의 뜻과 한계",
+          "importance": "supporting"
+        }
+      ]
+    },
+    {
       "id": "mutex",
       "term_ko": "Mutex",
       "term_en": "Mutex",

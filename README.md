@@ -35,15 +35,15 @@
 
 | 항목 | 현재 값 | 근거 |
 | --- | --- | --- |
-| Canonical 기술용어 | **523개** | `data/curated/glossary-master-v0.1.yaml` |
-| 상세 콘텐츠 작성 | **523 / 523 (100%)** | 모든 용어에 상세 본문 존재 (`content/terms/*.md`, `readme`만 `content/readme-term.md`) |
+| Canonical 기술용어 | **524개** | `data/curated/glossary-master-v0.1.yaml` |
+| 상세 콘텐츠 작성 | **524 / 524 (100%)** | 모든 용어에 상세 본문 존재 (`content/terms/*.md`, `readme`만 `content/readme-term.md`) |
 | 웹툰 | **22편 승인 · 22편 공개** | `content/webtoons/episodes.json` (`status: approved` 22편) → `/webtoons` |
 | 분야별 기술지도 | **10개** + 분야 공통 레이어 2개 | `data/knowledge-maps/map-registry.json` |
 | 개념 연결 | **7개** | `data/curated/concept-connections-v1.json` → `/connections` |
 | 미션 학습 콘텐츠 | **본과정 4개 미션** (B1-1 · B2-1 · B3-1 · B6-1) | 아래 표 · `src/missionLearning.ts` |
 | Chrome 오픈북 | **v0.4.2** · 압축해제 로드 방식 | `extension/manifest.json` · Web Store·GitHub Release 미게시 |
 
-용어 수 변화: RC 승인 당시 519개 → 2026-10-26 B3-1 네트워크 기초 보강에서 `ip-address`·`private-ip`·`packet`·`network-protocol` 4개 등록으로 523개. 근거는 [B3-1 네트워크 용어 보강 보고서](reports/b3-1-network-glossary/README.md)입니다.
+용어 수 변화: RC 승인 당시 519개 → 2026-10-26 B3-1 네트워크 기초 보강에서 `ip-address`·`private-ip`·`packet`·`network-protocol` 4개 등록으로 523개 → 2026-12-29 B4-2 교착상태 보강에서 `futex` 등록으로 524개. 근거는 [B3-1 네트워크 용어 보강 보고서](reports/b3-1-network-glossary/README.md)입니다.
 
 ## 미션 범위와 학습 콘텐츠
 

@@ -6,6 +6,9 @@ import type { MainScreenId } from './navigation';
 import { StepScene, StepTable } from './steps/StepScene';
 import { summaryTable } from './stepCopy';
 import { introCopy } from './introCopy';
+import { useSearchParams } from 'react-router-dom';
+import { DiningScene, ProcessDeadlockScene, PreventionScene } from './preventionScenes';
+import { theoryCopy } from './preventionCopy';
 
 const rss = evidence.worker256.samples.map(([t, kib]) => [t, kib / 1024] as const);
 const cpu = evidence.cpu.workerCpu.flatMap(([t, value]) => value === null ? [] : [[t, value] as const]);
@@ -208,9 +211,52 @@ function Summary() {
   </figure>;
 }
 
+function ViewPicker({ views, defaultView, children }: {
+  views: readonly (readonly [string, string])[];
+  defaultView: string;
+  children: (view: string) => ReactNode;
+}) {
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') ?? defaultView;
+  return <>
+    <div className="b42s-scene b42d-views" role="group" aria-label="보기 선택">
+      {views.map(([id, label]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => {
+        if (view === id) return;
+        setParams(old => {
+          const next = new URLSearchParams(old);
+          next.set('view', id);
+          next.delete('step');
+          next.delete('method');
+          if (id === 'prevention') next.set('method', 'order');
+          return next;
+        }, { replace: true, preventScrollReset: true });
+      }}>{label}</button>)}
+    </div>
+    <Fragment key={view}>{children(view)}</Fragment>
+  </>;
+}
+
+function DeadlockViews() {
+  return <ViewPicker defaultView="app" views={[[ 'app', '실제 앱 로그'], ['dining', '식사하는 철학자들'], ['process', '프로세스 사이의 교착상태']]}>
+    {view => view === 'dining' ? <DiningScene/> : view === 'process' ? <ProcessDeadlockScene/> : <StepScene page={10}/>}
+  </ViewPicker>;
+}
+
+function ActionViews() {
+  return <>
+    <div className="b42d-action-comparison">
+      <div><strong>{theoryCopy.prevention.temporaryTitle}</strong><p>{theoryCopy.prevention.temporary}</p></div>
+      <div><strong>{theoryCopy.prevention.fundamentalTitle}</strong><p>{theoryCopy.prevention.fundamental}</p></div>
+    </div>
+    <ViewPicker defaultView="actual" views={[[ 'actual', '실제 조치 결과'], ['prevention', '예방 시뮬레이션']]}>
+      {view => view === 'prevention' ? <PreventionScene/> : <StepScene page={12}/>}
+    </ViewPicker>
+  </>;
+}
+
 export const mainVisuals = {
   '1': Observation, '2': ProgramStructure, '3': Conditions, '4': ProcessTarget,
   '5': () => <StepScene page={5}/>, '6': () => <StepScene page={6}/>, '7': () => <StepScene page={7}/>,
-  '8': () => <StepScene page={8}/>, '9': () => <StepScene page={9}/>, '10': () => <StepScene page={10}/>,
-  '11': () => <StepScene page={11}/>, '12': Summary,
+  '8': () => <StepScene page={8}/>, '9': () => <StepScene page={9}/>, '10': DeadlockViews,
+  '11': () => <StepScene page={11}/>, '12': ActionViews, '13': Summary,
 } satisfies Record<MainScreenId, () => ReactNode>;

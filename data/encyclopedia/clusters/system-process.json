@@ -19,6 +19,13 @@
       ],
       "reason": "Atlas 기본 파생은 programming-fundamentals 지만, 상호배제와 임계 구역은 운영체제 과목의 내용이다. 언어 API 로 쓰인다는 점이 secondary 로 남는다."
     },
+    "futex": {
+      "primary": "operating-systems",
+      "secondary": [
+        "programming-fundamentals"
+      ],
+      "reason": "Atlas 기본 파생은 programming-fundamentals 지만, 커널이 맡는 대기와 깨우기는 운영체제 과목의 내용이다."
+    },
     "race-condition": {
       "primary": "operating-systems",
       "secondary": [
@@ -79,6 +86,33 @@
       "confidence": "HIGH",
       "evidenceType": "official-documentation",
       "source": "https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html"
+    },
+    {
+      "from": "term:mutex",
+      "relation": "uses",
+      "to": "term:futex",
+      "reason": "Linux 의 일반적인 뮤텍스 구현은 경쟁이 없으면 메모리의 값만 바꾸고, 기다려야 할 때 futex 로 커널에 대기를 맡긴다.",
+      "confidence": "HIGH",
+      "evidenceType": "official-documentation",
+      "source": "https://man7.org/linux/man-pages/man7/futex.7.html"
+    },
+    {
+      "from": "term:futex",
+      "relation": "provided_by",
+      "to": "term:kernel",
+      "reason": "futex 의 대기와 깨우기는 Linux 커널의 시스템 호출이 맡는다.",
+      "confidence": "HIGH",
+      "evidenceType": "official-documentation",
+      "source": "https://man7.org/linux/man-pages/man2/futex.2.html"
+    },
+    {
+      "from": "term:futex",
+      "relation": "prerequisite",
+      "to": "term:lock",
+      "reason": "잠금을 얻고 해제를 기다리는 상황을 먼저 알아야 futex 가 왜 값과 대기를 나누어 다루는지 설명된다.",
+      "confidence": "MEDIUM",
+      "evidenceType": "architectural-inference",
+      "source": "https://man7.org/linux/man-pages/man7/futex.7.html"
     },
     {
       "from": "term:process-monitoring",

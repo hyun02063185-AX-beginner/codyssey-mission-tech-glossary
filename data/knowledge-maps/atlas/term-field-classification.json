@@ -7,7 +7,7 @@
     "data/knowledge-maps/atlas/field-taxonomy.json",
     "scripts/build_technology_field_atlas.py"
   ],
-  "termCount": 523,
+  "termCount": 524,
   "classifications": [
     {
       "termId": "755-644",
@@ -2551,6 +2551,20 @@
         "preliminary/M02"
       ],
       "importance": "core",
+      "confidence": "HIGH",
+      "reason": "Programming category, term type 'concept', and mission usage place it in the programming-foundations home field."
+    },
+    {
+      "termId": "futex",
+      "termKo": "Futex",
+      "termEn": "Futex",
+      "primaryField": "programming-foundations",
+      "secondaryFields": [],
+      "mapRole": "core",
+      "missions": [
+        "main/M08"
+      ],
+      "importance": "supporting",
       "confidence": "HIGH",
       "reason": "Programming category, term type 'concept', and mission usage place it in the programming-foundations home field."
     },
