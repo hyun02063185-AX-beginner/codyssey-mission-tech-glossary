@@ -1,0 +1,18 @@
+{
+ "note": "B4-2 교착상태 보강(2026-12-29) 전의 생성 결과. 옛 범위 검사에서 이번에 승인된 변경을 되돌려 비교할 때만 쓴다.",
+ "added": [
+  "futex"
+ ],
+ "terms": {
+  "deadlock": {
+   "technicalExplanation": "Deadlock은 둘 이상의 실행 흐름이 lock을 획득한 뒤 다른 lock의 해제를 무한히 기다리는 동시성 장애입니다. 대기 순환이 생기면 CPU가 충분해도 작업은 끝나지 않습니다.",
+   "limitationsOrEdgeCases": "timeout은 관찰과 복구에 도움을 주지만 설계상 순환 대기를 자동으로 없애지는 않습니다.",
+   "richSections": []
+  },
+  "watchdog": {
+   "missionContext": "M08에서 CPU를 과점유하는 작업을 감지하고 종료 사유를 남기는 안전 장치입니다.",
+   "codeExample": "if all(sample > 90 for sample in recent_samples):\n    terminate_worker()",
+   "richSections": []
+  }
+ }
+}

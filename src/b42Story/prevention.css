@@ -1,0 +1,104 @@
+/* 교착상태 본편 통합 그림. 색은 --presentation-* 토큰만 쓴다. 단계 조작과 설명은 steps.css를 함께 쓴다. */
+.b42d-node { fill:var(--presentation-panel); stroke:var(--presentation-line); stroke-width:1.5; }
+.b42d-node.b42d-frame { fill:var(--presentation-bg); }
+.b42d-node.b42d-hold { fill:var(--presentation-app-soft); stroke:var(--presentation-app); stroke-width:2; }
+.b42d-node.b42d-wait { fill:var(--presentation-accent-soft); stroke:var(--presentation-accent); stroke-width:2.5; stroke-dasharray:7 5; }
+.b42d-node.b42d-focus { stroke:var(--presentation-real); stroke-width:3; }
+.b42d-node.b42d-done { stroke:var(--presentation-app); }
+.b42d-t-key { fill:var(--presentation-ink); font-size:21px; font-weight:700; }
+.b42d-t-sub { fill:var(--presentation-muted); font-size:17px; }
+.b42d-t-result { fill:var(--presentation-real); font-size:26px; font-weight:700; }
+.b42d-t-hold { fill:var(--presentation-app); }
+.b42d-t-wait { fill:var(--presentation-accent); }
+.b42d-t-real { fill:var(--presentation-real); }
+.b42d-edge { fill:none; stroke-width:3; stroke-linecap:round; }
+.b42d-edge-hold { stroke:var(--presentation-app); }
+.b42d-edge-wait { stroke:var(--presentation-accent); stroke-dasharray:7 6; }
+.b42d-edge-use { stroke:var(--presentation-muted); }
+.b42d-edge.b42d-strong { stroke-width:5; }
+.b42d-arrow-hold { fill:var(--presentation-app); }
+.b42d-arrow-wait { fill:var(--presentation-accent); }
+.b42d-arrow-use { fill:var(--presentation-muted); }
+.b42d-fork { fill:none; stroke:var(--presentation-muted); stroke-width:2.2; stroke-linecap:round; }
+.b42d-fork-held { stroke:var(--presentation-app); }
+.b42d-fresh { animation:b42d-show 350ms ease-out both; }
+@keyframes b42d-show { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .b42d-fresh { animation:none; } }
+
+.b42d-figure { min-width:0; max-width:100%; overflow-x:auto; }
+.b42d-figure svg { display:block; max-width:100%; height:auto; margin-inline:auto; font-family:inherit; }
+.b42d-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.b42v-visual .b42d-process .b42d-pair,
+.b42v-visual .b42d-method-comparison,
+.b42v-visual .b42d-caution { margin-top:20px; }
+.b42v-visual .b42d-method-comparison > p { margin-top:8px; }
+.b42s-stage.b42d-stage { align-items:stretch; }
+.b42d-play { min-width:96px; }
+.b42v-visual .b42d-side { margin:0; min-width:0; border:1px solid var(--presentation-line); border-radius:10px; background:var(--presentation-panel); padding:16px; }
+.b42v-visual .b42d-side h2 { font-size:21px; line-height:1.35; }
+.b42v-visual .b42d-side p { margin-top:10px; }
+.b42d-side p strong { display:block; font-size:16px; color:var(--presentation-muted); }
+.b42v-visual .b42d-conditions { list-style:none; margin-top:10px; padding:0; }
+.b42d-conditions li { padding:12px 10px; border-top:1px solid var(--presentation-line); color:var(--presentation-muted); }
+.b42d-conditions b { display:block; font-size:21px; line-height:1.35; }
+.b42d-conditions small { display:block; font-size:16px; }
+.b42d-conditions .b42d-seen { color:var(--presentation-ink); }
+.b42d-conditions .b42d-now { background:var(--presentation-real-soft); color:var(--presentation-real); border-radius:8px; }
+
+.b42v-visual .b42d-legend { display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px; font-size:17px; color:var(--presentation-muted); }
+.b42d-legend i { display:inline-block; width:34px; border-top:3px solid var(--presentation-app); vertical-align:middle; margin-right:6px; }
+.b42d-legend i.b42d-legend-wait { border-top:3px dashed var(--presentation-accent); }
+
+.b42d-methods { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:12px; }
+.b42d-methods fieldset { display:flex; flex-wrap:wrap; min-width:0; margin:0; padding:0; border:0; }
+.b42d-methods legend { padding:0 0 4px; font-size:16px; color:var(--presentation-muted); }
+.b42d-methods button { margin-left:-1px; border-radius:0; line-height:1.25; text-align:left; }
+.b42d-methods button:first-of-type { margin-left:0; border-radius:8px 0 0 8px; }
+.b42d-methods button:last-of-type { border-radius:0 8px 8px 0; }
+.b42d-methods button:only-of-type { border-radius:8px; }
+.b42d-methods button[aria-pressed="true"] { position:relative; z-index:1; color:var(--presentation-python); background:var(--presentation-python-soft); border-color:var(--presentation-python); font-weight:700; }
+.b42d-methods small { display:block; font-size:15px; font-weight:400; color:var(--presentation-muted); }
+.b42d-step-text { min-height:84px; margin:14px 0; }
+.b42v-visual .b42d-step-text p { margin-top:4px; }
+
+.b42d-lanes { margin-top:12px; padding:12px; overflow-x:auto; border:1px solid var(--presentation-line); border-radius:10px; background:var(--presentation-panel); }
+.b42d-lanes table { width:100%; min-width:1080px; table-layout:fixed; border-collapse:collapse; }
+.b42v-visual .b42d-lanes table + table { margin-top:10px; }
+.b42d-lanes caption { padding:4px 0; text-align:left; font-weight:700; }
+.b42d-lanes caption span { font-weight:400; color:var(--presentation-muted); }
+.b42d-lanes th { font-size:17px; font-weight:400; text-align:left; }
+.b42d-lanes thead th { text-align:center; color:var(--presentation-muted); }
+.b42d-lanes thead th:first-child { width:84px; }
+.b42d-lanes td { height:46px; padding:2px; border:1px solid var(--presentation-line); font-size:17px; line-height:1.3; text-align:center; color:var(--presentation-muted); }
+.b42d-lanes .b42d-cell-hold,.b42d-lanes .b42d-cell-work { background:var(--presentation-app-soft); color:var(--presentation-app); }
+.b42d-lanes .b42d-cell-work { font-weight:700; }
+.b42d-lanes .b42d-cell-wait { background:var(--presentation-accent-soft); color:var(--presentation-accent); }
+.b42d-lanes .b42d-cell-cycle { background:var(--presentation-accent-soft); color:var(--presentation-accent); font-weight:700; border:2px dashed var(--presentation-accent); }
+.b42d-lanes .b42d-cell-back { background:var(--presentation-real-soft); color:var(--presentation-real); }
+.b42d-lanes td.b42d-now { box-shadow:inset 0 0 0 2px var(--presentation-python); }
+.b42d-lanes thead th.b42d-now { color:var(--presentation-python); font-weight:700; }
+
+.b42d-scroll { margin-top:14px; overflow-x:auto; }
+.b42d-table { width:100%; border-collapse:collapse; font-size:17px; }
+.b42d-table th,.b42d-table td { padding:8px 10px; border-bottom:1px solid var(--presentation-line); text-align:left; vertical-align:top; }
+.b42d-table thead th { font-size:16px; color:var(--presentation-muted); }
+.b42d-table tbody th { white-space:nowrap; }
+.b42d-table .b42d-now > * { background:var(--presentation-real-soft); }
+.b42d-method-table th,.b42d-method-table td { padding:8px 6px; overflow-wrap:normal; word-break:keep-all; }
+.b42d-method-table tbody th { white-space:normal; }
+.b42d-method-table small { display:block; font-size:16px; font-weight:400; color:var(--presentation-muted); }
+@container page (max-width:1140px) { .b42d-pair { grid-template-columns:minmax(0,1fr); } }
+
+.b42d-views { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.b42d-views button[aria-pressed="true"] { color:var(--presentation-python); background:var(--presentation-python-soft); border-color:var(--presentation-python); font-weight:700; }
+.b42d-action-comparison, .b42d-evidence-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.b42d-action-comparison > div, .b42d-evidence-grid > div, .b42d-evidence-result { border:1px solid var(--presentation-line); background:var(--presentation-panel); border-radius:10px; padding:16px; }
+.b42d-action-comparison strong, .b42d-evidence-grid strong { display:block; font-size:21px; }
+.b42d-evidence-grid span { display:block; font-size:17px; color:var(--presentation-muted); margin-top:8px; }
+.b42d-evidence-combination { margin:0; }
+.b42d-evidence-arrow { font-size:30px; text-align:center; color:var(--presentation-real); margin-block:8px; }
+.b42d-evidence-result { border-color:var(--presentation-real); text-align:center; }
+.b42d-evidence-result strong { display:block; color:var(--presentation-real); font-size:26px; margin-block:8px; }
+@container page (max-width:700px) {
+  .b42d-action-comparison, .b42d-evidence-grid { grid-template-columns:minmax(0,1fr); }
+}

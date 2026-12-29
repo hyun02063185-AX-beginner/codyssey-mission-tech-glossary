@@ -191,15 +191,6 @@
 .b42s-diagnosis .b42s-diagnostic-copy strong { margin-inline-end:4px; }
 .b42s-diagnosis .b42s-diagnostic-copy + .b42s-diagnostic-copy { margin-top:8px; }
 .b42s-diagnosis .b42s-diagnostic-copy.b42s-judgment { color:var(--presentation-real); border-top:1px solid var(--presentation-line); margin-top:10px; padding-top:8px; }
-.b42s-diagnosis .b42s-judgment-basis { flex:none; margin-top:8px; }
-.b42s-diagnosis .b42s-judgment-basis ul { list-style:none; padding:0; margin:2px 0 0; }
-.b42s-diagnosis .b42s-comparison-content { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; min-width:0; }
-.b42s-diagnosis .b42s-comparison-content .b42s-diagnostic-graph { flex-basis:150px; height:150px; max-height:none; }
-.b42s-diagnosis .b42s-concept-copy h2 { margin-bottom:8px; }
-.b42s-diagnosis .b42s-concept-copy .b42s-diagnostic-copy + .b42s-diagnostic-copy { margin-top:6px; }
-.b42s-diagnosis .b42s-concept-copy .b42s-diagnostic-copy.b42s-limit { color:var(--presentation-real); }
-.b42s-diagnosis .b42s-comparison-toggle { flex:none; margin-top:8px; min-height:44px; }
-.b42s-diagnosis .b42s-concept-relation .b42s-svg-frame { stroke-dasharray:7 5; }
 .b42s-diagnosis .b42s-svg-frame.b42s-diagnostic-focus, .b42s-diagnosis .b42s-node.b42s-diagnostic-focus { stroke:var(--presentation-python); stroke-width:3; }
 .b42s-diagnosis .b42s-terminated .b42s-svg-frame { stroke-dasharray:7 5; }
 .b42s-diagnosis .b42s-terminated .b42s-node, .b42s-diagnosis .b42s-terminated .b42s-stack { fill:var(--presentation-bg); }
@@ -208,7 +199,6 @@
 .b42s-diagnosis .b42s-evidence-details summary { cursor:pointer; font-weight:700; }
 .b42s-diagnosis .b42s-evidence-details ul { margin:8px 0; padding-left:24px; }
 .b42s-diagnosis .b42s-records { height:auto; }
-.b42s-diagnosis .b42s-records.b42s-comparison { height:520px; }
 .b42s-scene { min-width:0; font-size:17px; line-height:1.5; }
 .b42s-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
 .b42s-scene button { font:inherit; font-size:16px; color:var(--presentation-ink); background:var(--presentation-panel); border:1px solid var(--presentation-line); border-radius:8px; min-height:44px; padding:7px 12px; cursor:pointer; }
@@ -275,7 +265,6 @@
 .b42s-cpu .b42s-observation-copy .b42s-diagnostic-copy { line-height:1.25; }
 .b42s-cpu .b42s-observation-copy h2 { margin:4px 0; }
 .b42s-cpu .b42s-observation-copy .b42s-diagnostic-copy + .b42s-diagnostic-copy { margin-top:4px; }
-.b42s-diagnosis .b42s-judgment-basis .b42s-record-list li { border:0; padding:0; }
 .b42s-figure text { font-family:inherit; }
 .b42s-records .b42s-diagnostic-graph { max-height:none; }
 .b42s-scene .b42s-diagnostic-graph { display:block; width:100%; height:auto; }
@@ -304,7 +293,6 @@
   .b42s-cpu .b42s-stage { grid-template-columns:minmax(0,1fr); }
   .b42s-cpu .b42s-figure { margin-inline:auto; }
 }
-.b42s-diagnosis .b42s-judgment-basis .b42s-record-list li { line-height:1.35; }
 
 .b42s-prerequisites {
   display:grid;

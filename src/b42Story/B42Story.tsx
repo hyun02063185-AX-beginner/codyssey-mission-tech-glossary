@@ -1,10 +1,10 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Navigate, Link, useSearchParams } from 'react-router-dom';
 import LearningFocusNav from '../missionUI/LearningFocusNav';
 import MissionStoryOverview from '../missionUI/MissionStoryOverview';
 import { PresentationSurface, PresentationThemeSelector } from '../missionUI/PresentationTheme';
 import { B42Frame, StoryContents } from './B42Frame';
 import { introCopy } from './introCopy';
-import { resolveScreen, screenHref, type ScreenId } from './navigation';
+import { resolveLocation, screenHref, type ScreenId } from './navigation';
 import { Tag } from './screenCopy';
 import { mainVisuals } from './mainVisuals';
 import { SchedulingEvidenceScene, SchedulingModelScene, ScheduleTradeoffsScene } from './schedulingVisuals';
@@ -31,7 +31,10 @@ function Orientation() {
 
 export default function B42Story() {
   const [params] = useSearchParams();
-  const id = resolveScreen(params.get('screen'));
+  const { id, params: canonical } = resolveLocation(params);
+  if (params.toString() !== canonical.toString()) {
+    return <Navigate to={screenHref(null) + (canonical.size ? '?' + canonical : '')} replace/>;
+  }
 
   if (id !== null) {
     const Visual = visuals[id];

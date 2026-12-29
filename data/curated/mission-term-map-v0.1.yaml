@@ -1442,6 +1442,11 @@
         "context": "OOM 장애 원인"
       },
       {
+        "term_id": "futex",
+        "source_status": "related",
+        "context": "교착상태 실험에서 관측한 futex_wait 대기 지점의 뜻과 한계"
+      },
+      {
         "term_id": "mutex",
         "source_status": "related",
         "context": "lock의 대표 구현"

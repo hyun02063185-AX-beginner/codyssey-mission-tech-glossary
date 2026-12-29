@@ -23,7 +23,10 @@ const finalRawTwoContentFields={
   'json-web-token':['summary','easyExplanation','technicalExplanation','codeExample','limitationsOrEdgeCases'],
 };
 // Reconstruct only the two changed contents before applying historical status values.
-const beforeFinalRawTwo=after.map(term=>finalRawTwoIds.includes(term.id)?{
+// B4-2 deadlock batch: one approved new term and approved fields of two rewrites.
+const deadlockBatch=JSON.parse(readFileSync('scripts/fixtures/b42-deadlock-baseline.json','utf8'));
+const beforeDeadlockBatch=after.filter(term=>!deadlockBatch.added.includes(term.id)).map(term=>({...term,...deadlockBatch.terms[term.id]}));
+const beforeFinalRawTwo=beforeDeadlockBatch.map(term=>finalRawTwoIds.includes(term.id)?{
   ...term,...Object.fromEntries(finalRawTwoContentFields[term.id].map(field=>[field,finalRawTwoBaseline.terms[term.id][field]])),
 }:term);
 // Historical hashes retain every field, projecting only approved statuses to raw.
@@ -43,10 +46,10 @@ const batchTargets=Object.keys(batch.sections);
 const targets=['erd','foreign-key','join'];
 const sections=text=>Object.fromEntries(text.replace(/\r\n/g,'\n').split(/^## /m).slice(1).map(part=>{const end=part.indexOf('\n');return [part.slice(0,end).trim(),part.slice(end+1).trim()];}));
 describe('approved glossary content-status synchronization',()=>{
-  it('keeps 523 unique terms and the previously approved 33 drafted',()=>{
-    expect(after).toHaveLength(523);
+  it('keeps 524 unique terms and the previously approved 33 drafted',()=>{
+    expect(after).toHaveLength(524);
     const byId=new Map(after.map(term=>[term.id,term]));
-    expect(byId.size).toBe(523);
+    expect(byId.size).toBe(524);
     expect(statusSyncIds).toHaveLength(33);
     expect(statusSyncIdSet.size).toBe(33);
     for(const id of statusSyncIds)expect(byId.get(id)?.contentStatus,id).toBe('drafted');
@@ -54,14 +57,14 @@ describe('approved glossary content-status synchronization',()=>{
 });
 
 describe('final two glossary content drafts',()=>{
-  it('marks the two completed drafts explicitly and leaves all 523 terms drafted with no raw',()=>{
+  it('marks the two completed drafts explicitly and leaves all 524 terms drafted with no raw',()=>{
     expect(Object.keys(finalRawTwoBaseline.terms).sort()).toEqual([...finalRawTwoIds].sort());
     for(const id of finalRawTwoIds){
       expect(finalRawTwoBaseline.terms[id].contentStatus).toBe('raw');
       expect(after.find(term=>term.id===id)?.contentStatus,id).toBe('drafted');
     }
-    expect(after).toHaveLength(523);
-    expect(after.filter(term=>term.contentStatus==='drafted')).toHaveLength(523);
+    expect(after).toHaveLength(524);
+    expect(after.filter(term=>term.contentStatus==='drafted')).toHaveLength(524);
     expect(after.filter(term=>term.contentStatus==='raw')).toHaveLength(0);
   });
   it('preserves all other fields of the two entries, including mission links, questions and detail flags',()=>{
@@ -81,10 +84,10 @@ describe('final two glossary content drafts',()=>{
 });
 
 describe('approved B6-1 glossary visual integration contracts',()=>{
-  it('keeps 523 IDs, canonical metadata and all unrelated generated entries unchanged',()=>{
-    expect(after).toHaveLength(523);
+  it('keeps 524 IDs, canonical metadata and all unrelated generated entries unchanged',()=>{
+    expect(after).toHaveLength(524);
     const fields=['id','category','type','importance','missionRefs','relatedTerms'];
-    expect(hash(after.map(t=>Object.fromEntries(fields.map(field=>[field,t[field]]))))).toBe(baseline.metadataHash);
+    expect(hash(beforeDeadlockBatch.map(t=>Object.fromEntries(fields.map(field=>[field,t[field]]))))).toBe(baseline.metadataHash);
     expect(historicalTermsHash(beforeBatchB.filter(t=>![...targets,...batchTargets,'cidr','ssh-key'].includes(t.id)))).toBe(batch.unrelatedHash);
     expect(hash(JSON.parse(readFileSync('src/data/generated/openbook-main-m01.json','utf8')))).toBe(baseline.openbookHash);
   });
