@@ -2,8 +2,8 @@
 
 - **Updated:** 2026-12-29 (KST)
 - **Repo / Branch / Base:** `codyssey-mission-tech-glossary` / `content/b51-story-learning-refine` / `origin/main` `16b94f2e949b7183ed9e1c61923fb584076647b9`. 최종 HEAD는 `git log -1 --format=%H`로 확인한다.
-- **단계:** S0 v0.3 — Owner 학습에서 발견된 설명 부족(해시맵, 배열·연결 리스트) 보강과 시안 v2 준비 완료. **Owner push·시안 검토 대기**
-- **게이트:** 이번 Owner 승인은 **학습 내용과 보강 방향**에 대한 것이며 정식 게이트 승인이 아니다. `START_GATE = PASS` · `FEATURE_GATE = PARTIAL`(Python 3.8 실제 실행 미검증) · **`STORY_GATE = PARTIAL`**(학습자 직접 실습·자기 설명 미확인, 연속성 독립 검토 전) · `CONTENT_GATE`·`VISUAL_DESIGN_GATE` 미승인 · `VISUAL_QA_GATE` 미진행
+- **단계:** S0 v0.4 — GPT 독립 검토 지적 반영 완료, S0 마감 준비. **Owner push 대기**
+- **게이트:** `START_GATE = PASS` · `FEATURE_GATE = PARTIAL`(Python 3.8 실제 실행 미검증) · **`STORY_GATE = PARTIAL`**(학습자의 직접 실습·자기 설명 미확인. 연속성 독립 검토는 완료) · `CONTENT_GATE`·`VISUAL_DESIGN_GATE` 정식 판정 전 · `VISUAL_QA_GATE` 미진행. 방향 승인을 게이트 PASS로 기록하지 않는다.
 - **Notion:** [미션 카드](https://app.notion.com/p/3d462d4e038081219a0fc3358bbdf9f0) · [운영 표준 v1.4](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e). 이번 단계에서는 카드를 고치지 않았다. 카드에는 1차 초안이 push 대기라고 적혀 있으나 `10c20fe`는 push되었다.
 
 ## 이력
@@ -12,7 +12,8 @@
 | --- | --- | --- |
 | S0 v0.1 | `10c20fe` (push 완료) | 도입 3장면, 기존 14장면 연결 보강, 사이드 퀘스트 4종 |
 | S0 v0.2 | `495befd` (push 완료) | 원고 검토 사항 반영, 대표 시안 V1~V5 |
-| S0 v0.3 | 이 파일을 담은 커밋 | 해시맵·연결 리스트 설명 보강, N1~N3 추가, 시안 v2 |
+| S0 v0.3 | `79f0a56` (push 완료) | 해시맵·연결 리스트 설명 보강, N1~N3 추가, 시안 v2 |
+| S0 v0.4 | 이 파일을 담은 커밋 | 독립 검토의 기술적 표현 지적 반영 |
 
 ## 산출물
 
@@ -23,6 +24,16 @@
 | [story-refine-design-v0.1.md](../../content/mission-stories/main-m09/story-refine-design-v0.1.md) | 유지·수정·추가 판단표, 바꾼 승인 문장, 공식 목표 대응표와 **장면별 학습 목표**, 시각화 후보, 출처, 구현·예시·조사 구분, Owner 결정 요청 |
 | [visual-design/v2/](../../content/mission-stories/main-m09/visual-design/v2/README.md) | **현재 시안** 11화면의 이미지 69장, v1 대비 변경, 연결 검토, 기술적 정확성 검토, 확인 스크립트. V5는 v1을 그대로 쓴다 |
 | [visual-design/v1/](../../content/mission-stories/main-m09/visual-design/v1/README.md) | 대표 시안 V1~V5의 이미지 37장, 학습 목표·설명, **장면 간 연결 검토**, HTML 원본, 값 확인·캡처 스크립트 |
+
+## Owner 승인과 독립 검토
+
+| 구분 | 결과 (2026-12-29) |
+| --- | --- |
+| Owner 결정 | 본편 20장면의 구성 방향 수용 · 시안 v2의 학습 설명과 시각화 방향 승인 · 사이드 퀘스트 4종 유지 · 다음 단계 진행 승인 · 정식 게이트는 충족 조건에 따라 별도 판정 |
+| GPT 독립 검토 | 전체 이야기의 연속성과 학습목표 대응은 적합. 기술적 표현 보완 요청(S05·N1, N2·N3·SQ3, S06·S14, S08, S11·S12). Owner가 전달한 결과를 기록한 것이다 |
+| 반영 | 모든 항목 반영. 위치는 [독립 검토 반영표](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-2-독립-검토-반영). 반영 결과의 재검토는 하지 않았다 |
+| 바꾸지 않은 것 | 장면 목록·순서·제목·핵심 설명, 그림의 구성. 신규 장면 없음 |
+| 남은 정합 작업 | S07·S08·S11·S12·S14는 v2 시안이 없다. 비공개 파일럿의 화면과 P 문구는 정식 S1에서 원고에 맞춘다 |
 
 ## v0.3에서 반영한 내용
 
@@ -80,6 +91,8 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 | 확인 | 결과 |
 | --- | --- |
 | 승인 문장 보존 | S04·S07·S10에서 일부러 바꾼 4건과 v0.3에서 바꾼 S05의 다음 질문 1건을 빼고 제목·핵심 설명·다음 질문이 파일럿 원고와 일치 |
+| **v0.4** 규칙 | `v2/check_values.py`에 덮어쓰기, 남는 충돌, 대입 8번, 사용량 0과 2,048칸, LRU 갱신 범위, OOM과 만료 정리, TTL -1·-2와 초기화를 추가해 미션 소스로 실행 확인 |
+| **v0.4** 화면·원고 | 420개 화면 재검사 문제 0건, P 문장과 링크 일치. 바뀐 5개 시안의 대표 단계를 직접 봄 |
 | **v0.3** 시안의 값 | `v2/check_values.py`로 미션 소스에서 다시 계산해 일치 |
 | **v0.3** 시안의 화면 | `v2/capture.mjs`: 3개 해상도 × Dark, Light × 모든 단계·P·GET 키 4종, 420개 화면에서 문제 0건 |
 | **v0.3** 시안 이미지 | 작성자가 69장 중 31장을 직접 봄(모든 시안의 대표 단계 포함) |
@@ -97,9 +110,9 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 
 ## 미검증
 
-- 작성자 외 1명의 연속성 독립 검토
+- 독립 검토 지적을 반영한 v0.4의 재검토
 - 학습자의 직접 실습·자기 설명, 실제 입문자가 읽었을 때의 이해도
-- 시안의 GPT 독립 검토와 Owner 방향 승인, 실제 강의장 화면에서의 가독성
+- 실제 강의장 화면에서의 가독성
 - 시안의 화면 낭독기 사용, PC 200% 확대, 1000px 미만 화면
 
 ## 작업 환경 주의
@@ -109,11 +122,10 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 ## 다음 작업
 
 1. Owner push: `git push origin content/b51-story-learning-refine`
-2. Owner 검토 — [시안 v2](../../content/mission-stories/main-m09/visual-design/v2/README.md)와 [결정 요청 7건](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#6-owner-검토-요청)
-3. GPT 또는 Owner의 연속성 독립 검토 → 지적 반영
-4. Owner의 직접 실습과 자기 설명 → `STORY_GATE` 판정
-5. 정식 S1: 화면 원고 작성, 시안 방향 확정 뒤 `VISUAL_DESIGN_GATE` 판정
+2. Owner의 직접 실습과 자기 설명 → `STORY_GATE` 판정. 실습은 미션 저장소의 `docs/hands-on-guide.md` §7에 기록한다
+3. 남은 [결정 3건](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#6-owner-검토-요청)(3·4·5번)
+4. 정식 S1: 화면 원고 작성, 파일럿 화면·P의 문구 정합, `VISUAL_DESIGN_GATE` 판정
 
 웹 구현, 배포, AI 재평가는 하지 않았다.
 
-- WORK_LEVEL: L2 · LEAD_AGENT: Claude Opus 5.6 단독 · REVIEW_AGENT: pending · SCOPE: `content/mission-stories/main-m09/`와 이 폴더만. 다른 미션·공통 UI·용어 데이터·route 변경 없음 · REUSED_BASELINE: 미션 `ed230c5` 테스트 기록, 파일럿 원고 v1.0 · QA_RUN: 위 검증 표 · CONTEXT_HANDOFF: 이 파일 · USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 공용 체크아웃의 브랜치 충돌로 worktree 재구성 1회, 캡처 스크립트의 비효율로 2분 실행 2회(13초로 개선)
+- WORK_LEVEL: L2 · LEAD_AGENT: Claude Opus 5.6 단독 · REVIEW_AGENT: GPT(연속성·목표 대응 적합, 지적 반영) · SCOPE: `content/mission-stories/main-m09/`와 이 폴더만. 다른 미션·공통 UI·용어 데이터·route 변경 없음 · REUSED_BASELINE: 미션 `ed230c5` 테스트 기록, 파일럿 원고 v1.0 · QA_RUN: 위 검증 표 · CONTEXT_HANDOFF: 이 파일 · USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 공용 체크아웃의 브랜치 충돌로 worktree 재구성 1회, 캡처 스크립트의 비효율로 2분 실행 2회(13초로 개선)

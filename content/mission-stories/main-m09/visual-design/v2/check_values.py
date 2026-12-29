@@ -9,9 +9,10 @@ import os
 import sys
 
 sys.path.insert(0, sys.argv[1])
+from mini_redis import dlinkedlist
 from mini_redis.dlinkedlist import DoublyLinkedList
 from mini_redis.hashmap import HashMap, fnv1a_64
-from mini_redis.store import Store
+from mini_redis.store import OOMError, Store
 
 TOY = [["cat", 19], ["dog", 27], ["k0", 0], ["k1", 1], ["k2", 2], ["k4", 4], ["k5", 5]]
 
@@ -108,6 +109,71 @@ def gets():
     return result
 
 
+def assigns():
+    """D를 맨 앞으로 옮길 때 노드의 prev, next에 대입하는 횟수."""
+    original, log = dlinkedlist.Node, []
+
+    class Counted(original):
+        def __setattr__(self, name, value):
+            log.append(name)
+            super().__setattr__(name, value)
+
+    dlinkedlist.Node = Counted
+    try:
+        chain = DoublyLinkedList()
+        node = [chain.insert_back(n) for n in "ABCD"][3]
+        log.clear()
+        chain.move_to_front(node)
+    finally:
+        dlinkedlist.Node = original
+    return len(log)
+
+
+def rules():
+    """원고의 문장으로만 쓰는 규칙을 실행으로 확인한다."""
+    table = HashMap(hash_fn=dict([(k, h) for k, h in TOY] + [("three", 3)]).get)
+    for key, _ in TOY[:6]:
+        table.put(key, 0)
+    for value in range(5):
+        table.put("cat", value)  # 기존 키의 값만 변경
+    assert (table.size(), table.capacity()) == (6, 8)
+    table.put("three", 0)
+    assert table.capacity() == 16 and table._bucket_index("three") == table._bucket_index("cat") == 3
+
+    store = Store()
+    for i in range(1000):
+        store.set("user:%d" % i, "v")
+    for i in range(1000):
+        store.delete("user:%d" % i)
+    assert store.used_memory == 0 and store._map.capacity() == 2048
+
+    now = [0]
+    store = Store(clock=lambda: now[0], maxmemory=30)
+    order = lambda: list(store._lru)
+    store.set("user:2", "Bob")
+    store.set("user:3", "Charlie")
+    for call in (lambda: store.exists("user:2"), lambda: store.ttl("user:2"), store.dbsize, store.keys,
+                 store.info_memory, lambda: store.expire("user:2", 5), lambda: store.expire("user:3", 8), lambda: store.get("none")):
+        call()
+        assert order() == ["user:3", "user:2"]
+    now[0] = 5  # user:2 만료. 거부된 SET도 만료 데이터는 먼저 정리한다
+    try:
+        store.set("user:3", "x" * 25)
+        raise AssertionError("OOM이 나야 한다")
+    except OOMError:
+        pass
+    assert order() == ["user:3"] and store.evicted_keys == 0 and store.used_memory == 13
+    assert (store.ttl("user:2"), store.ttl("user:3"), store.get("user:3")) == (-2, 3, "Charlie")
+    store.set("user:3", "Charlie")
+    assert store.ttl("user:3") == -1
+    now[0] = 8
+    assert store.get("user:3") == "Charlie" and store._heap.size() == 0
+    store.delete("user:3")
+    assert store.ttl("user:3") == -2
+
+
+rules()
+assert assigns() == 8
 source = inspect.getsource(HashMap)
 assert source.count("_resize(") == 2 and "self._resize(self.capacity() * 2)" in source  # 정의 1 + 두 배 확장 1
 assert "_resize" not in inspect.getsource(HashMap.remove)

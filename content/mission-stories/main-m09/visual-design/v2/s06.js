@@ -12,10 +12,10 @@ const S6 = {
   steps: ['처음', 'Entry 찾기', '노드 도착', '연결 해제', '맨 앞에 연결'], height: 684,
   alt: '해시맵에서 찾은 Entry의 lru_node 참조로 노드에 바로 도착하고, 노드를 떼어 내 맨 앞에 다시 연결한다. 노드의 자리는 그대로이다.',
   get status() { return text6(); },
-  caution: '노드를 이미 참조하고 있을 때만 이동이 O(1)이다. 여기서는 해시맵의 Entry가 그 참조를 알려 준다. 없는 키를 GET하면 순서는 바뀌지 않는다.',
+  caution: '노드를 이미 참조하고 있을 때만 이동이 O(1)이다. 여기서는 해시맵의 Entry가 그 참조를 알려 준다. 사용 순서는 성공한 SET과 GET에서만 갱신한다. 없는 키의 GET이나 EXISTS는 순서를 바꾸지 않는다.',
   source: '교육용 예시 · GET 뒤의 순서는 미션 Store에서 확인했다. 노드의 자리는 가상의 위치이다.', next: '제거 후보를 알 수 있게 되었다. 언제 후보를 제거해야 할까?', prevTitle: '순서 변경과 참조의 수정', nextTitle: '저장 용량과 메모리 한도',
   moved: ['순서가 바뀌어도 노드는 같은 객체이므로 이 참조는 고칠 필요가 없다.', '해시맵이 없다면 리스트를 앞에서부터 훑어 C를 찾아야 한다.', '이미 맨 앞에 있는 A를 GET하면 옮길 것이 없으므로 순서는 그대로이다.'],
-  detail: '<h3>코드로 보기</h3><pre>entry = self._expire_if_needed(key, now)\nif entry is None:\n    return None\nself._lru.move_to_front(entry.lru_node)\nreturn entry.value</pre><p>확인용 코드 한 줄을 뺀 미션의 <code>Store.get</code>이다. 먼저 만료를 확인하고, 살아 있는 키만 앞으로 옮긴다.</p>',
+  detail: '<h3>코드로 보기</h3><pre>entry = self._expire_if_needed(key, now)\nif entry is None:\n    return None\nself._lru.move_to_front(entry.lru_node)\nreturn entry.value</pre><p>확인용 코드 한 줄을 뺀 미션의 <code>Store.get</code>이다. 먼저 만료를 확인하고, 살아 있는 키만 앞으로 옮긴다. 만료된 노드를 빼는 것은 삭제이며 사용 순서의 갱신이 아니다.</p><h3>SET의 경우</h3><p>새 키는 맨 앞에 넣고, 이미 있는 키는 값을 바꾼 뒤 맨 앞으로 옮긴다. 한도보다 커서 거부된 SET은 순서를 바꾸지 않는다.</p>',
   quiz: '<p>GET C가 끝난 뒤 메모리가 부족하면 어느 키가 먼저 지워질까?</p><details><summary>답</summary><p>맨 뒤에 있는 D이다.</p></details>',
   evidence: `<p><a href="${SRC}mini_redis/store.py">store.py</a>의 <code>Entry.lru_node</code>, <code>Store.get</code> · <a href="${SRC}mini_redis/dlinkedlist.py">dlinkedlist.py</a>의 <code>move_to_front</code></p>`,
   render(step) {
@@ -41,7 +41,7 @@ const S6 = {
     s += T(200, 552, 'MRU · 가장 최근', 'sub b') + strip(now, 200, 572, 190, n => n === pick && step >= 1 ? 'py' : 'box');
     const lastX = 200 + (now.length - 1) * 190;
     s += T(lastX + 164, 552, 'LRU · 먼저 지울 후보', 'sub e b') + T(200, 652, step === 3 && !same ? `${pick}는 잠시 순서에서 빠져 있다` : 'head에서 next를 따라간 결과', 'sub mut');
-    s += T(1120, 566, '바뀐 참조', 'sub m') + T(1120, 606, `${changed.length}개`, 'result m c-ok') + T(1120, 640, same ? '이미 맨 앞' : step >= 3 ? 'n이 커져도 일정' : '아직 없음', 'sub m mut');
+    s += T(1120, 566, '전후로 바뀐 참조', 'sub m') + T(1120, 606, `${changed.length}개`, 'result m c-ok') + T(1120, 640, same ? '이미 맨 앞' : step >= 3 ? 'n이 커져도 일정' : '아직 없음', 'sub m mut');
     return s;
   },
 };
