@@ -1,9 +1,15 @@
-# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (S0)
+# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (S1 준비)
 
 - **Updated:** 2026-12-29 (KST)
-- **Repo / Branch / Base:** `codyssey-mission-tech-glossary` / `content/b51-story-learning-refine` / `origin/main` `16b94f2e949b7183ed9e1c61923fb584076647b9`. 최종 HEAD는 `git log -1 --format=%H`로 확인한다.
-- **단계:** S0 v0.4 — GPT 독립 검토 지적 반영 완료, S0 마감 준비. **Owner push 대기**
-- **게이트:** `START_GATE = PASS` · `FEATURE_GATE = PARTIAL`(Python 3.8 실제 실행 미검증) · **`STORY_GATE = PARTIAL`**(학습자의 직접 실습·자기 설명 미확인. 연속성 독립 검토는 완료) · `CONTENT_GATE`·`VISUAL_DESIGN_GATE` 정식 판정 전 · `VISUAL_QA_GATE` 미진행. 방향 승인을 게이트 PASS로 기록하지 않는다.
+- **현재 단계** S1 승인 준비 · content/b51-story-learning-refine · 전용 worktree. HEAD는 `git log -1 --format=%H`로 확인한다.
+- **착수 확인** AGENTS.md, Notion 운영 표준 v1.4와 B5-1 카드, S0 기록 확인. 원격 작업 브랜치 7e19c16까지 push 확인. 16b94f2 → 170f45a는 B4-2 PR #78의 73파일이며 B5-1 두 경로와 겹치지 않는다. merge-tree 충돌 없음. 작업 브랜치에만 origin/main 반영(b921c86). main으로 병합하거나 push하지 않았다.
+- **판정** START_GATE = PASS 유지 · FEATURE_GATE = PARTIAL(3.8 실제 실행 미확인) · STORY_GATE = PARTIAL(미션 e7492be docs/hands-on-guide.md §7 여섯 항목 모두 미진행) · CONTENT_GATE 및 VISUAL_DESIGN_GATE 정식 판정 보류 · VISUAL_QA_GATE 미진행. AI 실행과 학습자 실습을 분리한다.
+- **산출물** [본편 20장면·SQ 4종](../../content/mission-stories/main-m09/screen-s1.md) · [정보 대응표·그림 8종·수치 재현·Owner 요청](../../content/mission-stories/main-m09/visual-design/s1/README.md). 기존 파일럿과 S0 원문, v1·v2 및 심화 A1~A3 유지.
+- **L2 검토** Codex 작성, 별도 Codex 검토자 원고·그림 검토와 수정본 재확인. AI가 v1·v2 값 및 Store 두 경로 검증. 20개 ID 순서·연결 19개·P 20개·SQ 4개·화면 원고 링크 확인. 정적 비교판만 Playwright/Chrome으로 1920×1080, 1440×900, 1280×720, 390×844에서 Dark 상세 7개 열기와 Light 닫기 확인. 가로 넘침 0px, 내용 폭 1280/1280/1232/366px. 실제 웹 통합·독립 시각 QA·배포 없음.
+- **다음** 학습자 직접 실습과 자기 설명 확인 → Owner가 I2 비교표, 색상, 원고와 시안을 확인한 뒤 게이트별 판정. 비공개 전문 이전은 이번 범위에서 제외. Owner push 명령은 `git push origin content/b51-story-learning-refine`이다.
+
+## S0 당시 기록
+
 - **Notion:** [미션 카드](https://app.notion.com/p/3d462d4e038081219a0fc3358bbdf9f0) · [운영 표준 v1.4](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e). 이번 단계에서는 카드를 고치지 않았다. 카드에는 1차 초안이 push 대기라고 적혀 있으나 `10c20fe`는 push되었다.
 
 ## 이력
@@ -13,7 +19,7 @@
 | S0 v0.1 | `10c20fe` (push 완료) | 도입 3장면, 기존 14장면 연결 보강, 사이드 퀘스트 4종 |
 | S0 v0.2 | `495befd` (push 완료) | 원고 검토 사항 반영, 대표 시안 V1~V5 |
 | S0 v0.3 | `79f0a56` (push 완료) | 해시맵·연결 리스트 설명 보강, N1~N3 추가, 시안 v2 |
-| S0 v0.4 | 이 파일을 담은 커밋 | 독립 검토의 기술적 표현 지적 반영 |
+| S0 v0.4 | `7e19c16` | 독립 검토의 기술적 표현 지적 반영 |
 
 ## 산출물
 
@@ -119,7 +125,7 @@ v0.2 시작 때 다시 확인: `HEAD` = `origin/content/b51-story-learning-refin
 
 같은 Mac에서 B4-2 세션이 `~/codyssey-mission-tech-glossary`를 쓰고 있어, 이 브랜치는 별도 worktree `~/codyssey-mission-tech-glossary-b51`에서 작업했다. 다른 환경에서는 브랜치를 받아 이어가면 된다.
 
-## 다음 작업
+## S0 당시 다음 작업 (현재 상태는 맨 위 참조)
 
 1. Owner push: `git push origin content/b51-story-learning-refine`
 2. Owner의 직접 실습과 자기 설명 → `STORY_GATE` 판정. 실습은 미션 저장소의 `docs/hands-on-guide.md` §7에 기록한다
