@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { mainScreens, resolveScreen, screenHref, screenNavigation, screenOrder, sideScreens } from './navigation';
+import { deepScreens, mainScreens, resolveFrom, resolveScreen, returnScreen, screenHref, screenNavigation, screenOrder, sideScreens } from './navigation';
 import { b42StoryPath } from './paths';
 
 describe('B4-2 story navigation', () => {
-  it('lists the 12 main and 3 side quest screens', () => {
+  it('lists the 12 main, 3 side quest and 3 deadlock screens', () => {
     expect(mainScreens).toHaveLength(12);
     expect(sideScreens).toEqual(['SQ-1', 'SQ-2', 'SQ-3']);
-    expect(new Set(screenOrder).size).toBe(15);
+    expect(new Set(screenOrder).size).toBe(18);
+    expect(deepScreens).toEqual(['DP-1', 'DP-2', 'DP-3']);
     for (const [index, id] of mainScreens.entries()) {
       expect(screenNavigation(id).previous).toBe(mainScreens[index - 1]);
       expect(screenNavigation(id).next).toBe(mainScreens[index + 1] ?? null);
@@ -19,6 +20,19 @@ describe('B4-2 story navigation', () => {
     expect(screenNavigation('SQ-1')).toMatchObject({ previous: '12', next: 'SQ-2', position: 1, total: 3, side: true });
     expect(screenNavigation('SQ-2')).toMatchObject({ previous: 'SQ-1', next: 'SQ-3', position: 2, side: true });
     expect(screenNavigation('SQ-3')).toMatchObject({ previous: 'SQ-2', next: '12', position: 3, side: true });
+  });
+
+  it('returns from the deadlock screens to the main screen the learner left', () => {
+    expect(deepScreens.map(id => returnScreen(id))).toEqual(['9', '10', '11']);
+    for (const from of ['9', '10', '11'] as const) {
+      expect(resolveFrom(from)).toBe(from);
+      expect(deepScreens.map(id => returnScreen(id, from))).toEqual([from, from, from]);
+      expect(screenNavigation('DP-1', from)).toMatchObject({ previous: from, next: 'DP-2', position: 1, total: 3, side: true });
+      expect(screenHref('DP-2', from)).toBe(b42StoryPath + '?screen=DP-2&from=' + from);
+      expect(screenHref(from, from)).toBe(b42StoryPath + '?screen=' + from);
+    }
+    for (const value of ['12', 'SQ-1', '', null]) expect(resolveFrom(value)).toBeUndefined();
+    expect(screenNavigation('DP-3')).toMatchObject({ previous: 'DP-2', next: null });
   });
 
   it('resolves known deep links and sends unknown requests to the introduction', () => {

@@ -1,45 +1,67 @@
-# RESUME — B4-2 교착상태 학습 콘텐츠 보강 (설계 단계)
+# RESUME — B4-2 교착상태 심화 학습 (구현 단계)
 
 - Updated: 2026-12-29
-- Repo / Branch / Base: `codyssey-mission-tech-glossary` · `content/b42-deadlock-prevention` · base `16b94f2`(main, 시작 때 원격과 일치). HEAD는 `git log -1`로 확인
-- Gate: 이야기 · 화면 원고 · 시안의 독립 검토 PASS(별도 Claude) · GPT 검토 미실시 · **VISUAL_DESIGN_GATE는 Owner 승인 대기(PARTIAL)** · 웹 구현 시작하지 않음
-- WORK_LEVEL L3 · LEAD_AGENT Claude Opus 5.6(원고 · 시안 · 검사 · 커밋) · REVIEW_AGENT 별도 Claude(읽기 전용) · Codex와 Herdr 미사용
+- Repo / Branch: `codyssey-mission-tech-glossary` · `content/b42-deadlock-prevention` · 승인 시안 `6746118` 위에 구현. HEAD는 `git log -1`로 확인
+- Gate: Owner 시안 승인 완료 · GPT 설계 검토 완료 · 웹 구현 완료 · Claude 독립 검수 PASS · **GPT 최종 검수와 Owner 승인 대기. main에 병합하지 않음**
+- LEAD_AGENT Claude Opus 5.6 · REVIEW_AGENT 별도 Claude(읽기 전용)
 
-## 산출물
+## 보는 곳
 
-| 파일 | 내용 |
+`npm ci && npm run dev` 뒤 `/#/missions/main-M08/story?screen=DP-1`(DP-2, DP-3). 상태 예: `?screen=DP-3&from=11&method=order&step=3`. 대표 캡처는 `shots/web/`.
+
+## 구현 결과
+
+| 대상 | 내용 |
 | --- | --- |
-| `content/mission-stories/main-m08/story-dp-story-v0.1.md` | 이야기 원고, 공식 목표 대응 |
-| `content/mission-stories/main-m08/story-dp-content-v0.1.md` | 장면 표, 화면 원고, 시뮬레이션 규칙, 이동 설계 |
-| `prototypes/b42-deadlock-prevention-pilot/index.html` | 시안 3장면. 파일을 바로 열면 된다 |
-| `change-comparison.md` | 본편 11 · 9~11 링크 · Deadlock · Watchdog 전후 비교, Futex 초안 |
-| `review.md` · `shots/` | 독립 검토와 대표 캡처 |
-| `check.mjs` | 시안 검사 |
+| DP-1 | 주소 공간은 기본적으로 분리되고, 요청하면 메모리 일부를 공유할 수 있음을 본문 · 그림 · 표에 표시 |
+| DP-2 | 승인된 5단계 시각화 유지 |
+| DP-3 | 방법 6개를 칸 단위로 재생. 상세 비교표는 설명(P)으로 이동 |
+| 이동 | 본편 9 · 10 · 11 → DP-1 · 2 · 3, 돌아가기는 출발한 본편(`from`). 본편 12장과 SQ-1~3 유지 |
+| 본편 11 | 앱 로그와 외부 관제의 차이, futex_wait만으로 확정할 수 없음 |
+| 용어 | Deadlock 네 조건 · 예방 · 복구, Watchdog 세 수준, Futex 신규(523 → 524개)와 관계 3개 |
 
-## 시안 보기와 검사
+CPU 관측 PARTIAL 판정과 실험 수치는 바꾸지 않았다. 새 실험과 제공 앱 실행도 없다.
 
-주소 뒤에 `#DP-1-3`, `#DP-2-5`, `#DP-3-order-3`처럼 붙이면 해당 상태로 열린다. `?from=11#DP-2`는 출발한 본편으로 돌아가는 링크를 보여 준다.
+## 변경 파일
 
-```bash
-npm ci
-for p in rules DP-1 DP-2 DP-3 behaviour; do node reports/b42-deadlock-prevention/check.mjs $p & done; wait
-```
+- 웹: `src/b42Story/`의 `prevention*`(신규 5개), `navigation`, `B42Story`, `B42Frame`, `screenCopy`, `mainCopy`, `stepCopy`
+- 원고: `story-dp-content-v0.2.md`(구현 원고, v0.1은 승인 시안용으로 보존), `story-r3-content-v0.1.md`(본편 11 문장)
+- 용어 · 데이터: `content/terms/{deadlock,watchdog,futex}.md`, `data/curated/`, `data/encyclopedia/clusters/system-process.json`, 생성물(`data/knowledge-maps/atlas/`, `src/data/generated/`, `dist-extension/glossary.json`)
+- 용어 수 524 반영: `README.md`, `docs/knowledge-encyclopedia/06-agent-governance-model.md`, `scripts/validate_encyclopedia.py`, 관련 시험. `scripts/build_web_data.py`는 표를 보여 줄 용어 3개 추가
+- 시험: `playwright/b42-story.spec.ts`, `src/b42Story/*.test.ts`, `scripts/glossary_visual_contract.test.mjs`와 fixture
 
-설치된 Chrome을 쓴다. 원고와 시안의 문장 일치, 자원 중복 확보와 고리, PC 3해상도 × Dark · Light, 좁은 화면 가로 넘침, 키보드 · 복귀 · 재생을 본다.
+`dist-extension/glossary.json`에는 이번 범위 밖 5개 용어(access-control, access-control-list, relational-database, http, tcp)의 변경도 있다. 이전 커밋의 웹 데이터에는 이미 있던 내용이며, 뒤처져 있던 확장용 파일이 재생성으로 따라잡은 것이다.
 
-## 바꾸지 않은 것
+## 테스트 결과
 
-본편 원고 r3, `src/`, `content/terms/`, 용어 · 관계 데이터, SQ-1~3, 미션 저장소, Notion. 새 실험과 제공 앱 실행도 없다. Futex는 Canonical 미등록이다.
-기준선: `npx vitest run src/b42Story` 28개 통과, `scripts/validate_glossary.py` 오류 0. 전체 시험은 코드 변경이 없어 실행하지 않았다.
+| 검사 | 결과 |
+| --- | --- |
+| 단위 시험 전체 | 975개 중 970 통과, 5 실패(기존 실패, 아래 1) |
+| B4-2 브라우저 시험(배포 빌드) | 45개 모두 통과. 이동 · 복귀, 재생, 잘못된 주소, Dark/Light, 해상도별 글자 크기와 잘림 |
+| 공통 화면 · 용어 찾기 · 사전 | 104개 중 95 통과, 9 실패. 1개는 용어 수 표기로 고친 뒤 통과, 8개는 기존 실패(아래 2) |
+| B4-1 스토리 | 38개 중 37 통과, 1 실패(아래 3) |
+| B1-1 · B2-1 · B3-1 · B6-1 등 스토리 | 84개 중 83 통과. 1개는 여러 시험을 함께 돌릴 때만 실패했고 따로 돌리면 통과 |
+| B3-2 스토리 v08 | 64개 통과 |
+| 개념 지도 · 기술 지도 | 46개 통과 |
+| 데이터 검증 · 내용 무결성 · 빌드 | 오류 0, 통과 |
 
-## Owner가 정할 것
+기존 실패는 승인 커밋 `6746118`에서도 같은 자리에서 실패하는 것을 확인했고, 범위 밖이라 고치지 않았다.
+1. `scripts/glossary_visual_contract.test.mjs` 5개: 이전 http · tcp 용어 변경 뒤 옛 해시와 SVG 목록이 갱신되지 않은 것으로 본다.
+2. `playwright/mission-story-ui-v12.spec.ts`의 "shared overview" 8개.
+3. `playwright/b41-story.spec.ts`의 "does not inherit B4-2 styling": 없어진 화면 번호 `4-4`를 연다. 번호를 DP-3으로 바꾼 임시 시험에서는 통과해, 새 스타일이 B4-1에 섞이지 않음을 확인했다.
 
-1. 시안 3장면의 방향 승인. 승인하면 이 브랜치의 커밋 SHA와 시안 경로를 기준으로 삼는다.
-2. 화면 키 `DP-1~3`과 목차 묶음 이름 "교착상태 심화 · Side Quest".
-3. 돌아가기는 출발한 본편 화면으로 간다(`from`). 직접 열면 DP-1 → 9, DP-2 → 10, DP-3 → 11.
-4. `change-comparison.md`의 본편 11 문장과 Deadlock · Watchdog 변경.
-5. Futex의 Canonical 등록과 관계 3개.
+## 독립 검수 결과
+
+차단 0, 권고 7. 5개 반영, 2개는 후속으로 남김. 재확인 최종 판정 PASS. 상세는 `review.md`.
+
+## 미확인 · 남은 일
+
+- 후속 1: 마지막 단계에서 "다음 단계"가 꺼지며 키보드 초점을 잃는다(기존 본편도 같음).
+- 후속 2: 본편으로 돌아가면 보던 단계가 아니라 1단계부터 보인다.
+- 확인하지 못함: Chrome 외 브라우저, 화면 읽기 프로그램, 실제 휴대전화, 200% 확대. 위 표에 없는 브라우저 시험은 돌리지 않았다.
+- 제공 앱의 락과 watchdog 내부 구현은 미확인이며 화면과 용어에도 그렇게 적었다.
+- Notion과 미션 저장소는 수정하지 않았다.
 
 ## 다음 작업
 
-GPT 검토(필요하면) → Owner 승인 → 웹 구현과 본편 · 용어 반영. 승인 전에는 구현하지 않는다.
+GPT 최종 검수 → Owner 승인 → 병합.

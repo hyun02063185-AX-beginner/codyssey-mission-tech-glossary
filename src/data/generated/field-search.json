@@ -207,14 +207,14 @@
         "프로그래밍 언어",
         "문법"
       ],
-      "termCount": 83,
+      "termCount": 84,
       "academicFieldId": "programming-fundamentals",
       "academicLabelKo": "프로그래밍 기초",
       "mapId": null,
       "mapTitle": null,
       "evidence": {
         "atlasField": "programming-foundations",
-        "atlasShare": "80/83",
+        "atlasShare": "81/84",
         "mapStatus": "cross-field-layer"
       }
     },

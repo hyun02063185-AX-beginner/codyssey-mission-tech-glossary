@@ -5,10 +5,12 @@ const output='reports/b31-glossary-integration';mkdirSync(output,{recursive:true
 const terms=JSON.parse(readFileSync('src/data/generated/glossary.json','utf8')) as Array<{id:string;termKo:string;missionRefs:Array<{course:string;mission:string;source_status:string}>;hasDetailedContent:boolean}>;
 const newIds=['ip-address','private-ip','packet','network-protocol'];
 
-test('523 generated terms preserve every existing ID and approved B3-1 references',()=>{
+const laterIds=['futex'];
+
+test('524 generated terms preserve every existing ID and approved B3-1 references',()=>{
  const old=JSON.parse(execFileSync('git',['show','8e58d32:src/data/generated/glossary.json'],{encoding:'utf8',maxBuffer:32*1024*1024})) as Array<{id:string}>;
- expect(old).toHaveLength(519);expect(terms).toHaveLength(523);expect(new Set(terms.map(t=>t.id)).size).toBe(523);
- expect(terms.filter(t=>!old.some(o=>o.id===t.id)).map(t=>t.id).sort()).toEqual([...newIds].sort());
+ expect(old).toHaveLength(519);expect(terms).toHaveLength(524);expect(new Set(terms.map(t=>t.id)).size).toBe(524);
+ expect(terms.filter(t=>!old.some(o=>o.id===t.id)).map(t=>t.id).sort()).toEqual([...newIds,...laterIds].sort());
  for(const t of old)expect(terms.some(n=>n.id===t.id),t.id).toBe(true);
  for(const id of newIds){const t=terms.find(t=>t.id===id)!;expect(t.hasDetailedContent).toBe(true);expect(t.missionRefs).toContainEqual(expect.objectContaining({course:'main',mission:'M05',source_status:'related'}));}
  for(const id of ['tcp','http','socket-port'])expect(terms.find(t=>t.id===id)!.missionRefs).toContainEqual(expect.objectContaining({course:'main',mission:'M05'}));
@@ -33,8 +35,8 @@ async function extensionPage(page:import('@playwright/test').Page){
  });
  await page.goto('/dist-extension/sidepanel.html');await page.locator('.progress').waitFor();await page.getByRole('button',{name:'용어검색',exact:true}).click();
 }
-test('built extension shows the loaded 523 count and searches new and existing terms',async({page})=>{
- await page.setViewportSize({width:390,height:844});await extensionPage(page);await expect(page.locator('#q')).toHaveAttribute('placeholder','523개 기술용어를 검색하세요');
+test('built extension shows the loaded 524 count and searches new and existing terms',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await extensionPage(page);await expect(page.locator('#q')).toHaveAttribute('placeholder','524개 기술용어를 검색하세요');
  for(const id of [...newIds,'tcp']){
   const t=terms.find(t=>t.id===id)!;await page.locator('#q').fill(t.termKo);const result=page.locator('.result').filter({has:page.locator('b').filter({hasText:new RegExp('^'+t.termKo+'$')})}).first();
   await expect(result).toBeVisible();await result.locator('.detail>summary').click();await expect(result.locator('.detail')).toHaveAttribute('open','');

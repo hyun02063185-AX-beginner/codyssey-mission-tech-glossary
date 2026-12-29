@@ -1,13 +1,15 @@
 import { Fragment, useEffect, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import StoryShell from '../missionUI/StoryShell';
-import { screenHref, screenNavigation, mainScreens, sideScreens, type MainScreenId, type SideScreenId, type ScreenId } from './navigation';
+import { deepScreenOf, isDeepScreen, resolveFrom, returnScreen, screenHref, screenNavigation, mainScreens, sideScreens, type MainScreenId, type SideScreenId, type ScreenId } from './navigation';
 import { placement, screenSentences } from './placement';
 import { screenGroups, sideCopy, termTitles, titleOf } from './screenCopy';
 import { mainCopy } from './mainCopy';
+import { preventionCopy } from './preventionCopy';
+import { PreventionExplanation } from './preventionScenes';
 import type { Sentence } from './sentences';
 
-const groupIds = ['1', '2', '3', '4', '5', 'SQ'] as const;
+const groupIds = ['1', '2', '3', '4', '5', 'SQ', 'DP'] as const;
 const groupOf = (id: ScreenId) => groupIds[screenGroups.findIndex(group => group.ids.includes(id))];
 const peerReview = 'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/peer-review.md#step-';
 
@@ -33,16 +35,22 @@ export function StoryContents({ current }: { current?: ScreenId }) {
 
 export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }) {
   const isSide = (sideScreens as readonly ScreenId[]).includes(id);
-  const main = isSide ? undefined : mainCopy[id as MainScreenId];
+  const deep = isDeepScreen(id) ? preventionCopy[id] : undefined;
+  const main = isSide || deep ? undefined : mainCopy[id as MainScreenId];
   const bonus = isSide ? sideCopy[id as SideScreenId] : undefined;
   const navigate = useNavigate();
-  const { previous, next, position, total, side } = screenNavigation(id);
-  // 12 and SQ-3 end with a link (finalAction); the shell's "next" is then disabled (O7).
+  const [params] = useSearchParams();
+  // 심화 장면은 출발한 본편 화면(from)을 유지한다. 본편 9~11에서는 그 화면이 출발점이다.
+  const from = resolveFrom(isDeepScreen(id) ? params.get('from') : id);
+  const back = isDeepScreen(id) ? returnScreen(id, from) : undefined;
+  const deepLink = deepScreenOf[id];
+  const { previous, next, position, total, side } = screenNavigation(id, from);
+  // 12, SQ-3 and DP-3 end with a link (finalAction); the shell's "next" is then disabled (O7).
   const forward = id === '12' || id === 'SQ-3' ? undefined : next ?? undefined;
   const groupId = groupOf(id);
-  const progress = `${side ? 'Side Quest' : '화면'} ${position} / ${total}`;
-  const title = main?.title ?? bonus!.question;
-  const terms = main?.terms ?? bonus!.terms;
+  const progress = `${deep ? '교착상태 심화' : side ? 'Side Quest' : '화면'} ${position} / ${total}`;
+  const title = main?.title ?? deep?.title ?? bonus!.question;
+  const terms = main?.terms ?? deep?.terms ?? bonus!.terms;
 
   // Arrow keys still move after a click outside the slide (previous B4-2 behaviour). The shell
   // handles keys inside the slide and marks them handled, so only unhandled presses reach here.
@@ -56,11 +64,11 @@ export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }
       const destination = event.key === 'ArrowLeft' ? previous : forward;
       if (!destination) return;
       event.preventDefault();
-      navigate(screenHref(destination));
+      navigate(screenHref(destination, from));
     }
     window.addEventListener('keydown', onArrow);
     return () => window.removeEventListener('keydown', onArrow);
-  }, [forward, navigate, previous]);
+  }, [forward, from, navigate, previous]);
 
   return <StoryShell
     screenKey={id}
@@ -70,18 +78,22 @@ export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }
     navigation={{
       context: <strong className="b42v-context">B4-2 미션 스토리</strong>,
       progress: <span className="b42v-progress" data-b42-position>{progress}</span>,
-      hub: side
+      hub: back
+        ? <Link className="b42v-hub" to={screenHref(back)}>본편 {back} 화면으로 돌아가기</Link>
+        : side
         ? <Link className="b42v-hub" to={screenHref('12')}>본편으로 돌아가기</Link>
         : <Link className="b42v-hub" to={screenHref(null)}>강의 소개 보기</Link>,
       position: progress,
       previousTitle: previous ? titleOf(previous) : undefined,
       nextTitle: forward ? titleOf(forward) : undefined,
-      finalAction: id === 'SQ-3'
+      finalAction: back
+        ? <Link className="story-next-button" to={screenHref(back)}>본편 {back} 화면으로 돌아가기 →</Link>
+        : id === 'SQ-3'
         ? <Link className="story-next-button" to={screenHref('12')}>본편 마무리로 돌아가기 →</Link>
         : <Link className="story-next-button" to={screenHref(null)}>강의 소개로 →</Link>,
       move: offset => {
         const destination = offset < 0 ? previous : forward;
-        if (destination) navigate(screenHref(destination));
+        if (destination) navigate(screenHref(destination, from));
       },
     }}
     index={{
@@ -92,38 +104,41 @@ export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }
         title: group.title,
         screenCount: group.ids.length,
         content: <ol className="b42v-index-links">{group.ids.map(screenId => <li key={screenId}>
-          <Link aria-current={screenId === id ? 'page' : undefined} to={screenHref(screenId)}>
+          <Link aria-current={screenId === id ? 'page' : undefined} to={screenHref(screenId, from)}>
             {screenId} · {titleOf(screenId)}
           </Link>
         </li>)}</ol>,
       })),
       railItems: screenGroups.map((group, index) => ({
-        id: groupIds[index], href: screenHref(group.ids[0]), label: group.title, text: groupIds[index],
+        id: groupIds[index], href: screenHref(group.ids[0], from), label: group.title, text: groupIds[index],
       })),
-      summary: <p>본편 {mainScreens.length}화면 · Side Quest 3화면</p>,
+      summary: <p>본편 {mainScreens.length}화면 · Side Quest {screenGroups[5].ids.length}화면 · 교착상태 심화 {screenGroups[6].ids.length}화면</p>,
       footer: <p className="b42v-index-footer"><Link to={screenHref(null)}>강의 소개</Link></p>,
     }}
     flow={<ol className="story-flow b42v-flow" aria-label="미션 스토리 흐름">
-      {screenGroups.map(({ title: label }, index) => <li key={label} className={index === 5 ? 'b42v-flow-side' : undefined}
-        aria-current={groupIds[index] === groupId ? 'step' : undefined}>{index === 5 ? 'Side Quest' : label}</li>)}
+      {/* 심화는 선택 학습이므로 그 장면에 있을 때만 흐름에 나타낸다. */}
+      {screenGroups.map(({ title: label }, index) => index === 6 && !deep ? null : <li key={label} className={index >= 5 ? 'b42v-flow-side' : undefined}
+        aria-current={groupIds[index] === groupId ? 'step' : undefined}>{index === 6 ? '교착상태 심화' : index === 5 ? 'Side Quest' : label}</li>)}
     </ol>}
-    sceneTitle={bonus ? `${bonus.part} · ${bonus.short}` : null}
+    sceneTitle={deep ? 'Side Quest · 교착상태 심화' : bonus ? `${bonus.part} · ${bonus.short}` : null}
     question={title}
-    lead={(main ? main.lead : bonus?.message) && <p className="story-lead">{main ? main.lead : bonus?.message}</p>}
+    lead={(main ?? deep ?? { lead: bonus?.message }).lead && <p className="story-lead">{(main ?? deep ?? { lead: bonus?.message }).lead}</p>}
     visual={sourceLink => <>
       <section className="b42v-visual" data-b42-visual={id} aria-label="화면 시각화" key={id}>
         {children}
       </section>
-      {main ? main.caution && <p className="story-caution"><b>주의</b> {main.caution}</p> : <SideCaution id={id as SideScreenId}/>}
-      <p className="story-source">{main ? <>출처 · Codyssey_B4-2@6659f45</> : bonus!.source}{' · 상세 설명과 근거 전문은 '}{sourceLink('설명 (P)')}</p>
+      {main ?? deep ? (main ?? deep)!.caution && <p className="story-caution"><b>주의</b> {(main ?? deep)!.caution}</p> : <SideCaution id={id as SideScreenId}/>}
+      <p className="story-source">{main ? <>출처 · Codyssey_B4-2@6659f45</> : deep ? <>출처 · {deep.source.replace(/\.$/, '')}</> : bonus!.source}{' · 상세 설명과 근거 전문은 '}{sourceLink('설명 (P)')}</p>
       {main && Number(id)>=5 && Number(id)<=11 ? <div className="b42s-report-row"><PeerReview steps={main.steps}/>
-      {main && Number(id)>=5 && Number(id)<=11 && <a className="b42v-report" href={'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/reports/'+(Number(id)<=6?'issue-1-oom-memoryguard.md':Number(id)<=8?'issue-2-cpu-threshold.md':'issue-3-deadlock.md')}>기술 리포트</a>}</div> : <PeerReview steps={main?.steps ?? [7]}/>}
+      {main && Number(id)>=5 && Number(id)<=11 && <a className="b42v-report" href={'https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/main/docs/reports/'+(Number(id)<=6?'issue-1-oom-memoryguard.md':Number(id)<=8?'issue-2-cpu-threshold.md':'issue-3-deadlock.md')}>기술 리포트</a>}</div> : !deep && <PeerReview steps={main?.steps ?? [7]}/>}
       {terms.length > 0 && <p className="b42v-terms"><b>용어사전</b>{terms.map(slug =>
         <Link key={slug} to={'/terms/' + slug}>{termTitles[slug] ?? slug}</Link>)}</p>}
     </>}
     next={<>
-      <p className="story-next"><b>다음 단계</b> {main?.next ?? bonus!.next}
-        {id === '12' && <> <Link className="b42v-side-start" to={screenHref('SQ-1')}>Side Quest 시작 →</Link></>}</p>
+      <p className="story-next"><b>다음 단계</b> {main?.next ?? deep?.next ?? bonus!.next}
+        {id === '12' && <> <Link className="b42v-side-start" to={screenHref('SQ-1')}>Side Quest 시작 →</Link></>}
+        {deepLink && <> <Link className="b42v-side-start" to={screenHref(deepLink, from)}>심화 · {titleOf(deepLink)} →</Link></>}
+        {back && id !== 'DP-3' && <> <Link className="b42v-side-start" to={screenHref(back)}>본편 {back} 화면으로 돌아가기</Link></>}</p>
       {main && <p className="r2-explain"><b>설명해 보기</b> {main.explain}</p>}
     </>}
     explanationTitle={`설명 — ${title}`}
@@ -137,7 +152,7 @@ export function B42Frame({ id, children }: { id: ScreenId; children: ReactNode }
       <h3>출처와 근거 전문</h3>
       <div className="b42v-evidence"><ul>{main.refs.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></div>
       <PresenterNotes notes={main.notes}/>
-    </> : <SideExplanation id={id as SideScreenId}/>}
+    </> : isDeepScreen(id) ? <PreventionExplanation id={id}/> : <SideExplanation id={id as SideScreenId}/>}
   />;
 }
 

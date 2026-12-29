@@ -8,12 +8,14 @@ import { resolveScreen, screenHref, type ScreenId } from './navigation';
 import { Tag } from './screenCopy';
 import { mainVisuals } from './mainVisuals';
 import { SchedulingEvidenceScene, SchedulingModelScene, ScheduleTradeoffsScene } from './schedulingVisuals';
+import { SharingScene, DiningScene, PreventionScene } from './preventionScenes';
 import { WorkTypes } from './visualLayout';
 import './b42Story.css';
 
 const visuals = {
   ...mainVisuals,
   'SQ-1': SchedulingEvidenceScene, 'SQ-2': SchedulingModelScene, 'SQ-3': ScheduleTradeoffsScene,
+  'DP-1': SharingScene, 'DP-2': DiningScene, 'DP-3': PreventionScene,
 } satisfies Record<ScreenId, () => React.ReactNode>;
 
 function Orientation() {

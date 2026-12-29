@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { b42Evidence } from '../src/b42Story/evidenceData';
+import { methodCopy, preventionCopy } from '../src/b42Story/preventionCopy';
+import { methodIds, simulations, verdict } from '../src/b42Story/preventionState';
 import { legacyAliases } from '../src/b42Story/navigation';
 
 const manuscript = readFileSync(new URL('../content/mission-stories/main-m08/story-r3-content-v0.1.md', import.meta.url), 'utf8');
@@ -12,6 +14,7 @@ const address = (route: string) => root + '#' + route;
 const story = '/missions/main-M08/story';
 const main = Array.from({ length: 12 }, (_, i) => String(i + 1));
 const side = ['SQ-1', 'SQ-2', 'SQ-3'];
+const deep = ['DP-1', 'DP-2', 'DP-3'] as const;
 const open = (page: Page, id?: string) => page.goto(address(story) + (id ? '?screen=' + id : ''));
 const screenId = (page: Page) => page.locator('[data-b42-screen]').getAttribute('data-b42-screen');
 const bottom = (page: Page) => page.getByRole('navigation', { name: '장면 이동 (아래)' });
@@ -26,13 +29,13 @@ function collectErrors(page: Page) {
   return errors;
 }
 
-test('intro lists every main and side quest screen and starts at 1', async ({ page }) => {
+test('intro lists every main, side quest and deadlock screen and starts at 1', async ({ page }) => {
   const errors = collectErrors(page);
   await open(page);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('B4-2');
   await expect(page.getByText('PC 화면에서 학습하는 것을 권장합니다')).toBeVisible();
   const contents = page.getByRole('navigation', { name: '스토리 목차' });
-  for (const id of [...main, ...side]) await expect(contents.getByRole('link', { name: new RegExp('^' + id + ' · ') })).toHaveCount(1);
+  for (const id of [...main, ...side, ...deep]) await expect(contents.getByRole('link', { name: new RegExp('^' + id + ' · ') })).toHaveCount(1);
   await page.getByRole('link', { name: /강의 시작하기/ }).first().click();
   await expect.poll(() => screenId(page)).toBe('1');
   expect(errors).toEqual([]);
@@ -128,7 +131,7 @@ test('learning index and P open as drawers, close with Escape and restore focus'
   await expect(index).toBeHidden();
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await index.getByRole('button', { name: /교착상태/ }).click();
+  await index.getByRole('button', { name: /^교착상태 화면/ }).click();
   await index.getByRole('link', { name: /^10 · / }).click();
   await expect.poll(() => screenId(page)).toBe('10');
 
@@ -304,7 +307,7 @@ for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720]]) {
       test.setTimeout(120_000);
       await page.setViewportSize({ width, height });
       await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
-      for (const id of [...main, ...side]) {
+      for (const id of [...main, ...side, ...deep]) {
         await open(page, id);
         await expect(page.locator('.mission-presentation')).toHaveAttribute('data-presentation-theme', theme);
         const frame = await page.locator('.story-slide').evaluate(element => element.getBoundingClientRect().width);
@@ -484,4 +487,220 @@ test('corrected memory and deadlock figure labels', async ({ page }) => {
   const figure = page.locator('[data-step-figure]');
   await expect(figure.getByText('futex_wait', { exact: true })).toHaveCount(2);
   await expect(figure.getByText('동기화 대기', { exact: true })).toHaveCount(2);
+});
+
+test('deadlock scenes correct unknown address values, and changing the method stops playback', async ({ page }) => {
+  const errors = collectErrors(page);
+  const position = page.locator('.b42s-position');
+  for (const [address, expected] of [['DP-1&step=abc', '1 / 3'], ['DP-1&step=-5', '1 / 3'], ['DP-2&step=99', '5 / 5'],
+    ['DP-3&method=__proto__', '4 / 6'], ['DP-3&method=split&step=10', '5 / 5']]) {
+    await open(page, address);
+    await expect(position).toHaveText(expected);
+  }
+  await open(page, 'DP-3&method=recover&step=1');
+  await page.getByRole('button', { name: '재생', exact: true }).click();
+  await page.getByRole('button', { name: /순서 통일$/ }).click();
+  await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
+  await page.waitForTimeout(2200);
+  await expect(position).toHaveText('3 / 7');
+  expect(errors).toEqual([]);
+});
+
+test('a narrow deadlock diagram scrolls with the arrow keys instead of changing the scene', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, 'DP-2&step=5');
+  const figure = page.locator('.b42d-figure');
+  await expect(figure).toHaveAttribute('tabindex', '0');
+  await figure.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => figure.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+  expect(await screenId(page)).toBe('DP-2');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(figure).not.toHaveAttribute('tabindex');
+});
+
+const lead = (page: Page) => page.locator('.story-lead');
+const back = (page: Page, id: string) => top(page).getByRole('link', { name: `본편 ${id} 화면으로 돌아가기` });
+
+test('screens 9, 10 and 11 open their deadlock scene and every scene returns to the screen the learner left', async ({ page }) => {
+  const errors = collectErrors(page);
+  for (const [index, from] of ['9', '10', '11'].entries()) {
+    await open(page, from);
+    await page.locator('.story-next').getByRole('link', { name: `심화 · ${preventionCopy[deep[index]].title} →` }).click();
+    for (const id of deep.slice(index)) {
+      await expect.poll(() => screenId(page)).toBe(id);
+      await expect(page).toHaveURL(new RegExp(`screen=${id}&from=${from}`));
+      await expect(position(page)).toHaveText(`교착상태 심화 ${deep.indexOf(id) + 1} / 3`);
+      await expect(lead(page)).toHaveText(preventionCopy[id].lead);
+      await expect(page.locator('.story-flow > li[aria-current="step"]')).toHaveText('교착상태 심화');
+      await expect(back(page, from)).toBeVisible();
+      if (id !== 'DP-3') await bottom(page).getByRole('button', { name: /^다음: / }).click();
+    }
+    await bottom(page).getByRole('link', { name: `본편 ${from} 화면으로 돌아가기 →` }).click();
+    await expect.poll(() => screenId(page)).toBe(from);
+  }
+  // 첫 장면의 "이전"도 출발한 화면으로 간다. 도중에 돌아가도 같다.
+  await open(page, 'DP-1&from=11');
+  await bottom(page).getByRole('button', { name: /^← 이전: / }).click();
+  await expect.poll(() => screenId(page)).toBe('11');
+  await open(page, 'DP-2&from=9');
+  await page.locator('.story-next').getByRole('link', { name: '본편 9 화면으로 돌아가기' }).click();
+  await expect.poll(() => screenId(page)).toBe('9');
+  expect(errors).toEqual([]);
+});
+
+test('deadlock scenes opened directly return to their paired screen, and the learning index keeps the origin', async ({ page }) => {
+  for (const [id, pair] of [['DP-1', '9'], ['DP-2', '10'], ['DP-3', '11'], ['DP-2&from=12', '10']]) {
+    await open(page, id);
+    await back(page, pair).click();
+    await expect.poll(() => screenId(page)).toBe(pair);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, '10');
+  await page.reload();
+  await top(page).getByRole('button', { name: '학습 인덱스' }).click();
+  const index = page.getByRole('navigation', { name: '학습 인덱스', exact: true });
+  await index.getByRole('button', { name: /교착상태 심화/ }).click();
+  await index.getByRole('link', { name: /^DP-3 · / }).click();
+  await expect.poll(() => screenId(page)).toBe('DP-3');
+  await expect(back(page, '10')).toBeVisible();
+});
+
+test('deadlock scenes do not change the main or scheduling order', async ({ page }) => {
+  await open(page, '11');
+  await expect(bottom(page).getByRole('button', { name: /^다음: / })).toHaveText('다음: 세 가지 장애 종합 정리 →');
+  await expect(page.locator('.story-flow > li')).toHaveCount(6);
+  await open(page, 'SQ-3');
+  await expect(bottom(page).getByRole('link', { name: '본편 마무리로 돌아가기 →' })).toBeVisible();
+});
+
+test('DP-1 and DP-2 show each approved step, keep it in the address and add no history', async ({ page }) => {
+  for (const id of ['DP-1', 'DP-2'] as const) {
+    if (id === 'DP-1') await open(page, 'DP-1');
+    else await open(page, 'DP-2&from=10');
+    const start = await page.evaluate(() => window.history.length);
+    for (const [index, step] of preventionCopy[id].steps.entries()) {
+      if (index) await page.getByRole('button', { name: '다음 단계', exact: true }).click();
+      await expect(page.locator('.b42s-position')).toHaveText(`${index + 1} / ${preventionCopy[id].steps.length}`);
+      await expect(page.locator('.b42s-copy[aria-hidden="false"]')).toHaveText(step.title + preventionCopy[id].mark + step.description);
+    }
+    await expect(page.getByRole('button', { name: '다음 단계', exact: true })).toBeDisabled();
+    expect(await page.evaluate(() => window.history.length)).toBe(start);
+  }
+  await expect(page.locator('[data-fork]')).toHaveCount(5);
+  await expect(page.locator('[data-edge="hold"]')).toHaveCount(5);
+  await expect(page.locator('[data-edge="wait"]')).toHaveCount(5);
+  await page.reload();
+  await expect(page.locator('.b42s-position')).toHaveText('5 / 5');
+  await expect(back(page, '10')).toBeVisible();
+});
+
+test('DP-3 plays every method cell by cell and keeps the comparison table in P', async ({ page }) => {
+  await open(page, 'DP-3&from=11');
+  for (const id of methodIds) {
+    await page.getByRole('button', { name: new RegExp(methodCopy[id].name + '$') }).click();
+    await expect(page.locator('.b42s-position')).toHaveText(`${simulations[id].start} / ${simulations[id].last}`);
+    await page.getByRole('button', { name: '처음부터', exact: true }).click();
+    for (let step = 1; step <= simulations[id].last; step++) {
+      if (step > 1) await page.getByRole('button', { name: '다음 칸', exact: true }).click();
+      await expect(page.locator('.b42s-position')).toHaveText(`${step} / ${simulations[id].last}`);
+      const figure = page.locator('.b42d-stage svg');
+      for (const words of verdict(id, step)) if (words) await expect(figure).toContainText(words);
+      if (verdict(id, step)[0] !== '교착상태') await expect(figure).not.toContainText('교착상태');
+    }
+  }
+  await page.reload();
+  await expect(page.getByRole('button', { name: '복구', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.b42s-position')).toHaveText('10 / 10');
+  await expect(page.locator('[data-b42-visual]')).not.toContainText('알맞은 경우');
+  await top(page).getByRole('button', { name: '설명 (P)' }).click();
+  await expect(explanation(page).getByRole('heading', { name: '방법 비교' })).toBeVisible();
+  expect(await explanation(page).locator('.b42d-scroll').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await expect(explanation(page).locator('tbody tr')).toHaveText([
+    '독립 자원① 상호 배제500결과를 따로 만들고 나중에 합칠 수 있을 때', '일괄 확보② 점유 대기720필요한 자원이 시작할 때 정해져 있을 때',
+    '회수와 롤백③ 비선점811일을 되돌리기 쉽고 충돌이 드물 때', '순서 통일④ 순환 대기720자원을 쓰는 코드 전체에 같은 순서를 정할 수 있을 때',
+    '복구없음 · 발생한 뒤의 조치1051교착상태가 드물고 중단한 작업을 되돌릴 수 있을 때',
+  ]);
+});
+
+test('deadlock playback advances, pauses, restarts from the end and stops with reduced motion', async ({ page }) => {
+  await open(page, 'DP-3&method=order&step=5');
+  const position = page.locator('.b42s-position');
+  await page.getByRole('button', { name: '재생', exact: true }).click();
+  await expect(position).toHaveText('6 / 7', { timeout: 4000 });
+  await page.getByRole('button', { name: '일시정지', exact: true }).click();
+  await page.waitForTimeout(2200);
+  await expect(position).toHaveText('6 / 7');
+  await page.getByRole('button', { name: '재생', exact: true }).click();
+  await expect(position).toHaveText('7 / 7', { timeout: 4000 });
+  await page.getByRole('button', { name: '재생', exact: true }).click();
+  await expect(position).toHaveText('1 / 7');
+  await expect(position).toHaveText('2 / 7', { timeout: 4000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.getByRole('button', { name: '재생', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '다음 칸', exact: true })).toBeEnabled();
+  // 화살표 키는 장면을 옮기고, 조작 단추 위에서는 옮기지 않는다.
+  await page.getByRole('button', { name: '다음 칸', exact: true }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => screenId(page)).toBe('DP-3');
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => screenId(page)).toBe('DP-2');
+});
+
+for (const theme of ['dark', 'light']) test(`deadlock diagrams keep readable text inside their frame in every state (${theme})`, async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(value => localStorage.setItem('codyssey-presentation-theme', value), theme);
+  const states = [...[1, 2, 3].map(step => `DP-1&step=${step}`), ...[1, 2, 3, 4, 5].map(step => `DP-2&step=${step}`),
+    ...methodIds.flatMap(id => Array.from({ length: simulations[id].last }, (_, i) => `DP-3&method=${id}&step=${i + 1}`))];
+  for (const width of [1920, 1440, 1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const state of states) {
+      await open(page, state);
+      await expect(page.locator('.b42d-figure svg').first()).toBeVisible();
+      const problems = await page.evaluate(() => {
+        const found: string[] = [];
+        if (document.documentElement.scrollWidth > document.documentElement.clientWidth) found.push('page overflow');
+        for (const svg of document.querySelectorAll<SVGSVGElement>('.b42d-figure svg')) {
+          const { width, height } = svg.viewBox.baseVal, scale = svg.getScreenCTM()!.a;
+          const texts = [...svg.querySelectorAll('text')].map(text => ({ words: text.textContent!, box: text.getBBox(), size: parseFloat(getComputedStyle(text).fontSize) }));
+          for (const { words, box, size } of texts) {
+            if (size * scale < 14.9) found.push(`small ${words} ${size * scale}`);
+            if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height) found.push('outside ' + words);
+          }
+          for (const [i, a] of texts.entries()) for (const b of texts.slice(i + 1)) {
+            const w = Math.min(a.box.x + a.box.width, b.box.x + b.box.width) - Math.max(a.box.x, b.box.x);
+            const h = Math.min(a.box.y + a.box.height, b.box.y + b.box.height) - Math.max(a.box.y, b.box.y);
+            if (w > 1 && h > 6) found.push(`overlap ${a.words} / ${b.words}`);
+          }
+        }
+        return found;
+      });
+      expect(problems, `${state} ${width}`).toEqual([]);
+    }
+  }
+});
+
+test('screen 11 explains logs, outside monitoring and futex_wait', async ({ page }) => {
+  const scene = page.locator('[data-b42-visual]');
+  await open(page, '11&step=1');
+  await expect(scene).toContainText('앱 로그는 프로그램이 기록하도록 정해 둔 사건이 일어날 때 남는다.');
+  await open(page, '11&step=2');
+  await expect(scene).toContainText('앱 밖의 관제 프로그램은 약 1초마다 기록을 이어 갔다.');
+  await open(page, '11&step=3');
+  await expect(scene).toContainText('정상적으로 기다릴 때도 나타나므로 이것만으로 교착상태라고 할 수 없다.');
+  await page.locator('.b42v-terms').getByRole('link', { name: 'Futex' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Futex');
+});
+
+test('deadlock, watchdog and futex terms render their tables and links', async ({ page }) => {
+  for (const [slug, heading, rows] of [['deadlock', '네 가지 필요조건과 예방 원리', 4], ['watchdog', '감시 수준의 구분', 3]] as const) {
+    await page.goto(address('/terms/' + slug));
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.locator('.rich-table tbody tr')).toHaveCount(rows);
+    await expect(page.locator('.term-rich-content')).not.toContainText('|');
+  }
+  await page.goto(address('/terms/futex'));
+  await expect(page.locator('.term-rich-content')).toContainText('먼저 온 사람부터 들어간다는 보장은 없습니다.');
+  for (const slug of ['lock', 'mutex', 'thread', 'kernel', 'deadlock']) await expect(page.locator(`main a[href="#/terms/${slug}"]`).first()).toBeVisible();
 });
