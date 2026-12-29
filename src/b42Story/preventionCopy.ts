@@ -1,79 +1,8 @@
-import type { DeepScreenId } from './navigation';
-
-// 원고: content/mission-stories/main-m08/story-dp-content-v0.2.md (prevention.test.ts가 대조한다)
-export type PreventionCopy = {
-  title: string; lead: string; mark: string; caution: string; next: string; source: string;
-  explanation: readonly string[]; refs: readonly (readonly [string, string])[]; terms: readonly string[];
-  steps: readonly { title: string; description: string }[];
-};
-
-export const preventionCopy: Record<DeepScreenId, PreventionCopy> = {
-  "DP-1": {
-    "title": "멀티스레드와 멀티프로세스",
-    "lead": "스레드는 메모리를 함께 쓰고 프로세스는 기본적으로 주소 공간을 따로 쓴다. 그러나 프로세스도 같은 DB나 파일을 쓰면 서로를 기다리다 멈추는 교착상태가 생길 수 있다.",
+// 통합 화면 원고 R4 (prevention.test.ts에서 대조한다).
+export const theoryCopy = {
+  "dining": {
     "mark": "이론 설명 · 개념도",
-    "caution": "메모리를 나누면 메모리에서 생기는 경쟁은 줄지만, 교착상태가 저절로 사라지지는 않는다.",
-    "next": "자원을 함께 쓴다고 늘 멈추지는 않는다. 어떤 조건이 갖추어질 때 멈추는지 확인한다.",
-    "source": "이론 설명. DB 행과 파일의 상황은 교육용 가상 예시이며 미션에서 실험하지 않았다.",
-    "explanation": [
-      "IPC(프로세스 간 통신)는 프로세스가 데이터를 주고받는 방법이다. 파이프, 소켓, 메시지 큐가 있다. 메모리 일부를 함께 쓰도록 따로 요청하는 공유 메모리 방식도 있으며, 이때는 프로세스 사이에도 메모리 경쟁이 생겨 Lock이 필요하다.",
-      "두 프로세스가 서로 상대의 메시지를 먼저 받으려고 기다려도 멈춘다. 잠금이 없어도 기다리는 관계가 고리를 이루기 때문이다.",
-      "DB는 자신이 관리하는 잠금의 교착상태를 찾아 트랜잭션 하나를 중단하기도 한다(예: PostgreSQL). 그림처럼 DB 밖의 파일 잠금이 섞인 고리는 DB 혼자서 알 수 없다.",
-      "구분: 이 장면은 이론 설명이다. 미션에서 관측한 것은 한 프로세스 안의 스레드 두 개이며, 프로세스 사이의 교착상태는 실험하지 않았다."
-    ],
-    "refs": [
-      [
-        "pthreads(7) · 주소 공간과 스택",
-        "https://man7.org/linux/man-pages/man7/pthreads.7.html"
-      ],
-      [
-        "shm_overview(7) · 공유 메모리",
-        "https://man7.org/linux/man-pages/man7/shm_overview.7.html"
-      ],
-      [
-        "PostgreSQL · Explicit Locking",
-        "https://www.postgresql.org/docs/current/explicit-locking.html"
-      ]
-    ],
-    "terms": [
-      "thread",
-      "process",
-      "lock",
-      "race-condition",
-      "deadlock"
-    ],
-    "steps": [
-      {
-        "title": "함께 쓰는 위치의 차이",
-        "description": "한 프로세스의 스레드들은 같은 메모리를 본다. 프로세스 둘은 기본적으로 각자의 메모리를 쓰고, 프로세스 밖의 DB · 파일 · IPC에서 만난다. 예외로 공유 메모리를 따로 요청하면 메모리 일부를 함께 쓸 수 있다."
-      },
-      {
-        "title": "공유의 장점과 자원 경쟁",
-        "description": "스레드는 데이터를 복사하지 않고 함께 쓸 수 있다. 대신 같은 값을 동시에 바꾸지 않도록 Lock이 필요하다. 프로세스는 공유 메모리를 쓰지 않는 한 서로의 메모리를 바꾸지 못하지만, 같은 DB 행이나 파일을 바꿀 때는 똑같이 잠금이 필요하다."
-      },
-      {
-        "title": "위치가 달라도 같은 고리",
-        "description": "서로 상대가 가진 자원을 기다려 어느 쪽도 나아가지 못하는 상태가 교착상태이다. 왼쪽은 메모리의 Lock 두 개를, 오른쪽은 DB 행과 파일의 잠금을 서로 반대 순서로 얻으려 한다. 자원의 위치는 다르지만 기다리는 고리의 모양은 같다."
-      }
-    ]
-  },
-  "DP-2": {
-    "title": "식사하는 철학자들 문제",
-    "lead": "모두 왼쪽 포크를 든 채 오른쪽 포크를 기다리면 아무도 식사하지 못한다. 포크를 드는 과정에서 교착상태의 네 조건이 차례로 드러난다.",
-    "mark": "이론 설명 · 개념도",
-    "caution": "늘 멈추는 것은 아니다. 한 사람이 포크 두 개를 먼저 들면 식사를 마치고 내려놓으므로 그때는 고리가 생기지 않는다.",
-    "next": "네 조건이 모두 있어야 교착상태가 생긴다. 하나씩 없애면 어떻게 되는지 비교한다.",
-    "source": "이론 설명. 미션의 실측이 아니다.",
-    "explanation": [
-      "앞의 세 조건은 처음부터 있던 규칙이다. 단계마다 하나씩 새로 생긴 것이 아니라 그 규칙이 그림에서 드러나는 순간을 짚었다. 네 번째 조건은 실행 순서가 맞물릴 때만 나타나므로 같은 프로그램이 어떤 때는 멈추고 어떤 때는 멈추지 않는다.",
-      "본편 10의 스레드 1 · 2와 자원 A · B는 같은 고리를 둘로 줄인 모양이다. 이 식탁은 실측이 아니다."
-    ],
-    "refs": [],
-    "terms": [
-      "deadlock",
-      "lock",
-      "mutex"
-    ],
+    "caution": "늘 멈추는 것은 아니다. 한 사람이 포크 두 개를 먼저 들면 식사를 마치고 내려놓을 수 있다.",
     "steps": [
       {
         "title": "다섯 철학자와 다섯 포크",
@@ -97,41 +26,31 @@ export const preventionCopy: Record<DeepScreenId, PreventionCopy> = {
       }
     ]
   },
-  "DP-3": {
-    "title": "교착상태의 예방",
-    "lead": "네 조건 가운데 하나를 없애면 교착상태가 생기지 않는다. 방법마다 치르는 비용이 다르므로 자원의 성격에 맞게 고른다.",
-    "mark": "개념 시뮬레이션 · 칸 수는 교육용 가상 예시",
-    "caution": "네 방법은 일반적인 개선 제안이다. 제공 앱에서 시험하지 않았고, MULTI_THREAD_ENABLE=false가 이 가운데 무엇에 해당하는지도 확인하지 못했다.",
-    "next": "본편으로 돌아가, 교착상태로 추론한 증거와 조치를 다시 확인한다.",
-    "source": "개념 시뮬레이션. 상황의 모양만 본편 10의 락 순서를 따랐고 칸 수는 실측이 아니다.",
-    "explanation": [
-      "예방과 복구: 회수와 롤백(예방)은 고리가 생기기 전에 스스로 물러난다. 복구는 고리가 생긴 뒤에 밖에서 하나를 중단한다. DB가 교착상태를 찾아 트랜잭션 하나를 중단하는 것은 복구의 예이다.",
-      "용어 구분: 운영체제 교재의 회피(avoidance)는 자원을 줄 때마다 안전한지 계산해 위험하면 미루는 방법이다. 미션과 본편 11에서 말하는 회피는 설정을 바꾸어 교착 시나리오가 나타나지 않게 한다는 뜻이다.",
-      "칸 수는 규칙을 비교하려고 정한 예이다. 일괄 확보와 순서 통일의 칸 수가 같은 것도 이 예에서만 그렇다. 방법의 성능 순위로 읽지 않는다.",
-      "하던 일을 되돌리지 않고 자원만 빼앗으면 데이터가 중간 상태로 남을 수 있다. 그래서 회수는 롤백과 함께 쓴다.",
-      "본편 11에서 Wrapper가 90초 뒤 앱을 종료한 것은 실험을 끝낸 것이다. 자원을 회수해 작업을 이어 간 복구가 아니다."
-    ],
-    "refs": [
-      [
-        "PostgreSQL · Explicit Locking",
-        "https://www.postgresql.org/docs/current/explicit-locking.html"
-      ]
-    ],
-    "terms": [
-      "deadlock",
-      "lock",
-      "futex"
-    ],
-    "steps": [
-      {
-        "title": "",
-        "description": "방법을 적용하기 전에는 작업 1이 A 다음에 B를, 작업 2가 B 다음에 A를 얻으려 한다. 같은 두 작업에 방법을 하나씩 적용한다."
-      }
-    ]
+  "process": {
+    "mark": "이론 설명 · 개념도",
+    "title": "위치가 달라도 같은 고리",
+    "description": "교착상태는 프로세스 사이에서도 생길 수 있다. 왼쪽은 메모리의 Lock 두 개를, 오른쪽은 DB 행과 파일의 잠금을 서로 반대 순서로 얻으려 한다. 자원의 위치는 다르지만 기다리는 고리의 모양은 같다.",
+    "caution": "프로세스 사이의 교착상태는 미션에서 실험하지 않았다."
+  },
+  "prevention": {
+    "mark": "개념 시뮬레이션 · 제공 앱에서 시험하지 않음",
+    "description": "방법을 적용하기 전에는 작업 1이 A 다음에 B를, 작업 2가 B 다음에 A를 얻으려 한다. 같은 두 작업에 방법을 하나씩 적용한다. 칸 수는 교육용 가상 예시이다.",
+    "temporaryTitle": "임시 조치 · 실측",
+    "temporary": "설정을 바꿔 이번 교착 시나리오를 피한다.",
+    "fundamentalTitle": "근본 해결 · 이론적 제안",
+    "fundamental": "자원 사용 규칙을 바꿔 교착상태의 필요조건을 없앤다.",
+    "comparisonTitle": "방법 비교",
+    "comparisonDescription": "네 조건 가운데 하나를 없애면 교착상태가 생기지 않는다. 방법마다 치르는 비용이 다르므로 자원의 성격에 맞게 고른다.",
+    "caution": "MULTI_THREAD_ENABLE=false가 이 가운데 무엇에 해당하는지도 확인하지 못했다. 일괄 확보와 순서 통일의 칸 수가 같은 것도 이 예에만 해당한다. 방법의 성능 순위로 읽지 않는다."
   }
 };
 
-export const compareRows: readonly (readonly [string, string, string])[] = [
+export const preventionNotes = [
+  "예방과 복구: 회수와 롤백(예방)은 고리가 생기기 전에 스스로 물러난다. 복구는 고리가 생긴 뒤에 밖에서 하나를 중단한다. DB가 교착상태를 찾아 트랜잭션 하나를 중단하는 것은 복구의 예이다.",
+  "하던 일을 되돌리지 않고 자원만 빼앗으면 데이터가 중간 상태로 남을 수 있다. 그래서 회수는 롤백과 함께 쓴다."
+] as const;
+
+export const compareRows = [
   [
     "함께 쓰는 것",
     "한 프로세스의 코드 · 데이터 · Heap",
@@ -146,15 +65,10 @@ export const compareRows: readonly (readonly [string, string, string])[] = [
     "경쟁하는 곳",
     "메모리의 같은 값",
     "같은 DB 행 · 같은 파일"
-  ],
-  [
-    "교착상태의 예",
-    "Lock A와 Lock B를 반대 순서로 확보",
-    "DB 행 잠금과 파일 잠금을 반대 순서로 확보"
   ]
-];
+] as const;
 
-export const conditions: readonly (readonly [string, string, string])[] = [
+export const conditions = [
   [
     "① 상호 배제",
     "포크 하나를 한 사람만 쓴다",
@@ -175,7 +89,31 @@ export const conditions: readonly (readonly [string, string, string])[] = [
     "기다림이 한 바퀴 이어진다",
     "실행 중에 맞물린 순서"
   ]
-];
+] as const;
+
+export const evidenceCombination = {
+  "rows": [
+    [
+      "Agent · 상호 자원 대기 로그 후 9.192초에 정지",
+      "로그를 남기지 않는 작업일 수 있다"
+    ],
+    [
+      "Watch · Worker 89.220초까지 생존",
+      "작업이 진행 중일 수도 있다"
+    ],
+    [
+      "Watch · CPU 0%, RSS 약 18 MiB로 거의 변화 없음",
+      "정상 응답 대기일 수 있다"
+    ],
+    [
+      "Watch · 작업 스레드마다 futex_wait 81/83",
+      "정상적인 동기화 대기일 수 있다"
+    ]
+  ],
+  "connection": "상대 자원을 기다린다는 로그 + 프로세스 생존 + 활동 정체 + 두 작업 스레드의 동기화 대기",
+  "inference": "순환 대기에 따른 교착상태로 추론한다.",
+  "limit": "스택 추적이 없어 멈춘 코드의 위치와 내부 락 구현은 확인하지 못했다."
+} as const;
 
 export type MethodId = 'none' | 'split' | 'batch' | 'rollback' | 'order' | 'recover';
 export type MethodCopy = {

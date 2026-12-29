@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import manuscript from '../../content/mission-stories/main-m08/story-dp-content-v0.2.md?raw';
-import { deepScreens } from './navigation';
-import { compareRows, conditions, methodCopy, preventionCopy } from './preventionCopy';
+import manuscript from '../../content/mission-stories/main-m08/story-r4-content-v0.1.md?raw';
+import { compareRows, conditions, methodCopy, theoryCopy, evidenceCombination, preventionNotes } from './preventionCopy';
 import { cellCount, cellWords, countCells, finishedAt, isCycle, methodIds, simulations, verdict } from './preventionState';
 
 const section = (id: string) => manuscript.match(new RegExp('^## ' + id + '\\. .+\\r?\\n([\\s\\S]*?)(?=^## )', 'm'))![1];
@@ -9,22 +8,36 @@ const field = (body: string, label: string) => body.match(new RegExp('^- ' + lab
 const rows = (body: string) => body.split('\n').filter(line => line.startsWith('|') && !/^\|\s*---/.test(line)).slice(1)
   .map(line => line.trim().slice(1, -1).split('|').map(cell => cell.trim()));
 
-describe('B4-2 deadlock screens match the final manuscript', () => {
-  it.each(deepScreens)('%s keeps every sentence', id => {
-    const body = section(id), copy = preventionCopy[id];
-    expect(manuscript).toContain(`## ${id}. ${copy.title}\n`);
-    expect([copy.lead, copy.mark, copy.caution, copy.next]).toEqual(['핵심', '표식', '주의', '다음 단계'].map(label => field(body, label)));
-    const steps = [...body.matchAll(/^### 단계 \d+\. (.+)\r?\n\r?\n- 설명: (.+)$/gm)].map(match => ({ title: match[1], description: match[2] }));
-    expect(copy.steps).toEqual(id === 'DP-3' ? [{ title: '', description: field(body, '설명') }] : steps);
-    const explanation = body.split('**P (설명 패널)**')[1];
-    expect(copy.explanation).toEqual([...explanation.matchAll(/^- (.+)$/gm)].map(match => match[1].replaceAll('**', '')));
-  });
-  it('keeps the comparison, condition and method tables', () => {
-    expect(compareRows).toEqual(rows(section('DP-1')));
-    expect(conditions).toEqual(rows(section('DP-2')));
-    const body = section('DP-3');
-    const fit = Object.fromEntries(rows(body.split('### 비교표')[1].split('### 시뮬레이션')[0]));
-    const blocks = [...body.matchAll(/^### 방법 (.+)\r?\n\r?\n([\s\S]*?)(?=^### )/gm)];
+describe('B4-2 integrated theory and evidence copy', () => {
+  it('matches the R4 views, step descriptions and comparison tables', () => {
+    const sharing = section('9').split('### 공유 방식 비교표')[1];
+    expect(compareRows).toEqual(rows(sharing));
+    const dining = section('10').split('### 보기 · 식사하는 철학자들')[1].split('### 보기 · 프로세스')[0];
+    expect(theoryCopy.dining.mark).toBe(field(dining, '표식'));
+    expect(theoryCopy.dining.caution).toBe(field(dining, '주의'));
+    expect(theoryCopy.dining.steps).toEqual([...dining.matchAll(/^#### 철학자 단계 \d+\. (.+)\r?\n\r?\n- 설명: (.+)$/gm)].map(match => ({ title: match[1], description: match[2] })));
+    expect(conditions).toEqual(rows(dining));
+    const process = section('10').split('### 보기 · 프로세스 사이의 교착상태')[1];
+    expect(Object.values(theoryCopy.process)).toEqual(['표식', '제목', '설명', '주의'].map(label => field(process, label)));
+    const body = section('12');
+    const prevention = body.split('### 보기 · 예방 시뮬레이션')[1].split('### 방법 예방 없음')[0];
+    const comparison = body.split('### 방법 비교표')[1].split('### 시뮬레이션')[0];
+    const temporaryTitle = '임시 조치 · 실측';
+    const fundamentalTitle = '근본 해결 · 이론적 제안';
+    expect(theoryCopy.prevention).toEqual({
+      mark: field(prevention, '표식'),
+      description: field(prevention, '설명'),
+      temporaryTitle,
+      temporary: field(prevention, temporaryTitle),
+      fundamentalTitle,
+      fundamental: field(prevention, fundamentalTitle),
+      comparisonTitle: field(comparison, '제목'),
+      comparisonDescription: field(comparison, '설명'),
+      caution: field(prevention, '주의'),
+    });
+    expect(preventionNotes).toEqual([...body.split('### 시뮬레이션 보충 설명')[1].matchAll(/^- (.+)$/gm)].map(match => match[1]));
+    const fit = Object.fromEntries(rows(comparison));
+    const blocks = [...body.matchAll(/^### 방법 (?!비교표)(.+)\r?\n\r?\n([\s\S]*?)(?=^### )/gm)];
     expect(blocks.map(block => block[1])).toEqual(methodIds.map(id => methodCopy[id].name));
     for (const [index, id] of methodIds.entries()) {
       const copy = methodCopy[id], block = blocks[index][2];
@@ -33,6 +46,12 @@ describe('B4-2 deadlock screens match the final manuscript', () => {
       expect(copy.fit).toBe(fit[copy.name]);
       expect(copy.text).toEqual(['규칙', '결과', '장점', '한계'].flatMap(label => field(block, label) ? [[label, field(block, label)]] : []));
     }
+  });
+
+  it('matches the evidence combination and its limits', () => {
+    const body = section('11').split('### 단계 4.')[1];
+    expect(evidenceCombination.rows).toEqual(rows(body));
+    expect([evidenceCombination.connection, evidenceCombination.inference, evidenceCombination.limit]).toEqual(['결합', '추론', '한계'].map(label => field(body, label)));
   });
 });
 

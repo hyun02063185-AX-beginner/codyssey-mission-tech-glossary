@@ -391,7 +391,7 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
   },
   "9": {
     "title": "스레드와 공유 자원",
-    "lead": "스레드는 한 프로세스 안의 실행 단위이며 메모리를 공유한다. 여러 스레드가 같은 자원을 동시에 바꾸면 결과가 잘못될 수 있다. 그래서 Lock으로 한 번에 한 스레드만 접근하게 한다.",
+    "lead": "스레드는 한 프로세스 안의 실행 단위이며 메모리를 함께 쓴다. 여러 실행 단위가 같은 자원을 동시에 바꾸면 결과가 잘못될 수 있어, Lock으로 한 번에 하나만 접근하게 한다.",
     "continuation": "실행이 살아 있어도 내부 작업이 진행되지 않을 수 있다.",
     "actual": "교착 실험에서 Worker에는 주 스레드와 작업 스레드 2개가 관측되었다.",
     "actualLabel": "실측",
@@ -399,7 +399,7 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
     "explain": "공유 메모리를 안전하게 쓰기 위해 Lock이 필요한 이유를 말해 본다.",
     "detail": {
       "관측": "교착 실험에서 Worker에는 주 스레드와 작업 스레드 2개가 관찰되었다.",
-      "해석": "같은 프로세스의 스레드는 코드·데이터·Heap을 공유하고 실행 위치와 스택(함수 호출 기록), 상태를 각각 가진다. 같은 자원에 접근하는 순서에 따라 결과가 달라지는 현상을 경쟁 상태라고 한다. Lock은 공유 자원 접근을 조절하고 Mutex는 상호 배제에 쓰는 락이다.",
+      "해석": "같은 프로세스의 스레드는 실행 위치와 스택(함수 호출 기록), 상태를 각각 가진다. IPC는 프로세스 사이에서 데이터를 전달하는 방법이다. 공유 메모리를 따로 요청하면 프로세스 사이에도 메모리 경쟁이 생길 수 있다. Mutex는 상호 배제에 쓰는 Lock이다.",
       "미확인": "실제 앱 내부의 락 구현은 확인하지 못했다.",
       "조치": "ps -L, top -H로 스레드별 상태를 확인하고 세부 용어는 용어사전에서 확장한다."
     },
@@ -414,6 +414,14 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
       [
         "E-DL1",
         "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/deadlock.txt#L1-L170"
+      ],
+      [
+        "pthreads(7) · 주소 공간과 스택",
+        "https://man7.org/linux/man-pages/man7/pthreads.7.html"
+      ],
+      [
+        "shm_overview(7) · 공유 메모리",
+        "https://man7.org/linux/man-pages/man7/shm_overview.7.html"
       ]
     ],
     "notes": "경쟁 상태의 개념도를 읽고 획득·해제 순서를 직접 말하게 한다.",
@@ -426,23 +434,25 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
       "top-h",
       "lock",
       "mutex",
-      "race-condition"
+      "race-condition",
+      "process",
+      "deadlock"
     ],
     "steps": [
       5
     ]
   },
   "10": {
-    "title": "교착상태의 발생",
+    "title": "교착상태의 발생 원리",
     "lead": "두 스레드가 Lock을 서로 반대 순서로 얻으려 하면 상대가 가진 자원을 기다리게 될 수 있다. 서로 기다려 어느 쪽도 진행하지 못하는 상태가 교착상태이다.",
     "continuation": "Lock으로 공유 자원을 보호하는 방법을 보았다.",
     "actual": "7.180·7.181초에 LOCK ACQUIRED, 9.191·9.192초에 WAITING/BLOCKED 로그가 남았다.",
     "actualLabel": "실측",
-    "next": "프로그램이 살아 있는데 작업만 멈춘 것인지 로그와 Linux의 기록으로 확인한다.",
+    "next": "로그는 앱이 남긴 말일 뿐이다. 정말 멈췄는지 Linux의 기록과 맞추어 확인한다.",
     "explain": "두 작업의 점유와 대기를 화살표 없이 말로 재구성해 본다.",
     "detail": {
       "관측": "두 작업 스레드는 각각 자원을 하나씩 획득한 뒤 상대가 보유한 자원을 기다린다는 로그를 남겼다.",
-      "해석": "교착의 네 조건은 상호 배제, 점유 대기, 비선점, 순환 대기이다. 식사하는 철학자들 문제에서는 모두 왼쪽 포크를 먼저 쥐면 서로 오른쪽을 기다리는 상황이 생긴다.",
+      "해석": "앞의 세 조건은 자원을 쓰는 규칙이며 실행 순서가 맞물릴 때 순환 대기가 생긴다. 식탁과 프로세스 비교는 이론 설명이다. DB는 자신이 관리하는 잠금의 교착상태를 찾아 트랜잭션 하나를 중단하기도 한다. DB 밖의 파일 잠금까지 섞인 고리를 DB 혼자 확인하기는 어렵다. 두 프로세스가 서로 상대의 메시지를 먼저 받으려고 기다려도 고리가 생길 수 있다.",
       "미확인": "앱의 실제 내부 락 구조와 스택은 확인하지 못했다.",
       "조치": "다음 페이지에서 로그뿐 아니라 PID와 작업 스레드 대기 지점도 확인한다."
     },
@@ -461,6 +471,10 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
       [
         "E-README-DL",
         "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/README.md#L431-L497"
+      ],
+      [
+        "PostgreSQL · Explicit Locking",
+        "https://www.postgresql.org/docs/current/explicit-locking.html"
       ]
     ],
     "notes": "로그의 관측과 순환 대기 해석을 분리하여 읽는다.",
@@ -475,18 +489,18 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
     ]
   },
   "11": {
-    "title": "교착상태 진단과 회피",
-    "lead": "교착상태에서는 프로그램이 살아 있어도 작업이 진행되지 않는다. 그래서 미션은 프로세스가 살아 있는데도 CPU · 메모리 · 로그가 멈춘 것을 증명하고, 스레드의 대기를 근거로 교착상태를 추론하도록 요구한다.",
+    "title": "교착상태의 관찰과 진단",
+    "lead": "제공 Agent의 앱 로그와 우리가 작성한 Watch의 Linux 관제 데이터를 비교해 작업이 멈춘 원인을 추론한다.",
     "continuation": "순환 대기처럼 보이는 로그를 얻었다.",
-    "actual": "true 실행에서는 마지막 로그가 9.192초에 남았고 Worker는 89.220초까지 관찰되었다. false 실행에서도 Worker에는 스레드 3개가 있었다.",
+    "actual": "true 실행의 마지막 로그는 9.192초이며 Worker는 89.220초까지 관측되었다.",
     "actualLabel": "실측",
-    "next": "처음의 문제로 돌아가, 세 장애에서 두 기록을 함께 본 결과를 정리한다.",
-    "explain": "교착을 추론한 증거와 설정 변경의 한계를 말해 본다.",
+    "next": "원인을 추론했으니, 설정을 바꾸면 무엇이 달라지고 무엇이 남는지 확인한다.",
+    "explain": "각 관측값만으로 교착상태를 확정할 수 없는 이유와 여러 증거를 연결한 결과를 말해 본다.",
     "detail": {
-      "관측": "true 실행의 작업 TID 48601·48602는 각각 futex_wait 81표본, Worker CPU 표본은 0, RSS는 대체로 18,560 KiB였다. 90.026초에 시간 제한으로 Wrapper가 TERM을 보냈다. false(512/30) 실행의 작업 스레드들은 주로 do_select에서 대기했고 로그가 진행되었다.",
-      "해석": "앱 로그는 프로그램이 기록하도록 구성한 특정 사건에서만 생긴다. 로그가 없다는 것은 그런 사건이 기록되지 않았다는 뜻이며, 그 까닭은 로그만으로 알 수 없다. 작업이 대기에서 나아가지 못하면 이후의 로그도 생기지 않을 수 있다. 앱 밖에서 따로 실행되는 관제 프로그램은 앱의 작업이 멈추어도 계속 기록할 수 있다. futex_wait는 동기화와 관련된 Linux 커널의 대기 지점이며 정상적인 대기에서도 나타난다. 락 로그의 순서·작업 스레드의 대기 지점·로그 정지를 함께 읽어 순환 대기를 추론한다. 주 스레드의 futex_wait는 정상 실행에도 147표본 있으므로 근거에서 제외한다.",
+      "관측": "true 실행의 작업 TID 48601·48602는 각각 futex_wait 81표본, Worker CPU 표본은 0, RSS는 대체로 18,560 KiB였다.",
+      "해석": "주 스레드의 futex_wait는 정상 실행에도 147표본 있으므로 근거에서 제외한다. 개별 관측의 다른 가능성은 증거 결합 그림에서 확인한다.",
       "미확인": "스택 추적을 확보하지 못해 정확한 내부 락 구현은 확인하지 못했다.",
-      "조치": "MULTI_THREAD_ENABLE=false는 교착 시나리오를 피하는 임시 조치이며 세 스레드가 존재한다. 락 획득 순서 통일·시간 제한과 해제는 근본 해결 제안으로 제공 앱에서 시험하지 않았다."
+      "조치": "앱 로그와 Watch의 기록을 시간과 PID로 연결하고 작업 스레드의 대기 지점까지 확인한다."
     },
     "commands": [
       "top -H -b -n 1 -p \"$P\" | tail -n 4",
@@ -516,8 +530,6 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
       "process-id",
       "ps-l",
       "top-h",
-      "workaround",
-      "before-after-experiment",
       "lock",
       "futex"
     ],
@@ -526,9 +538,62 @@ export const mainCopy: Record<MainScreenId, MainCopy> = {
     ]
   },
   "12": {
+    "title": "교착상태의 조치와 예방",
+    "lead": "MULTI_THREAD_ENABLE=false로 바꾸자 이번 교착상태는 나타나지 않았다. 그러나 원인을 고쳤다는 근거는 없으므로, 교착상태가 생기지 않게 하는 자원 사용 규칙까지 확인한다.",
+    "continuation": "앱 로그와 Linux 관제 데이터를 결합해 교착상태를 추론했다.",
+    "actual": "false 실행에서도 작업 스레드는 2개였으며 마지막 로그는 149.992초에 남았다.",
+    "actualLabel": "실측",
+    "next": "세 장애에서 발견한 증거와 조치 전후의 검증 결과를 종합해 기술 리포트로 연결한다.",
+    "explain": "환경변수 변경과 자원 확보 순서 통일의 차이를 말해 본다.",
+    "detail": {
+      "관측": "90.026초에 시간 제한으로 Wrapper가 TERM을 보냈다. false(512/30) 실행의 작업 스레드들은 주로 do_select에서 대기했고 로그가 진행되었다.",
+      "해석": "운영체제 교재의 회피(avoidance)는 자원을 줄 때마다 안전한지 계산해 위험하면 미루는 방법이다. 미션에서 말하는 회피는 설정을 바꾸어 교착 시나리오가 나타나지 않게 하는 뜻이다.",
+      "미확인": "스택 추적을 확보하지 못해 정확한 내부 락 구현은 확인하지 못했다.",
+      "조치": "MULTI_THREAD_ENABLE=false는 임시 조치이다. 순서 통일, 독립 자원, 일괄 확보, 회수와 롤백은 예방 제안이며 제공 앱에서 시험하지 않았다. Wrapper 종료는 실험을 끝낸 것이며 자원을 회수해 작업을 이어 간 복구와 다르다."
+    },
+    "commands": [],
+    "refs": [
+      [
+        "E-DL1",
+        "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/deadlock.txt#L1-L170"
+      ],
+      [
+        "E-DL2",
+        "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/deadlock.txt#L171-L310"
+      ],
+      [
+        "E-DL-NORMAL",
+        "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/cpu-threshold.txt#L550-L560"
+      ],
+      [
+        "E-DL-NORMAL",
+        "https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/6659f45/docs/evidence/m1.2-m1.4/cpu-threshold.txt#L925-L930"
+      ],
+      [
+        "PostgreSQL · Explicit Locking",
+        "https://www.postgresql.org/docs/current/explicit-locking.html"
+      ]
+    ],
+    "notes": "실제 설정 변경 결과와 예방 규칙의 차이를 설명하고 방법별 비용을 비교한다.",
+    "terms": [
+      "deadlock",
+      "process-id",
+      "ps-l",
+      "top-h",
+      "workaround",
+      "before-after-experiment",
+      "lock",
+      "futex",
+      "verification"
+    ],
+    "steps": [
+      5
+    ]
+  },
+  "13": {
     "title": "세 가지 장애 종합 정리",
     "lead": "컴퓨터가 느려지거나 프로그램이 멈추면 운영체제의 자원 사용 상태와 프로그램의 내부 로그를 함께 확인해야 한다. 두 기록을 비교해 원인을 추론하고, 조치 전후를 검증한 뒤 증거를 담은 기술 보고서로 정리한다.",
-    "continuation": "세 장애 모두 프로그램의 로그와 Linux의 기록을 비교해 진단했다.",
+    "continuation": "세 장애의 관찰·진단·조치·검증을 살펴보았다.",
     "actual": "메모리 실험의 부모는 32.710초, CPU 실험의 부모는 24.046초에 종료했다. 교착 실험은 90.026초에 시간 제한으로 종료했다.",
     "actualLabel": "실측",
     "caution": "환경변수 변경은 임시 조치이며 근본 해결은 제공 앱에서 시험하지 않았다.",

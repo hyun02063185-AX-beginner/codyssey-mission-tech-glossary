@@ -1,4 +1,4 @@
-/* DP-1~3 교착상태 심화. 색은 --presentation-* 토큰만 쓴다. 단계 조작과 설명은 steps.css를 함께 쓴다. */
+/* 교착상태 본편 통합 그림. 색은 --presentation-* 토큰만 쓴다. 단계 조작과 설명은 steps.css를 함께 쓴다. */
 .b42d-node { fill:var(--presentation-panel); stroke:var(--presentation-line); stroke-width:1.5; }
 .b42d-node.b42d-frame { fill:var(--presentation-bg); }
 .b42d-node.b42d-hold { fill:var(--presentation-app-soft); stroke:var(--presentation-app); stroke-width:2; }
@@ -28,6 +28,10 @@
 .b42d-figure { min-width:0; max-width:100%; overflow-x:auto; }
 .b42d-figure svg { display:block; max-width:100%; height:auto; margin-inline:auto; font-family:inherit; }
 .b42d-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.b42v-visual .b42d-process .b42d-pair,
+.b42v-visual .b42d-method-comparison,
+.b42v-visual .b42d-caution { margin-top:20px; }
+.b42v-visual .b42d-method-comparison > p { margin-top:8px; }
 .b42s-stage.b42d-stage { align-items:stretch; }
 .b42d-play { min-width:96px; }
 .b42v-visual .b42d-side { margin:0; min-width:0; border:1px solid var(--presentation-line); border-radius:10px; background:var(--presentation-panel); padding:16px; }
@@ -83,6 +87,18 @@
 .b42d-method-table th,.b42d-method-table td { padding:8px 6px; overflow-wrap:normal; word-break:keep-all; }
 .b42d-method-table tbody th { white-space:normal; }
 .b42d-method-table small { display:block; font-size:16px; font-weight:400; color:var(--presentation-muted); }
-.b42d-explanation { margin:0; padding-inline-start:1.15em; }
-.b42d-explanation li + li { margin-top:8px; }
 @container page (max-width:1140px) { .b42d-pair { grid-template-columns:minmax(0,1fr); } }
+
+.b42d-views { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.b42d-views button[aria-pressed="true"] { color:var(--presentation-python); background:var(--presentation-python-soft); border-color:var(--presentation-python); font-weight:700; }
+.b42d-action-comparison, .b42d-evidence-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.b42d-action-comparison > div, .b42d-evidence-grid > div, .b42d-evidence-result { border:1px solid var(--presentation-line); background:var(--presentation-panel); border-radius:10px; padding:16px; }
+.b42d-action-comparison strong, .b42d-evidence-grid strong { display:block; font-size:21px; }
+.b42d-evidence-grid span { display:block; font-size:17px; color:var(--presentation-muted); margin-top:8px; }
+.b42d-evidence-combination { margin:0; }
+.b42d-evidence-arrow { font-size:30px; text-align:center; color:var(--presentation-real); margin-block:8px; }
+.b42d-evidence-result { border-color:var(--presentation-real); text-align:center; }
+.b42d-evidence-result strong { display:block; color:var(--presentation-real); font-size:26px; margin-block:8px; }
+@container page (max-width:700px) {
+  .b42d-action-comparison, .b42d-evidence-grid { grid-template-columns:minmax(0,1fr); }
+}

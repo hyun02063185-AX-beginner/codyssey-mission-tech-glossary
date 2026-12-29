@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { b42Evidence } from './evidenceData';
-import { isDeepScreen, type ScreenId, type SideScreenId } from './navigation';
+import { type ScreenId, type SideScreenId } from './navigation';
 import { mainCopy } from './mainCopy';
-import { preventionCopy } from './preventionCopy';
 import { Tag } from './tag';
 
 type ScreenCopy = {
@@ -43,10 +42,9 @@ export const screenGroups: readonly { title: string; ids: readonly ScreenId[] }[
   { title: '장애 분석 준비', ids: ['1', '2', '3', '4'] },
   { title: '메모리', ids: ['5', '6'] },
   { title: 'CPU', ids: ['7', '8'] },
-  { title: '교착상태', ids: ['9', '10', '11'] },
-  { title: '종합', ids: ['12'] },
+  { title: '교착상태', ids: ['9', '10', '11', '12'] },
+  { title: '종합', ids: ['13'] },
   { title: '보너스 · Side Quest', ids: ['SQ-1', 'SQ-2', 'SQ-3'] },
-  { title: '교착상태 심화 · Side Quest', ids: ['DP-1', 'DP-2', 'DP-3'] },
 ];
 
 export const termTitles: Record<string, string> = {
@@ -151,6 +149,5 @@ export const sideCopy: Record<SideScreenId, ScreenCopy> = {
 };
 
 export function titleOf(id: ScreenId) {
-  if (isDeepScreen(id)) return preventionCopy[id].title;
   return id in sideCopy ? sideCopy[id as SideScreenId].short : mainCopy[id as keyof typeof mainCopy].title;
 }

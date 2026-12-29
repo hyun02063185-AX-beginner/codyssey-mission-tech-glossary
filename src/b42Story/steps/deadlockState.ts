@@ -1,35 +1,6 @@
-export type RelationState = { edges: {thread:number;resource:string;kind:string}[]; locks:string[]; stacks:(string|null)[]; value?:number; statuses?:string[]; result?:string; strong?:boolean; conditions?:boolean; focus?:string; process?:string; terminated?:boolean; comparison?:boolean; concept?:boolean; resourceStatus?:string; threadName?:string };
+export type RelationState = { edges: {thread:number;resource:string;kind:string}[]; locks:string[]; stacks:(string|null)[]; value?:number; statuses?:string[]; result?:string; strong?:boolean; conditions?:boolean; focus?:string; process?:string; terminated?:boolean; comparison?:boolean; resourceStatus?:string; threadName?:string };
 export const relationStates: Record<number, RelationState[]> = {
   "9": [
-    {
-      "edges": [],
-      "value": 10,
-      "locks": [],
-      "stacks": [
-        "읽은 값 없음",
-        "읽은 값 없음"
-      ]
-    },
-    {
-      "edges": [
-        {
-          "thread": 1,
-          "resource": "A",
-          "kind": "share"
-        },
-        {
-          "thread": 2,
-          "resource": "A",
-          "kind": "share"
-        }
-      ],
-      "value": 10,
-      "locks": [],
-      "stacks": [
-        "읽은 값 없음",
-        "읽은 값 없음"
-      ]
-    },
     {
       "edges": [
         {
@@ -419,7 +390,9 @@ export const relationStates: Record<number, RelationState[]> = {
         null,
         null
       ]
-    },
+    }
+  ],
+  "12": [
     {
       "edges": [],
       "locks": [],
@@ -445,34 +418,4 @@ export const relationStates: Record<number, RelationState[]> = {
       ]
     }
   ]
-};
-export const solutionState: RelationState = {
-  "concept": true,
-  "edges": [
-    {
-      "thread": 1,
-      "resource": "A",
-      "kind": "hold"
-    },
-    {
-      "thread": 1,
-      "resource": "B",
-      "kind": "hold"
-    },
-    {
-      "thread": 2,
-      "resource": "A",
-      "kind": "wait"
-    }
-  ],
-  "locks": [
-    "A",
-    "B"
-  ],
-  "stacks": [
-    null,
-    null
-  ],
-  "process": "개념도 · 실제 앱에서 검증하지 않음",
-  "result": "순환 없음"
 };

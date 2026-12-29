@@ -1,33 +1,33 @@
 import { b42Evidence } from "../evidenceData";
 import { Drawing, node, type DrawingNode } from "./svgNodes";
-import { relationStates, solutionState, type RelationState } from "./deadlockState";
+import { relationStates, type RelationState } from "./deadlockState";
 const {deadlock,healthy30:healthy}=b42Evidence;
 function svg(parent:DrawingNode,tag:DrawingNode["tag"],attrs:Record<string,unknown>={},content?:React.ReactNode) { return node(tag,attrs,content,parent); }
 function svgText(parent:DrawingNode,x:number,y:number,content:React.ReactNode,className:string,anchor="middle") { return svg(parent,"text",{x,y,class:className,"text-anchor":anchor},content); }
-export function DeadlockFigure({number,index,concept,title}: {number:number;index:number;concept:boolean;title:string}) {
-  const step=concept?solutionState:relationStates[number][index];
-  const root=node("svg",{width:760,height:440,viewBox:"0 0 760 440",role:"img","aria-label":title,"data-step-figure":"","class":"figure"+(step.terminated?" terminated":"")+(concept?" concept-relation":"")});
+export function DeadlockFigure({number,index,title}: {number:number;index:number;title:string}) {
+  const step=relationStates[number][number===9 ? index-2 : index];
+  const root=node("svg",{width:760,height:440,viewBox:"0 0 760 440",role:"img","aria-label":title,"data-step-figure":"","class":"figure"+(step.terminated?" terminated":"")});
   const curves: Record<string,{from:number[];c1:number[];c2:number[];to:number[];label:[number,number]}> = {
     "1A": {from:[261,86], c1:[190,86], c2:[118,104], to:[118,140], label:[142,76]},
     "1B": {from:[261,354], c1:[190,354], c2:[118,336], to:[118,300], label:[142,375]},
     "2B": {from:[499,354], c1:[570,354], c2:[642,336], to:[642,300], label:[618,375]},
     "2A": {from:[499,86], c1:[570,86], c2:[642,104], to:[642,140], label:[618,76]}
   };
-  const kindLabels: Record<string,string> = {hold:"확보",wait:"대기",share:"함께 사용",read:"읽기",write:"저장"};
+  const kindLabels: Record<string,string> = {hold:"확보",wait:"대기",read:"읽기",write:"저장"};
   function drawLock(parent: DrawingNode,x: number,y: number) {
     svg(parent,"path",{d:`M ${x+4} ${y+10} v-5 a6 6 0 0 1 12 0 v5`,fill:"none",stroke:"currentColor","stroke-width":2});
     svg(parent,"rect",{x,y:y+10,width:20,height:15,rx:3,fill:"none",stroke:"currentColor","stroke-width":2});
     svg(parent,"circle",{cx:x+10,cy:y+17,r:2,fill:"currentColor"});
   }
   function drawRelation(number: number, step: RelationState) {
-    svg(root,"title",{},({9:"스레드와 공유 자원",10:"교착상태의 발생",11:"교착상태 진단과 회피"}[number] ?? "") + " · " + (concept?"근본 해결 제안 · "+title:title));
+    svg(root,"title",{},({9:"스레드와 공유 자원",10:"교착상태의 발생 원리",11:"교착상태의 관찰과 진단",12:"교착상태의 조치와 예방"}[number] ?? "") + " · " + title);
     const defs = svg(root,"defs");
     for (const [id,color] of [["hold","var(--presentation-app)"],["wait","var(--presentation-accent)"],["neutral","var(--presentation-muted)"]]) {
       const marker = svg(defs,"marker",{id:"arrow-"+id,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:10,markerHeight:10,markerUnits:"userSpaceOnUse",orient:"auto-start-reverse"});
       svg(marker,"path",{d:"M0 0 L10 5 L0 10 Z",fill:color});
     }
     svg(root,"rect",{x:4,y:4,width:752,height:432,rx:12,class:"svg-frame"+(number===11 && step.focus==="process"?" diagnostic-focus":"")});
-    const process = number === 9 ? "프로세스 하나" : number === 11 ? step.process : "Worker 프로세스";
+    const process = number === 9 ? "프로세스 하나" : number >= 11 ? step.process : "Worker 프로세스";
     svgText(root,18,28,process,"svg-small","start");
     for (const e of step.edges) {
       const curve = curves[e.thread + e.resource];
@@ -38,7 +38,7 @@ export function DeadlockFigure({number,index,concept,title}: {number:number;inde
       const d = `M${start.join(" ")} C${c1.join(" ")} ${c2.join(" ")} ${end.join(" ")}`;
       const pathAttrs: Record<string,unknown> = {d,class:"edge"+(step.strong ? " strong" : "")};
       if (e.kind === "wait") pathAttrs["stroke-dasharray"] = "7 6";
-      if (e.kind !== "share") pathAttrs["marker-end"] = "url(#arrow-"+color+")";
+      pathAttrs["marker-end"] = "url(#arrow-"+color+")";
       svg(group,"path",pathAttrs);
       svgText(group,...curve.label,kindLabels[e.kind],"edge-label");
     }

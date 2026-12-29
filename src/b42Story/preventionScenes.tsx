@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { DeepScreenId } from './navigation';
-import { compareRows, conditions, methodCopy, preventionCopy, type MethodId } from './preventionCopy';
+import { compareRows, conditions, methodCopy, theoryCopy, evidenceCombination, type MethodId } from './preventionCopy';
 import { cellCount, cellWords, countCells, finishedAt, isCycle, methodIds, simulations, verdict } from './preventionState';
+import { stepCopy } from './stepCopy';
 import './steps/steps.css';
 import './prevention.css';
 
@@ -102,8 +102,8 @@ function Controls({ steps, unit }: { steps: ReturnType<typeof useSteps>; unit: '
   </div>;
 }
 
-function StepText({ id, step }: { id: DeepScreenId; step: number }) {
-  const { steps, mark } = preventionCopy[id];
+function DiningText({ step }: { step: number }) {
+  const { steps, mark } = theoryCopy.dining;
   return <div className="b42s-copy-stack" aria-live="polite">{steps.map((entry, index) =>
     <div key={entry.title} className="b42s-copy" aria-hidden={index + 1 !== step}>
       <div className="b42s-heading"><h2>{entry.title}</h2><span className="b42s-mark b42s-concept-mark">{mark}</span></div>
@@ -115,7 +115,7 @@ function Legend() {
   return <p className="b42d-legend"><span><i aria-hidden="true"/>확보 · 자원 → 작업</span><span><i aria-hidden="true" className="b42d-legend-wait"/>대기 · 작업 → 자원</span></p>;
 }
 
-/* DP-1 · 멀티스레드와 멀티프로세스 */
+/* 9 · 멀티스레드와 멀티프로세스 */
 function Crossing({ id, top, bottom, left, right }: { id: string; top: number; bottom: number; left: number; right: number }) {
   const from = top + 6, to = bottom - 6, middle = (top + bottom) / 2 + 6;
   return <>
@@ -129,7 +129,7 @@ const pair = [[1, 150], [2, 450]] as const;
 
 function ThreadFigure({ step }: { step: number }) {
   const race = step === 2, ring = step === 3;
-  return <Figure width={600} height={500} label={'멀티스레드 · ' + preventionCopy['DP-1'].steps[step - 1].title}>{id => <>
+  return <Figure width={600} height={500} label={'멀티스레드 · ' + (step === 3 ? theoryCopy.process.title : stepCopy['9'][step - 1].title)}>{id => <>
     <Label x={8} y={24} tone="key" anchor="start">멀티스레드</Label>
     <Box x={4} y={40} width={592} height={344} tone="frame"/><Label x={20} y={66} anchor="start">프로세스 하나 · 주소 공간 하나</Label>
     {pair.map(([n, x]) => <g key={n}><Box x={x - 110} y={82} width={220} height={74} tone={ring ? 'wait' : ''}/>
@@ -152,7 +152,7 @@ function ThreadFigure({ step }: { step: number }) {
 
 function ProcessFigure({ step }: { step: number }) {
   const race = step === 2, ring = step === 3;
-  return <Figure width={600} height={500} label={'멀티프로세스 · ' + preventionCopy['DP-1'].steps[step - 1].title}>{id => <>
+  return <Figure width={600} height={500} label={'멀티프로세스 · ' + (step === 3 ? theoryCopy.process.title : stepCopy['9'][step - 1].title)}>{id => <>
     <Label x={8} y={24} tone="key" anchor="start">멀티프로세스</Label>
     {pair.map(([n, x]) => <g key={n}><Box x={x - 146} y={40} width={292} height={196} tone={ring ? 'wait' : ''}/>
       <Label x={x} y={72} tone="key">프로세스 {n}</Label>
@@ -170,22 +170,39 @@ function ProcessFigure({ step }: { step: number }) {
   </>}</Figure>;
 }
 
-const highlightedRows: Record<number, readonly number[]> = { 1: [0], 2: [1, 2], 3: [3] };
+export function SharingScene({ step }: { step: 1 | 2 | 3 }) {
+  const highlighted = step === 1 ? [0] : [1, 2];
+  return <>
+    <div className="b42d-pair" data-step-figure><ThreadFigure step={step}/><ProcessFigure step={step}/></div>
+    {step === 3 ? <Legend/> :
+      <div className="b42d-scroll"><table className="b42d-table"><thead><tr>{['비교', '멀티스레드', '멀티프로세스'].map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
+        <tbody>{compareRows.map(([name, thread, process], index) => <tr key={name} className={highlighted.includes(index) ? 'b42d-now' : undefined}>
+          <th scope="row">{name}</th><td>{thread}</td><td>{process}</td></tr>)}</tbody></table></div>}
+  </>;
+}
 
-export function SharingScene() {
-  const steps = useSteps(3, 1, 3500);
-  const { step } = steps;
-  return <section className="b42s-scene">
-    <Controls steps={steps} unit="단계"/><StepText id="DP-1" step={step}/>
-    <div className="b42d-pair"><ThreadFigure step={step}/><ProcessFigure step={step}/></div>
-    {step === 3 && <Legend/>}
-    <div className="b42d-scroll"><table className="b42d-table"><thead><tr>{['비교', '멀티스레드', '멀티프로세스'].map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
-      <tbody>{compareRows.map(([name, thread, process], index) => <tr key={name} className={highlightedRows[step].includes(index) ? 'b42d-now' : undefined}>
-        <th scope="row">{name}</th><td>{thread}</td><td>{process}</td></tr>)}</tbody></table></div>
+export function ProcessDeadlockScene() {
+  const { title, mark, description, caution } = theoryCopy.process;
+  return <section className="b42s-scene b42d-process">
+    <div className="b42s-heading"><h2>{title}</h2><span className="b42s-mark b42s-concept-mark">{mark}</span></div>
+    <p>{description}</p>
+    <SharingScene step={3}/>
+    <p className="b42s-caution b42d-caution"><b>주의</b> {caution}</p>
   </section>;
 }
 
-/* DP-2 · 식사하는 철학자들 문제 */
+export function EvidenceCombination() {
+  const { rows, connection, inference, limit } = evidenceCombination;
+  return <figure data-step-figure className="b42d-evidence-combination" aria-label="관측 결과를 결합한 교착상태 추론">
+    <div className="b42d-evidence-grid">{rows.map(([observation, possibility]) => <div key={observation}>
+      <strong>{observation}</strong><span>이것만 본다면</span><p>{possibility}</p>
+    </div>)}</div>
+    <div className="b42d-evidence-arrow" aria-hidden="true">↓</div>
+    <div className="b42d-evidence-result"><p>{connection}</p><strong>{inference}</strong><p>{limit}</p></div>
+  </figure>;
+}
+
+/* 10 · 식사하는 철학자들 문제 */
 const seats = [1, 2, 3, 4, 5];
 const heldForks = [0, 1, 5, 5, 5], waitingSeats = [0, 0, 1, 4, 5];
 const tableCentre: Record<number, readonly [string, string, string]> = {
@@ -201,7 +218,7 @@ function DiningFigure({ step }: { step: number }) {
   // 시계 방향 번호. 식탁을 보고 앉으면 왼쪽은 시계 방향 옆자리이다. 포크 n은 철학자 n과 n+1 사이에 있다.
   const fork = (n: number) => n <= held ? at(seatAngle(n) + 27, 132) : at(seatAngle(n) + 36, 112);
   const [big, small, tone] = tableCentre[step];
-  return <Figure width={760} height={540} label={'철학자 다섯 명의 식탁 · ' + preventionCopy['DP-2'].steps[step - 1].title}>{id => <>
+  return <Figure width={760} height={540} label={'철학자 다섯 명의 식탁 · ' + theoryCopy.dining.steps[step - 1].title}>{id => <>
     <circle cx={380} cy={286} r={148} className="b42d-node b42d-frame"/>
     {seats.map(seat => {
       const [x, y] = at(seatAngle(seat), 204), has = seat <= held, waits = seat <= waiting;
@@ -230,17 +247,17 @@ export function DiningScene() {
   const steps = useSteps(5, 1, 3500);
   const { step } = steps;
   return <section className="b42s-scene">
-    <Controls steps={steps} unit="단계"/><StepText id="DP-2" step={step}/>
+    <Controls steps={steps} unit="단계"/><DiningText step={step}/>
     <div className="b42s-stage b42d-stage"><DiningFigure step={step}/>
       <section className="b42d-side"><h2>교착상태의 네 조건</h2>
         <ul className="b42d-conditions">{conditions.map(([name, here, origin], index) =>
           <li key={name} className={index + 2 === step ? 'b42d-now' : index + 2 < step ? 'b42d-seen' : undefined} aria-current={index + 2 === step ? 'true' : undefined}>
             <b>{name}</b><span>{here}</span><small>{origin}</small></li>)}</ul></section></div>
-    {step > 1 && <Legend/>}
+    {step > 1 && <Legend/>}<p className="b42s-caution b42d-caution"><b>주의</b> {theoryCopy.dining.caution}</p>
   </section>;
 }
 
-/* DP-3 · 교착상태의 예방 */
+/* 12 · 교착상태의 예방 */
 type Point = readonly [number, number];
 const curves: Record<string, readonly [Point, Point, Point, Point, Point]> = {
   '1A': [[261, 86], [190, 86], [118, 104], [118, 148], [150, 76]], '1B': [[261, 354], [190, 354], [118, 336], [118, 292], [150, 376]],
@@ -299,11 +316,11 @@ const methodGroups: readonly { title: string; ids: readonly MethodId[] }[] = [
 
 export function PreventionScene() {
   const [params] = useSearchParams();
-  const method = methodIds.find(id => id === params.get('method')) ?? 'none';
+  const method = methodIds.find(id => id === params.get('method')) ?? (params.has('method') ? 'none' : 'order');
   const { start, last } = simulations[method];
   const steps = useSteps(last, start, 1800);
   const { step } = steps, simulation = simulations[method], copy = methodCopy[method], finish = finishedAt(simulation);
-  const { mark, steps: [{ description }] } = preventionCopy['DP-3'];
+  const { mark, description, comparisonTitle, comparisonDescription, caution } = theoryCopy.prevention;
   const say = (cell: Parameters<typeof cellWords>[0]) => cellWords(cell).filter(Boolean).join(', ');
   return <section className="b42s-scene">
     <div className="b42d-methods">{methodGroups.map(({ title, ids }) => <fieldset key={title}><legend>{title}</legend>{ids.map(id =>
@@ -324,23 +341,19 @@ export function PreventionScene() {
       {method !== 'none' && <Lanes method="none" note="비교 기준 · 4칸부터 교착상태"/>}
       <Lanes method={method} step={step} note={finish ? `${finish}칸에 모두 완료` : '끝나지 않는다'}/>
     </div>
+    <section className="b42d-method-comparison">
+      <h2>{comparisonTitle}</h2>
+      <p>{comparisonDescription}</p>
+      <MethodTable/>
+    </section>
+    <p className="b42s-caution b42d-caution"><b>주의</b> {caution}</p>
   </section>;
 }
 
-/** 설명(P)에 두는 방법 비교표. 패널이 좁아 없애는 조건은 방법 이름 아래에 적는다. */
+/** 방법별 비용과 적합한 상황을 비교한다. */
 function MethodTable() {
   return <div className="b42d-scroll"><table className="b42d-table b42d-method-table"><thead><tr>{['방법 · 없애는 조건', '모두 끝난 칸', '기다린 칸', '되돌린 횟수', '알맞은 경우'].map(name =>
     <th key={name} scope="col">{name}</th>)}</tr></thead><tbody>{methodIds.filter(id => id !== 'none').map(id => <tr key={id}>
       <th scope="row">{methodCopy[id].name}<small>{methodCopy[id].condition ?? '없음 · ' + methodCopy[id].kind}</small></th>
       <td>{finishedAt(simulations[id])}</td><td>{countCells(simulations[id], 'wait')}</td><td>{countCells(simulations[id], 'back')}</td><td>{methodCopy[id].fit}</td></tr>)}</tbody></table></div>;
-}
-
-export function PreventionExplanation({ id }: { id: DeepScreenId }) {
-  const { explanation, refs, source } = preventionCopy[id];
-  return <>
-    {id === 'DP-3' && <><h3>방법 비교</h3><MethodTable/></>}
-    <h3>상세 설명</h3><ul className="b42d-explanation">{explanation.map(text => <li key={text}>{text}</li>)}</ul>
-    <h3>출처와 근거</h3><p>{source}</p>
-    {refs.length > 0 && <div className="b42v-evidence"><ul>{refs.map(([label, href]) => <li key={href}><a href={href}>{label}</a></li>)}</ul></div>}
-  </>;
 }
