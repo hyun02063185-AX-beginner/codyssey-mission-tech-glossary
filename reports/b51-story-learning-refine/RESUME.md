@@ -1,6 +1,29 @@
-# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (S1 시안 승인)
+# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
 
-## 2026-12-30 KST · 현재 상태
+## 2026-12-30 KST · 학습용 웹 초안 구현 (최신)
+
+- **Owner 결정(D7)** 정식 S2 전에 학습용 로컬 웹 초안을 먼저 만들고, 직접 학습과 시연을 반복하며 고친다. Claude는 Lead와 독립 검수, 웹 구현은 Herdr의 Codex Worker가 맡는다.
+- **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [구현 지시서](learning-draft-brief.md) · [1차 검수와 수정 요청](learning-draft-review-1.md) · [학습·시연 반복 기록](learning-log.md)(시연 개선 후보와 my-tech-story 스킬 개선 후보 포함)
+- **내용** 본편 20장면과 SQ 4종. 문장은 원고 md에서 읽는다. S03~S06, N1~N3, I1, SQ1, SQ2, SQ4는 승인된 시안 v2와 V5의 그림을 그대로 불러온다. 나머지 13개 그림은 S1 비교판의 방향에 따라 새로 만들었다. 명령의 응답과 상태는 미션 `e7492be`를 가상 시계로 실행한 값이다.
+- **게이트** START_GATE PASS 유지. FEATURE_GATE, STORY_GATE는 **PARTIAL 유지**. CONTENT_GATE, VISUAL_DESIGN_GATE는 최종 판정 전. VISUAL_QA_GATE **미진행** — 아래 검수는 학습용 초안의 확인이며 정식 시각 QA가 아니다. 공개 승인 없음.
+- **학습 상태** 시연 프로그램 실행은 확인됨(Owner). **학습 성취는 미확인**이다. 미션 `docs/hands-on-guide.md` §7의 여섯 항목은 여전히 미진행이다.
+- **바꾸지 않은 것** 시안 v1·v2·s1, 원고 3종, `src/`, `public/`, 공개 route, 용어 데이터, 미션 저장소와 시연 프로그램, my-tech-story 스킬. Notion은 고치지 않았다.
+
+| 확인 (Claude, 2026-12-30) | 결과 |
+| --- | --- |
+| 화면 검사: 24화면, 1920×1080·1440×900·1280×720 × Dark·Light 모든 단계 + 390×844 | 630개 상태, 1차 지적 12건 수정 뒤 문제 0건(글자 크기·겹침·넘침·오류·링크·화면 원고 일치) |
+| 조작 검사: 승인된 순서, SQ 복귀, 단계 기억, 키보드, 뒤로 가기, 잘못된 주소, 인덱스, P | 31건 통과 |
+| 상태 값 재계산 | 명령 27개 일치 |
+| 캡처 육안 확인 | 24화면의 대표 단계 일부(약 30장). 모든 단계를 눈으로 본 것은 아니다 |
+| 기존 시연 `demo.py --auto`, 제품 테스트 | macOS, Python 3.9.6에서 5/5, 121/121(에이전트 실행) |
+
+- **미검증** 실제 학습자의 이해, 강의장 화면, 화면 낭독기, 실제 터치 기기, 1000×720·360×800, Python 3.8 실행. `vite build`는 `src/`와 `public/`에 변경이 없어 다시 실행하지 않았다.
+- **알려진 점** P 패널은 이야기 원고를 그대로 보여 주므로 `수정`, `추가` 같은 편집 표시와 출처 번호가 보인다. 게시 원고를 확정할 때 정리한다.
+- **Environment** macOS 15.8.3 · zsh · Herdr 0.9.5 · Codex CLI 0.180.0, `gpt-6.2-sol` high, workspace-write, on-request, `--no-daemon`(세션 기록으로 확인) · Claude Opus 5.6 · 2026-12-30
+- WORK_LEVEL: L2 · LEAD/REVIEW: Claude · WORKER: Codex(구현, 커밋 없음) · USAGE: 미측정
+- **다음** ① Owner가 초안으로 학습하고 시연하며 [반복 기록](learning-log.md)에 막힌 곳을 적는다 → ② 해당 장면만 고치고 다시 확인 → ③ 직접 실습과 자기 설명 확인 뒤 STORY_GATE부터 정식 판정. push와 main 병합은 Owner 승인 후: `git push origin content/b51-story-learning-refine`
+
+## 2026-12-30 KST · S1 시안 승인 기록
 
 - **Owner 승인(D6)** Owner가 실제 S1 시안 화면을 확인하고 본편 20장면과 독립 사이드 퀘스트 4종의 기존 구성 사용을 승인했다. 승인 기준은 `c77fe2b0a3c9ce98c5ff32e13b57bb26b42e6d49`의 [시안 8종](../../content/mission-stories/main-m09/visual-design/s1/boards.html)과 [설계 대응표](../../content/mission-stories/main-m09/visual-design/s1/README.md)이다. [화면 원고](../../content/mission-stories/main-m09/screen-s1.md)의 장면 구성을 유지하고 v1·v2 그림과 아래 L2 검수 증빙을 재사용한다.
 - **Git** `content/b51-story-learning-refine`에 main `639bb14`를 반영한 커밋은 `2310fbd71a07d1f34949701e3f75dab81b4c095e`이다. 승인본과 비교해 `content/mission-stories/main-m09/` 변경 없음. push와 main으로의 병합은 Owner 확인 대기.

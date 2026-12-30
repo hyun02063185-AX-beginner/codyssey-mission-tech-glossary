@@ -1,0 +1,28 @@
+# B5-1 학습 검토용 웹 초안
+
+Owner가 직접 배우고 시연하며 고치기 위한 **로컬 전용** 화면이다. 정식 구현이 아니며 게이트 판정을 바꾸지 않는다. 공개 사이트의 빌드에 포함되지 않는다.
+
+```sh
+# 저장소 루트에서
+python3 -m http.server 8511 --bind 127.0.0.1
+```
+
+브라우저에서 <http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/> 를 연다. 끝낼 때는 터미널에서 Ctrl-C를 누른다. 장면을 바로 열려면 주소 끝에 `#S05`, 단계까지는 `#S05/2`를 붙인다(단계는 0부터). ←/→는 장면 이동, P는 설명이다.
+
+| 고칠 것 | 파일 |
+| --- | --- |
+| 제목, 본문, 다음 질문, P | `../screen-s1.md` — 저장하고 새로고침하면 반영된다 |
+| P의 자세한 설명, 이해 확인 | `../story-refine-s0-v0.1.md`, `../side-quests-s0-v0.1.md` |
+| I2, I3, S01, S02, S07~S14, SQ3의 그림 | `scenes.js` |
+| I1, S03~S06, N1~N3, SQ1, SQ2, SQ4의 그림 | 승인된 시안을 그대로 불러온다. 바꾸려면 시안을 고치지 말고 `scenes.js`에 새로 등록한다 |
+| 명령의 응답과 상태 값 | 손으로 고치지 않는다. `build_states.py <Codyssey_B5-1>`로 다시 만든다 |
+
+고친 뒤에는 저장소 루트에서 확인한다. 브라우저 검사에는 시스템 Chrome과 `@playwright/test`가 설치된 저장소가 필요하다.
+
+```sh
+python3 -B content/mission-stories/main-m09/learning-draft/build_states.py ../Codyssey_B5-1 --check
+node content/mission-stories/main-m09/learning-draft/qa/screens.mjs . <node_modules가 있는 저장소> <캡처 폴더>
+node content/mission-stories/main-m09/learning-draft/qa/flow.mjs . <node_modules가 있는 저장소>
+```
+
+의견은 [학습·시연 반복 기록](../../../../reports/b51-story-learning-refine/learning-log.md)에 적는다.
