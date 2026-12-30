@@ -227,7 +227,7 @@ function ViewPicker({ views, defaultView, children }: {
           next.set('view', id);
           next.delete('step');
           next.delete('method');
-          if (id === 'prevention') next.set('method', 'order');
+          if (id === 'prevention') next.set('method', 'none');
           return next;
         }, { replace: true, preventScrollReset: true });
       }}>{label}</button>)}
