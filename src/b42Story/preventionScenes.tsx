@@ -316,15 +316,15 @@ const methodGroups: readonly { title: string; ids: readonly MethodId[] }[] = [
 
 export function PreventionScene() {
   const [params] = useSearchParams();
-  const method = methodIds.find(id => id === params.get('method')) ?? (params.has('method') ? 'none' : 'order');
-  const { start, last } = simulations[method];
-  const steps = useSteps(last, start, 1800);
+  const method = methodIds.find(id => id === params.get('method')) ?? 'none';
+  const { last } = simulations[method];
+  const steps = useSteps(last, 1, 1800);
   const { step } = steps, simulation = simulations[method], copy = methodCopy[method], finish = finishedAt(simulation);
   const { mark, description, comparisonTitle, comparisonDescription, caution } = theoryCopy.prevention;
   const say = (cell: Parameters<typeof cellWords>[0]) => cellWords(cell).filter(Boolean).join(', ');
   return <section className="b42s-scene">
     <div className="b42d-methods">{methodGroups.map(({ title, ids }) => <fieldset key={title}><legend>{title}</legend>{ids.map(id =>
-      <button key={id} type="button" aria-pressed={id === method} onClick={() => { steps.stop(); steps.update({ method: id, step: String(simulations[id].start) }); }}>
+      <button key={id} type="button" aria-pressed={id === method} onClick={() => { steps.stop(); steps.update({ method: id, step: '1' }); }}>
         {methodCopy[id].condition && <small>{methodCopy[id].condition}</small>}{methodCopy[id].name}</button>)}</fieldset>)}</div>
     <Controls steps={steps} unit="칸"/>
     <div className="b42d-step-text" aria-live="polite">
