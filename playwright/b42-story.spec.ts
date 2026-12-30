@@ -498,7 +498,7 @@ test('deadlock scenes correct unknown address values, and changing the method st
   const errors = collectErrors(page);
   const position = page.locator('.b42s-position');
   for (const [address, expected] of [['DP-1&step=abc', '1 / 7'], ['DP-1&step=-5', '1 / 7'], ['DP-2&step=99', '5 / 5'],
-    ['DP-3&method=__proto__', '4 / 6'], ['DP-3&method=split&step=10', '5 / 5']]) {
+    ['DP-3&method=__proto__', '1 / 6'], ['DP-3&method=split&step=10', '5 / 5']]) {
     await open(page, address);
     await expect(position).toHaveText(expected);
   }
@@ -507,7 +507,7 @@ test('deadlock scenes correct unknown address values, and changing the method st
   await page.getByRole('button', { name: /순서 통일$/ }).click();
   await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
   await page.waitForTimeout(2200);
-  await expect(position).toHaveText('3 / 7');
+  await expect(position).toHaveText('1 / 7');
   expect(errors).toEqual([]);
 });
 
@@ -608,9 +608,9 @@ test('integrated index, flow and view navigation', async ({ page }) => {
   await expect(page.locator('[data-b42-visual]')).toContainText(theoryCopy.prevention.fundamental);
   await expect(page.locator('.b42v-report')).toHaveAttribute('href', /issue-3-deadlock/);
   await page.getByRole('button', { name: '예방 시뮬레이션' }).click();
-  await expect(page.getByRole('button', { name: /순서 통일$/ })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(/view=prevention&method=order/);
-  await expect(page.locator('.b42s-position')).toHaveText('3 / 7');
+  await expect(page.getByRole('button', { name: '예방 없음', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/view=prevention&method=none/);
+  await expect(page.locator('.b42s-position')).toHaveText('1 / 6');
   await expect(page.locator('.b42d-step-text .b42s-mark')).toHaveText(theoryCopy.prevention.mark);
   await expect(page.locator('.b42d-step-text p').first()).toHaveText(theoryCopy.prevention.description);
   const comparison = page.locator('.b42d-method-comparison');
@@ -683,8 +683,7 @@ test('prevention plays every method cell by cell and displays the comparison tab
   for (const id of methodIds) {
     await page.getByRole('button', { name: new RegExp(methodCopy[id].name + '$') }).click();
     await expect(page.locator('.b42d-step-text .b42s-mark')).toHaveText(theoryCopy.prevention.mark);
-    await expect(page.locator('.b42s-position')).toHaveText(`${simulations[id].start} / ${simulations[id].last}`);
-    await page.getByRole('button', { name: '처음부터', exact: true }).click();
+    await expect(page.locator('.b42s-position')).toHaveText(`1 / ${simulations[id].last}`);
     for (let step = 1; step <= simulations[id].last; step++) {
       if (step > 1) await page.getByRole('button', { name: '다음 칸', exact: true }).click();
       await expect(page.locator('.b42s-position')).toHaveText(`${step} / ${simulations[id].last}`);
@@ -705,6 +704,55 @@ test('prevention plays every method cell by cell and displays the comparison tab
     '회수와 롤백③ 비선점811일을 되돌리기 쉽고 충돌이 드물 때', '순서 통일④ 순환 대기720자원을 쓰는 코드 전체에 같은 순서를 정할 수 있을 때',
     '복구없음 · 발생한 뒤의 조치1051교착상태가 드물고 중단한 작업을 되돌릴 수 있을 때',
   ]);
+});
+
+test('prevention opens without a method at step 1, resets on re-entry and never autoplays', async ({ page }) => {
+  const position = page.locator('.b42s-position');
+  const method = (id: typeof methodIds[number]) => page.getByRole('button', { name: new RegExp(methodCopy[id].name + '$') });
+  const enter = () => page.getByRole('button', { name: '예방 시뮬레이션', exact: true }).click();
+  const startsAt = async (id: typeof methodIds[number]) => {
+    await expect(method(id)).toHaveAttribute('aria-pressed', 'true');
+    await expect(position).toHaveText(`1 / ${simulations[id].last}`);
+    await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
+  };
+  await open(page, '12');
+  await enter();
+  await startsAt('none');
+  await page.waitForTimeout(2200);
+  await startsAt('none');
+
+  // 재생하던 중에 보기를 나갔다 돌아와도 처음 상태로 멈춰 있다.
+  await method('recover').click();
+  await page.getByRole('button', { name: '5칸', exact: true }).click();
+  await page.getByRole('button', { name: '재생', exact: true }).click();
+  await page.getByRole('button', { name: '실제 조치 결과', exact: true }).click();
+  await expect(position).toHaveText('1 / 2');
+  await enter();
+  await startsAt('none');
+  await page.waitForTimeout(2200);
+  await startsAt('none');
+
+  // 중간 칸에서 방법을 바꾸거나 처음부터를 누르면 1칸이다.
+  for (const id of methodIds) {
+    await page.getByRole('button', { name: '4칸', exact: true }).click();
+    await method(id).click();
+    await startsAt(id);
+    await page.getByRole('button', { name: '4칸', exact: true }).click();
+    await page.getByRole('button', { name: '처음부터', exact: true }).click();
+    await startsAt(id);
+  }
+
+  // 방법과 칸을 적은 주소는 그대로 열린다.
+  for (const id of methodIds) for (const prefix of ['12&view=prevention', 'DP-3']) {
+    await open(page, `${prefix}&method=${id}&step=3`);
+    await expect(method(id)).toHaveAttribute('aria-pressed', 'true');
+    await expect(position).toHaveText(`3 / ${simulations[id].last}`);
+    await expect(page).toHaveURL(new RegExp(`method=${id}&step=3`));
+  }
+  for (const [query, id] of [['12&view=prevention', 'none'], ['DP-3', 'none'], ['12&view=prevention&method=order', 'order']] as const) {
+    await open(page, query);
+    await startsAt(id);
+  }
 });
 
 test('deadlock playback advances, pauses, restarts from the end and stops with reduced motion', async ({ page }) => {

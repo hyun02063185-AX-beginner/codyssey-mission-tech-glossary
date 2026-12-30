@@ -44,7 +44,6 @@ export function resolveLocation(params: URLSearchParams) {
   } else if (value === 'DP-3') {
     value = '12';
     next.set('view', 'prevention');
-    if (!next.has('method')) next.set('method', 'none');
   } else if (value === '11' && next.get('step') === '5') {
     // 옛 진단 장면의 다섯 번째 단계는 새 조치 결과의 두 번째 단계로 이동했다.
     value = '12';
@@ -69,7 +68,7 @@ export function resolveLocation(params: URLSearchParams) {
   } else next.delete('view');
   if (id === '12' && next.get('view') === 'prevention') {
     const method = next.get('method');
-    next.set('method', methodIds.find(candidate => candidate === method) ?? (method === null ? 'order' : 'none'));
+    next.set('method', methodIds.find(candidate => candidate === method) ?? 'none');
   } else next.delete('method');
   if (id === '13' || id === null) next.delete('step');
   if (id === '12') {

@@ -5,7 +5,7 @@ export type Cell = {
   kind: 'idle' | 'hold' | 'work' | 'wait' | 'back' | 'done';
   held: readonly string[]; waits: readonly string[]; returned?: string;
 };
-export type Simulation = { one: readonly Cell[]; two: readonly Cell[]; start: number; last: number; split?: boolean };
+export type Simulation = { one: readonly Cell[]; two: readonly Cell[]; last: number; split?: boolean };
 
 export const cellCount = 10;
 const idle: Cell = { kind: 'idle', held: [], waits: [] };
@@ -18,22 +18,22 @@ const back = (returned: string): Cell => ({ kind: 'back', held: [], waits: [], r
 const fill = (...cells: Cell[]) => [...cells, ...Array<Cell>(cellCount - cells.length).fill(cells[cells.length - 1])];
 
 export const simulations: Record<MethodId, Simulation> = {
-  none: { start: 4, last: 6,
+  none: { last: 6,
     one: fill(hold('A'), hold('A'), wait(['A'], ['B'])),
     two: fill(idle, hold('B'), hold('B'), wait(['B'], ['A'])) },
-  split: { start: 3, last: 5, split: true,
+  split: { last: 5, split: true,
     one: fill(hold('A₁'), hold('A₁'), work('A₁', 'B₁'), done),
     two: fill(idle, hold('B₂'), hold('B₂'), work('A₂', 'B₂'), done) },
-  batch: { start: 2, last: 7,
+  batch: { last: 7,
     one: fill(hold('A', 'B'), hold('A', 'B'), work('A', 'B'), done),
     two: fill(idle, wait([], ['A', 'B']), wait([], ['A', 'B']), hold('A', 'B'), hold('A', 'B'), work('A', 'B'), done) },
-  rollback: { start: 3, last: 8,
+  rollback: { last: 8,
     one: fill(hold('A'), hold('A'), back('A'), wait([], ['A']), hold('A'), hold('A'), work('A', 'B'), done),
     two: fill(idle, hold('B'), hold('B'), work('A', 'B'), done) },
-  order: { start: 3, last: 7,
+  order: { last: 7,
     one: fill(hold('A'), hold('A'), work('A', 'B'), done),
     two: fill(idle, wait([], ['A']), wait([], ['A']), hold('A'), hold('A'), work('A', 'B'), done) },
-  recover: { start: 5, last: 10,
+  recover: { last: 10,
     one: fill(hold('A'), hold('A'), wait(['A'], ['B']), wait(['A'], ['B']), back('A'), wait([], ['A']), hold('A'), hold('A'), work('A', 'B'), done),
     two: fill(idle, hold('B'), hold('B'), wait(['B'], ['A']), wait(['B'], ['A']), work('A', 'B'), done) },
 };
