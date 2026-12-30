@@ -1,4 +1,13 @@
-# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (S1 준비)
+# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (S1 시안 승인)
+
+## 2026-12-30 KST · 현재 상태
+
+- **Owner 승인(D6)** Owner가 실제 S1 시안 화면을 확인하고 본편 20장면과 독립 사이드 퀘스트 4종의 기존 구성 사용을 승인했다. 승인 기준은 `c77fe2b0a3c9ce98c5ff32e13b57bb26b42e6d49`의 [시안 8종](../../content/mission-stories/main-m09/visual-design/s1/boards.html)과 [설계 대응표](../../content/mission-stories/main-m09/visual-design/s1/README.md)이다. [화면 원고](../../content/mission-stories/main-m09/screen-s1.md)의 장면 구성을 유지하고 v1·v2 그림과 아래 L2 검수 증빙을 재사용한다.
+- **Git** `content/b51-story-learning-refine`에 main `639bb14`를 반영한 커밋은 `2310fbd71a07d1f34949701e3f75dab81b4c095e`이다. 승인본과 비교해 `content/mission-stories/main-m09/` 변경 없음. push와 main으로의 병합은 Owner 확인 대기.
+- **남은 조건** START_GATE PASS 유지. FEATURE_GATE PARTIAL(Python 3.8 미검증). 미션 e7492be 및 [원격 실습 안내서 §7](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/main/docs/hands-on-guide.md#7-학습자-기록) 모두 6항목 미진행으로 STORY_GATE PARTIAL. 직접 실습·자기 설명 확인 후 장면 목록과 VISUAL_DESIGN_GATE를 최종 판정한다. CONTENT_GATE는 게시 원고 문구 승인 확인 대기. S2 구현 및 VISUAL_QA_GATE 미진행.
+- **로컬 시안 확인** 저장소 루트에서 `python3 -m http.server 8511 --bind 127.0.0.1` 실행 후 [S1 비교판](http://127.0.0.1:8511/content/mission-stories/main-m09/visual-design/s1/boards.html)을 연다.
+
+## 2026-12-29 · S1 승인 요청 당시 기록
 
 - **Updated:** 2026-12-29 (KST)
 - **현재 단계** S1 승인 준비 · content/b51-story-learning-refine · 전용 worktree. HEAD는 `git log -1 --format=%H`로 확인한다.
