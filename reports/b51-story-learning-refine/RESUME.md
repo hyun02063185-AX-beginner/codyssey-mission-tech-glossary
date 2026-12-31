@@ -1,6 +1,31 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
 
-## 2026-12-30 KST · 학습용 웹 초안 구현 (최신)
+## 2026-12-31 KST · 학습 초안 R2 (최신)
+
+- **요청** Owner가 학습하며 준 의견으로 기존 초안을 고친다. 학습 초안이며 정식 S2 구현이나 최종 승인이 아니다.
+- **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면 대응표와 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-3-학습-초안-r2의-변경) · [구현 지시서](learning-draft-r2-brief.md) · [독립 검수](learning-draft-r2-review-1.md)
+- **장면** 20 → **19(잠정안, Owner 결정 필요)**. I2를 I1의 설명으로 옮겼다. 나머지 ID와 순서는 같고 `#I2`는 I1의 설명을 연다. SQ 4종 유지.
+- **그림** 새로 그림: I1, I3, S14. 단계를 더함: S07, S08, S09, S12. 승인 그림에 비교 띠를 더함: N3. 승인 시안 v1·v2·s1 파일은 고치지 않았다.
+- **S14** 빈 저장소에서 시작하는 13단계. 20B → 33B(처리 중) → user:2 제거 24B → 3초 GET에서 user:1 만료 13B, evicted_keys 1. `build_states.py`가 미션 `e7492be`를 가상 시계로 실행해 만들며, 처리 중인 세 상태는 Store 메서드가 실행되는 순간에 관찰한 값이다.
+- **게이트** 모든 판정을 바꾸지 않았다(START PASS, FEATURE·STORY PARTIAL, VISUAL_QA 미진행). **학습 성취는 미확인**이다.
+
+| 확인 (2026-12-31, Windows) | 결과 |
+| --- | --- |
+| 상태 값 재계산 | 기존 명령 27개 그대로, S14 13프레임과 추가 2건 일치. Store 불변식 통과 |
+| 화면 검사: 23화면, 1920×1080·1440×900·1280×720 × Dark·Light 모든 단계 + 390×844 | 728개 상태. 새 문제 0건. 남은 21건은 변경 전에도 같았다(아래) |
+| 동작 검사 | 58건 통과. S14 재생·일시정지·이전·다음·초기화·끝에서 멈춤·움직임 줄이기, SQ 절 열기와 복귀(단계·스크롤), `#I2` |
+| 원고 독립 검토(Codex, 읽기 전용) | 1차 필수 9·권장 6, 2차 필수 4. 원고와 그림에 반영했다. 2차 반영분은 Lead가 코드와 화면으로 확인했고 검토자가 다시 보지는 않았다 |
+| 구현 독립 검수(Claude) | 23건 지적, 모두 수정 확인 |
+| 캡처 육안 확인 | 바뀐 장면의 주요 단계(대부분 1440 Dark, Light는 S08·S12·S14). 모든 상태를 눈으로 본 것은 아니다 |
+
+- **알려진 점** ① N1의 `저장한 키`, SQ4의 `지금`이 그림 왼쪽 끝을 1px 넘는다는 검사 결과 21건은 승인 시안의 글자 위치 때문이다. Mac에서는 나오지 않아 글꼴 차이로 추정한다. ② 1280×720에서 S14를 재생하면 명령, 상태 문장, 해시맵, 리스트는 한 화면에 보이지만 힙 배열과 메모리의 아래 66px은 스크롤해야 보인다. ③ P에는 `수정`, `추가` 같은 편집 표시가 남아 있다.
+- **미검증** 실제 학습자의 이해, 강의장 화면, 화면 낭독기, 터치 기기, macOS에서의 R2 화면. `vite build`는 `src/`와 `public/`에 변경이 없어 실행하지 않았다.
+- **바꾸지 않은 것** 미션 저장소와 시연 프로그램, 다른 미션, UI 정책, 용어 데이터, 공개 route, 스킬 원본, Notion.
+- **Environment** Windows 11 · Git Bash, PowerShell 7 · Herdr 0.9.5 · Codex CLI 0.180.0 `gpt-6.2-sol` high(구현 workspace-write, 검토 read-only, 세션 기록으로 확인) · Claude Opus 5.6
+- **Owner가 볼 곳** 저장소 루트에서 `python -m http.server 8511 --bind 127.0.0.1` → [I1](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#I1) · I3 · N3 · S07 · S08 · S09 · S12 · [S14](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S14)
+- **다음** ① Owner가 19장면안과 S14를 확인하고 [반복 기록](learning-log.md)에 다시 본 결과를 적는다 → ② 남은 의견 반영 → ③ 직접 실습과 자기 설명 뒤 STORY_GATE부터 판정. push: `git push origin content/b51-story-learning-refine`
+
+## 2026-12-30 KST · 학습용 웹 초안 구현
 
 - **Owner 결정(D7)** 정식 S2 전에 학습용 로컬 웹 초안을 먼저 만들고, 직접 학습과 시연을 반복하며 고친다. Claude는 Lead와 독립 검수, 웹 구현은 Herdr의 Codex Worker가 맡는다.
 - **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [구현 지시서](learning-draft-brief.md) · [1차 검수와 수정 요청](learning-draft-review-1.md) · [학습·시연 반복 기록](learning-log.md)(시연 개선 후보와 my-tech-story 스킬 개선 후보 포함)

@@ -5,9 +5,12 @@
 .mission-story-shell .story-index-dialog:modal { width: min(var(--story-index-width), 100%); }
 .story-index-dialog > header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--presentation-line); }
 .story-index-dialog > header h2 { margin: 0; }
+.story-index-dialog > header [data-close] { flex: 0 0 auto; white-space: nowrap; }
 .story-index-dialog .index-body { overflow: auto; padding: 0 16px 24px; }
 .index-body h3 { margin: 20px 0 8px; font-size: 17px; }
 .index-body button { width: 100%; text-align: start; margin: 3px 0; min-height: 44px; }
+.index-body button small { display: block; font-size: 15px; color: var(--presentation-muted); margin-top: 4px; }
+.index-body [data-alias] { padding-inline-start: 16px; }
 .index-body [aria-current="page"] { background: var(--presentation-python-soft); border-color: var(--presentation-python); font-weight: 750; }
 .mission-story-shell .story-slide :is(.side-link, [data-return]) {
   min-height: 44px;
@@ -22,14 +25,32 @@
   font-size: 16px;
 }
 .story-slide .side-link { margin: 8px 0; }
+.side-quests { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--presentation-line); border-radius: 8px; }
+.side-quests h2 { margin: 0 0 6px; font-size: 21px; }
+.side-quests p { margin: 0; font-size: 18px; line-height: 1.5; }
+.side-quests .side-link { margin-inline-end: 8px; }
+.playback [data-count] { flex: 0 0 15rem; max-width: 100%; font-size: 16px; font-variant-numeric: tabular-nums; }
+.playback [data-play] { flex: 0 0 126px; }
+.playback input { flex: 1 1 180px; min-width: 0; max-width: 100%; min-height: 44px; accent-color: var(--presentation-python); }
+.playback button:disabled { color: var(--presentation-faint); cursor: default; }
+.playback + .status { block-size: 1.5em; margin: 0 0 12px; white-space: nowrap; overflow: auto; }
+@container page (width < 800px) {
+  .playback + .status { block-size: 3em; white-space: normal; }
+}
+.fig .highlight { fill: none; stroke: var(--presentation-python); stroke-width: 3; }
+.fig .overflow-byte { fill: var(--presentation-real-soft); stroke: var(--presentation-real); stroke-width: 3; stroke-dasharray: 3 2; }
+@media (prefers-reduced-motion: reduce) { .playback [data-play] { display: none; } }
 .demo-link { font-size: 16px; color: var(--presentation-muted); }
 .manuscript { font-size: 18px; line-height: 1.65; overflow-wrap: anywhere; }
 .manuscript h2 { font-size: 24px; margin: 28px 0 12px; }
 .manuscript h4 { font-size: 19px; }
+.mission-story-shell .story-dock-panel .story-explanation-body :is(h3, h4, h5, h6) { font-size: 18px; }
+.mission-story-shell .story-dock-panel .story-explanation-body :is(h1, h2, h3, h4, h5, h6) code { font-size: 15px; }
+.mission-story-shell .story-dock-panel .story-explanation-body :is(h1, h2, h3, h4, h5, h6) a { font-size: inherit; }
 .manuscript a { color: var(--presentation-accent); text-decoration: underline; }
-.manuscript .table-scroll { overflow-x: auto; margin: 12px 0; }
+.manuscript .table-scroll { max-width: 100%; overflow-x: auto; margin: 12px 0; }
 .manuscript table { width: 100%; border-collapse: collapse; font-size: inherit; }
-.manuscript th, .manuscript td { padding: 8px 12px; border: 1px solid var(--presentation-line); text-align: left; vertical-align: top; }
+.manuscript th, .manuscript td { padding: 8px 12px; border: 1px solid var(--presentation-line); text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: normal; }
 .manuscript th { background: var(--presentation-chip); }
 .manuscript code, .manuscript pre { font-family: var(--font-mono); }
 .manuscript pre { white-space: pre; overflow: auto; padding: 12px; background: var(--presentation-chip); border-radius: 6px; font-size: 16px; }
@@ -44,6 +65,9 @@
   .gnb .mock { margin-inline-start: 0; }
   .gnb { gap: 8px; }
   .story-top-actions { margin-inline-start: 0; }
-  figure[data-visual] { overflow-x: auto; }
+  figure[data-visual] { overflow-x: auto; max-width: 100%; }
   figure[data-visual] svg { min-width: 820px; }
+  .controls, .controls .steps, .story-top-actions { max-width: 100%; min-width: 0; }
+  .controls button, .story-top-nav button, .story-bottom-nav button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; font-size: 16px; }
+  .playback input { flex-basis: 100%; }
 }

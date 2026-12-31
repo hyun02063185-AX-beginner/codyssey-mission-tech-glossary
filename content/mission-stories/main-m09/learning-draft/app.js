@@ -1,6 +1,6 @@
 const $draft = selector => document.querySelector(selector);
 const groups = {
-  '도입': ['I1', 'I2', 'I3'],
+  '도입': ['I1', 'I3'],
   '명령': ['S01', 'S02'],
   '찾기': ['S03', 'S04', 'S05', 'N1'],
   '공간': ['N2', 'N3', 'S06', 'S07', 'S08'],
@@ -13,12 +13,19 @@ const allIds = Object.values(groups).flat();
 const visuals = {};
 const prototypeVisuals = new WeakSet();
 const visualSteps = {};
-const sideLinks = { I3: 'SQ1', S03: 'SQ2', S04: 'SQ2', S05: 'SQ2', N1: 'SQ2', N2: 'SQ3', N3: 'SQ3', S06: 'SQ3', S10: 'SQ4', S11: 'SQ4' };
+const sideLinks = {
+  I3: [['SQ1', '1-2']], S03: [['SQ2', '2-1'], ['SQ2', '2-6']], S04: [['SQ2', '2-3']],
+  S05: [['SQ2', '2-4'], ['SQ1', '1-4']], N1: [['SQ2', '2-5']], N2: [['SQ3', '3-2']],
+  N3: [['SQ3', '3-1']], S06: [['SQ3', '3-4']], S10: [['SQ4', '4-2']],
+  S11: [['SQ4', '4-7']], S14: [['SQ1', '1-5']],
+};
 const defaultReturn = { SQ1: 'I3', SQ2: 'S03', SQ3: 'N2', SQ4: 'S10' };
 const sideFigures = { '1-2': 'SQ1', '2-2': 'SQ2', '2-5': 'SQ2-5', '3-1': 'SQ3', '4-4': 'SQ4' };
 const demoMenus = { S01: 1, S02: 1, S12: 1, S03: 2, S04: 2, S05: 2, S06: 3, S07: 3, S08: 3, S09: 4, S10: 4, S11: 4, S14: 5 };
 const origins = {};
 let manuscripts, current = '', keyChooser, pOpen = false;
+let pendingPart, pendingReturn, playTimer;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const slide = $draft('#slide');
 const indexDialog = $draft('#index');
 const explanation = $draft('#explanation');
@@ -33,8 +40,9 @@ function registerScene(id, config) {
   visuals[id] = config;
 }
 // Approved prototype scripts supply HTML. Draft metadata and manuscripts supply text.
-function visualMetadata(S, field, step) {
-  const value = field === 'status' ? S.status[step] : S[field];
+function visualMetadata(S, field, step = 0) {
+  const content = S[field];
+  const value = Array.isArray(content) ? content[step] : content;
   return prototypeVisuals.has(S) ? (value || '') : escapeHtml(value || '');
 }
 const titleOf = id => manuscripts.screen.parts[id]?.title || id + ' · 원고 ID 오류';
@@ -44,6 +52,7 @@ const address = (id, step = visualSteps[id] || 0) => '#' + id + (step ? '/' + st
 const stepLimit = id => Math.max(0, (visuals[id]?.steps.length || 1) - 1);
 function parseAddress() {
   const match = /^#([A-Z0-9]+)(?:\/(\d+))?$/.exec(location.hash);
+  if (match?.[1] === 'I2') return { id: 'I1', step: 0, alias: true };
   if (!match || !allIds.includes(match[1])) return { id: 'I1', step: 0 };
   const id = match[1];
   const step = match[2] === undefined ? (visualSteps[id] || 0) : Number(match[2]);
@@ -57,6 +66,7 @@ function goTo(id, step = visualSteps[id] || 0) {
 }
 function returnToMain() {
   const origin = origins[current] || { id: defaultReturn[current], step: visualSteps[defaultReturn[current]] || 0 };
+  pendingReturn = origin;
   goTo(origin.id, origin.step);
 }
 function adjacent(direction) {
@@ -72,36 +82,74 @@ function nav(bottom = false) {
   const navigation = side ? '<button type="button" data-return>← 본편으로 돌아가기</button>'
     : '<button type="button" data-nav="-1"' + (n === 0 ? ' disabled' : '') + '>' + escapeHtml(prev) + '</button>' +
       '<button type="button" class="story-next-button" data-nav="1"' + (n === mainIds.length - 1 ? ' disabled' : '') + '>' + escapeHtml(next) + '</button>';
-  const actions = navigation +
+  const actions = navigation + (!bottom && sideLinks[current] ? '<button type="button" data-quests>사이드 퀘스트</button>' : '') +
     '<button type="button" data-p aria-controls="explanation" aria-expanded="false">설명 (P)</button>';
   return bottom ? '<nav class="story-bottom-nav" aria-label="화면 이동 (아래)">' + actions + '</nav>'
     : '<nav class="story-top-nav" aria-label="화면 이동 (위)"><button type="button" data-index aria-controls="index">학습 인덱스</button><span class="story-context">' +
-      groupOf(current) + '</span><span class="story-progress">' + (side ? current + ' · 본편 ' + (mainIds.indexOf((origins[current]?.id || defaultReturn[current])) + 1) + ' / 20' : (n + 1) + ' / 20') +
+      groupOf(current) + '</span><span class="story-progress">' + (side ? current + ' · 본편 ' + (mainIds.indexOf((origins[current]?.id || defaultReturn[current])) + 1) : n + 1) + ' / ' + mainIds.length +
       '</span><div class="story-top-actions">' + actions + '</div></nav>';
 }
 function figure(id) {
   const S = visuals[id];
   if (!S) return '<p role="alert">그림 등록 오류 · ' + escapeHtml(id) + '</p>';
-  const controls = S.steps.length > 1 ? '<div class="controls"><div class="steps" role="group" aria-label="단계 선택">' +
+  const controls = S.play ? '<div class="controls playback" role="group" aria-label="단계 조작">' +
+    '<button type="button" data-back>← 이전 단계</button><button type="button" class="go" data-play aria-pressed="false">▶ 재생</button>' +
+    '<button type="button" data-go>다음 단계 →</button><button type="button" data-reset>초기화</button>' +
+    '<span data-count></span><input type="range" data-seek min="0" max="' + stepLimit(id) + '" aria-label="단계"></div>' :
+    S.steps.length > 1 ? '<div class="controls"><div class="steps" role="group" aria-label="단계 선택">' +
     S.steps.map((label, i) => '<button type="button" data-step="' + i + '">' + escapeHtml(label) + '</button>').join('') +
     '</div><button type="button" class="go" data-go>한 단계 ▶</button><button type="button" data-reset>초기화</button></div>' : '';
-  return '<figure data-visual="' + id + '">' + controls +
+  const status = '<p class="status" role="status"></p>';
+  return '<figure data-visual="' + id + '">' + controls + (S.play ? status : '') +
     '<svg class="fig" viewBox="0 0 1280 ' + S.height + '" role="img" aria-label="' + escapeHtml(S.alt || S.question || titleOf(current)) +
-    '"></svg><p class="status" role="status"></p></figure>';
+    '"></svg>' + (S.play ? '' : status) + '</figure>';
 }
-function draw(fig) {
+function stopPlayback() {
+  clearInterval(playTimer);
+  playTimer = undefined;
+  const button = slide.querySelector('[data-play]');
+  if (button) { button.textContent = '▶ 재생'; button.setAttribute('aria-pressed', 'false'); }
+}
+function draw(fig, animate = false) {
   const id = fig.dataset.visual, S = visuals[id], step = visualSteps[id] || 0;
+  const svg = fig.querySelector('svg');
+  const old = new Map();
+  svg.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
+  if (animate && !reducedMotion.matches) for (const element of svg.querySelectorAll('[data-k]')) {
+    old.set(element.dataset.k, { box: element.getBBox(), text: element.textContent });
+  }
   // A side quest may show several SVGs at once. Scope their marker IDs.
-  fig.querySelector('svg').innerHTML = (DEFS + S.render(step)).replace(/(id="|url\(#)a-/g, '$1' + id + '-a-');
+  svg.innerHTML = (DEFS + S.render(step)).replace(/(id="|url\(#)a-/g, '$1' + id + '-a-');
+  if (animate && !reducedMotion.matches) for (const element of svg.querySelectorAll('[data-k]')) {
+    const prior = old.get(element.dataset.k), box = element.getBBox();
+    const dx = prior ? prior.box.x - box.x : 0, dy = prior ? prior.box.y - box.y : 0;
+    const frames = !prior ? [{ opacity: 0 }, { opacity: 1 }] : dx || dy ?
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }] :
+      prior.text !== element.textContent || element.hasAttribute('data-flash') ? [{ filter: 'brightness(1.6)' }, { filter: 'none' }] : null;
+    if (frames) element.animate(frames, { duration: 440, easing: 'ease-out' });
+  }
   fig.querySelector('.status').innerHTML = visualMetadata(S, 'status', step);
+  if (Array.isArray(S.source)) {
+    slide.querySelector('[data-step-source="' + id + '"]').innerHTML = visualMetadata(S, 'source', step);
+  }
   fig.querySelectorAll('[data-step]').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.step) === step));
   if (fig.querySelector('[data-go]')) fig.querySelector('[data-go]').disabled = step === stepLimit(id);
+  if (S.play) {
+    fig.querySelector('[data-back]').disabled = step === 0;
+    fig.querySelector('[data-count]').textContent = (step + 1) + ' / ' + S.steps.length + ' · ' + S.steps[step];
+    const seek = fig.querySelector('[data-seek]');
+    seek.value = step;
+    seek.setAttribute('aria-valuetext', S.steps[step]);
+  }
 }
-function changeStep(fig, step) {
+function changeStep(fig, step, automatic = false) {
   const id = fig.dataset.visual;
+  const before = visualSteps[id] || 0;
+  if (!automatic) stopPlayback();
   visualSteps[id] = Math.max(0, Math.min(stepLimit(id), step));
   if (id === current) history.replaceState(null, '', address(current));
-  draw(fig);
+  draw(fig, visuals[id].play && visualSteps[id] === before + 1);
+  if (visualSteps[id] === stepLimit(id)) stopPlayback();
 }
 function bindFigures() {
   if (current === 'S06' && keyChooser) slide.querySelector('.controls').prepend(keyChooser);
@@ -110,6 +158,26 @@ function bindFigures() {
     const next = fig.querySelector('[data-go]'), reset = fig.querySelector('[data-reset]');
     if (next) next.onclick = () => changeStep(fig, (visualSteps[fig.dataset.visual] || 0) + 1);
     if (reset) reset.onclick = () => changeStep(fig, 0);
+    if (visuals[fig.dataset.visual].play) {
+      const step = () => visualSteps[fig.dataset.visual] || 0;
+      const play = fig.querySelector('[data-play]');
+      fig.querySelector('[data-back]').onclick = () => changeStep(fig, step() - 1);
+      const seek = fig.querySelector('[data-seek]');
+      seek.onpointerdown = stopPlayback;
+      seek.oninput = event => changeStep(fig, Number(event.target.value));
+      play.onclick = () => {
+        if (playTimer || reducedMotion.matches) { stopPlayback(); return; }
+        if (step() === stepLimit(fig.dataset.visual)) changeStep(fig, 0);
+        play.textContent = '❚❚ 일시정지';
+        play.setAttribute('aria-pressed', 'true');
+        const statusRect = fig.querySelector('.status').getBoundingClientRect();
+        const figureRect = fig.querySelector('svg').getBoundingClientRect();
+        if (statusRect.top < 0 || statusRect.bottom > window.innerHeight || figureRect.bottom > window.innerHeight) {
+          fig.querySelector('.controls').scrollIntoView({ block: 'start', behavior: 'auto' });
+        }
+        playTimer = setInterval(() => changeStep(fig, step() + 1, true), 3200);
+      };
+    }
     draw(fig);
   }
 }
@@ -117,7 +185,9 @@ function bindFigures() {
 function showIndex() {
   const sections = Object.entries(groups).map(([group, ids]) =>
     '<section><h3>' + group + '</h3>' + ids.map(id =>
-      '<button type="button" data-jump="' + id + '"' + (id === current ? ' aria-current="page"' : '') + '>' + id + ' · ' + escapeHtml(titleOf(id)) + '</button>').join('') + '</section>');
+      '<button type="button" data-jump="' + id + '"' + (id === current ? ' aria-current="page"' : '') + '>' + id + ' · ' + escapeHtml(titleOf(id)) +
+      (isSide(id) ? '<small>연결 · ' + Object.keys(sideLinks).filter(key => sideLinks[key].some(([sq]) => sq === id)).join(' ') + '</small>' : '') + '</button>' +
+      (id === 'I1' ? '<button type="button" data-alias="I2">I2 · Redis와 미션의 범위 (I1의 설명)</button>' : '')).join('') + '</section>');
   indexDialog.querySelector('.index-body').innerHTML = sections.join('');
   indexDialog.showModal();
   indexDialog.querySelector('[aria-current]')?.focus();
@@ -132,8 +202,8 @@ function setExplanation(open) {
   }
   slide.querySelectorAll('[data-p]').forEach(button => button.setAttribute('aria-expanded', open));
 }
-function evidence(S) {
-  return S ? (S.detail || '') + (S.evidence ? '<h3>근거</h3>' + S.evidence : '') : '';
+function evidence(S, caution = false) {
+  return S ? (S.detail || '') + (caution && S.caution ? '<h3>시안의 주의</h3><p>' + visualMetadata(S, 'caution') + '</p>' : '') + (S.evidence ? '<h3>근거</h3>' + S.evidence : '') : '';
 }
 function theoryParts(section) {
   const parts = sections(section.body, /^### (\d+-\d+)\. ([^\n]+)$/gm);
@@ -158,12 +228,20 @@ function renderSide(section, theory) {
       if (S?.caution) html += '<p class="story-caution"><b>주의</b> ' + visualMetadata(S, 'caution') + '</p>';
       if (S?.source) html += '<p class="story-source">' + visualMetadata(S, 'source') + '</p>';
     }
-    html += '<details class="theory"><summary>' + number + ' · ' + escapeHtml(part.title) + '</summary>' +
+    html += '<details class="theory" data-part="' + number + '"><summary>' + number + ' · ' + escapeHtml(part.title) + '</summary>' +
       markdown(part.body, manuscripts.side.base) + '</details>';
   }
   const advanced = manuscripts.side.parts['0'];
   if (advanced) html += '<details class="theory"><summary>기존 심화 자료 A1~A3</summary>' + markdown(advanced.body, manuscripts.side.base) + '</details>';
   return html + '</div><p class="story-source">출처 · 화면 원고 S1 · 사이드 퀘스트 원고 S0</p>';
+}
+function quests() {
+  if (!sideLinks[current]) return '';
+  return '<section class="side-quests"><h2>사이드 퀘스트 · 선택 학습</h2><p>본편을 멈추고 더 알아본다. 돌아오면 이 단계가 그대로 열린다.</p>' +
+    sideLinks[current].map(([sq, number]) => {
+      const part = theoryParts(manuscripts.side.parts[sq]).parts[number];
+      return '<button type="button" class="side-link" data-side="' + sq + '" data-part="' + number + '">' + sq + ' · ' + number + ' ' + escapeHtml(part?.title || '원고 ID 오류') + ' →</button>';
+    }).join('') + '</section>';
 }
 function renderScene() {
   const { screen, story, side } = manuscripts;
@@ -184,13 +262,14 @@ function renderScene() {
   if (sideScreen) content = renderSide(section, related);
   else {
     const next = field(section, '다음') || field(section, '자기 확인');
-    const caution = S.caution ? visualMetadata(S, 'caution')
+    const caution = field(section, '주의') ? inlineMd(field(section, '주의'), screen.base) : S.caution ? visualMetadata(S, 'caution')
       : inlineMd(related.body.match(/^\*\*주의 문구\(화면\)\*\*\s*—\s*(.+)$/m)?.[1] || '', story.base);
     content = '<p class="story-lead story-text">' + inlineMd(lead, screen.base) + '</p>' + figure(current) +
       (caution ? '<p class="story-caution story-text"><b>주의</b> ' + caution + '</p>' : '') +
-      '<p class="story-source">' + (visualMetadata(S, 'source') || '출처 · 화면 원고 S1 · 이야기 원고 S0') + '</p>' +
+      '<p class="story-source"' + (Array.isArray(S.source) ? ' data-step-source="' + current + '"' : '') + '>' +
+      (visualMetadata(S, 'source', visualSteps[current] || 0) || '출처 · 화면 원고 S1 · 이야기 원고 S0') + '</p>' +
       (demoMenus[current] ? '<p class="demo-link">시연에서 확인 · 메뉴 ' + demoMenus[current] + '</p>' : '') +
-      (sideLinks[current] ? '<button type="button" class="side-link" data-side="' + sideLinks[current] + '">사이드 퀘스트 · ' + escapeHtml(titleOf(sideLinks[current])) + ' →</button>' : '') +
+      quests() +
       (next ? '<p class="story-next story-text"><b>' + (current === 'S14' ? '자기 확인' : '다음으로') + '</b> ' + inlineMd(next, screen.base) + '</p>' : '');
   }
   slide.innerHTML = nav() + '<p class="story-scene-title">' + current + ' · ' + groupOf(current) + '</p><h1 tabindex="-1">' + escapeHtml(section.title) + '</h1>' +
@@ -201,16 +280,19 @@ function renderScene() {
     (p ? '<h3>화면 원고 · P</h3>' + markdown(p, screen.base) : '') +
     '<h3>' + (sideScreen ? '이론 원고' : '이야기 원고') + ' · ' + inlineMd(related.title, sideScreen ? side.base : story.base) + '</h3>' + markdown(related.body, sideScreen ? side.base : story.base) +
     (demoMenus[current] ? '<p>시연과 이야기에서 사용하는 예시 값은 일부 다르다.</p>' : '') +
-    (sideScreen ? sideEvidence(current) : evidence(S));
+    (sideScreen ? sideEvidence(current) : evidence(S, Boolean(field(section, '주의'))));
   bindFigures();
 }
 function route() {
-  const { id, step } = parseAddress();
+  const { id, step, alias } = parseAddress();
+  stopPlayback();
   const moved = id !== current;
+  if (moved && origins[current]?.id === id && !pendingReturn) pendingReturn = origins[current];
   current = id;
   visualSteps[id] = step;
   if (location.hash !== address(id, step)) history.replaceState(null, '', address(id, step));
   if (moved) {
+    slide.querySelectorAll('svg').forEach(svg => svg.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel()));
     if (indexDialog.open) indexDialog.close();
     setExplanation(false);
     renderScene();
@@ -219,6 +301,20 @@ function route() {
   } else {
     const fig = slide.querySelector('[data-visual="' + id + '"]');
     if (fig) draw(fig);
+  }
+  if (alias) {
+    setExplanation(true);
+    const heading = [...explanation.querySelectorAll('h3, h4, h5, h6')].find(h => h.textContent.startsWith('I2.'));
+    if (heading) { heading.tabIndex = -1; heading.scrollIntoView({ block: 'start' }); heading.focus({ preventScroll: true }); }
+  }
+  if (pendingPart) {
+    const part = slide.querySelector('.theory[data-part="' + pendingPart + '"]');
+    pendingPart = undefined;
+    if (part) { part.open = true; part.scrollIntoView({ block: 'start' }); part.querySelector('summary').focus({ preventScroll: true }); }
+  }
+  if (pendingReturn?.id === id) {
+    if (pendingReturn.scroll !== undefined) window.scrollTo(0, pendingReturn.scroll);
+    pendingReturn = undefined;
   }
 }
 
@@ -238,16 +334,28 @@ async function startDraft() {
   slide.addEventListener('click', event => {
     const b = event.target.closest('button');
     if (!b) return;
+    if (!b.hasAttribute('data-play')) stopPlayback();
     if (b.hasAttribute('data-index')) showIndex();
     if (b.hasAttribute('data-p')) setExplanation(!pOpen);
     if (b.hasAttribute('data-nav')) adjacent(Number(b.dataset.nav));
+    if (b.hasAttribute('data-quests')) {
+      const quests = slide.querySelector('.side-quests');
+      quests.scrollIntoView({ block: 'start' });
+      quests.querySelector('button').focus({ preventScroll: true });
+    }
     if (b.dataset.side) {
-      origins[b.dataset.side] = { id: current, step: visualSteps[current] || 0 };
+      origins[b.dataset.side] = { id: current, step: visualSteps[current] || 0, scroll: window.scrollY };
+      pendingPart = b.dataset.part;
       goTo(b.dataset.side);
     }
     if (b.hasAttribute('data-return')) returnToMain();
   });
   indexDialog.addEventListener('click', event => {
+    if (event.target.closest('[data-alias="I2"]')) {
+      indexDialog.close();
+      location.hash = '#I2';
+      return;
+    }
     const id = event.target.closest('[data-jump]')?.dataset.jump;
     if (id) {
       delete origins[id];
@@ -260,6 +368,7 @@ async function startDraft() {
   explanation.oncancel = event => { event.preventDefault(); setExplanation(false); };
   explanation.onclick = event => { if (event.target === explanation) setExplanation(false); };
   $draft('#theme').onclick = event => {
+    stopPlayback();
     const theme = $draft('.mission-presentation').dataset;
     theme.presentationTheme = theme.presentationTheme === 'dark' ? 'light' : 'dark';
     event.target.textContent = theme.presentationTheme === 'dark' ? 'Light' : 'Dark';
@@ -273,7 +382,7 @@ async function startDraft() {
       return;
     }
     if (event.target.closest?.('input, textarea, select, [contenteditable], .controls, [role="group"], summary, a')) return;
-    if (event.key.toLowerCase() === 'p') { event.preventDefault(); setExplanation(!pOpen); }
+    if (event.key.toLowerCase() === 'p') { event.preventDefault(); stopPlayback(); setExplanation(!pOpen); }
     else if (!explanation.matches(':modal') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       event.preventDefault(); adjacent(event.key === 'ArrowLeft' ? -1 : 1);
     }
@@ -285,5 +394,10 @@ async function startDraft() {
     dock = next;
   }).observe($draft('.story-dock-frame'));
   addEventListener('hashchange', route);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); });
+  reducedMotion.addEventListener('change', () => {
+    stopPlayback();
+    if (reducedMotion.matches) slide.querySelectorAll('svg').forEach(svg => svg.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel()));
+  });
   route();
 }

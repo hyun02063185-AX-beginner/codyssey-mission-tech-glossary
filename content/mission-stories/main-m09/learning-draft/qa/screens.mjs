@@ -23,7 +23,7 @@ const plain = s => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<br>/g, ''
 const md = fs.readFileSync(path.join(root, M, 'screen-s1.md'), 'utf8'), want = {};
 for (const m of md.matchAll(/^## ([ISN]\d+)\. (.+)\n\n([\s\S]*?)(?=^## |^---)/gm)) {
   const b = m[3], pick = k => plain(b.match(new RegExp(`^\\*\\*${k}\\*\\* (.+)$`, 'm'))?.[1] ?? '');
-  want[m[1]] = { title: plain(m[2]), lead: plain(b.split('\n\n')[0]), p: pick('P'), next: pick('다음') };
+  want[m[1]] = { title: plain(m[2]), lead: plain(b.split('\n\n')[0]), p: pick('P'), next: pick('다음'), caution: pick('주의') };
 }
 const ids = [...Object.keys(want), 'SQ1', 'SQ2', 'SQ3', 'SQ4'];
 const need = { result: 26, key: 21, code: 20, sub: 17, ev: 16 }, issues = [], shapes = {};
@@ -79,12 +79,13 @@ async function run([w, h, id]) {
   page.on('response', r => r.status() >= 400 && errs.push(`${r.status()} ${r.url()}`));
   await page.goto(`${base}#${id}`); await page.waitForSelector('.story-slide h1'); await page.evaluate(() => document.fonts.ready);
   const x = want[id];
-  if (w === 1440 && x) { const txt = plain(await page.locator('.story-slide').innerText()); for (const k of ['title', 'lead', 'next']) if (x[k] && !txt.includes(x[k])) issues.push(`${at} 화면 원고 불일치 ${k}`); }
+  if (w === 1440 && x) { const txt = plain(await page.locator('.story-slide').innerText()); for (const k of ['title', 'lead', 'next', 'caution']) if (x[k] && !txt.includes(x[k])) issues.push(`${at} 화면 원고 불일치 ${k}`); }
   for (const theme of w >= 1280 ? ['dark', 'light'] : ['dark']) {
     if (theme === 'light') await page.click('#theme');
-    const btns = page.locator('[data-step]:visible'), n = await btns.count(); shapes[id] = n;
+    const btns = page.locator('[data-step]:visible'), seek = page.locator('[data-seek]'), slide = await seek.count(), n = slide ? +await seek.getAttribute('max') + 1 : await btns.count(); shapes[id] = n;
     for (let s = 0; s < Math.max(1, n); s++) {
-      if (n) await btns.nth(s).click();
+      if (slide) await seek.fill(String(s)); else if (n) await btns.nth(s).click();
+      await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
       checked++; add(`${at} ${theme} #${s}`, await page.evaluate(figCheck, { need, deep: w === 1440 && theme === 'dark' }));
       if (w === 1440 && theme === 'dark') await page.screenshot({ path: `${out}/${id}-${s}.png`, fullPage: true });
     }

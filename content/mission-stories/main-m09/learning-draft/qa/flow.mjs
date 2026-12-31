@@ -1,21 +1,58 @@
 // 이동·복귀·키보드·잘못된 주소 검사. node flow.mjs <저장소> <node_modules가 있는 저장소>
-import { createRequire } from 'node:module'; import path from 'node:path'; import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module'; import path from 'node:path'; import http from 'node:http'; import fs from 'node:fs';
 const [root, mods] = process.argv.slice(2).map(p => path.resolve(p)); const { chromium } = createRequire(path.join(mods, 'package.json'))('@playwright/test');
-const port = 8599, srv = spawn('python3', ['-m', 'http.server', port, '--bind', '127.0.0.1'], { cwd: root, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900));
-const u = `http://127.0.0.1:${port}/content/mission-stories/main-m09/learning-draft/`, b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.setDefaultTimeout(4000);
-let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', n); }, hash = () => new URL(p.url()).hash, at = async h => { await p.goto('about:blank'); await p.goto(u + h); await p.waitForSelector('.story-slide h1'); await p.waitForTimeout(80); }, tick = () => p.waitForTimeout(80);
-try {
-  await at(''); ok('빈 주소 → I1', (await p.innerText('h1')) === '반복 조회와 캐시');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.md': 'text/markdown' };
+const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'text/plain' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1'); await new Promise(r => srv.once('listening', r)); const port = srv.address().port;
+const u = `http://127.0.0.1:${port}/content/mission-stories/main-m09/learning-draft/`, b = await chromium.launch({ channel: 'chrome' });
+let bad = 0; const ok = (n, v) => { if (!v) bad++; console.log(v ? 'PASS' : 'FAIL', n); };
+// 서로 독립인 묶음을 각자의 창에서 동시에 실행한다
+const part = async (name, body) => { const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.setDefaultTimeout(4000); p.on('pageerror', e => ok(`${name} 오류 ${e.message}`, false));
+  const hash = () => new URL(p.url()).hash, at = async h => { await p.goto('about:blank'); await p.goto(u + h); await p.waitForSelector('.story-slide h1'); await p.waitForTimeout(80); }, tick = () => p.waitForTimeout(80);
+  const step = async () => +await p.locator('[data-seek]').inputValue(), settle = () => p.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})))), fig = () => p.evaluate(() => document.querySelector('svg.fig').innerHTML.replace(/ style="[^"]*"/g, ''));
+  try { await body({ p, hash, at, tick, step, settle, fig }); } catch (e) { ok(`${name} 실행 ${e.message.split('\n')[0]}`, false); } };
+await Promise.all([
+part('이동', async ({ p, hash, at, tick }) => {
+  await at(''); ok('빈 주소 → I1', (await p.innerText('h1')) === 'Redis와 캐시');
   await at('#ZZ9'); ok('잘못된 주소 → I1', hash().startsWith('#I1')); await at('#S05/9'); ok('없는 단계 → 정상 화면', await p.locator('svg.fig text').count() > 0);
-  await at('#I1'); let seen = ['I1']; for (let i = 0; i < 19; i++) { await p.click('.story-top-nav .story-next-button'); await tick(); seen.push(hash().slice(1).split('/')[0]); }
-  ok('다음 19번 = 승인된 순서', seen.join(' ') === 'I1 I2 I3 S01 S02 S03 S04 S05 N1 N2 N3 S06 S07 S08 S09 S10 S11 S12 S13 S14'); ok('S14에서 다음 비활성', await p.locator('.story-top-nav .story-next-button').isDisabled());
-  for (const [s, q, n] of [['I3', 'SQ1', 0], ['S05', 'SQ2', 2], ['N3', 'SQ3', 1], ['S06', 'SQ3', 3], ['S11', 'SQ4', 3]]) { await at('#' + s); if (n) await p.locator('.controls [data-step]').nth(n).click(); await p.click('.side-link'); await tick(); const mid = hash(); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok(`${s}/${n} → ${q} → 복귀`, mid.startsWith('#' + q) && hash() === '#' + s + (n ? '/' + n : '')); }
+  await at('#I1'); let seen = ['I1']; for (let i = 0; i < 18; i++) { await p.click('.story-top-nav .story-next-button'); await tick(); seen.push(hash().slice(1).split('/')[0]); }
+  ok('다음 18번 = R2 순서', seen.join(' ') === 'I1 I3 S01 S02 S03 S04 S05 N1 N2 N3 S06 S07 S08 S09 S10 S11 S12 S13 S14'); ok('S14에서 다음 비활성', await p.locator('.story-top-nav .story-next-button').isDisabled());
+  for (const [s, q, n] of [['I3', 'SQ1', 0], ['S05', 'SQ2', 2], ['N3', 'SQ3', 1], ['S06', 'SQ3', 3], ['S11', 'SQ4', 3]]) { await at('#' + s); if (n) await p.locator('.controls [data-step]').nth(n).click(); await p.locator('.side-link').first().click(); await tick(); const mid = hash(); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok(`${s}/${n} → ${q} → 복귀`, mid.startsWith('#' + q) && hash() === '#' + s + (n ? '/' + n : '')); }
   await at('#S05/2'); ok('직접 단계 열기', await p.locator('[data-step="2"]').getAttribute('aria-pressed') === 'true'); await p.locator('h1').click(); await p.keyboard.press('ArrowRight'); await tick(); ok('→ 키', hash() === '#N1'); await p.keyboard.press('ArrowLeft'); await tick(); ok('← 키와 단계 기억', hash() === '#S05/2'); await p.goBack(); await tick(); ok('뒤로 가기', hash() === '#N1');
   await p.keyboard.press('p'); await tick(); ok('P 열기', await p.locator('#explanation').isVisible()); await p.keyboard.press('Escape'); await tick(); ok('Esc 닫기', !await p.locator('#explanation').isVisible());
-  await p.click('[data-index]'); await tick(); ok('인덱스 24개', await p.locator('#index [data-jump]').count() === 24); await p.click('#index [data-jump="SQ4"]'); await tick(); ok('인덱스 → SQ4', hash() === '#SQ4'); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok('직접 연 SQ4 → S10', hash().startsWith('#S10'));
+  await p.click('[data-index]'); await tick(); ok('인덱스 23개와 옛 I2', await p.locator('#index [data-jump]').count() === 23 && await p.locator('#index [data-alias="I2"]').count() === 1); await p.click('#index [data-jump="SQ4"]'); await tick(); ok('인덱스 → SQ4', hash() === '#SQ4'); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok('직접 연 SQ4 → S10', hash().startsWith('#S10'));
+}), part('화면', async ({ p, hash, at, tick }) => {
   await at('#S06'); await p.click('[data-key="A"]'); await p.locator('.controls [data-step]').last().click(); ok('S06 GET A 순서 유지', (await p.innerText('.status')).includes('그대로')); await p.click('[data-key="D"]'); await p.locator('.controls [data-step]').last().click(); ok('S06 GET D', (await p.innerText('.status')).includes('후보는 C')); await p.click('.story-top-nav .story-next-button'); await tick(); await p.click('.story-top-nav [data-nav="-1"]'); await tick(); ok('S06 다시 열어도 키 선택 유지', await p.locator('[data-key]').count() === 4);
-  for (const id of ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'I2', 'S10']) { await at('#' + id); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); const t = await p.evaluate(() => document.querySelector('.story-slide').innerText + document.querySelector('#explanation').textContent); ok(`${id} 원문 기호 누출 없음`, !/&gt;|&lt;|&amp;|<br>|\*\*|undefined|NaN|\]\(/.test(t)); }
-  await p.setViewportSize({ width: 390, height: 844 }); await at('#S10'); await p.click('.story-top-nav [data-p]'); await tick(); ok('390 P 열림·닫힘', await p.locator('#explanation').isVisible()); await p.click('#explanation [data-close]'); ok('390 닫힘', !await p.locator('#explanation').isVisible());
+  for (const id of ['SQ1', 'SQ2', 'SQ3', 'SQ4', 'I1', 'I3', 'S10', 'S14']) { await at('#' + id); await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); const t = await p.evaluate(() => document.querySelector('.story-slide').innerText + document.querySelector('#explanation').textContent); ok(`${id} 원문 기호 누출 없음`, !/&gt;|&lt;|&amp;|<br>|\*\*|undefined|NaN|\]\(/.test(t)); }
+  // R2: 옛 I2 주소, 사이드 퀘스트의 절과 스크롤 복원
+  for (const h of ['#I2', '#I2/0']) { await at(h); ok(`${h} → I1의 설명`, hash().startsWith('#I1') && await p.locator('#explanation').isVisible() && await p.evaluate(() => { const e = [...document.querySelectorAll('#explanation h2,#explanation h3,#explanation h4,#explanation h5')].find(x => x.textContent.includes('Redis의 역할과 활용 분야')), r = e?.getBoundingClientRect(); return r && r.top >= 0 && r.top < innerHeight; })); }
+  await at('#I1'); await p.click('[data-index]'); await p.click('#index [data-alias="I2"]'); await tick(); ok('인덱스의 옛 I2', hash().startsWith('#I1') && await p.locator('#explanation').isVisible() && !await p.locator('#index').isVisible());
+  await at('#S07'); ok('연결 없는 장면에는 버튼 없음', await p.locator('[data-quests]').count() === 0);
+  await at('#S05/2'); await p.click('[data-quests]'); await tick(); ok('위 버튼 → 사이드 퀘스트 묶음', await p.evaluate(() => { const r = document.querySelector('.side-quests').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && document.activeElement.classList.contains('side-link'); }));
+  const y0 = await p.evaluate(() => scrollY); await p.locator('.side-link').nth(1).click(); await tick(); ok('S05 → SQ1 1-4 펼침', hash().startsWith('#SQ1') && await p.evaluate(() => { const d = document.activeElement?.closest('details'); return !!d?.open && d.querySelector('summary').textContent.includes('1-4'); }));
+  await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok('복귀 단계와 스크롤', hash() === '#S05/2' && Math.abs(await p.evaluate(() => scrollY) - y0) < 40);
+}), part('S14 단계', async ({ p, at, step, settle, fig }) => {
+  // R2: S14 재생. 값은 states.js와 대조한다
+  await at('#S14'); ok('S14 자동 시작 안 함', await step() === 0 && await p.locator('[data-play]').getAttribute('aria-pressed') !== 'true'); await p.waitForTimeout(3600); ok('S14 기다려도 그대로', await step() === 0);
+  const frames = await p.evaluate(() => DRAFT_S14), F = []; let miss = [];
+  for (let i = 0; i < frames.length; i++) {
+    if (i) { await p.click('[data-go]'); await settle(); } const f = frames[i], t = await p.evaluate(() => [...document.querySelectorAll('svg.fig text')].map(e => e.textContent).join(' ')); F.push(await fig());
+    const must = [f.cmd, f.reply, `${f.t}초`, `${f.used}`, ...f.entries.flatMap(e => [e.key, e.value.replaceAll('"', '')]), ...f.heap.map(h => `${h[0]}`)].filter(Boolean); for (const m of must) if (!t.includes(m)) miss.push(`${i}:${m}`); if (await step() !== i) miss.push(`${i}:단계`);
+  }
+  ok('S14 다음으로 13단계, 값 일치 ' + miss.join(' '), !miss.length); ok('S14 끝에서 다음 비활성', await p.locator('[data-go]').isDisabled());
+  let same = true; for (let i = frames.length - 2; i >= 0; i--) { await p.click('[data-back]'); await settle(); same &&= await fig() === F[i]; } ok('S14 이전으로 같은 화면', same && await step() === 0);
+  for (let i = 0; i < 9; i++) await p.click('[data-go]'); await settle(); ok('S14 빠르게 눌러도 정적 상태와 같음', await step() === 9 && await fig() === F[9]);
+  await p.click('[data-reset]'); await settle(); ok('S14 초기화', await step() === 0 && await fig() === F[0]);
+}), part('S14 재생', async ({ p, hash, at, tick, step }) => {
+  await at('#S14');
+  await p.click('[data-play]'); await p.waitForTimeout(3700); ok('S14 재생', await step() === 1 && await p.locator('[data-play]').getAttribute('aria-pressed') === 'true'); await p.click('[data-play]'); const held = await step(); await p.waitForTimeout(3600); ok('S14 일시정지', await step() === held);
+  await p.click('[data-play]'); await p.click('[data-back]'); await p.waitForTimeout(3600); ok('S14 수동 조작이 재생을 멈춤', await step() === held - 1);
+  await p.locator('[data-seek]').fill('11'); await p.click('[data-play]'); await p.waitForTimeout(3700); ok('S14 끝에서 재생이 멈춤', await step() === 12 && await p.locator('[data-play]').getAttribute('aria-pressed') !== 'true');
+  await p.click('[data-play]'); await tick(); ok('S14 끝에서 재생하면 처음부터', await step() === 0); await p.click('.story-top-nav [data-nav="-1"]'); await p.waitForTimeout(3600); ok('장면을 옮기면 재생 멈춤', hash().startsWith('#S13'));
+}), part('S14 그 밖', async ({ p, hash, at, tick, step }) => {
+  await at('#S14/7'); ok('S14 직접 단계 열기', await step() === 7); await p.locator('.side-link').first().click(); await tick(); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok('S14/7 → SQ1 → 복귀', hash() === '#S14/7' && await step() === 7);
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await at('#S14'); ok('움직임 줄이기: 재생 숨김', !await p.locator('[data-play]').isVisible()); await p.click('[data-go]'); ok('움직임 줄이기: 전환 없이 이동', await step() === 1 && await p.evaluate(() => document.getAnimations().length) === 0); await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.setViewportSize({ width: 390, height: 844 }); await at('#S14'); ok('390 S14 조작 줄 넘침 없음', await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...document.querySelectorAll('.controls button')].filter(b => b.offsetParent).every(b => b.offsetHeight >= 44)));
+  await at('#S10'); await p.click('.story-top-nav [data-p]'); await tick(); ok('390 P 열림·닫힘', await p.locator('#explanation').isVisible()); await p.click('#explanation [data-close]'); ok('390 닫힘', !await p.locator('#explanation').isVisible());
   await p.setViewportSize({ width: 720, height: 450 }); await at('#S05'); ok('200% 확대에 해당하는 폭에서 가로 넘침 없음', await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
-} catch (e) { bad++; console.log('FAIL 실행', e.message.split('\n')[0]); }
-console.log('실패', bad); await b.close(); srv.kill(); process.exitCode = bad ? 1 : 0;
+})]);
+console.log('실패', bad); await b.close(); srv.close(); process.exitCode = bad ? 1 : 0;

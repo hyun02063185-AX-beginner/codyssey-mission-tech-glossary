@@ -20,6 +20,97 @@ COMMANDS = {
     ],
     8: ['DBSIZE'],
 }
+# S14 uses a separate, initially empty store. A number moves the virtual clock only.
+S14 = [
+    'CONFIG SET maxmemory 30', 'SET user:1 "Alice"', 'SET user:2 "Bob"',
+    'EXPIRE user:1 3', 'GET user:1', 'SET user:3 "Charlie"', 'EXPIRE user:3 8',
+    2, 3, 'GET user:1',
+]
+# The one internal moment to show for these S14 commands (index -> hook name).
+INSIDE = {4: 'move', 5: 'over-limit', 9: 'expired'}
+
+
+def snapshot(store, now, cmd, reply):
+    # Read the structures directly. Store query methods could purge TTLs.
+    chains = [chain if chain is not None else [] for chain in store._map._buckets]
+    return dict(
+        t=now, cmd=cmd, reply=reply,
+        buckets=[[pair.key for pair in chain] for chain in chains],
+        lru=list(store._lru), used=store.used_memory,
+        max=store.maxmemory, evicted=store.evicted_keys,
+        heap=store._heap._items[:store._heap.size()],
+        entries=[
+            dict(key=entry.key, value=entry.value, nbytes=entry.nbytes,
+                 expire_at=entry.expire_at)
+            for chain in chains for entry in (pair.value for pair in chain)
+        ],
+    )
+
+
+def integrated_frames(execute, tokenize, Store):
+    """Run S14 and observe three moments inside the unmodified mission code."""
+    now = 0
+    store = Store(clock=lambda: now)
+    frames, seen = [], []
+
+    def add(kind, cmd, reply, at='', state=None):
+        frame = state or snapshot(store, now, cmd, reply)
+        refs = [
+            [node.data, node.prev.data or 'head', node.next.data or 'tail']
+            for node in store._lru.iter_nodes()
+        ] if state is None else frame.pop('refs')
+        frames.append(dict(frame, kind=kind, at=at, refs=refs))
+
+    def watch(owner, method, name, when=lambda: True):
+        original = getattr(owner, method)
+
+        def wrapped(*args):
+            if when():
+                state = snapshot(store, now, cmd, None)
+                state['refs'] = [
+                    [node.data, node.prev.data or 'head', node.next.data or 'tail']
+                    for node in store._lru.iter_nodes()
+                ]
+                seen.append((name, state))
+            return original(*args)
+
+        setattr(owner, method, wrapped)
+
+    # Instance attributes only: the mission classes and files stay unchanged.
+    watch(store._lru, 'move_to_front', 'move')
+    watch(store, '_evict_until_fit', 'over-limit',
+          lambda: 0 < store.maxmemory < store.used_memory)
+    watch(store, '_remove_entry', 'expired',
+          lambda: store.maxmemory >= store.used_memory)
+    for index, cmd in enumerate(S14):
+        if isinstance(cmd, int):
+            now = cmd
+            add('clock', None, None)
+            continue
+        seen.clear()
+        reply = execute(store, tokenize(cmd))
+        store._check_invariants()
+        if index in INSIDE:
+            (state,) = [state for name, state in seen if name == INSIDE[index]]
+            add('inside', cmd, None, INSIDE[index], state)
+        add('command', cmd, reply)
+    return frames
+
+
+def extra_checks(execute, tokenize, Store):
+    """Replies needed by S09 and S08 that the main 27 commands do not include."""
+    now = 0
+    store = Store(clock=lambda: now)
+    for cmd in COMMANDS[0][:14]:
+        execute(store, tokenize(cmd))
+    missing = snapshot(store, now, 'TTL user:1', execute(store, tokenize('TTL user:1')))
+    store = Store(clock=lambda: now)
+    for cmd in ('CONFIG SET maxmemory 30', 'SET user:1 "Alice"', 'SET user:2 "Bob"', 'EXPIRE user:1 3'):
+        execute(store, tokenize(cmd))
+    before, now = store.used_memory, 3
+    cmd = 'SET user:3 "' + 'x' * 25 + '"'
+    rejected = snapshot(store, now, cmd, execute(store, tokenize(cmd)))
+    return dict(ttlMissing=missing, oomAfterExpiry=dict(rejected, usedBefore=before))
 
 
 def generate(repo):
@@ -35,25 +126,11 @@ def generate(repo):
     for now, commands in COMMANDS.items():
         for cmd in commands:
             reply = execute(store, tokenize(cmd))
-            # Read the structures directly. Store query methods could purge TTLs.
-            buckets = [
-                [pair.key for pair in chain] if chain is not None else []
-                for chain in store._map._buckets
-            ]
-            entries = [
-                dict(key=entry.key, value=entry.value, nbytes=entry.nbytes,
-                     expire_at=entry.expire_at)
-                for chain in store._map._buckets if chain is not None
-                for entry in (pair.value for pair in chain)
-            ]
-            states.append(dict(
-                t=now, cmd=cmd, reply=reply, buckets=buckets,
-                lru=list(store._lru), used=store.used_memory,
-                max=store.maxmemory, evicted=store.evicted_keys,
-                heap=store._heap._items[:store._heap.size()], entries=entries,
-            ))
+            states.append(snapshot(store, now, cmd, reply))
     return ('// Generated by build_states.py. Do not edit.\n'
-            'window.DRAFT_STATES = ' + json.dumps(states, ensure_ascii=False, indent=2) + ';\n')
+            'window.DRAFT_STATES = ' + json.dumps(states, ensure_ascii=False, indent=2) + ';\n'
+            'window.DRAFT_S14 = ' + json.dumps(integrated_frames(execute, tokenize, Store), ensure_ascii=False) + ';\n'
+            'window.DRAFT_EXTRA = ' + json.dumps(extra_checks(execute, tokenize, Store), ensure_ascii=False) + ';\n')
 
 
 def main():
@@ -68,7 +145,7 @@ def main():
             raise SystemExit('states.js differs from the mission output')
         print('states.js OK ({} commands)'.format(sum(map(len, COMMANDS.values()))))
     else:
-        target.write_text(output, encoding='utf-8')
+        target.write_text(output, encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':
