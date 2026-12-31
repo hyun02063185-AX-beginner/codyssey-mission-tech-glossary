@@ -1,6 +1,40 @@
-# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
+# RESUME — B5-1 미션 스토리 학습 콘텐츠 보강
 
-## 2026-12-31 KST · 정식 게시 준비 (최신)
+## 2026-12-31 KST · 정식 웹 통합 (최신)
+
+- **상태** 정식 웹 통합과 독립 시각 QA를 마쳤다. **Owner의 최종 화면 확인을 기다린다.** push, 병합, 공개는 하지 않았다.
+- **Owner 승인** R4의 최종 구성(본편 19장면, SQ 4종, 통합 애니메이션, 시각화)과 정식 게시, 공개 route `/missions/main-M09/story`. Owner가 교육장 Mac에서 직접 실습했다.
+
+| 게이트 | 판정 | 근거와 남은 조건 |
+| --- | --- | --- |
+| START_GATE | PASS | 기존 판정 유지 |
+| FEATURE_GATE | PARTIAL | 남은 것은 **Python 3.8 실제 실행**뿐이다. 이 Mac에는 3.9.6과 3.12.13만 있고 3.8을 실행할 환경이 없어 미검증을 유지한다 |
+| STORY_GATE | **PASS** (재판정) | S1 학습자의 직접 실습(미션 `8fbd12d`의 `docs/hands-on-guide.md` §7) · S2 이야기 원고 · S3 GPT의 연속성 독립 검토 · S4 공식 목표 대응표(design §3) · S5와 S6 환경, 사실, 미확인의 구분. 이전 기록은 자기 설명도 조건으로 적었으나 제작 가이드 §8-0의 점검 항목이 아니다. 자기 설명은 **기록 없음**으로 따로 남긴다 |
+| VISUAL_DESIGN_GATE | PASS | 승인 기준 R4 `b5eb00a`. 그림은 구현하지 않은 Claude가 [검수](learning-draft-r4-review-1.md)했다 |
+| CONTENT_GATE | Owner 확인 대기 | Owner가 R4와 게시를 승인했다. 그 뒤 편집 정비(`5e30772`)와 S13의 실습 결과를 반영한 최종 원고가 `ba6d14e`이므로 최종 화면에서 함께 확인받는다 |
+| VISUAL_QA_GATE | Owner 확인 대기 | [독립 시각 QA](visual-qa-review-1.md) PASS(Q1~Q6, Q8). Q7의 Owner 실제 화면 확인이 남았다 |
+| RELEASE_GATE | 미진행 | 공개 뒤에 판정한다 |
+
+- **구현** `src/b51Story/`를 새로 만들었다. 공통 `StoryShell`, 테마, 강의 소개를 그대로 쓰고 공통 UI는 고치지 않았다. 문장은 원고 3종을 빌드할 때 읽고, 그림은 승인된 초안에서 옮겼다. `src/App.tsx`에 route를, `src/missionLearning.ts`에 진입 카드를 등록했다. [초안과 다른 점](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-7-정식-웹-통합).
+- **주소** `#/missions/main-M09/story?screen=S05&step=3`(단계는 1부터). 사이드 퀘스트는 `?screen=SQ1&from=S05&part=1-4`.
+
+| 확인 (2026-12-31, macOS) | 결과 |
+| --- | --- |
+| `npm run build` | 통과. 추적 중인 데이터 파일 변화 없음. 뒤의 CSS 수정은 타입 검사와 `vite build`로 다시 확인 |
+| `playwright/b51-story.spec.ts`(공개용 빌드) | 40건 통과. 23화면 × PC 3해상도 × Dark·Light × 모든 단계와 390×844의 글자 크기·겹침·잘림·원고 일치, P, 인덱스, 장면 이동, SQ 복귀, S14 재생 |
+| 승인 초안과 그림 비교 | 24종 96상태 중 의도한 1건(I1의 P 그림)만 다름 |
+| 학습 초안 재검사 | 672개 상태 문제 0건, 동작 85건 통과, 상태 값이 미션 코드와 일치 |
+| 단위 테스트 | 996건 중 991건 통과. 실패 5건은 모두 `glossary_visual_contract`이며 `5e30772`에서도 실패 |
+| 다른 미션 회귀 | B1-1, B2-1, B3-1 일부, B4-1, B4-2, B6-1, 공통 틀, 미션 목록. **이번 변경으로 새로 생긴 실패 없음** |
+
+- **이전부터 실패하던 화면 검사** `b2-1-learning-story` 2건, `mission-story-ui-v12` 8건, `b41-story`의 B4-2 스타일 격리 1건은 `5e30772`에서도 실패한다. `b31-story-map`은 실패한 8건 중 3건을 `5e30772`에서 돌려 모두 같은 실패를 확인했다. 나머지 5건은 같은 검사의 다른 테마·폭이고 따로 비교하지 않았으며, 이 파일은 36건 중 일부만 실행했다. B3-2의 검사는 돌리지 않았다. 어느 것도 이번 범위에서 고치지 않았다.
+- **기대값을 고친 기존 검사** 학습 자료가 있는 미션 수 8 → 9(`mission-learning-entry`), 미션 정의 비교에서 `main-m09` 제외(`service.test.tsx`). 둘 다 B5-1 추가에 따른 것이다.
+- **바꾸지 않은 것** 시연 프로그램, 제품 코드, 다른 미션, 공통 디자인, 스킬 원본, Notion. AI 사전평가도 다시 실행하지 않았다.
+- **Environment** macOS · Herdr 0.9.5 · Codex CLI 0.180.0 `gpt-6.2-sol` high, `read-only` + `on-request` + `--no-daemon`(세션 기록으로 확인)
+- WORK_LEVEL: L2 · LEAD: Claude Opus 5.6 · REVIEW: Codex 1회 + 지적 영역 재확인 1회 · USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 옛 회귀 검사를 한 번에 돌려 과부하가 생겨 한 번 다시 나눔. 이 검사들은 `reports/`의 추적 파일을 덮어쓰므로 실행 뒤 되돌려야 한다
+- **다음** ① Owner의 최종 화면 확인(원고 `ba6d14e` 포함) → ② push `git push origin content/b51-story-learning-refine`, 미션 저장소는 `git push origin docs/b51-learner-practice` → ③ PR 병합 → ④ GitHub Pages 실제 주소 확인 → ⑤ `RELEASE_GATE` 판정과 Notion 갱신. 별도로 자기 설명, Python 3.8, 동료평가가 남아 있다.
+
+## 2026-12-31 KST · 정식 게시 준비
 
 - **판정** 게시 원고 후보까지 준비했다. **`STORY_GATE`가 PARTIAL이라 정식 웹 통합은 시작하지 않았다**(시작 게이트 §6 STOP).
 - **Owner 승인** 학습 초안 R4의 최종 구성(본편 19장면, SQ 4종, S14 통합 애니메이션, 원고와 시각화)과 정식 게시 진행. 승인 기준은 원격과 일치를 확인한 `b5eb00aee66ff73c341a3773626255d95a1f0d24`이다.

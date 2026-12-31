@@ -1,0 +1,144 @@
+/* B5-1 미션 스토리 전용. 공통 틀은 missionUI/storyShell.css가 정하고, 여기에는 그림과 원고의 모양만 둔다. */
+
+.b51-story { background: var(--presentation-bg); color: var(--presentation-ink); }
+.b51-story *, .b51-story *::before, .b51-story *::after { box-sizing: border-box; }
+.b51-story .learning-focus-nav.learning-focus-nav {
+  color: var(--presentation-ink);
+  background: var(--presentation-bg);
+  border-color: var(--presentation-line);
+}
+.b51-story .story-top-nav > a { color: var(--presentation-accent); }
+.b51-story .b51-progress { color: var(--presentation-muted); font-variant-numeric: tabular-nums; }
+.b51-story code { font-family: var(--font-mono); color: inherit; }
+.b51-story .b51-question { margin: 0 0 6px; max-width: none; font-size: var(--story-key); font-weight: 650; line-height: 1.4; color: var(--presentation-python); }
+.b51-story .story-slide > .story-lead { max-width: none; }
+.b51-index-links { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
+.b51-index-links a[aria-current="page"] { color: var(--presentation-accent); }
+.b51-story .b51-index-links small { flex-basis: 100%; color: var(--presentation-muted); }
+.b51-index-footer { margin: 10px 0 0; }
+.b51-story .b51-demo { margin: 6px 0 0; font-size: var(--story-ui); color: var(--presentation-muted); }
+.b51-story .b51-demo a { display: inline-flex; align-items: center; min-height: 44px; }
+.b51-story .b51-quests { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--presentation-line); border-radius: 8px; }
+.b51-story .b51-quests h2 { margin: 0 0 6px; font-size: var(--story-key); line-height: 1.35; color: inherit; }
+.b51-story .b51-quests p { margin: 0; font-size: var(--story-lead); line-height: 1.5; }
+.b51-story .b51-quests button {
+  min-height: 44px; max-width: 100%; margin: 8px 8px 0 0; padding: .4rem .7rem; text-align: start;
+  border: 1px solid var(--story-line-control); border-radius: .45rem;
+  background: var(--story-surface); color: var(--story-ink); font: inherit; font-size: var(--story-ui);
+}
+
+/* 그림과 조작 */
+.b51-story .b51-figure { margin: 0; }
+.b51-story .b51-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.b51-story .b51-steps { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--presentation-chip); }
+.b51-story .b51-controls button {
+  min-height: 44px; padding: 4px 14px; border: 2px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--presentation-muted); font: 600 16px/1.3 var(--font-body);
+}
+.b51-story .b51-steps button[aria-pressed="true"] {
+  border-color: var(--presentation-python); background: var(--presentation-python-soft); color: var(--presentation-ink); font-weight: 750;
+}
+.b51-story .b51-controls .b51-go { background: var(--presentation-ink); color: var(--presentation-bg); }
+.b51-story .b51-controls button:disabled { background: transparent; color: var(--presentation-faint); cursor: default; }
+.b51-story .b51-status { margin: 12px 0 0; min-height: 1.5em; font-size: var(--story-lead); line-height: 1.5; font-weight: 650; }
+.b51-story .b51-playback .b51-play { flex: 0 0 126px; padding-inline: 8px; }
+.b51-story .b51-count { flex: 0 0 15rem; max-width: 100%; font-size: var(--story-ui); font-variant-numeric: tabular-nums; }
+.b51-story .b51-playback input { flex: 1 1 180px; min-width: 0; max-width: 100%; min-height: 44px; accent-color: var(--presentation-python); }
+.b51-story .b51-playback + .b51-status { block-size: 1.5em; margin: 0 0 12px; white-space: nowrap; overflow: auto; }
+@container page (width < 800px) {
+  .b51-story .b51-playback + .b51-status { block-size: 3em; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .b51-story .b51-playback .b51-play { display: none; } }
+
+/* 글자 역할: viewBox 1280 기준, 역할 px × 1.052 올림(내용 폭 1217px에서도 역할 크기 이상) */
+.b51-story .fig { display: block; width: 100%; height: auto; }
+.b51-story .fig text { fill: var(--presentation-ink); font-family: var(--font-body); }
+.b51-story .fig .result { font-size: 28px; font-weight: 800; }
+.b51-story .fig .key { font-size: 23px; font-weight: 750; }
+.b51-story .fig .code { font-size: 22px; font-family: var(--font-mono); }
+.b51-story .fig .sub { font-size: 18px; }
+.b51-story .fig .ev { font-size: 17px; font-weight: 650; }
+.b51-story .fig .m { text-anchor: middle; }
+.b51-story .fig .e { text-anchor: end; }
+.b51-story .fig .mut { fill: var(--presentation-muted); }
+.b51-story .fig .b { font-weight: 750; }
+.b51-story .fig .c-py { fill: var(--presentation-python); }
+.b51-story .fig .c-ok { fill: var(--presentation-app); }
+.b51-story .fig .c-warn { fill: var(--presentation-real); }
+/* 공통 Light 선 색은 흰 배경에서 1.4:1이라 칸의 경계와 관계선이 희미하다. 그림 안에서만 3:1 이상으로 쓴다. */
+.b51-story [data-presentation-theme="light"] .fig,
+[data-presentation-theme="light"] .b51-story .fig { --presentation-line: #86847d; }
+.b51-story .fig .box { fill: var(--presentation-panel); stroke: var(--presentation-line); stroke-width: 1.5; }
+.b51-story .fig .quiet { fill: var(--presentation-chip); stroke: none; }
+.b51-story .fig .area { fill: var(--presentation-panel); stroke: none; }
+.b51-story .fig .void { fill: none; stroke: var(--presentation-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.b51-story .fig .pend { fill: var(--presentation-bg); stroke: var(--presentation-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.b51-story .fig .py { fill: var(--presentation-python-soft); stroke: var(--presentation-python); stroke-width: 2.5; }
+.b51-story .fig .ok { fill: var(--presentation-app-soft); stroke: var(--presentation-app); stroke-width: 2.5; }
+.b51-story .fig .warn { fill: var(--presentation-real-soft); stroke: var(--presentation-real); stroke-width: 2.5; }
+.b51-story .fig .solid-py { fill: var(--presentation-python); }
+.b51-story .fig .solid-warn { fill: var(--presentation-real); }
+.b51-story .fig .solid-ok { fill: var(--presentation-app); }
+.b51-story .fig .ln { fill: none; stroke: var(--presentation-line); stroke-width: 2; }
+.b51-story .fig .l-ink { fill: none; stroke: var(--presentation-muted); stroke-width: 2.5; }
+.b51-story .fig .l-py { fill: none; stroke: var(--presentation-python); stroke-width: 4; }
+.b51-story .fig .l-ok { fill: none; stroke: var(--presentation-app); stroke-width: 4; }
+.b51-story .fig .l-warn { fill: none; stroke: var(--presentation-real); stroke-width: 4; }
+.b51-story .fig .dash { stroke-dasharray: 5 7; }
+.b51-story .fig .highlight { fill: none; stroke: var(--presentation-python); stroke-width: 3; }
+.b51-story .fig .overflow-byte { fill: var(--presentation-real-soft); stroke: var(--presentation-real); stroke-width: 3; stroke-dasharray: 3 2; }
+.b51-story .fig .r3-trunk { stroke-width: 5; }
+.b51-story .fig .r3-reference { stroke-width: 6; }
+.b51-story .fig .r3-old { text-decoration: line-through; }
+.b51-story .b51-prior { max-width: 100%; margin: 12px 0; overflow-x: auto; }
+.b51-story .b51-prior .fig { min-width: 820px; }
+
+/* 원고: 사이드 퀘스트 본문과 설명 (P) */
+.b51-prose { font-size: var(--story-lead); line-height: 1.65; overflow-wrap: anywhere; }
+.b51-story .b51-prose :is(h2, h3, h4, h5, h6) { color: var(--story-ink); line-height: 1.4; }
+.b51-story .story-slide .b51-prose h2 { margin: 28px 0 12px; font-size: 24px; }
+.b51-story .story-slide .b51-prose h3 { margin: 20px 0 8px; font-size: 21px; }
+.b51-story .story-slide .b51-prose :is(h4, h5, h6) { margin: 16px 0 8px; font-size: 19px; }
+.b51-story .story-explanation-body .b51-prose > :is(h3, h4, h5, h6) { margin: 18px 0 6px; font-size: 18px; }
+.b51-story .story-explanation-body .b51-prose > h3 { padding-top: 10px; border-top: 1px solid var(--story-line-soft); }
+.b51-story .story-explanation-body .b51-prose > h3:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
+.b51-story .b51-prose :is(h3, h4, h5, h6) code { font-size: 15px; }
+.b51-story .b51-prose :is(ul, ol) { padding-inline-start: 1.4em; }
+.b51-story .b51-prose li + li { margin-top: 4px; }
+.b51-story .b51-prose a { color: var(--presentation-accent); text-decoration: underline; }
+.b51-story .b51-table { max-width: 100%; margin: 12px 0; overflow-x: auto; }
+.b51-story .b51-prose table { width: 100%; margin: 0; border-collapse: collapse; font-size: inherit; }
+.b51-story .b51-prose :is(th, td) {
+  padding: 8px 12px; border: 1px solid var(--presentation-line);
+  text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: normal; color: inherit;
+}
+.b51-story .b51-prose th { background: var(--presentation-chip); }
+.b51-story .b51-prose pre {
+  margin: 8px 0; padding: 12px; border-radius: 6px; overflow: auto;
+  background: var(--presentation-chip); color: inherit; font: 16px/1.5 var(--font-mono); white-space: pre;
+}
+.b51-story .b51-prose pre code { font-size: inherit; }
+.b51-story .b51-prose blockquote { margin: 12px 0; padding: 8px 16px; border: 0; border-inline-start: 3px solid var(--presentation-line); background: none; color: inherit; }
+.b51-story .b51-prose details { margin: 8px 0 16px; padding: 8px 12px; border: 1px solid var(--presentation-line); border-radius: 8px; background: none; }
+.b51-story .b51-prose summary { display: list-item; min-height: 28px; font-weight: 700; color: inherit; }
+.b51-story .b51-prose .b51-theory > summary { min-height: 44px; padding-block: 8px; font-size: 20px; line-height: 1.4; }
+.b51-story .b51-prose .b51-answer > summary { font-size: var(--story-ui); }
+.b51-story .b51-prose .b51-figure { margin: 24px 0 16px; }
+.b51-story .b51-prose .story-source { margin: 8px 0; color: var(--presentation-faint); font-size: var(--story-meta); line-height: 1.55; }
+.b51-story .b51-prose .story-caution { margin: 14px 0 0; }
+
+@media (max-width: 650px) {
+  .b51-story .b51-canvas { overflow-x: auto; max-width: 100%; }
+  .b51-story .b51-canvas .fig { min-width: 820px; }
+  .b51-story .b51-controls button { white-space: normal; overflow-wrap: anywhere; }
+  .b51-story .b51-playback input { flex-basis: 100%; }
+}
+
+/* 강의 소개 */
+.b51-overview h1 { word-break: keep-all; }
+.b51-overview .b51-orientation > h2 { margin: 1em 0 .3em; font-size: 1.12rem; }
+.b51-overview .b51-contents { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75em 1.2em; }
+.b51-overview .b51-contents :is(section, li, a) { min-width: 0; }
+.b51-overview .b51-contents h3 { margin: 0; font-size: 1rem; }
+.b51-overview .b51-contents ol { margin: .35em 0 0; padding: 0; list-style: none; }
+.b51-overview .b51-contents a { display: block; box-sizing: border-box; min-height: 44px; max-width: 100%; padding-block: 10px; overflow-wrap: anywhere; }
