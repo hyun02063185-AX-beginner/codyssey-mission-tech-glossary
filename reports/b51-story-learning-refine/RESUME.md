@@ -1,6 +1,39 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
 
-## 2026-12-31 KST · 학습 초안 R3 (최신)
+## 2026-12-31 KST · 학습 초안 R4 (최신)
+
+- **요청** Owner가 R3의 전체 19장면을 검토하고 보낸 마지막 개선 의견을 반영한다. 만족한 그림과 흐름은 유지하고 새 장면은 만들지 않는다. 시작 기준은 R3 커밋 `adf805b`(원격과 일치 확인)이다.
+- **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면별 변경과 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-5-학습-초안-r4의-변경) · [구현 지시서](learning-draft-r4-brief.md) · [독립 검수](learning-draft-r4-review-1.md)
+- **장면** 본편 19장면과 SQ 4종, ID와 순서 그대로. 19장면안의 확정은 여전히 Owner 결정이 필요하다.
+
+| 장면 | 바뀐 것 |
+| --- | --- |
+| I1 | 사용자 → 애플리케이션 → 저장소의 세 층. 사용자의 선은 앱에만 닿음 |
+| S02 | 다섯 역과 실패 경로를 `Python 프로세스 하나`로 감쌈. 모듈 이름 표시 |
+| N2 | 승인 그림 아래에 인덱스 접근, 참조, 포인터 비교 띠. SQ3에 3-5 추가 |
+| S06 | 하단을 **N3의 그림**(배치, 화살표, 단계, 바뀐 참조 수)으로 교체. 키 4개 × 3단계. 첫 예는 N3과 같은 D |
+| S07 주제 3 | Code·Data·Heap·Stack 개념도. 세 측정은 `세는 것`으로 구분하고 포함 관계로 그리지 않음 |
+| S10 | `다른 시각에 설정` 단계 추가(모두 6단계). P에 `_heapify_up`, `_heapify_down`과 그림의 대응 |
+
+- **게이트** 모든 판정을 바꾸지 않았다(START PASS, FEATURE·STORY PARTIAL, VISUAL_QA 미진행). Owner가 전체 스토리를 검토한 것은 사실로 기록하지만 **직접 실습과 자기 설명은 미확인**이다.
+
+| 확인 (2026-12-31, macOS) | 결과 |
+| --- | --- |
+| 화면 검사: 23화면, 1920×1080·1440×900·1280×720 × Dark·Light 모든 단계 + 390×844 | 672개 상태 문제 0건(S06은 키와 단계의 모든 조합) |
+| 동작 검사 | 80건 통과. S06의 네 키 × 세 단계에서 노드의 `prev`·`next`와 바뀐 참조 수를 실행 결과와 대조. S14와 SQ 복귀 회귀 포함 |
+| 상태 값 재계산 | 미션 `e7492be`와 일치. S06의 연결 해제 직후 값은 `_unlink`와 `_link_after` 사이에서 얻음. 미션 저장소 변경 없음 |
+| 그림 독립 검수(Claude) | 9건 지적, 모두 수정 확인 |
+| 원고 독립 검토(Codex, 읽기 전용) | 필수 7, 권장 3. 모두 반영 |
+| 캡처 육안 확인 | 바뀐 6장면(1440 Dark는 S06의 키별 주요 단계, S07 주제 3, S10 새 단계, N2 마지막 단계). 1280 Light 5장면, 1920 P 2장면(S07, S10), S14는 한 단계. 나머지는 자동 검사로 확인 |
+
+- **알려진 점** ① S06, S07 주제 3, S10, N2, N3은 1280×720과 1440×900에서 그림 전체를 보려면 스크롤해야 한다. S06은 글자를 줄이지 않고 여백을 확보하느라 R3보다 그림이 조금 길다. ② S06에서 `lru_node` 화살표는 고른 키에 따라 노드 사이의 연결선을 한 번 가로지른다. ③ P의 코드는 좁은 설명 창에서 가로로 밀어 보아야 하고, S07의 P 첫 문단이 길다. ④ P의 `수정`, `추가` 표시는 남아 있다.
+- **미검증** 실제 학습자의 이해, 강의장 화면, Windows에서의 R3·R4 화면, 화면 낭독기, 터치 기기. 메모리 수치는 다시 재지 않고 기존 기록과 대조했다. `vite build`는 `src/`와 `public/`에 변경이 없어 실행하지 않았다.
+- **바꾸지 않은 것** 미션 저장소와 시연 프로그램, 다른 미션, UI 정책, 용어 데이터, 공개 route, 승인 시안 파일, 스킬 원본(개선 후보만 [기록](learning-log.md)), Notion.
+- WORK_LEVEL: L2 · LEAD/REVIEW: Claude Opus 5.6 · WORKER: Codex `gpt-6.2-sol` high, workspace-write, on-request(구현, 원고 검토, 커밋 없음) · USAGE: 미측정
+- **Owner가 볼 곳** 저장소 루트에서 `python3 -m http.server 8511 --bind 127.0.0.1` → [N3](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#N3) 다음에 [S06](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S06) · [I1](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#I1) · [S02](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S02) · [N2](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#N2) · [S07](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S07/2) · [S10](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S10/4) · [S14](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S14)
+- **다음** ① Owner가 R4를 확인하고 19장면안을 결정 → ② 직접 실습과 자기 설명 → ③ STORY_GATE부터 판정하고 게시 원고 확정. push: `git push origin content/b51-story-learning-refine`
+
+## 2026-12-31 KST · 학습 초안 R3
 
 - **요청** R2를 학습한 Owner의 의견으로 고친다. 그림만 보고 동작 원리와 처리 주체를 알 수 있게 하고, 필요 없는 단계를 없앤다. 학습 초안이며 정식 S2 구현이나 최종 승인이 아니다. 시작 기준은 R2 커밋 `3600f1b`이다.
 - **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면별 변경과 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-4-학습-초안-r3의-변경) · [구현 지시서](learning-draft-r3-brief.md) · [독립 검수](learning-draft-r3-review-1.md)

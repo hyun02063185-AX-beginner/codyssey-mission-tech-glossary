@@ -15,8 +15,8 @@ const prototypeVisuals = new WeakSet();
 const visualSteps = {};
 const sideLinks = {
   I3: [['SQ1', '1-2']], S03: [['SQ2', '2-1'], ['SQ2', '2-6']], S04: [['SQ2', '2-3']],
-  S05: [['SQ2', '2-4'], ['SQ1', '1-4']], N1: [['SQ2', '2-5']], N2: [['SQ3', '3-2']],
-  N3: [['SQ3', '3-1']], S06: [['SQ3', '3-4']], S10: [['SQ4', '4-2']],
+  S05: [['SQ2', '2-4'], ['SQ1', '1-4']], N1: [['SQ2', '2-5']], N2: [['SQ3', '3-2'], ['SQ3', '3-5']],
+  N3: [['SQ3', '3-1']], S06: [['SQ3', '3-4']], S10: [['SQ4', '4-2'], ['SQ4', '4-4']],
   S11: [['SQ4', '4-7']], S14: [['SQ1', '1-5']],
 };
 const defaultReturn = { SQ1: 'I3', SQ2: 'S03', SQ3: 'N2', SQ4: 'S10' };
@@ -93,15 +93,17 @@ function nav(bottom = false) {
 function figure(id) {
   const S = visuals[id];
   if (!S) return '<p role="alert">그림 등록 오류 · ' + escapeHtml(id) + '</p>';
-  const controls = S.keys ? '<div class="controls"><div class="steps" role="group" aria-label="GET할 키 선택">' +
-    S.keys.map(key => '<button type="button" data-key="' + key + '">GET ' + key + '</button>').join('') + '</div></div>' :
+  const keyControls = S.keys ? '<div class="steps" role="group" aria-label="GET할 키 선택">' +
+    S.keys.map(key => '<button type="button" data-key="' + key + '">GET ' + key + '</button>').join('') + '</div>' : '';
+  const stepControls = S.steps.length > 1 ? '<div class="steps" role="group" aria-label="' + (S.topics ? '주제 선택' : '단계 선택') + '">' +
+    S.steps.map((label, i) => '<button type="button" data-step="' + i + '">' + escapeHtml(label) + '</button>').join('') +
+    '</div>' + (S.topics ? '' : '<button type="button" class="go" data-go>한 단계 ▶</button><button type="button" data-reset>초기화</button>') : '';
+  const controls = S.keys ? '<div class="controls">' + keyControls + stepControls + '</div>' :
     S.play ? '<div class="controls playback" role="group" aria-label="단계 조작">' +
     '<button type="button" data-back>← 이전 단계</button><button type="button" class="go" data-play aria-pressed="false">▶ 재생</button>' +
     '<button type="button" data-go>다음 단계 →</button><button type="button" data-reset>초기화</button>' +
     '<span data-count></span><input type="range" data-seek min="0" max="' + stepLimit(id) + '" aria-label="단계"></div>' :
-    S.steps.length > 1 ? '<div class="controls"><div class="steps" role="group" aria-label="' + (S.topics ? '주제 선택' : '단계 선택') + '">' +
-    S.steps.map((label, i) => '<button type="button" data-step="' + i + '">' + escapeHtml(label) + '</button>').join('') +
-    '</div>' + (S.topics ? '' : '<button type="button" class="go" data-go>한 단계 ▶</button><button type="button" data-reset>초기화</button>') + '</div>' : '';
+    stepControls ? '<div class="controls">' + stepControls + '</div>' : '';
   const status = '<p class="status" role="status"></p>';
   return '<figure data-visual="' + id + '">' + controls + (S.play ? status : '') +
     '<svg class="fig" viewBox="0 0 1280 ' + S.height + '" role="img" aria-label="' + escapeHtml(S.alt || S.question || titleOf(current)) +
@@ -133,7 +135,7 @@ function draw(fig, animate = false) {
       prior.text !== element.textContent || element.hasAttribute('data-flash') ? [{ filter: 'brightness(1.6)' }, { filter: 'none' }] : null;
     if (frames) element.animate(frames, { duration: 440, easing: 'ease-out' });
   }
-  fig.querySelector('.status').innerHTML = S.keys ? escapeHtml(S.keyStatus(key)) : visualMetadata(S, 'status', step);
+  fig.querySelector('.status').innerHTML = S.keys ? escapeHtml(S.keyStatus(key, step)) : visualMetadata(S, 'status', step);
   fig.querySelectorAll('[data-key]').forEach(button => button.setAttribute('aria-pressed', button.dataset.key === key));
   if (Array.isArray(S.source)) {
     slide.querySelector('[data-step-source="' + id + '"]').innerHTML = visualMetadata(S, 'source', step);
@@ -160,8 +162,10 @@ function changeStep(fig, step, automatic = false) {
 function bindFigures() {
   for (const fig of slide.querySelectorAll('figure[data-visual]')) {
     fig.querySelectorAll('[data-key]').forEach(button => button.onclick = () => {
-      visualKeys[fig.dataset.visual] = button.dataset.key;
-      draw(fig);
+      const id = fig.dataset.visual;
+      if (button.dataset.key === (visualKeys[id] || visuals[id].keys[0])) return;
+      visualKeys[id] = button.dataset.key;
+      changeStep(fig, 0);
     });
     fig.querySelectorAll('[data-step]').forEach(button => button.onclick = () => changeStep(fig, Number(button.dataset.step)));
     const next = fig.querySelector('[data-go]'), reset = fig.querySelector('[data-reset]');

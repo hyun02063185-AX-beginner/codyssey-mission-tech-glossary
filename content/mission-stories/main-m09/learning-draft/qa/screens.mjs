@@ -82,9 +82,10 @@ async function run([w, h, id]) {
   if (w === 1440 && x) { const txt = plain(await page.locator('.story-slide').innerText()); for (const k of ['title', 'lead', 'next', 'caution']) if (x[k] && !txt.includes(x[k])) issues.push(`${at} 화면 원고 불일치 ${k}`); }
   for (const theme of w >= 1280 ? ['dark', 'light'] : ['dark']) {
     if (theme === 'light') await page.click('#theme');
-    const btns = page.locator('.controls [data-step]:visible, .controls [data-key]:visible'), seek = page.locator('[data-seek]'), slide = await seek.count(), n = slide ? +await seek.getAttribute('max') + 1 : await btns.count(); shapes[id] = n;
+    // 키와 단계가 함께 있으면 모든 조합을 본다(S06)
+    const btns = page.locator('.controls [data-step]:visible'), keys = page.locator('.controls [data-key]:visible'), seek = page.locator('[data-seek]'), slide = await seek.count(), per = await btns.count(), kn = await keys.count(), n = slide ? +await seek.getAttribute('max') + 1 : Math.max(1, per) * Math.max(1, kn) * (per || kn ? 1 : 0); shapes[id] = n;
     for (let s = 0; s < Math.max(1, n); s++) {
-      if (slide) await seek.fill(String(s)); else if (n) await btns.nth(s).click();
+      if (slide) await seek.fill(String(s)); else if (n) { if (kn && s % Math.max(1, per) === 0) await keys.nth(Math.floor(s / Math.max(1, per))).click(); if (per) await btns.nth(s % per).click(); }
       await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
       checked++; add(`${at} ${theme} #${s}`, await page.evaluate(figCheck, { need, deep: w === 1440 && theme === 'dark' }));
       if (w === 1440 && theme === 'dark') await page.screenshot({ path: `${out}/${id}-${s}.png`, fullPage: true });

@@ -165,6 +165,51 @@ def lesson_values(execute, tokenize, Store, hash_fn):
     return dict(errors=errors, lookups=lookups, ticks=ticks, records=records)
 
 
+def r4_values(execute, tokenize, Store):
+    """R4: references while a node moves (S06) and TTLs set at different times (S10)."""
+    now = 0
+    clock = lambda: now
+    run = lambda store, cmd: execute(store, tokenize(cmd))
+
+    def refs(lru, nodes):
+        name = lambda node: None if node is None else (
+            'head' if node is lru.head else 'tail' if node is lru.tail else node.data)
+        every = dict(nodes, head=lru.head, tail=lru.tail)
+        return {key: [name(node.prev), name(node.next)] for key, node in every.items()}
+
+    moves = {}
+    for pick in 'ABCD':
+        store = Store(clock=clock)
+        for key in 'DCBA':
+            run(store, 'SET {} x'.format(key))
+        lru = store._lru
+        nodes = {node.data: node for node in lru.iter_nodes()}
+        states = [refs(lru, nodes)]
+        link_after = lru._link_after
+
+        def watched(anchor, node):
+            states.append(refs(lru, nodes))  # after _unlink, before _link_after
+            link_after(anchor, node)
+
+        lru._link_after = watched  # instance attribute only
+        run(store, 'GET ' + pick)
+        states.append(refs(lru, nodes))
+        store._check_invariants()
+        moves[pick] = states if len(states) == 3 else [states[0], states[0], states[-1]]
+
+    store = Store(clock=clock)
+    for key in 'ABC':
+        run(store, 'SET {} x'.format(key))
+    deadlines = []
+    for now, cmd in ((0, 'EXPIRE A 5'), (1, 'EXPIRE B 4'), (1, 'EXPIRE C 3'), (3, None), (4, 'DBSIZE'), (5, 'DBSIZE')):
+        reply = run(store, cmd) if cmd else None
+        state = snapshot(store, now, cmd, reply)
+        deadlines.append(dict(t=now, cmd=cmd, reply=reply, heap=state['heap'],
+                              keys=sorted(e['key'] for e in state['entries'])))
+        store._check_invariants()
+    return dict(moves=moves, deadlines=deadlines)
+
+
 def generate(repo):
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(repo.resolve()))
@@ -185,7 +230,9 @@ def generate(repo):
             'window.DRAFT_S14 = ' + json.dumps(integrated_frames(execute, tokenize, Store), ensure_ascii=False) + ';\n'
             'window.DRAFT_EXTRA = ' + json.dumps(extra_checks(execute, tokenize, Store), ensure_ascii=False) + ';\n'
             'window.DRAFT_R3 = ' + json.dumps(
-                lesson_values(execute, tokenize, Store, fnv1a_64), ensure_ascii=False) + ';\n')
+                lesson_values(execute, tokenize, Store, fnv1a_64), ensure_ascii=False) + ';\n'
+            'window.DRAFT_R4 = ' + json.dumps(
+                r4_values(execute, tokenize, Store), ensure_ascii=False) + ';\n')
 
 
 def main():
