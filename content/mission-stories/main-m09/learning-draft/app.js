@@ -216,7 +216,7 @@ function setExplanation(open) {
   slide.querySelectorAll('[data-p]').forEach(button => button.setAttribute('aria-expanded', open));
 }
 function evidence(S, caution = false) {
-  return S ? (S.detail || '') + (caution && S.caution ? '<h3>시안의 주의</h3><p>' + visualMetadata(S, 'caution') + '</p>' : '') + (S.evidence ? '<h3>근거</h3>' + S.evidence : '') : '';
+  return S ? (S.detail || '') + (caution && S.caution ? '<h3>그림의 주의</h3><p>' + visualMetadata(S, 'caution') + '</p>' : '') + (S.evidence ? '<h3>근거</h3>' + S.evidence : '') : '';
 }
 function theoryParts(section) {
   const parts = sections(section.body, /^### (\d+-\d+)\. ([^\n]+)$/gm);
@@ -233,7 +233,7 @@ function sideEvidence(id) {
 function renderSide(section, theory) {
   const { intro, parts } = theoryParts(theory);
   let html = '<div class="manuscript">' + markdown(section.body, manuscripts.screen.base) +
-    '<h2>이론 원고</h2>' + markdown(intro, manuscripts.side.base);
+    '<h2>자세한 이론</h2>' + markdown(intro, manuscripts.side.base);
   for (const [number, part] of Object.entries(parts)) {
     if (sideFigures[number]) {
       const visualId = sideFigures[number], S = visuals[visualId];
@@ -246,7 +246,7 @@ function renderSide(section, theory) {
   }
   const advanced = manuscripts.side.parts['0'];
   if (advanced) html += '<details class="theory"><summary>기존 심화 자료 A1~A3</summary>' + markdown(advanced.body, manuscripts.side.base) + '</details>';
-  return html + '</div><p class="story-source">출처 · 화면 원고 S1 · 사이드 퀘스트 원고 S0</p>';
+  return html + '</div>';
 }
 function quests() {
   if (!sideLinks[current]) return '';
@@ -255,6 +255,11 @@ function quests() {
       const part = theoryParts(manuscripts.side.parts[sq]).parts[number];
       return '<button type="button" class="side-link" data-side="' + sq + '" data-part="' + number + '">' + sq + ' · ' + number + ' ' + escapeHtml(part?.title || '원고 ID 오류') + ' →</button>';
     }).join('') + '</section>';
+}
+function openSide({ dataset }) {
+  origins[dataset.side] = { id: current, step: visualSteps[current] || 0, scroll: window.scrollY };
+  pendingPart = dataset.part;
+  goTo(dataset.side);
 }
 function renderScene() {
   const { screen, story, side } = manuscripts;
@@ -280,7 +285,7 @@ function renderScene() {
     content = '<p class="story-lead story-text">' + inlineMd(lead, screen.base) + '</p>' + figure(current) +
       (caution ? '<p class="story-caution story-text"><b>주의</b> ' + caution + '</p>' : '') +
       '<p class="story-source"' + (Array.isArray(S.source) ? ' data-step-source="' + current + '"' : '') + '>' +
-      (visualMetadata(S, 'source', visualSteps[current] || 0) || '출처 · 화면 원고 S1 · 이야기 원고 S0') + '</p>' +
+      (visualMetadata(S, 'source', visualSteps[current] || 0) || '교육용 예시') + '</p>' +
       (demoMenus[current] ? '<p class="demo-link">시연에서 확인 · 메뉴 ' + demoMenus[current] + '</p>' : '') +
       quests() +
       (next ? '<p class="story-next story-text"><b>' + (current === 'S14' ? '자기 확인' : '다음으로') + '</b> ' + inlineMd(next, screen.base) + '</p>' : '');
@@ -290,10 +295,18 @@ function renderScene() {
   explanation.querySelector('#p-title').textContent = '설명 · ' + section.title;
   const p = field(section, 'P');
   explanation.querySelector('.story-explanation-body').innerHTML =
-    (p ? '<h3>화면 원고 · P</h3>' + markdown(p, screen.base) : '') +
-    '<h3>' + (sideScreen ? '이론 원고' : '이야기 원고') + ' · ' + inlineMd(related.title, sideScreen ? side.base : story.base) + '</h3>' + markdown(related.body, sideScreen ? side.base : story.base) +
+    (p ? '<h3>보충 설명</h3>' + markdown(p, screen.base) : '') +
+    '<h3>' + (sideScreen ? '이론' : '자세한 설명') + ' · ' + inlineMd(related.title, sideScreen ? side.base : story.base) + '</h3>' + markdown(related.body, sideScreen ? side.base : story.base) +
     (demoMenus[current] ? '<p>시연과 이야기에서 사용하는 예시 값은 일부 다르다.</p>' : '') +
     (sideScreen ? sideEvidence(current) : evidence(S, Boolean(field(section, '주의'))));
+  // 원고 파일끼리의 링크는 화면에서 그 사이드 퀘스트의 절을 연다.
+  explanation.querySelectorAll('a[href*="side-quests-s0-v0.1.md#"]').forEach(link => {
+    const [, sq, part] = decodeURIComponent(new URL(link.href).hash).match(/^#(?:sq)?(\d)-(\d(?=-))?/) || [];
+    if (!sq) return;
+    link.dataset.side = 'SQ' + sq;
+    if (part) link.dataset.part = sq + '-' + part;
+    link.href = '#SQ' + sq;
+  });
   bindFigures();
 }
 function route() {
@@ -354,11 +367,7 @@ async function startDraft() {
       quests.scrollIntoView({ block: 'start' });
       quests.querySelector('button').focus({ preventScroll: true });
     }
-    if (b.dataset.side) {
-      origins[b.dataset.side] = { id: current, step: visualSteps[current] || 0, scroll: window.scrollY };
-      pendingPart = b.dataset.part;
-      goTo(b.dataset.side);
-    }
+    if (b.dataset.side) openSide(b);
     if (b.hasAttribute('data-return')) returnToMain();
   });
   indexDialog.addEventListener('click', event => {
@@ -377,7 +386,11 @@ async function startDraft() {
   indexDialog.querySelector('[data-close]').onclick = () => indexDialog.close();
   explanation.querySelector('[data-close]').onclick = () => setExplanation(false);
   explanation.oncancel = event => { event.preventDefault(); setExplanation(false); };
-  explanation.onclick = event => { if (event.target === explanation) setExplanation(false); };
+  explanation.onclick = event => {
+    const link = event.target.closest('a[data-side]');
+    if (link) { event.preventDefault(); openSide(link); }
+    if (event.target === explanation) setExplanation(false);
+  };
   $draft('#theme').onclick = event => {
     stopPlayback();
     const theme = $draft('.mission-presentation').dataset;

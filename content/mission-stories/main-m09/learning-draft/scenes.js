@@ -11,7 +11,7 @@
   const pair = item => item ? '(' + item.join(', ') + ')' : '빈 칸';
   const entry = (state, key) => state.entries.find(e => e.key === key);
   const storeSource = '미션 e7492be · 가상 시계 및 실제 명령 응답 (states.js)';
-  const modelSource = '교육용 개념도 · 이야기 원고 S0 · 화면 원고 S1';
+  const modelSource = '교육용 개념도';
   function add(id, steps, height, alt, status, render, source = modelSource, caution = '') {
     registerScene(id, { steps, height, alt, status, render, source, caution });
   }
@@ -63,7 +63,8 @@
     }, '교육용 예시 · 상품과 값은 설명을 위해 정했다. 속도를 잰 값이 아니다.', oldI1.caution);
   Object.assign(visuals.I1, {
     detail: oldI1.detail + '<h3>이전 캐시 비교 그림</h3>' +
-      '<a href="../visual-design/v2/i1.html?step=4"><img class="r3-prior-figure" src="../visual-design/v2/images/i1-step4-1920-dark.png" alt="A, A, B, A 네 요청의 캐시 조회와 원본 DB 조회 횟수 비교">이전 시안 열기</a>',
+      '<svg class="r3-prior-figure" viewBox="312 424 1300 816" role="img" aria-label="A, A, B, A 네 요청의 캐시 조회와 원본 DB 조회 횟수 비교. 캐시가 없으면 4회, 있으면 2회">' +
+      '<image href="../visual-design/v2/images/i1-step4-1920-dark.png" width="1920" height="1512"/></svg>',
     evidence: oldI1.evidence,
   });
 
@@ -780,7 +781,7 @@
         panel(0, 280, 1280, 124, '직접 실습 · 자기 설명') + result(24, 368, '미확인', 'warn') +
         p(1254, 368, 'python -m mini_redis', 'code e');
       return s;
-    }, '화면 원고 S13 · 기존 에이전트 검증 기록 및 학습 검토 지시서', 'Python 3.8에서는 문법만 확인했다. Mac에서 python 명령이 없으면 python3를 쓴다.');
+    }, '실제 수행 기록 · 에이전트 실행(Windows 11, Python 3.14.6)', 'Python 3.8에서는 문법만 확인했다. Mac에서 python 명령이 없으면 python3를 쓴다.');
 
   add('SQ3', ['단일 연결', '이중 연결', 'B 분리'], 420, 'B의 참조만 알 때 단일 리스트에서 A를 찾는 경로와 이중 리스트의 prev 참조를 비교한다.',
     ['B에는 next만 있으므로 앞에서부터 A를 찾아야 한다.', 'B.prev로 A, B.next로 C를 찾는다.', 'A.next와 C.prev를 서로 잇고 B의 두 참조를 비운다.'], step => {

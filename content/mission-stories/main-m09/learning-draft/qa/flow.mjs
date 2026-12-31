@@ -58,6 +58,14 @@ part('이동', async ({ p, hash, at, tick }) => {
   let same = true; for (let i = frames.length - 2; i >= 0; i--) { await p.click('[data-back]'); await settle(); same &&= await fig() === F[i]; } ok('S14 이전으로 같은 화면', same && await step() === 0);
   for (let i = 0; i < 9; i++) await p.click('[data-go]'); await settle(); ok('S14 빠르게 눌러도 정적 상태와 같음', await step() === 9 && await fig() === F[9]);
   await p.click('[data-reset]'); await settle(); ok('S14 초기화', await step() === 0 && await fig() === F[0]);
+}), part('게시 표시', async ({ p, hash, at, tick }) => {
+  // 편집용 표시, 원고 버전, 시안 화면, 비공개 저장소가 화면·P·그림에 남지 않는다
+  await at('#I1'); const ids = await p.evaluate(() => [...mainIds, 'SQ1', 'SQ2', 'SQ3', 'SQ4']), left = [];
+  for (const id of ids) { await at('#' + id); left.push(...await p.evaluate(id => { const n = [document.querySelector('.story-slide'), document.querySelector('#explanation')], t = n.map(e => e.textContent).join(' ');
+    return [...[...document.querySelectorAll('#explanation code, .story-slide code')].filter(e => /^(수정|추가)/.test(e.textContent)).map(e => e.textContent), ...(t.match(/시안|초안|파일럿|지시서|원고 S\d|\(R\d+[)~]|STORY_GATE|Owner/g) || []), ...n.flatMap(e => [...e.querySelectorAll('a[href]')]).map(a => a.getAttribute('href')).filter(h => /visual-design|pilot|\.md#sq|side-quests-s0/.test(h))].map(x => id + ':' + x); }, id)); }
+  ok(`${ids.length}화면 편집 표시·시안·비공개 링크 없음 ${left.join(' ')}`, ids.length === 23 && !left.length);
+  for (const [s, q, n] of [['S05', 'SQ1', '1-4'], ['N1', 'SQ2', '2-5'], ['N2', 'SQ3', '3-5'], ['S10', 'SQ4', '']]) { await at('#' + s); await p.click('.story-top-nav [data-p]'); await p.locator('#explanation a[data-side]').first().click(); await tick();
+    const there = hash().startsWith('#' + q) && !await p.locator('#explanation').isVisible() && (!n || await p.locator(`.theory[data-part="${n}"]`).evaluate(d => d.open)); await p.locator('.story-top-nav button', { hasText: '본편으로' }).click(); await tick(); ok(`${s} P의 링크 → ${q} ${n} → 복귀`, there && hash().startsWith('#' + s)); }
 }), part('S14 재생', async ({ p, hash, at, tick, step }) => {
   await at('#S14');
   await p.click('[data-play]'); await p.waitForTimeout(3700); ok('S14 재생', await step() === 1 && await p.locator('[data-play]').getAttribute('aria-pressed') === 'true'); await p.click('[data-play]'); const held = await step(); await p.waitForTimeout(3600); ok('S14 일시정지', await step() === held);

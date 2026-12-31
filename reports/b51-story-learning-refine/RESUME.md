@@ -1,6 +1,39 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
 
-## 2026-12-31 KST · 학습 초안 R4 (최신)
+## 2026-12-31 KST · 정식 게시 준비 (최신)
+
+- **판정** 게시 원고 후보까지 준비했다. **`STORY_GATE`가 PARTIAL이라 정식 웹 통합은 시작하지 않았다**(시작 게이트 §6 STOP).
+- **Owner 승인** 학습 초안 R4의 최종 구성(본편 19장면, SQ 4종, S14 통합 애니메이션, 원고와 시각화)과 정식 게시 진행. 승인 기준은 원격과 일치를 확인한 `b5eb00aee66ff73c341a3773626255d95a1f0d24`이다.
+
+| 게이트 | 판정 | 근거와 남은 조건 |
+| --- | --- | --- |
+| START_GATE | PASS | 기존 판정 유지 |
+| FEATURE_GATE | PARTIAL | 테스트 121/121 통과: Windows 3.14.6(미션 `docs/design/requirements.md`), 3.12.16과 3.13.5(GPT 독립 실행, Notion 미션 카드), macOS 3.9.6(2026-12-31). 모두 에이전트 실행이다. 남은 것은 **3.8 실제 실행**뿐이다. 3.8은 문법 검사만 통과했다 |
+| STORY_GATE | PARTIAL | 이야기 원고, 공식 목표 대응표, 연속성 독립 검토, 환경과 사실의 구분은 있다. 미션 `docs/hands-on-guide.md` §7의 **학습자 기록 여섯 항목이 원격 main `e7492be`에서도 모두 `미진행`**이고 `docs/learning-guide.md` §8의 자기 설명 기록이 없다. 콘텐츠 승인과 에이전트 실행은 이를 대신하지 않는다 |
+| VISUAL_DESIGN_GATE | PARTIAL | 시안과 장면별 설계가 있고 Owner가 R4 화면을 승인했다. 그림은 구현하지 않은 검토자(Claude)가 검수했다. STORY_GATE가 PASS가 되면 R4를 기준으로 판정한다 |
+| CONTENT_GATE | 승인 대기 | 이 기록을 담은 커밋의 원고 3종(`screen-s1.md`, `story-refine-s0-v0.1.md`, `side-quests-s0-v0.1.md`)을 Owner가 확인하고 커밋 SHA로 승인해야 한다 |
+| VISUAL_QA_GATE | 미진행 | 공개용 구현이 없다. 아래 확인은 학습 초안에 대한 것이다 |
+| RELEASE_GATE | 미진행 | 공개 뒤에 판정한다 |
+
+- **정비한 것** 편집 표시 삭제, 출처와 심화 자료의 링크, P의 제목, 시안 페이지 링크 제거, P 안의 사이드 퀘스트 이동. [바꾼 것 전체](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-6-게시-원고-정비). 장면, 순서, 설명 문장, 그림은 R4 그대로이다.
+- **비공개 자료** 파일럿 저장소(비공개)로 가는 링크나 언급은 화면에 없다. 설계 문서와 이 기록에는 저장소 이름과 커밋만 남아 있다.
+
+| 확인 (2026-12-31, macOS) | 결과 |
+| --- | --- |
+| R4와 원고 3종의 줄 단위 비교 | 정비한 항목 말고는 차이 없음 |
+| 외부 링크 | 원고 4종의 외부 주소 18개 모두 HTTP 200 |
+| 화면 검사(23화면, PC 3해상도 × Dark·Light, 390×844) | 672개 상태 문제 0건. 제목, 본문, 주의, 다음 질문, P가 화면 원고와 일치 |
+| 동작 검사 | 85건 통과. 새로 넣은 5건은 편집 표시·시안·비공개 링크가 없는지와 P의 링크로 SQ를 열고 돌아오는지를 본다 |
+| 상태 값 재계산 | 미션 `e7492be`와 일치. 미션 저장소 변경 없음 |
+| 캡처 육안 확인 | I1의 P, S13, SQ1만. 정비한 문장을 다른 검토자가 다시 보지는 않았다 |
+
+- **정식 통합 계획(시작 전)** B4-2와 같은 구조를 쓴다. `src/b51Story/`를 새로 만들고 `/missions/main-M09/story`를 `src/App.tsx`에, 진입 카드를 `src/missionLearning.ts`에 등록한다. 틀은 `src/missionUI`의 공통 화면을 쓰고 장면 그림과 상태 값은 R4의 것을 옮긴다. 새 공개 route이므로 Owner Gate 영역이다.
+- **통합할 때 볼 것** S13의 `학습자 시연 실행 · 확인됨`과 `직접 실습 · 자기 설명 · 미확인`은 학습자의 실제 기록이 생기면 그에 맞게 고쳐야 한다.
+- **바꾸지 않은 것** `src/`, `public/`, 공개 route, 미션 저장소와 시연 프로그램, 다른 미션, 공통 UI, 스킬 원본, 승인 시안 파일, Notion. `vite build`는 공개 사이트에 변경이 없어 실행하지 않았다.
+- WORK_LEVEL: L2 · LEAD: Claude Opus 5.6 단독(기계적 정비라 Worker 없음) · USAGE: 미측정
+- **다음** ① Owner의 직접 실습과 자기 설명 기록 → ② Python 3.8 확인 방법 결정 → ③ 게시 원고 커밋 승인 → ④ 게이트 재판정 뒤 정식 통합과 독립 시각 QA → ⑤ Owner의 최종 화면 확인, push, PR 병합 → ⑥ 공개 URL 확인과 Notion 갱신. push: `git push origin content/b51-story-learning-refine`
+
+## 2026-12-31 KST · 학습 초안 R4
 
 - **요청** Owner가 R3의 전체 19장면을 검토하고 보낸 마지막 개선 의견을 반영한다. 만족한 그림과 흐름은 유지하고 새 장면은 만들지 않는다. 시작 기준은 R3 커밋 `adf805b`(원격과 일치 확인)이다.
 - **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면별 변경과 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-5-학습-초안-r4의-변경) · [구현 지시서](learning-draft-r4-brief.md) · [독립 검수](learning-draft-r4-review-1.md)

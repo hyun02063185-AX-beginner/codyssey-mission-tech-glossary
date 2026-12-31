@@ -1,6 +1,6 @@
-# B5-1 사이드 퀘스트 4종 — 학습 목표와 원고 (S0 v0.5)
+# B5-1 사이드 퀘스트 4종 — 학습 목표와 원고 (S0 v0.6 · 게시 원고 후보)
 
-> **상태:** 초안. `STORY_GATE = PARTIAL`. 웹 구현 대상이 아니다. · **문체:** 평서체
+> **상태:** 게시 원고 후보. `STORY_GATE = PARTIAL`. · **문체:** 평서체
 > **본편:** [보강된 전체 이야기 원고](story-refine-s0-v0.1.md) · **시각화 계획·출처:** [판단·대응표](story-refine-design-v0.1.md)
 > **계산값:** 미션 소스 `e7492be`의 `HashMap`, `fnv1a_64`, `MinHeap`을 Python 3.9.6(macOS)에서 실행해 얻었다(2026-12-29, 에이전트). 비교·이동 **횟수**이며 실행 시간이 아니다.
 
@@ -15,7 +15,7 @@
 
 SQ1을 먼저 보면 나머지의 비용 비교가 쉽다. SQ2~SQ4는 순서와 관계없이 볼 수 있다.
 
-**이름 주의:** 미션 저장소의 [심화 학습 자료](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md)에도 "Side 1~3"이 있다. 내용이 다르므로 여기서는 **SQ1~SQ4**와 **심화 A1~A3**으로 구분해 부른다. 심화 자료는 그대로 유지하고 내용을 다시 쓰지 않는다.
+**이름 주의:** 미션 저장소의 [심화 학습 자료](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md)에도 "Side 1~3"이 있다. 내용이 다르므로 여기서는 **SQ1~SQ4**와 **심화 A1~A3**으로 구분해 부른다.
 
 | 심화 | 원래 제목 | 연결하는 곳 |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ Big-O는 늘어나는 모양을 나타낸다. n번 하는 일과 2n번 하는 �
 | 최악 | 가장 나쁜 한 번 | 모두 충돌한 조회 O(n), 확장이 일어난 저장 O(n) |
 | 분할 상환 | 이어진 여러 연산의 전체 비용 ÷ 횟수 | 확장 비용은 저장 한 번당 O(1) |
 
-분할 상환은 전체 비용을 말할 뿐, 확장을 맡은 그 한 번이 빨라지는 것은 아니다. 표의 "옮긴 키 수"에는 새 배열을 만들고 키마다 해시값을 다시 계산하는 일이 함께 따른다. 실제 시간으로 잰 기록은 심화 A2에 있다.
+분할 상환은 전체 비용을 말할 뿐, 확장을 맡은 그 한 번이 빨라지는 것은 아니다. 표의 "옮긴 키 수"에는 새 배열을 만들고 키마다 해시값을 다시 계산하는 일이 함께 따른다. 실제 시간으로 잰 기록은 [심화 A2](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-2--10만-개-데이터의-성능과-병목)에 있다.
 
 ### 1-5. Mini Redis의 비용
 
@@ -128,7 +128,7 @@ Big-O는 늘어나는 모양을 나타낸다. n번 하는 일과 2n번 하는 �
 1. n이 1,024에서 2,048로 늘면 차례로 찾기의 평균 비교 횟수와 힙의 최대 자리 바꿈 횟수는 각각 얼마나 늘까? (512회 늘어 약 두 배가 된다 / 1회 는다)
 2. 해시맵 저장이 평소보다 아주 오래 걸리는 한 번이 있다면 무엇이 일어났을 수 있을까? (버킷 확장과 재해싱)
 
-**이어서 보기** — 실제 시간으로 잰 결과와 병목은 심화 A2 · 용어 `big-o-notation`, `time-complexity`, `amortized-complexity`
+**이어서 보기** — 실제 시간으로 잰 결과와 병목은 [심화 A2](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-2--10만-개-데이터의-성능과-병목) · 용어 `big-o-notation`, `time-complexity`, `amortized-complexity`
 
 ---
 
@@ -147,7 +147,7 @@ Big-O는 늘어나는 모양을 나타낸다. n번 하는 일과 2n번 하는 �
 
 해시 함수는 길이가 다양한 입력을 정해진 범위의 값으로 바꾸는 함수이다. 그 결과를 해시값이라고 한다. 해시맵에 쓰려면 두 성질이 중요하다. 같은 입력에서는 항상 같은 값이 나와야 하고, 여러 입력의 결과가 고르게 흩어져야 한다.
 
-미션은 해시 함수를 직접 만들도록 요구할 뿐 알고리즘을 지정하지 않는다. 이 구현은 이미 알려진 FNV-1a 64비트 알고리즘을 선택해 직접 구현했다(R9). 문자열을 UTF-8 바이트로 바꾼 뒤, 바이트마다 두 단계를 반복한다.
+미션은 해시 함수를 직접 만들도록 요구할 뿐 알고리즘을 지정하지 않는다. 이 구현은 이미 알려진 FNV-1a 64비트 알고리즘을 선택해 직접 구현했다([RFC 9923](https://www.rfc-editor.org/rfc/rfc9923.html)). 문자열을 UTF-8 바이트로 바꾼 뒤, 바이트마다 두 단계를 반복한다.
 
 1. 현재 값과 바이트를 XOR한다. XOR은 두 비트가 다를 때 1이 되는 연산이다.
 2. 정해진 수를 곱하고 아래쪽 64비트만 남긴다.
@@ -216,7 +216,7 @@ Big-O는 늘어나는 모양을 나타낸다. n번 하는 일과 2n번 하는 �
 
 자동으로 줄일 때는 **늘리는 기준과 줄이는 기준 사이에 여유를 두어야 한다.** 16칸에서 키가 7개일 때 하나를 지우면 6개이다. 6개는 8칸에 담을 수 있으므로 바로 8칸으로 줄였다고 하자. 다시 하나를 넣으면 7 ÷ 8 = 0.875가 되어 또 16칸으로 늘어난다. 삭제와 저장이 번갈아 일어나면 매번 모든 키를 옮기게 된다. 줄이는 기준을 0.25로 낮게 두면 16칸에서 4개보다 적어질 때만 줄이므로 이런 반복을 피할 수 있다. 0.25는 설명을 위해 정한 값이다.
 
-실제 프로그램의 예도 방법이 서로 다르다. Redis 7.2.5는 채워진 비율이 10%보다 낮아지면 해시 테이블을 줄이는 검사를 한다(R12). Rust의 표준 `HashMap`은 `shrink_to_fit`이나 `shrink_to`를 불러 직접 줄인다(R13).
+실제 프로그램의 예도 방법이 서로 다르다. Redis 7.2.5는 채워진 비율이 10%보다 낮아지면 해시 테이블을 줄이는 검사를 한다([server.c](https://github.com/redis/redis/blob/7.2.5/src/server.c)). Rust의 표준 `HashMap`은 `shrink_to_fit`이나 `shrink_to`를 불러 직접 줄인다([Rust 문서](https://doc.rust-lang.org/std/collections/struct.HashMap.html)).
 
 ### 2-6. 일반 해시와 암호학적 해시
 
@@ -227,16 +227,16 @@ Big-O는 늘어나는 모양을 나타낸다. n번 하는 일과 2n번 하는 �
 | 목적 | 빠르게 계산하고 고르게 흩뜨리기 | 위조와 역추적을 어렵게 하기 |
 | 쓰는 곳 | 해시맵의 위치 계산 | 파일 변조 확인, 전자 서명 |
 | 예 | FNV-1a | SHA-256 |
-| 일부러 충돌 만들기 | 막는 것을 목표로 하지 않음 | 현실적인 계산량으로는 매우 어렵도록 설계(R10) |
+| 일부러 충돌 만들기 | 막는 것을 목표로 하지 않음 | 현실적인 계산량으로는 매우 어렵도록 설계([NIST](https://csrc.nist.gov/glossary/term/cryptographic_hash_function)) |
 
-FNV-1a의 표준 문서도 이 함수를 비암호학적 해시로 분류한다(R9). 따라서 비밀번호나 보안 확인에 쓰면 안 된다. 암호학적 해시도 충돌이 아예 없는 것은 아니다. 충돌을 **찾아내기가 매우 어렵도록** 만든 것이다. 비밀번호 저장에는 SHA-256 한 번이 아니라 Argon2id처럼 일부러 느리게 만든 비밀번호 전용 방식을 쓴다(R11). 해시와 암호화도 다르다. 암호화는 열쇠로 원래 내용을 되돌리지만, 해시는 되돌리는 것을 목적으로 하지 않는다.
+FNV-1a의 표준 문서도 이 함수를 비암호학적 해시로 분류한다([RFC 9923](https://www.rfc-editor.org/rfc/rfc9923.html)). 따라서 비밀번호나 보안 확인에 쓰면 안 된다. 암호학적 해시도 충돌이 아예 없는 것은 아니다. 충돌을 **찾아내기가 매우 어렵도록** 만든 것이다. 비밀번호 저장에는 SHA-256 한 번이 아니라 Argon2id처럼 일부러 느리게 만든 비밀번호 전용 방식을 쓴다([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)). 해시와 암호화도 다르다. 암호화는 열쇠로 원래 내용을 되돌리지만, 해시는 되돌리는 것을 목적으로 하지 않는다.
 
 **이해 확인**
 
 1. 두 키의 칸 번호가 같다면 같은 키인가? (아니다. 실제 키를 비교해야 한다.)
 2. 16칸으로 늘리면 `user:1`과 `user:9`는 어떻게 되는가? (11번과 3번으로 갈라진다.)
 
-**이어서 보기** — 확장이 오래 걸리는 한 번의 명령은 심화 A2 · 용어 `hash-function`, `hash-bucket`, `collision`, `separate-chaining`, `load-factor`
+**이어서 보기** — 확장이 오래 걸리는 한 번의 명령은 [심화 A2](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-2--10만-개-데이터의-성능과-병목) · 용어 `hash-function`, `hash-bucket`, `collision`, `separate-chaining`, `load-factor`
 
 ---
 
@@ -323,7 +323,7 @@ LRU에서는 해시맵이 지울 노드 하나를 알려 준다. 이전 노드�
 2. 단일 연결 리스트에서 노드를 빼는 일은 항상 O(n)인가? (아니다. 이전 노드의 참조를 알고 있다면 O(1)이다.)
 3. 연결 리스트가 항상 배열보다 빠른가? (아니다. 번호로 읽을 때는 배열이 O(1), 연결 리스트가 O(n)이다.)
 
-**이어서 보기** — 횟수를 기준으로 지우는 정책은 심화 A1, 노드가 실제로 차지하는 메모리는 심화 A3 · 용어 `doubly-linked-list`, `least-recently-used`
+**이어서 보기** — 횟수를 기준으로 지우는 정책은 [심화 A1](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-1--lru와-lfu), 노드가 실제로 차지하는 메모리는 [심화 A3](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-3--메모리-모델과-오버헤드) · 용어 `doubly-linked-list`, `least-recently-used`
 
 ---
 
@@ -425,4 +425,4 @@ LRU에서는 해시맵이 지울 노드 하나를 알려 준다. 이전 노드�
 1. 인덱스 4의 부모는 몇 번인가? (`(4 - 1) // 2 = 1`)
 2. 최소 힙의 배열을 앞에서부터 읽으면 정렬된 순서인가? (아니다. 루트가 최솟값이라는 것만 보장한다.)
 
-**이어서 보기** — 옛 항목이 많이 쌓이는 경우는 심화 A2 · 용어 `min-heap`, `heap-property`, `time-to-live`, `binary-search-tree`
+**이어서 보기** — 옛 항목이 많이 쌓이는 경우는 [심화 A2](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/blob/e7492be938d9c83fa8f1149cc2336fe599488c18/docs/advanced-topics.md#side-2--10만-개-데이터의-성능과-병목) · 용어 `min-heap`, `heap-property`, `time-to-live`, `binary-search-tree`
