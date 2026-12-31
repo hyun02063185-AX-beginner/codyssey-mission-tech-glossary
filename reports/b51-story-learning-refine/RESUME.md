@@ -2,7 +2,7 @@
 
 ## 2026-12-31 KST · 정식 웹 통합 (최신)
 
-- **상태** 정식 웹 통합과 독립 시각 QA를 마쳤다. **Owner의 최종 화면 확인을 기다린다.** push, 병합, 공개는 하지 않았다.
+- **상태** 정식 웹 통합과 독립 시각 QA를 마쳤고 **Owner가 최종 화면과 원고를 승인했다.** push, 병합, 공개는 아직 하지 않았다.
 - **Owner 승인** R4의 최종 구성(본편 19장면, SQ 4종, 통합 애니메이션, 시각화)과 정식 게시, 공개 route `/missions/main-M09/story`. Owner가 교육장 Mac에서 직접 실습했다.
 
 | 게이트 | 판정 | 근거와 남은 조건 |
@@ -11,8 +11,8 @@
 | FEATURE_GATE | PARTIAL | 남은 것은 **Python 3.8 실제 실행**뿐이다. 이 Mac에는 3.9.6과 3.12.13만 있고 3.8을 실행할 환경이 없어 미검증을 유지한다 |
 | STORY_GATE | **PASS** (재판정) | S1 학습자의 직접 실습(미션 `8fbd12d`의 `docs/hands-on-guide.md` §7) · S2 이야기 원고 · S3 GPT의 연속성 독립 검토 · S4 공식 목표 대응표(design §3) · S5와 S6 환경, 사실, 미확인의 구분. 이전 기록은 자기 설명도 조건으로 적었으나 제작 가이드 §8-0의 점검 항목이 아니다. 자기 설명은 **기록 없음**으로 따로 남긴다 |
 | VISUAL_DESIGN_GATE | PASS | 승인 기준 R4 `b5eb00a`. 그림은 구현하지 않은 Claude가 [검수](learning-draft-r4-review-1.md)했다 |
-| CONTENT_GATE | Owner 확인 대기 | Owner가 R4와 게시를 승인했다. 그 뒤 편집 정비(`5e30772`)와 S13의 실습 결과를 반영한 최종 원고가 `ba6d14e`이므로 최종 화면에서 함께 확인받는다 |
-| VISUAL_QA_GATE | Owner 확인 대기 | [독립 시각 QA](visual-qa-review-1.md) PASS(Q1~Q6, Q8). Q7의 Owner 실제 화면 확인이 남았다 |
+| CONTENT_GATE | **PASS** | Owner가 최종 원고 `ba6d14e`(편집 정비와 S13의 실습 결과 포함)를 승인했다(2026-12-31) |
+| VISUAL_QA_GATE | **PASS** | [독립 시각 QA](visual-qa-review-1.md) PASS(Q1~Q6, Q8). Q7: Owner가 최종 통합 화면(`8ade72b`)을 승인했다(2026-12-31) |
 | RELEASE_GATE | 미진행 | 공개 뒤에 판정한다 |
 
 - **구현** `src/b51Story/`를 새로 만들었다. 공통 `StoryShell`, 테마, 강의 소개를 그대로 쓰고 공통 UI는 고치지 않았다. 문장은 원고 3종을 빌드할 때 읽고, 그림은 승인된 초안에서 옮겼다. `src/App.tsx`에 route를, `src/missionLearning.ts`에 진입 카드를 등록했다. [초안과 다른 점](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-7-정식-웹-통합).
@@ -32,7 +32,7 @@
 - **바꾸지 않은 것** 시연 프로그램, 제품 코드, 다른 미션, 공통 디자인, 스킬 원본, Notion. AI 사전평가도 다시 실행하지 않았다.
 - **Environment** macOS · Herdr 0.9.5 · Codex CLI 0.180.0 `gpt-6.2-sol` high, `read-only` + `on-request` + `--no-daemon`(세션 기록으로 확인)
 - WORK_LEVEL: L2 · LEAD: Claude Opus 5.6 · REVIEW: Codex 1회 + 지적 영역 재확인 1회 · USAGE: 미측정 · TOKEN_WASTE_OBSERVED: 옛 회귀 검사를 한 번에 돌려 과부하가 생겨 한 번 다시 나눔. 이 검사들은 `reports/`의 추적 파일을 덮어쓰므로 실행 뒤 되돌려야 한다
-- **다음** ① Owner의 최종 화면 확인(원고 `ba6d14e` 포함) → ② push `git push origin content/b51-story-learning-refine`, 미션 저장소는 `git push origin docs/b51-learner-practice` → ③ PR 병합 → ④ GitHub Pages 실제 주소 확인 → ⑤ `RELEASE_GATE` 판정과 Notion 갱신. 별도로 자기 설명, Python 3.8, 동료평가가 남아 있다.
+- **다음** ① Owner push `git push origin content/b51-story-learning-refine`, 미션 저장소는 `git push origin docs/b51-learner-practice` → ② PR 병합 → ③ GitHub Pages 실제 주소 확인 → ④ `RELEASE_GATE` 판정과 Notion 갱신. 별도로 자기 설명, Python 3.8, 동료평가가 남아 있다.
 
 ## 2026-12-31 KST · 정식 게시 준비
 
