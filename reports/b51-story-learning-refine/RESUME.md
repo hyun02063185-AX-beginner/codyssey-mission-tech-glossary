@@ -1,6 +1,34 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강
 
-## 2026-12-31 KST · 정식 웹 통합 (최신)
+## 2026-12-31 KST · 공개 확인과 제작 종료 (최신)
+
+- **상태** 미션 스토리가 공개되었고 **제작 단계를 종료한다.** 공개 주소: [`#/missions/main-M09/story`](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M09/story)
+- **병합** [PR #80](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/pull/80) → main `d268daed1492b1e8ed5e9208350f17b996d35fed`(2026-12-31 21:01 KST). 병합된 내용은 작업 브랜치의 마지막 커밋 `c6ebafc`(Owner가 승인한 원고 `ba6d14e`와 화면 `8ade72b` 포함)와 같다. 미션 저장소는 [PR #6](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/pull/6) → main `e0eccbe`.
+- **배포** GitHub Pages [실행 #173](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/actions/runs/52960897329) 성공. 대상 커밋은 `d268dae`이고 build와 deploy가 모두 성공했다.
+
+| 게이트 | 판정 | 근거와 남은 조건 |
+| --- | --- | --- |
+| START · STORY · VISUAL_DESIGN · CONTENT · VISUAL_QA | PASS | 기존 판정 유지. 근거는 아래 「정식 웹 통합」 |
+| FEATURE_GATE | PARTIAL | Python 3.8 실제 실행만 남았다. Windows PC에도 3.8이 없어(3.13, 3.14만 있음) 강제로 설치하지 않고 미검증을 유지한다 |
+| **RELEASE_GATE** | **PASS** (2026-12-31) | Owner 병합, Pages 배포 성공, 공개 사이트의 대표 동작 확인 |
+
+| 공개 사이트 확인 | 확인한 주체 | 결과 |
+| --- | --- | --- |
+| S14 시뮬레이션의 단계 이동 | GPT | 정상 |
+| 사이드 퀘스트에 들어갔다가 돌아올 때 단계 유지 | GPT | 정상 |
+| 상세 설명(P) 패널 열기와 닫기 | GPT | 정상 |
+| 첫 페이지와 B5-1 스토리 파일(JS, CSS)의 응답 | Claude(HTTP 요청) | 모두 200. 배포된 코드에 route `main-M09/story`가 있음 |
+
+- **확인 범위** 공개 사이트에서는 대표 동작만 보았다. 전체 장면, 해상도, 테마는 다시 검수하지 않았으며 배포 전 결과(아래의 Playwright 40건과 독립 시각 QA)를 재사용한다. GPT의 확인 결과는 Owner가 전달했고 Claude가 화면을 다시 조작하지는 않았다.
+- **미완료** 자기 설명 답변 기록, 동료평가, 제출. 공개나 게이트 PASS가 이를 대신하지 않는다.
+- **미검증** Python 3.8 실제 실행, 강의장 화면, 화면 낭독기. 아래에 적은 다른 미션의 기존 실패와 실행하지 않은 검사도 그대로 남아 있다.
+- **바꾼 것** 이 문서만. `src/`, 원고, 다른 미션, 공통 UI, 스킬 원본은 변경 없음. 그래서 빌드와 회귀 검사는 다시 실행하지 않았다. Notion 미션 카드는 이미 갱신되어 있고 이 기록과 일치한다.
+- **다음** ① Owner push `git push origin docs/b51-closeout` → PR 병합 ② 동료평가와 제출. 이후 의견은 **별도의 유지보수 작업**(L1·L2)으로 이 문서에 기록하고 영향 장면만 고친다. 장면 목록이나 순서를 바꾸는 의견만 `STORY_GATE`부터 다시 거친다([시작 게이트 §3](../../docs/mission-guides/mission-start-gate.md#3-미션-생애주기와-승인-게이트)).
+- WORK_LEVEL: L1 · Claude Opus 5.6 단독
+
+## 2026-12-31 KST · 정식 웹 통합
+
+> 작성 당시 기준이다. push, 병합, 공개는 이후 끝났다(위 기록).
 
 - **상태** 정식 웹 통합과 독립 시각 QA를 마쳤고 **Owner가 최종 화면과 원고를 승인했다.** push, 병합, 공개는 아직 하지 않았다.
 - **Owner 승인** R4의 최종 구성(본편 19장면, SQ 4종, 통합 애니메이션, 시각화)과 정식 게시, 공개 route `/missions/main-M09/story`. Owner가 교육장 Mac에서 직접 실습했다.
