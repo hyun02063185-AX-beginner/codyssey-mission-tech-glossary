@@ -1,6 +1,41 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강 (학습용 웹 초안)
 
-## 2026-12-31 KST · 학습 초안 R2 (최신)
+## 2026-12-31 KST · 학습 초안 R3 (최신)
+
+- **요청** R2를 학습한 Owner의 의견으로 고친다. 그림만 보고 동작 원리와 처리 주체를 알 수 있게 하고, 필요 없는 단계를 없앤다. 학습 초안이며 정식 S2 구현이나 최종 승인이 아니다. 시작 기준은 R2 커밋 `3600f1b`이다.
+- **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면별 변경과 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-4-학습-초안-r3의-변경) · [구현 지시서](learning-draft-r3-brief.md) · [독립 검수](learning-draft-r3-review-1.md)
+- **장면** 본편 19장면과 SQ 4종, ID와 순서는 R2와 같다. 19장면안은 여전히 잠정안(Owner 결정 필요)이다.
+
+| 장면 | R3의 조작 방식 | 바뀐 것 |
+| --- | --- | --- |
+| I1, S01, S02, S11 | 단계 → **정적 화면** | 흐름과 비교를 한 화면에. I1에 시간적 지역성, S11에 시간축과 삭제 판정 |
+| S06 | 단계 → **키 선택 4개** | 해시 계산부터 노드 이동까지 한 화면. 값의 반환과 순서 이동을 나누고 두 O(1)의 조건을 구분 |
+| S07 | 단계 → **주제 3개** | 3.1 / 53.1 / 79.7MB가 각각 무엇을 잰 값인지 구분. 개념도와 실측을 나눔 |
+| S10 | **단계 5개** | 트리와 배열 유지. `1초 뒤`, `새 알림을 넣는 때`를 별도 실험으로 추가 |
+| S14 | **13단계 애니메이션 유지** | 변경 없음. 회귀만 확인 |
+
+- **게이트** 모든 판정을 바꾸지 않았다(START PASS, FEATURE·STORY PARTIAL, VISUAL_QA 미진행). **학습 성취는 미확인**이다. 아래 확인은 정식 시각 QA가 아니다.
+
+| 확인 (2026-12-31, macOS) | 결과 |
+| --- | --- |
+| 화면 검사: 23화면, 1920×1080·1440×900·1280×720 × Dark·Light 모든 단계 + 390×844 | 609개 상태 문제 0건. 변경 전(R2) 같은 Mac에서는 728개 상태 문제 0건. 상태 수는 단계를 없애 줄었다 |
+| 동작 검사 | 69건 통과. S14 재생·정지·이전·다음·초기화, SQ 진입과 복귀, S06 키 선택, 없어진 단계 주소, P |
+| 상태 값 재계산 | 미션 `e7492be`와 일치(명령 27개). 미션 저장소 변경 없음 |
+| 그림 독립 검수(Claude) | 1차 11건, 2차 7건 지적. 모두 수정 확인. 모두 R3 작업 중 새로 생긴 문제이며 남은 것은 없다 |
+| 원고 독립 검토(Codex, 읽기 전용) | 필수 6, 권장 5. 코드와 대조해 반영. `maxmemory=0` 설명만 범위 밖이라 뺐다 |
+| 캡처 육안 확인 | 변경한 7장면의 모든 상태(1440 Dark). Light는 1280×720의 첫 화면에서 6장면, 1920×1080은 P를 연 4장면. S14는 두 단계만 보았고 나머지는 자동 검사로 확인 |
+
+- **사실 확인** ① 79.7MB는 RSS가 아니라 Windows `PrivateUsage`(전용 커밋 메모리)의 증가량이다. 53.1MB와는 별도 프로세스에서 GC 조건도 다르게 재었다. 새로 재지는 않았다. ② 지시서의 Redis keyspace 문서 주소는 404여서 `EXPIRE` 명령 문서를 근거로 썼다.
+- **도구** `build_states.py`는 macOS의 Python 3.9에서도 저장된다(전에는 3.10 이상 필요). `qa/screens.mjs`는 네 번째 인자로 장면을 골라 나누어 실행할 수 있다.
+- **알려진 점** ① S06, S07, S10, S11은 1280×720과 1440×900에서 그림 전체를 보려면 스크롤해야 한다. ② R2에서 Windows에만 나온 1px 넘침 21건은 Mac에서 나오지 않아 이번에도 확인하지 못했다. ③ P의 `수정`, `추가` 표시는 남아 있다.
+- **미검증** 실제 학습자의 이해, 강의장 화면, Windows에서의 R3 화면, 화면 낭독기, 터치 기기. 원고 검토의 반영분은 검토자가 다시 보지 않았다. `vite build`는 `src/`와 `public/`에 변경이 없어 실행하지 않았다.
+- **바꾸지 않은 것** 미션 저장소와 시연 프로그램, 다른 미션, UI 정책, 용어 데이터, 공개 route, 승인 시안 파일, 스킬 원본(개선 후보만 [기록](learning-log.md)), Notion.
+- **Environment** macOS 15 · zsh · Herdr · Codex CLI `gpt-6.2-sol` high, workspace-write, on-request(세션 기록으로 확인) · Claude Opus 5.6
+- WORK_LEVEL: L2 · LEAD/REVIEW: Claude · WORKER: Codex(구현, 원고 검토, 커밋 없음) · USAGE: 미측정
+- **Owner가 볼 곳** 저장소 루트에서 `python3 -m http.server 8511 --bind 127.0.0.1` → [I1](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#I1) · [S06](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S06) · [S07](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S07) · [S10](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S10) · [S11](http://127.0.0.1:8511/content/mission-stories/main-m09/learning-draft/#S11) · S01 · S02 · S14
+- **다음** ① Owner가 R3로 학습하고 [반복 기록](learning-log.md)에 결과를 적는다 → ② 남은 의견 반영, 19장면안 결정 → ③ 직접 실습과 자기 설명 뒤 STORY_GATE부터 판정. push: `git push origin content/b51-story-learning-refine`
+
+## 2026-12-31 KST · 학습 초안 R2
 
 - **요청** Owner가 학습하며 준 의견으로 기존 초안을 고친다. 학습 초안이며 정식 S2 구현이나 최종 승인이 아니다.
 - **산출물** [초안과 실행 방법](../../content/mission-stories/main-m09/learning-draft/README.md) · [의견과 변경 목록](learning-log.md#3-콘텐츠-의견) · [장면 대응표와 바꾼 문장](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#1-3-학습-초안-r2의-변경) · [구현 지시서](learning-draft-r2-brief.md) · [독립 검수](learning-draft-r2-review-1.md)

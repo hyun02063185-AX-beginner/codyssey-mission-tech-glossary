@@ -107,6 +107,34 @@ S07, S08, S11, S12, S14는 v2 시안이 없고 파일럿 화면을 쓴다. 파�
 | S13 다음 | 같은 키를 GET과 EXISTS로 확인할 때의 차이를 세 구조로 설명해 보자. | 앞에서 따로 본 용량 초과와 만료를 하나의 명령 흐름으로 이어 보자. … (이전 문장은 S14의 P로 옮김) |
 | S14 본문 | Store는 먼저 만료를 확인한다. 키로 값을 찾고 최근 사용 순서를 바꾸는 일은 명령에 따라 달라진다. | 빈 저장소에 명령을 차례로 넣으며 … (이전 문장은 P로 옮김) |
 
+### 1-4. 학습 초안 R3의 변경
+
+2026-12-31 Owner의 두 번째 학습 피드백에 따른 변경이다. R2의 화면 원고와 그림은 `3600f1b`에 있다. 장면 목록과 순서는 R2의 19장면 잠정안 그대로이다.
+
+| 장면 | 진행 방식 R2 → R3 | 바꾼 것 | 까닭 |
+| --- | --- | --- | --- |
+| I1 | 6단계 → **한 장** | 앱을 가운데 줄기로 두고 Miss와 Hit를 시간 순서로 이음. 시간적 지역성 추가. Redis 소개와 네 요청의 횟수 표는 P에 유지 | 처리 주체와 흐름을 한눈에 보게 한다 |
+| S01 | 3단계 → **한 장** | 세 명령이 같은 저장 항목을 드나드는 그림 | 버튼 없이 설명이 끝나야 한다 |
+| S02 | 5단계 → **한 장** | 통과 경로와 실패 경로를 나누고 실제 오류 응답을 표시 | 흐름 설명에는 단계가 필요 없다 |
+| S06 | 5단계 → **한 장** + 키 선택 | 해시 계산부터 Entry까지의 경로, 값의 반환과 노드 이동을 두 화살표로 분리 | Entry를 찾는 동작이 모호했다 |
+| S07 | 5단계 → **주제 3개** | 사용량 계산을 한 장으로 합치고, 세 측정을 개념도와 실측으로 나눔 | Python 메모리 설명이 어려웠다 |
+| S08 | 그대로 | 본문에 시간적 지역성 한 문장 | I1과 LRU를 잇는다 |
+| S10 | 4단계 → 5단계 | 만료 시각 계산, 1초 뒤, 새 알림을 넣는 때를 더하고 삽입 과정은 합침 | 남은 시간과 만료 시각을 구분한다 |
+| S11 | 5단계 → **한 장** | 0·3·5초를 시간축 아래에 나란히 놓고 세 가지 판정을 비교 | 삭제 기준과 지연 삭제의 까닭을 보인다 |
+| S14, 나머지 | 그대로 | 없음 | 승인된 동작을 유지한다 |
+
+바꾼 화면 문장은 다음과 같다. 표에 없는 문장은 뒤에 덧붙이기만 했다.
+
+| 위치 | R2 | R3 |
+| --- | --- | --- |
+| I1 본문 | … 앱은 Redis에 값이 없을 때만 원본 데이터베이스를 조회하고, 그 값을 Redis에 저장해 다음 요청에 쓴다. | … 최근에 찾은 데이터는 곧 다시 찾을 가능성이 높다. 이 성질을 시간적 지역성이라고 한다. … |
+| I1 주의 | Redis가 원본 DB에 대신 물어보지 않는다. 키가 있으면 저장된 값을, 없으면 값이 없다는 응답(nil)을 돌려준다. … | 모든 요청이 반복되는 것은 아니다. … (nil의 뜻은 그림과 이야기 원고에 있음) |
+| S06 본문 | GET으로 값을 찾으면 앞 장면처럼 노드를 맨 앞으로 옮긴다. … | GET은 두 가지 일을 한다. … |
+| S07 주의 | 모든 서버에 맞는 고정 비율은 없다. 가용 메모리, … 살펴 정한다. | maxmemory는 키와 값의 바이트 합에 대한 한도이다. … (이전 문장은 P로 옮김) |
+| S10 본문 | 트리는 부모와 자식의 관계를 나타낸다. 프로그램은 같은 항목을 배열에 한 번만 저장한다. | 최소 힙은 남은 시간이 아니라 만료 시각과 키를 저장한다. … (이전 문장은 P로 옮김) |
+| S10 다음 | user:2의 만료를 늦추면 앞서 넣은 3은 어떻게 될까? | 만료를 다시 정하면 같은 키의 알림이 두 개가 된다. 어느 것을 믿고 데이터를 지워야 할까? |
+| S11 본문 | 명령을 처리할 때 기한이 된 알림과 Entry의 현재 만료 시각을 비교한다. | 유효한 만료 시각은 Entry에 적힌 하나뿐이다. … |
+
 ## 2. 이야기의 연결 점검
 
 | 앞에서 생긴 필요 | 이어지는 선택 |
@@ -223,17 +251,17 @@ V-SQ2에서 임의의 문자열 입력은 후보에서 뺐다. 브라우저에�
 
 ## 5. 조사 지식의 출처
 
-2026-12-29에 원문을 받아 해당 문장을 확인했다. 정식 S1에서 다시 확인한다.
+2026-12-29에 원문을 받아 해당 문장을 확인했다. R1과 R7은 2026-12-31에 다시 확인했다. 작업 지시에 있던 keyspace 문서 주소(`/docs/latest/develop/use/keyspace/`)는 404여서 만료에 관한 내용은 R7의 EXPIRE 문서를 근거로 썼다. 정식 S1에서 다시 확인한다.
 
 | # | 출처 | 확인한 내용 |
 | --- | --- | --- |
-| R1 | [Redis — Key eviction](https://redis.io/docs/latest/develop/reference/eviction/) | 느린 서버나 DB의 읽기를 빠르게 하는 캐시로 흔히 쓰임. 캐시 항목은 복사본이라 지워도 다시 저장 가능. 여러 제거 정책. LRU는 일부 키를 무작위로 뽑는 근사 방식이며, 정확한 LRU는 메모리를 더 쓰기 때문에 쓰지 않음 |
+| R1 | [Redis — Key eviction](https://redis.io/docs/latest/develop/reference/eviction/) | 느린 서버나 DB의 읽기를 빠르게 하는 캐시로 흔히 쓰임. 캐시 항목은 복사본이라 지워도 다시 저장 가능. 여러 제거 정책. LRU는 일부 키를 무작위로 뽑는 근사 방식이며, 정확한 LRU는 메모리를 더 쓰기 때문에 쓰지 않음. LRU는 키가 앞으로 쓰일 가능성을 예측하는 하나의 모델이라고 설명함. "시간적 지역성"이라는 말은 이 문서에 없음 |
 | R2 | [Redis — FAQ](https://redis.io/docs/latest/develop/get-started/faq/) | 이름은 REmote DIctionary Server의 약자. 메모리 기반이며 디스크 영속성을 가짐. 데이터는 메모리보다 클 수 없음 |
 | R3 | [Redis — What is Redis?](https://redis.io/tutorials/what-is-redis/) | 캐싱(DB 부하 감소·응답 속도), 세션 관리(만료 포함), 순위, Pub/Sub |
 | R4 | [Redis — Sorted sets](https://redis.io/docs/latest/develop/data-types/sorted-sets/) | 점수로 정렬되는 고유 문자열의 모음. 순위표에 사용 |
 | R5 | [Redis — Pub/Sub](https://redis.io/docs/latest/develop/pubsub/) | 채널 구독자에게 전달. at-most-once이므로 전달받지 못한 메시지는 사라짐 |
 | R6 | [Redis — Persistence](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/) | RDB, AOF, 둘 다, 또는 끄기(캐시에서 쓰기도 함) |
-| R7 | [Redis — EXPIRE](https://redis.io/docs/latest/commands/expire/) | 접근할 때의 수동적 만료와, 만료가 설정된 키 중 일부를 주기적으로 무작위 검사하는 능동적 만료 |
+| R7 | [Redis — EXPIRE](https://redis.io/docs/latest/commands/expire/) | 접근할 때의 수동적 만료와, 만료가 설정된 키 중 일부를 주기적으로 무작위 검사하는 능동적 만료. 만료 정보는 절대 Unix 시각으로 저장 |
 | R8 | [Redis — INFO](https://redis.io/docs/latest/commands/info/) | `used_memory`는 Redis가 할당기로 할당한 전체 바이트 |
 | R9 | [RFC 9923 — The FNV Non-Cryptographic Hash Algorithm](https://www.rfc-editor.org/rfc/rfc9923.html) | FNV는 비암호학적 해시. 64비트 상수와 `a`의 시험값 `af63dc4c8601ec8c`가 미션 계산과 일치. 정보 제공용 RFC이며 인터넷 표준은 아님 |
 | R10 | [NIST CSRC — Cryptographic hash function](https://csrc.nist.gov/glossary/term/cryptographic_hash_function) | 역산과 충돌 찾기가 계산상 불가능하도록(infeasible) 설계 |
@@ -242,7 +270,7 @@ V-SQ2에서 임의의 문자열 입력은 후보에서 뺐다. 브라우저에�
 | R13 | [Rust — HashMap](https://doc.rust-lang.org/std/collections/struct.HashMap.html) | `clear`는 할당한 메모리를 유지. `shrink_to_fit`, `shrink_to`로 직접 줄임 |
 | R14 | [Microsoft — Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) | 캐시에 없으면 애플리케이션이 원본에서 읽어 캐시에 저장 |
 
-메모리가 보조기억장치보다 빠르다는 설명, 자료구조의 연산 비용, BST와 힙의 비교는 일반 교과 지식이며 별도 출처를 달지 않았다.
+시간적 지역성의 뜻, 메모리가 보조기억장치보다 빠르다는 설명, 자료구조의 연산 비용, BST와 힙의 비교는 일반 교과 지식이며 별도 출처를 달지 않았다.
 
 ### 5-1. 실제 구현·교육용 예시·조사 지식의 구분
 

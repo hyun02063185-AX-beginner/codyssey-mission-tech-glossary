@@ -23,7 +23,8 @@ const defaultReturn = { SQ1: 'I3', SQ2: 'S03', SQ3: 'N2', SQ4: 'S10' };
 const sideFigures = { '1-2': 'SQ1', '2-2': 'SQ2', '2-5': 'SQ2-5', '3-1': 'SQ3', '4-4': 'SQ4' };
 const demoMenus = { S01: 1, S02: 1, S12: 1, S03: 2, S04: 2, S05: 2, S06: 3, S07: 3, S08: 3, S09: 4, S10: 4, S11: 4, S14: 5 };
 const origins = {};
-let manuscripts, current = '', keyChooser, pOpen = false;
+let manuscripts, current = '', pOpen = false;
+const visualKeys = {};
 let pendingPart, pendingReturn, playTimer;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const slide = $draft('#slide');
@@ -56,7 +57,7 @@ function parseAddress() {
   if (!match || !allIds.includes(match[1])) return { id: 'I1', step: 0 };
   const id = match[1];
   const step = match[2] === undefined ? (visualSteps[id] || 0) : Number(match[2]);
-  return step > stepLimit(id) ? { id: 'I1', step: 0 } : { id, step };
+  return { id, step: step > stepLimit(id) ? 0 : step };
 }
 function goTo(id, step = visualSteps[id] || 0) {
   visualSteps[id] = step;
@@ -92,13 +93,15 @@ function nav(bottom = false) {
 function figure(id) {
   const S = visuals[id];
   if (!S) return '<p role="alert">그림 등록 오류 · ' + escapeHtml(id) + '</p>';
-  const controls = S.play ? '<div class="controls playback" role="group" aria-label="단계 조작">' +
+  const controls = S.keys ? '<div class="controls"><div class="steps" role="group" aria-label="GET할 키 선택">' +
+    S.keys.map(key => '<button type="button" data-key="' + key + '">GET ' + key + '</button>').join('') + '</div></div>' :
+    S.play ? '<div class="controls playback" role="group" aria-label="단계 조작">' +
     '<button type="button" data-back>← 이전 단계</button><button type="button" class="go" data-play aria-pressed="false">▶ 재생</button>' +
     '<button type="button" data-go>다음 단계 →</button><button type="button" data-reset>초기화</button>' +
     '<span data-count></span><input type="range" data-seek min="0" max="' + stepLimit(id) + '" aria-label="단계"></div>' :
-    S.steps.length > 1 ? '<div class="controls"><div class="steps" role="group" aria-label="단계 선택">' +
+    S.steps.length > 1 ? '<div class="controls"><div class="steps" role="group" aria-label="' + (S.topics ? '주제 선택' : '단계 선택') + '">' +
     S.steps.map((label, i) => '<button type="button" data-step="' + i + '">' + escapeHtml(label) + '</button>').join('') +
-    '</div><button type="button" class="go" data-go>한 단계 ▶</button><button type="button" data-reset>초기화</button></div>' : '';
+    '</div>' + (S.topics ? '' : '<button type="button" class="go" data-go>한 단계 ▶</button><button type="button" data-reset>초기화</button>') + '</div>' : '';
   const status = '<p class="status" role="status"></p>';
   return '<figure data-visual="' + id + '">' + controls + (S.play ? status : '') +
     '<svg class="fig" viewBox="0 0 1280 ' + S.height + '" role="img" aria-label="' + escapeHtml(S.alt || S.question || titleOf(current)) +
@@ -113,13 +116,15 @@ function stopPlayback() {
 function draw(fig, animate = false) {
   const id = fig.dataset.visual, S = visuals[id], step = visualSteps[id] || 0;
   const svg = fig.querySelector('svg');
+  const key = S.keys ? (visualKeys[id] || S.keys[0]) : undefined;
+  if (S.heights) svg.setAttribute('viewBox', '0 0 1280 ' + S.heights[step]);
   const old = new Map();
   svg.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
   if (animate && !reducedMotion.matches) for (const element of svg.querySelectorAll('[data-k]')) {
     old.set(element.dataset.k, { box: element.getBBox(), text: element.textContent });
   }
   // A side quest may show several SVGs at once. Scope their marker IDs.
-  svg.innerHTML = (DEFS + S.render(step)).replace(/(id="|url\(#)a-/g, '$1' + id + '-a-');
+  svg.innerHTML = (DEFS + S.render(step, key)).replace(/(id="|url\(#)a-/g, '$1' + id + '-a-');
   if (animate && !reducedMotion.matches) for (const element of svg.querySelectorAll('[data-k]')) {
     const prior = old.get(element.dataset.k), box = element.getBBox();
     const dx = prior ? prior.box.x - box.x : 0, dy = prior ? prior.box.y - box.y : 0;
@@ -128,7 +133,8 @@ function draw(fig, animate = false) {
       prior.text !== element.textContent || element.hasAttribute('data-flash') ? [{ filter: 'brightness(1.6)' }, { filter: 'none' }] : null;
     if (frames) element.animate(frames, { duration: 440, easing: 'ease-out' });
   }
-  fig.querySelector('.status').innerHTML = visualMetadata(S, 'status', step);
+  fig.querySelector('.status').innerHTML = S.keys ? escapeHtml(S.keyStatus(key)) : visualMetadata(S, 'status', step);
+  fig.querySelectorAll('[data-key]').forEach(button => button.setAttribute('aria-pressed', button.dataset.key === key));
   if (Array.isArray(S.source)) {
     slide.querySelector('[data-step-source="' + id + '"]').innerHTML = visualMetadata(S, 'source', step);
   }
@@ -152,8 +158,11 @@ function changeStep(fig, step, automatic = false) {
   if (visualSteps[id] === stepLimit(id)) stopPlayback();
 }
 function bindFigures() {
-  if (current === 'S06' && keyChooser) slide.querySelector('.controls').prepend(keyChooser);
   for (const fig of slide.querySelectorAll('figure[data-visual]')) {
+    fig.querySelectorAll('[data-key]').forEach(button => button.onclick = () => {
+      visualKeys[fig.dataset.visual] = button.dataset.key;
+      draw(fig);
+    });
     fig.querySelectorAll('[data-step]').forEach(button => button.onclick = () => changeStep(fig, Number(button.dataset.step)));
     const next = fig.querySelector('[data-go]'), reset = fig.querySelector('[data-reset]');
     if (next) next.onclick = () => changeStep(fig, (visualSteps[fig.dataset.visual] || 0) + 1);
@@ -319,8 +328,6 @@ function route() {
 }
 
 async function startDraft() {
-  keyChooser = $draft('#registration .controls > .steps');
-  keyChooser?.remove();
   $draft('#registration').remove();
   try { manuscripts = await loadManuscripts(); }
   catch (error) {

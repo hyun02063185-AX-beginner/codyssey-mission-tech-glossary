@@ -71,3 +71,8 @@
   .controls button, .story-top-nav button, .story-bottom-nav button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; font-size: 16px; }
   .playback input { flex-basis: 100%; }
 }
+
+.fig .r3-trunk { stroke-width: 5; }
+.fig .r3-reference { stroke-width: 6; }
+.fig .r3-old { text-decoration: line-through; }
+.r3-prior-figure { display: block; max-width: 100%; height: auto; }

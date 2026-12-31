@@ -1,10 +1,10 @@
-// 학습 초안 화면 검수(Lead 작성). node screens.mjs <저장소> <node_modules가 있는 저장소> <캡처 폴더>
+// 학습 초안 화면 검수(Lead 작성). node screens.mjs <저장소> <node_modules가 있는 저장소> <캡처 폴더> [장면,장면…]
 // 화면 단위로 병렬 실행한다. 시스템 Chrome 사용.
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-const [root, mods, out] = process.argv.slice(2).map(p => path.resolve(p));
+const [root, mods, out] = process.argv.slice(2, 5).map(p => path.resolve(p)), only = process.argv[5]?.split(',');
 const { chromium } = createRequire(path.join(mods, 'package.json'))('@playwright/test');
 const M = 'content/mission-stories/main-m09';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.md': 'text/markdown', '.png': 'image/png' };
@@ -25,7 +25,7 @@ for (const m of md.matchAll(/^## ([ISN]\d+)\. (.+)\n\n([\s\S]*?)(?=^## |^---)/gm
   const b = m[3], pick = k => plain(b.match(new RegExp(`^\\*\\*${k}\\*\\* (.+)$`, 'm'))?.[1] ?? '');
   want[m[1]] = { title: plain(m[2]), lead: plain(b.split('\n\n')[0]), p: pick('P'), next: pick('다음'), caution: pick('주의') };
 }
-const ids = [...Object.keys(want), 'SQ1', 'SQ2', 'SQ3', 'SQ4'];
+const ids = [...Object.keys(want), 'SQ1', 'SQ2', 'SQ3', 'SQ4'].filter(id => !only || only.includes(id));
 const need = { result: 26, key: 21, code: 20, sub: 17, ev: 16 }, issues = [], shapes = {};
 let checked = 0;
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -82,7 +82,7 @@ async function run([w, h, id]) {
   if (w === 1440 && x) { const txt = plain(await page.locator('.story-slide').innerText()); for (const k of ['title', 'lead', 'next', 'caution']) if (x[k] && !txt.includes(x[k])) issues.push(`${at} 화면 원고 불일치 ${k}`); }
   for (const theme of w >= 1280 ? ['dark', 'light'] : ['dark']) {
     if (theme === 'light') await page.click('#theme');
-    const btns = page.locator('[data-step]:visible'), seek = page.locator('[data-seek]'), slide = await seek.count(), n = slide ? +await seek.getAttribute('max') + 1 : await btns.count(); shapes[id] = n;
+    const btns = page.locator('.controls [data-step]:visible, .controls [data-key]:visible'), seek = page.locator('[data-seek]'), slide = await seek.count(), n = slide ? +await seek.getAttribute('max') + 1 : await btns.count(); shapes[id] = n;
     for (let s = 0; s < Math.max(1, n); s++) {
       if (slide) await seek.fill(String(s)); else if (n) await btns.nth(s).click();
       await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => {}))));
