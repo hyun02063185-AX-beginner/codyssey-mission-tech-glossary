@@ -1,6 +1,25 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강
 
-## 2026-12-31 KST · 공개 확인과 제작 종료 (최신)
+## 2027-01-02 KST · 게시 뒤 개선: 구성안과 시안 (최신)
+
+- **상태** 학습자 피드백에 따른 개선의 1~3단계(확인, 구성안, 대표 시안)를 마쳤고 **Owner 검토를 기다린다.** 공개 화면, 게시 원고, 미션 저장소는 바꾸지 않았다.
+- **브랜치** `content/b51-story-learning-refinement`, 기준 `main` `942bd0b`. 미션 저장소는 main `6baa50b`를 확인만 했고 브랜치는 시연 안내를 고칠 때 만든다.
+- **산출물** [구성안, 사이드 퀘스트 전수 확인, 시안](../../content/mission-stories/main-m09/visual-design/v3/README.md) · [원고 초안](../../content/mission-stories/main-m09/visual-design/v3/manuscript-draft.md)
+- **게이트** 게시된 19장면의 판정은 그대로 유지한다. 이번 변경은 장면 목록을 바꾸므로 `STORY_GATE`부터 다시 판정한다.
+
+| 변경분의 게이트 | 판정 | 남은 조건 |
+| --- | --- | --- |
+| STORY_GATE | PARTIAL | 작성자 이외의 연속성 검토, 장면 목록의 Owner 승인 |
+| VISUAL_DESIGN_GATE | PARTIAL | 독립 검토, Owner 방향 승인 |
+| CONTENT · VISUAL_QA · RELEASE | 미진행 | — |
+
+- **Owner 결정이 필요한 것** ① 본편 18장면(I3를 I0에 통합)과 19장면(I3 유지) 중 선택 ② N2를 SQ3로 옮기고 N3는 리스트만 남기는 안 ③ 시안 3종의 방향 ④ 나머지 사이드 퀘스트 그림의 범위
+- **확인** 시안 36개 상태 문제 0건(PC 3해상도 × Dark·Light × P). 공개 사이드 퀘스트 4종을 열어 23개 절 중 그림이 있는 절이 5개임을 확인. 빌드와 회귀 검사는 `src/`에 변경이 없어 실행하지 않았다.
+- **미검증** 독립 검토, 강의장 화면, 실제 학습자의 이해. 기존 미검증 항목(Python 3.8 등)은 그대로이다.
+- WORK_LEVEL: L3(장면 목록 변경) · Claude Opus 5.6 단독 · REVIEW: pending · USAGE: 미측정
+- **다음** Owner 검토 → 승인된 범위로 게시 원고 반영과 웹 구현 → 독립 시각 QA → 시연 안내 갱신. push: `git push origin content/b51-story-learning-refinement`
+
+## 2026-12-31 KST · 공개 확인과 제작 종료
 
 - **상태** 미션 스토리가 공개되었고 **제작 단계를 종료한다.** 공개 주소: [`#/missions/main-M09/story`](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M09/story)
 - **병합** [PR #80](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/pull/80) → main `d268daed1492b1e8ed5e9208350f17b996d35fed`(2026-12-31 21:01 KST). 병합된 내용은 작업 브랜치의 마지막 커밋 `c6ebafc`(Owner가 승인한 원고 `ba6d14e`와 화면 `8ade72b` 포함)와 같다. 미션 저장소는 [PR #6](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/pull/6) → main `e0eccbe`.
