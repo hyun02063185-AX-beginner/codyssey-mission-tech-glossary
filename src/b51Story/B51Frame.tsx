@@ -81,14 +81,15 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
   }, [id, origin, part, side, type]);
 
   const openArea = (index: number) => navigate(screenHref(id, { from, part: areas[index].parts[0] }), { replace: true });
-  // 아래의 단추로 영역을 옮기면 새 영역의 처음부터 본다.
-  const fromBottom = useRef(false);
+  // 본문 아래나 설명 (P)의 단추로 영역을 옮기면 새 영역의 처음부터 본다. 설명에서 옮길 때는 초점을 설명에 둔다.
+  const cameFrom = useRef<'' | 'body' | 'panel'>('');
   useLayoutEffect(() => {
-    if (!fromBottom.current) return;
-    fromBottom.current = false;
+    const where = cameFrom.current;
+    cameFrom.current = '';
+    if (!where) return;
     const tabs = body.current?.querySelector('.b51-areas');
     tabs?.scrollIntoView({ block: 'start' });
-    tabs?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    if (where === 'body') tabs?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
   }, [current]);
 
   // 그림이나 여백을 누른 뒤에도 방향키로 장면을 옮긴다. 공통 틀이 처리한 입력은 건너뛴다.
@@ -184,12 +185,13 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
       <p className="story-lead story-text" dangerouslySetInnerHTML={{ __html: inlineHtml(leadOf(id)) }}/>
     </>}
     visual={() => isSide(id) ? <SideLesson id={id} areas={areas} current={current} drawing={drawing} stepOf={stepOf}
-      openArea={openArea} nextArea={() => { fromBottom.current = true; openArea(current + 1); }}/> : main()}
+      openArea={openArea} nextArea={() => { cameFrom.current = 'body'; openArea(current + 1); }}/> : main()}
     next={nextLine && <p className="story-next story-text"><b>{id === 'S14' ? '자기 확인' : '다음으로'}</b>{' '}
       <span dangerouslySetInnerHTML={{ __html: inlineHtml(nextLine) }}/></p>}
     explanationTitle={`설명 · ${isSide(id) ? areas[current].title : titleOf(id)}`}
     explanation={isSide(id) ? <SideExplanation id={id} area={areas[current]} first={current === 0} last={current === areas.length - 1}
-      tabs={<AreaTabs areas={areas} current={current} openArea={openArea} className="b51-areas-p"/>}/> : <Explanation id={id}/>}
+      tabs={<AreaTabs areas={areas} current={current} className="b51-areas-p"
+        openArea={index => { if (index !== current) cameFrom.current = 'panel'; openArea(index); }}/>}/> : <Explanation id={id}/>}
   /></div>;
 }
 
