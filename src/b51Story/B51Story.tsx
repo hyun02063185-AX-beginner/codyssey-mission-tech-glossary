@@ -13,7 +13,7 @@ function Orientation() {
     <h2>학습 목표</h2>
     <ol>{introCopy.goals.map(goal => <li key={goal}>{goal}</li>)}</ol>
     <h2>강의 흐름</h2>
-    <ul>{sceneGroups.map(group => <li key={group.id}><b>{group.title}</b> · {group.ask}</li>)}</ul>
+    <ul>{sceneGroups.map(group => <li key={group.id}><b>{group.title}</b> · {group.about}</li>)}</ul>
     <h2>목차</h2>
     <StoryContents/>
   </div>;
@@ -64,7 +64,7 @@ export default function B51Story() {
   return <div className="b51-overview">
     <LearningFocusNav missionId="main-m09" active="story"/>
     <MissionStoryOverview missionCode={introCopy.code} title={introCopy.title} subtitle={introCopy.lead}
-      question={introCopy.question} orientation={<Orientation/>} openOrientation pcRecommendation scenes={[]}
+      question={introCopy.summary} orientation={<Orientation/>} openOrientation pcRecommendation scenes={[]}
       entryActions={<Link className="mission-story-start" to={screenHref('I0')}>강의 시작하기 →</Link>}/>
   </div>;
 }

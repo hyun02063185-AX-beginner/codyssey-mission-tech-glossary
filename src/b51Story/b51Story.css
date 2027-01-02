@@ -10,7 +10,6 @@
 .b51-story .story-top-nav > a { color: var(--presentation-accent); }
 .b51-story .b51-progress { color: var(--presentation-muted); font-variant-numeric: tabular-nums; }
 .b51-story code { font-family: var(--font-mono); color: inherit; }
-.b51-story .b51-question { margin: 0 0 6px; max-width: none; font-size: var(--story-key); font-weight: 650; line-height: 1.4; color: var(--presentation-python); }
 .b51-story .story-slide > .story-lead { max-width: none; }
 .b51-index-links { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
 .b51-index-links a[aria-current="page"] { color: var(--presentation-accent); }

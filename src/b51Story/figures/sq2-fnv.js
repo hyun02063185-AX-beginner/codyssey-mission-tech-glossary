@@ -7,7 +7,6 @@ const X0 = 84, W = 149.5, Y8 = 262, Y16 = 440;
 const cls = { 'user:1': 'warn', 'user:9': 'py', 'user:3': 'box' };
 export default {
   title: '실제 해시값과 버킷 인덱스',
-  question: '아주 큰 해시값으로 어떻게 8칸 중 하나를 고를까?',
   steps: ['8칸에 놓기', 'GET user:9', '16칸으로 확장'], height: 616,
   alt: 'user:1, user:9, user:3의 해시값 끝자리로 정한 버킷 위치. 8칸에서는 user:1과 user:9가 3번에 모이고, 16칸에서는 user:1이 11번으로 옮겨 가고 user:9는 3번에 남는다.',
   status: ['해시값은 모두 다르다. 그러나 끝 3자리가 같은 user:1과 user:9는 같은 3번 칸에 놓인다.',

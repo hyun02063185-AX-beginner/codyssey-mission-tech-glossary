@@ -6,6 +6,9 @@ import { SHA, SIX } from './figures/sq2.js';
 import { field, leadOf, markdownHtml, relatedSection, screenSection, sideAreas, theoryParts, titleOf } from './manuscript';
 import { defaultReturn, linkedFrom, mainScreens, resolveLocation, screenHref, screenNavigation, screenOrder, sideLinks, sideScreens, stepCount, isSide } from './navigation';
 
+// 화면에는 명사형 제목과 평서체만 쓴다. 의문문은 이해 확인 문제에만 쓴다.
+const question = /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)/;
+
 const resolve = (query: string) => resolveLocation(new URLSearchParams(query));
 
 describe('B5-1 story navigation', () => {
@@ -106,6 +109,7 @@ describe('B5-1 story content', () => {
       const svg = drawFigure(id, step, key);
       expect(svg, `${id} ${key} ${step}`).toContain('<text');
       expect(svg, `${id} ${key} ${step}`).not.toMatch(/undefined|NaN|\[object/);
+      for (const [, text] of svg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)) expect(text.replace(/<[^>]+>/g, ''), `${id} ${step}`).not.toMatch(question);
     }
     expect(figures.S14.steps).toHaveLength(states.s14.length);
   });

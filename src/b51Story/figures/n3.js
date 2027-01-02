@@ -8,7 +8,6 @@ export const STATE = [fieldsOf('ABCD'), { ...fieldsOf('ABC'), D: [null, null] },
 const DIFF = [[], model.V2.moves.cut, model.V2.moves.end];
 export default {
   title: '사용 순서와 이중 연결 리스트',
-  question: '방금 쓴 데이터를 맨 앞으로 옮기려면 무엇을 바꾸어야 할까?',
   steps: ['처음', '연결 해제', '재연결'], height: 560,
   alt: 'D를 맨 앞으로 옮긴다. 이중 연결 리스트는 노드의 자리가 그대로이고 참조 6개만 바뀐다.',
   status: ['A, B, C, D의 순서이다. 방금 쓴 D의 참조는 이미 알고 있다.', 'C와 tail을 서로 이어 D를 떼어 냈다.', 'D를 맨 앞에 이었다. 참조 6개만 바뀌었고 B는 그대로이다.'],

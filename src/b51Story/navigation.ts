@@ -2,13 +2,13 @@ import figures from './figures/index.js';
 import { b51StoryPath } from './paths';
 
 export const sceneGroups = [
-  { id: 'intro', title: '도입', ask: '왜 이런 저장소가 필요하고, 무엇으로 만들까', ids: ['I0', 'I1'] },
-  { id: 'command', title: '명령', ask: '명령 한 줄은 어떻게 처리될까', ids: ['S01', 'S02'] },
-  { id: 'find', title: '찾기', ask: '키를 어떻게 빠르게 찾을까', ids: ['S03', 'S04', 'S05', 'N1'] },
-  { id: 'space', title: '공간', ask: '용량이 차면 무엇을 지울까', ids: ['N3', 'S06', 'S07', 'S08'] },
-  { id: 'time', title: '시간', ask: '유효 기간이 지난 값은 어떻게 없앨까', ids: ['S09', 'S10', 'S11'] },
-  { id: 'wrap', title: '정리', ask: '모든 구조가 맞는지 어떻게 확인하고 설명할까', ids: ['S12', 'S13', 'S14'] },
-  { id: 'side', title: '사이드 퀘스트', ask: '선택 학습', ids: ['SQ1', 'SQ2', 'SQ3', 'SQ4'] },
+  { id: 'intro', title: '도입', about: '저장소가 필요한 이유와 자료구조의 선택', ids: ['I0', 'I1'] },
+  { id: 'command', title: '명령', about: '명령 한 줄의 처리 과정', ids: ['S01', 'S02'] },
+  { id: 'find', title: '찾기', about: '키를 빠르게 찾는 방법', ids: ['S03', 'S04', 'S05', 'N1'] },
+  { id: 'space', title: '공간', about: '용량이 찼을 때 지울 키의 선택', ids: ['N3', 'S06', 'S07', 'S08'] },
+  { id: 'time', title: '시간', about: '유효 기간이 지난 값의 정리', ids: ['S09', 'S10', 'S11'] },
+  { id: 'wrap', title: '정리', about: '상태 확인과 전체 흐름', ids: ['S12', 'S13', 'S14'] },
+  { id: 'side', title: '사이드 퀘스트', about: '선택 학습', ids: ['SQ1', 'SQ2', 'SQ3', 'SQ4'] },
 ] as const;
 export type ScreenId = typeof sceneGroups[number]['ids'][number];
 export type SideId = Extract<ScreenId, `SQ${string}`>;

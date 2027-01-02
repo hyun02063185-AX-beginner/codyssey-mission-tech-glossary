@@ -4,7 +4,6 @@ import { cx, KIND, HASH, keyChip, grid, slots } from './hash.js';
 // V3-2 두 종류의 충돌을 같은 체인에서 처리한다
 export default {
   title: '충돌한 키를 연결해서 보관하기',
-  question: '두 키가 같은 칸에 도착하면 어떻게 구분할까?',
   steps: ['cat 저장', 'dog 저장', 'GET dog', 'fox 저장'], height: 704,
   alt: 'cat의 해시값 19와 dog의 해시값 27은 다르지만 나머지가 모두 3이라 3번 버킷에 연결된다. fox는 해시값까지 19로 같다. 세 키 모두 실제 키를 비교해 구분한다.',
   status: ['cat의 해시값은 19이다. 나머지가 3이므로 3번 칸에 놓는다.', 'dog의 해시값은 27이다. 해시값은 다르지만 같은 열에 서므로 cat 뒤에 연결한다.',

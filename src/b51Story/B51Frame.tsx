@@ -120,8 +120,6 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
   const drawing = (name: string, label: string) => <StoryFigure key={name} id={name} label={label} step={stepOf(name)}
     pick={picks[name]} onStep={step => setStep(name, step)} onPick={key => setPick(name, key)}/>;
 
-  const question = field(section, '질문') || figure?.question || /^\*\*학습 질문:\*\*\s*(.+)$/m.exec(related.body)?.[1]
-    || (previous ? field(screenSection(previous), '다음') : '');
   const caution = field(section, '주의') ? inlineHtml(field(section, '주의')) : figureText(figure, 'caution')
     || inlineHtml(/^\*\*주의 문구\(화면\)\*\*\s*—\s*(.+)$/m.exec(related.body)?.[1] ?? '');
   const nextLine = field(section, '다음') || field(section, '자기 확인');
@@ -180,10 +178,7 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
     }}
     sceneTitle={`${id} · ${group.title}`}
     question={titleOf(id)}
-    lead={<>
-      {question && <p className="b51-question" dangerouslySetInnerHTML={{ __html: inlineHtml(question) }}/>}
-      <p className="story-lead story-text" dangerouslySetInnerHTML={{ __html: inlineHtml(leadOf(id)) }}/>
-    </>}
+    lead={<p className="story-lead story-text" dangerouslySetInnerHTML={{ __html: inlineHtml(leadOf(id)) }}/>}
     visual={() => isSide(id) ? <SideLesson id={id} areas={areas} current={current} drawing={drawing} stepOf={stepOf}
       openArea={openArea} nextArea={() => { cameFrom.current = 'body'; openArea(current + 1); }}/> : main()}
     next={nextLine && <p className="story-next story-text"><b>{id === 'S14' ? '자기 확인' : '다음으로'}</b>{' '}
@@ -257,10 +252,12 @@ function Explanation({ id }: { id: MainId }) {
   const html = useMemo(() => {
     const section = screenSection(id);
     const related = relatedSection(id);
+    // 이야기 원고의 `다음으로`는 화면 아래의 연결 문장과 같으므로 되풀이하지 않는다.
+    const body = related.body.replace(/^\*\*다음으로\*\*.*$/gm, '');
     const figure = figures[id];
     const extra = field(section, 'P');
     return (extra ? '<h3>보충 설명</h3>' + markdownHtml(extra) : '')
-      + `<h3>자세한 설명 · ${inlineHtml(related.title)}</h3>` + markdownHtml(related.body)
+      + `<h3>자세한 설명 · ${inlineHtml(related.title)}</h3>` + markdownHtml(body)
       + (demoMenus[id] ? '<p>시연과 이야기에서 사용하는 예시 값은 일부 다르다.</p>' : '')
       + (figure.detail ?? '') + (field(section, '주의') && figure.caution ? `<h3>그림의 주의</h3><p>${figureText(figure, 'caution')}</p>` : '')
       + (figure.evidence ? `<h3>근거</h3>${figure.evidence}` : '');

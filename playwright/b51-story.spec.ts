@@ -397,3 +397,31 @@ test.describe('조작', () => {
     }
   });
 });
+
+test.describe('문체', () => {
+  // 화면과 설명 (P)에서 이해 확인 문제를 뺀 글이다. 의문문은 그 문제에만 쓴다.
+  const asked = (page: Page) => page.locator('.b51-frame, .b51-overview').first().evaluate(frame => {
+    const copy = frame.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('.b51-quiz, .b51-outro, pre, code').forEach(node => node.remove());
+    copy.querySelectorAll('.b51-prose p').forEach(title => {
+      if (/^(이해 확인|자기 설명 확인)/.test(title.textContent!.trim())) title.nextElementSibling!.remove();
+    });
+    const lines = [...copy.querySelectorAll('h1, h2, h3, h4, p, li, td, th, text, blockquote, button, a, figcaption, summary')].map(node => node.textContent!.trim());
+    return [...new Set(lines.filter(line => /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)|(?:보|하)자\./.test(line) && !line.startsWith('자기 확인')))];
+  });
+  const pages = { 본편: ['', ...main], '사이드 퀘스트': side.flatMap(id => areas[id].map(area => `${id}&part=${area.part}`)) };
+  for (const [name, list] of Object.entries(pages)) test(`${name}의 제목과 설명은 명사형과 평서체이다`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const query of list) {
+      await open(page, query);
+      if (query) {
+        await at(page, query);
+        await page.keyboard.press('p');
+        await expect(panel(page)).toBeVisible();
+      }
+      expect.soft(await asked(page), query || '강의 소개').toEqual([]);
+      if (query) await page.keyboard.press('p');
+    }
+  });
+});

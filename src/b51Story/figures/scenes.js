@@ -100,7 +100,7 @@ registerScene('N3', { ...n3, height: n3.height + 144, render(step) {
 const r3 = states.r3;
 const r4 = states.r4;
 add('S01', ['저장과 조회'], 420, 'SET과 GET이 같은 키와 값에 연결되고, 없는 키에는 nil을 반환한다.',
-  ['SET으로 저장한 값을 GET으로 찾고, 없는 키에는 (nil)이 나온다.'], () => {
+  [''], () => {
     const item = at(0).entries[0];
     let s = p(168, 35, '입력', 'key m') + p(645, 35, 'Store', 'key m') + p(1118, 35, '응답', 'key m') +
       R(360, 56, 570, 354, 'area', 14) +
@@ -121,7 +121,7 @@ add('S01', ['저장과 조회'], 420, 'SET과 GET이 같은 키와 값에 연결
   }, storeSource);
 
 add('S02', ['입력 처리'], 640, '하나의 Python 프로세스에서 명령 검사를 통과하면 Store를 호출하고, 실패하면 오류를 출력한다.',
-  ['명령과 인자가 맞으면 Store에 저장하고, 검사에서 걸리면 오류 응답을 출력한다.'], () => {
+  [''], () => {
     const item = at(0).entries[0], tokens = ['SET', item.key, item.value];
     const stations = [['CLI', 'cli.py', 14, 250], ['파서', 'parser.py', 280, 220],
       ['명령 검사', 'commands.py', 516, 210], ['Store', 'store.py', 785, 220],
@@ -142,7 +142,7 @@ add('S02', ['입력 처리'], 640, '하나의 Python 프로세스에서 명령 �
     tokens.forEach((token, i) => {
       s += box(288, 275 + i * 40, 204, 36, token, i ? byteColor(item.key) : 'py', 'code');
     });
-    s += p(621, 308, '아는 명령인가 ✓', 'sub m b') + p(621, 345, '인자 수가 맞는가 ✓', 'sub m b') +
+    s += p(621, 308, '명령 이름 확인 ✓', 'sub m b') + p(621, 345, '인자 수 확인 ✓', 'sub m b') +
       p(756, 203, '통과', 'sub m c-ok') +
       p(895, 304, '저장', 'sub m') + box(794, 318, 99, 49, item.key, byteColor(item.key), 'code') +
       arrow(896, 342, 910, 342, 'ok') + box(913, 318, 83, 49, item.value, byteColor(item.key), 'code') +
@@ -260,7 +260,6 @@ function lookupList(key, step) {
 registerScene('S06', {
   steps: ['처음', '연결 해제', '재연결'], keys: [...'DCBA'], height: 880,
   alt: '해시값으로 버킷 하나를 찾아 Entry에서 값 반환과 노드 직접 참조로 갈라진다. 고른 노드의 연결을 해제하고 맨 앞으로 연결한다.',
-  question: oldS6.question,
   detail: oldS6.detail + '<p>' + escapeHtml(oldS6.caution) + '</p>',
   evidence: oldS6.evidence,
   caution: '두 O(1)은 조건이 다르다. 조회는 키 길이가 일정한 범위이고 키가 고르게 흩어졌을 때 평균 O(1)이고, 이동은 노드의 참조를 이미 알 때 O(1)이다.',
@@ -629,7 +628,7 @@ add('S10', ['만료 시각 계산', '끝에 추가하고 비교', '교환', '1�
 Object.assign(visuals.S10, { heights: [714, 714, 714, 800, 710, 636] });
 
 add('S11', ['만료 판정'], 720, '0초에는 만료 시각을 덮어쓰고, 3초와 5초에는 꺼낸 알림을 Entry와 비교한다.',
-  ['기한이 된 맨 위 알림을 꺼낸다. 3초에는 알림만 제거하고, 5초에는 Entry의 만료 시각과 일치하므로 데이터를 삭제한다.'], () => {
+  [''], () => {
     const first = at(14), reset = at(15), expired = at(16), removed = at(17);
     const key = reset.heap[0][1], previous = entry(first, key).expire_at, expiry = entry(reset, key).expire_at;
     const xTime = t => 200 + t * 172;
@@ -668,10 +667,10 @@ add('S11', ['만료 판정'], 720, '0초에는 만료 시각을 덮어쓰고, 3�
         return;
       }
       s += L('M' + (x + 18) + ' 330H' + (x + 7) + 'V231H' + (x + 17), 'py') +
-        p(x + 18, 384, '시각이 되었는가 ' + root[0] + ' ≤ ' + state.t + ' ✓ → 꺼냄', 'sub b') +
-        p(x + 18, 407, '키가 있는가 ✓', 'sub b') +
+        p(x + 18, 384, '기한 확인 ' + root[0] + ' ≤ ' + state.t + ' ✓ → 꺼냄', 'sub b') +
+        p(x + 18, 407, '키 있음 ✓', 'sub b') +
         R(x + 16, 417, 388, 38, color) +
-        p(x + 28, 444, 'Entry와 같은가 ' + root[0] + (match ? ' = ' : ' ≠ ') + expiry + (match ? ' ✓' : ' ✗'), 'key c-' + color) +
+        p(x + 28, 444, 'Entry와 비교 ' + root[0] + (match ? ' = ' : ' ≠ ') + expiry + (match ? ' ✓' : ' ✗'), 'key c-' + color) +
         arrow(cx, 458, cx, 473, color) + box(x + 18, 476, 384, 38,
           match ? '데이터 삭제' : '알림만 제거 · 데이터 유지', color, 'key') +
         box(x + 18, 526, 384, 34, match ? 'Entry 삭제됨' : 'Entry 유지 · 만료 ' + expiry,
