@@ -44,7 +44,6 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
   const { side, back, previous, next, position, total } = screenNavigation(id, from);
   const group = groupOf(id);
   const section = screenSection(id);
-  const related = relatedSection(id);
   const figure = figures[id];
   const progress = side ? `사이드 퀘스트 ${position} / ${total}` : `화면 ${position} / ${total}`;
   const links = isSide(id) ? undefined : sideLinks[id];
@@ -120,8 +119,7 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
   const drawing = (name: string, label: string) => <StoryFigure key={name} id={name} label={label} step={stepOf(name)}
     pick={picks[name]} onStep={step => setStep(name, step)} onPick={key => setPick(name, key)}/>;
 
-  const caution = field(section, '주의') ? inlineHtml(field(section, '주의')) : figureText(figure, 'caution')
-    || inlineHtml(/^\*\*주의 문구\(화면\)\*\*\s*—\s*(.+)$/m.exec(related.body)?.[1] ?? '');
+  const caution = field(section, '주의') ? inlineHtml(field(section, '주의')) : figureText(figure, 'caution');
   const nextLine = field(section, '다음') || field(section, '자기 확인');
 
   const main = () => <>
@@ -252,14 +250,14 @@ function Explanation({ id }: { id: MainId }) {
   const html = useMemo(() => {
     const section = screenSection(id);
     const related = relatedSection(id);
-    // 이야기 원고의 `다음으로`는 화면 아래의 연결 문장과 같으므로 되풀이하지 않는다.
+    // 장면의 연결은 화면의 문장이 맡으므로 이야기 원고의 `다음으로`는 되풀이하지 않는다.
     const body = related.body.replace(/^\*\*다음으로\*\*.*$/gm, '');
     const figure = figures[id];
     const extra = field(section, 'P');
     return (extra ? '<h3>보충 설명</h3>' + markdownHtml(extra) : '')
       + `<h3>자세한 설명 · ${inlineHtml(related.title)}</h3>` + markdownHtml(body)
       + (demoMenus[id] ? '<p>시연과 이야기에서 사용하는 예시 값은 일부 다르다.</p>' : '')
-      + (figure.detail ?? '') + (field(section, '주의') && figure.caution ? `<h3>그림의 주의</h3><p>${figureText(figure, 'caution')}</p>` : '')
+      + (figure.detail ?? '') + (field(section, '주의') && figure.caution && figureText(figure, 'caution') !== inlineHtml(field(section, '주의')) ? `<h3>그림의 주의</h3><p>${figureText(figure, 'caution')}</p>` : '')
       + (figure.evidence ? `<h3>근거</h3>${figure.evidence}` : '');
   }, [id]);
   return <Html className="b51-prose" html={html}/>;

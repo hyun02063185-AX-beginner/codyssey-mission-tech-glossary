@@ -3,11 +3,12 @@ import draftStates from '../../content/mission-stories/main-m09/learning-draft/s
 import figures, { drawFigure } from './figures/index.js';
 import states from './figures/states.json';
 import { SHA, SIX } from './figures/sq2.js';
+import { figureText } from './StoryFigure';
 import { field, leadOf, markdownHtml, relatedSection, screenSection, sideAreas, theoryParts, titleOf } from './manuscript';
 import { defaultReturn, linkedFrom, mainScreens, resolveLocation, screenHref, screenNavigation, screenOrder, sideLinks, sideScreens, stepCount, isSide } from './navigation';
 
 // 화면에는 명사형 제목과 평서체만 쓴다. 의문문은 이해 확인 문제에만 쓴다.
-const question = /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)/;
+const question = /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)|(?:보|하|두|놓|찾|넣)자(?=[\s.,]|$)/;
 
 const resolve = (query: string) => resolveLocation(new URLSearchParams(query));
 
@@ -61,7 +62,8 @@ describe('B5-1 story content', () => {
     }
     for (const id of mainScreens) {
       expect(figures[id], id).toBeDefined();
-      expect(field(screenSection(id), 'P'), id).toBeTruthy();
+      // S07과 S11의 설명은 이야기 원고에 모두 있어 보충 설명을 두지 않는다.
+      expect(Boolean(field(screenSection(id), 'P')), id).toBe(!['S07', 'S11'].includes(id));
     }
     for (const id of sideScreens) {
       const blocks = sideAreas(id).flatMap(area => area.blocks);
@@ -105,6 +107,12 @@ describe('B5-1 story content', () => {
     const recorded: Record<string, unknown> = {};
     new Function('window', draftStates)(recorded);
     expect(states).toEqual({ commands: recorded.DRAFT_STATES, s14: recorded.DRAFT_S14, extra: recorded.DRAFT_EXTRA, r3: recorded.DRAFT_R3, r4: recorded.DRAFT_R4 });
+    for (const [id, figure] of Object.entries(figures)) {
+      expect(figure.alt ?? '', id).not.toMatch(question);
+      for (const key of figure.keys ?? [undefined]) for (let step = 0; step < stepCount(id); step++) {
+        expect(key && figure.keyStatus ? figure.keyStatus(key, step) : figureText(figure, 'status', step), `${id} ${step}`).not.toMatch(question);
+      }
+    }
     for (const [id, figure] of Object.entries(figures)) for (const key of figure.keys ?? [undefined]) for (let step = 0; step < stepCount(id); step++) {
       const svg = drawFigure(id, step, key);
       expect(svg, `${id} ${key} ${step}`).toContain('<text');

@@ -408,7 +408,7 @@ test.describe('문체', () => {
       if (/^(이해 확인|자기 설명 확인)/.test(title.textContent!.trim())) title.nextElementSibling!.remove();
     });
     const lines = [...copy.querySelectorAll('h1, h2, h3, h4, p, li, td, th, text, blockquote, button, a, figcaption, summary')].map(node => node.textContent!.trim());
-    return [...new Set(lines.filter(line => /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)|(?:보|하)자\./.test(line) && !line.startsWith('자기 확인')))];
+    return [...new Set(lines.filter(line => /\?|[가-힣]까(?=[\s.,]|$)|[는은인]가(?=[\s.,]|$)|(?:보|하|두|놓|찾|넣)자(?=[\s.,]|$)/.test(line) && !line.startsWith('자기 확인')))];
   });
   const pages = { 본편: ['', ...main], '사이드 퀘스트': side.flatMap(id => areas[id].map(area => `${id}&part=${area.part}`)) };
   for (const [name, list] of Object.entries(pages)) test(`${name}의 제목과 설명은 명사형과 평서체이다`, async ({ page }) => {
