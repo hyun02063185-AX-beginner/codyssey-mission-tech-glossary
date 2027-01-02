@@ -5,7 +5,6 @@ export type Figure = {
   /** 단계마다 높이가 다른 그림 */
   heights?: number[];
   title?: string;
-  question?: string;
   alt?: string;
   status?: string | string[];
   source?: string | string[];

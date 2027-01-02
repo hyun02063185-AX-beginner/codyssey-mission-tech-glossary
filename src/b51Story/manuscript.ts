@@ -151,7 +151,26 @@ export const titleOf = (id: ScreenId) => screens[id].title;
 export const leadOf = (id: ScreenId) => screens[id].body.split(/\n\s*\n/)[0];
 export const advanced = side['0'];
 
+/** 사이드 퀘스트의 영역. 화면 원고의 `#### 영역 | 이론의 절 | 그림의 제목 | 그림 이름`을 읽는다. */
+export type SideBlock = { parts: string[]; title: string; figure: string; lead: string; caution: string };
+export type SideArea = { title: string; parts: string[]; blocks: SideBlock[] };
+export function sideAreas(id: SideId): SideArea[] {
+  const areas: SideArea[] = [];
+  for (const text of screens[id].body.split(/^#### /m).slice(1)) {
+    const [heading, ...rest] = text.split('\n');
+    const [area, numbers, title, figure] = heading.split('|').map(value => value.trim());
+    const body = rest.join('\n').trim();
+    const parts = numbers.split(',').map(value => value.trim());
+    if (areas.at(-1)?.title !== area) areas.push({ title: area, parts: [], blocks: [] });
+    const current = areas.at(-1)!;
+    current.parts = [...new Set([...current.parts, ...parts])];
+    current.blocks.push({ parts, title, figure, lead: body.split(/\n\s*\n/)[0], caution: field({ title, body }, '주의') });
+  }
+  return areas;
+}
+
 export function theoryParts(id: SideId) {
-  const { body } = side[id];
-  return { intro: body.split(/^### /m)[0].trim(), parts: Object.entries(sections(body, /^### (\d+-\d+)\. ([^\n]+)$/gm)) };
+  // 마지막 절 뒤의 이해 확인과 이어서 보기는 화면에 따로 놓는다.
+  const [body, outro = ''] = side[id].body.split(/^(?=\*\*이해 확인\*\*)/m);
+  return { intro: body.split(/^### /m)[0].trim(), parts: Object.entries(sections(body, /^### (\d+-\d+)\. ([^\n]+)$/gm)), outro };
 }

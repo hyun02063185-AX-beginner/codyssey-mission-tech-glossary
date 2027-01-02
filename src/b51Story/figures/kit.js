@@ -13,3 +13,5 @@ export const escapeHtml = value => String(value).replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 // 한 화면에 그림이 여럿이어도 화살촉의 id가 겹치지 않게 한다.
 export const scopeMarkers = (id, svg) => svg.replace(/(id="|url\(#)a-/g, '$1' + id + '-a-');
+/** 가운데에 글자가 있는 상자 */
+export const B = (x, y, w, h, s, c = 'box', t = 'key', r = 10) => R(x, y, w, h, c, r) + T(x + w / 2, y + h / 2 + (t.startsWith('result') ? 10 : 8), s, t + ' m');

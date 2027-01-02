@@ -1,6 +1,6 @@
 import { R, T, L } from './kit.js';
 
-// N2, N3, S06 공통 그림. 노드는 항상 같은 자리에 두고 참조와 연결선만 바꾼다.
+// N3, S06 공통 그림. 노드는 항상 같은 자리에 두고 참조와 연결선만 바꾼다.
 export const CW = 234, CH = 84;
 export const size = n => n.length > 1 ? [104, 48] : [CW, CH];
 export const fieldsOf = order => { const all = ['head', ...order, 'tail']; return Object.fromEntries(all.map((n, i) => [n, [all[i - 1] ?? null, all[i + 1] ?? null]])); };

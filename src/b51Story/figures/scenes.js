@@ -2,21 +2,21 @@ import { R, T, O, L, DEFS, escapeHtml, scopeMarkers } from './kit.js';
 import { cx, slots } from './hash.js';
 import { CW, CH, size, link, card, strip } from './nodes.js';
 import states from './states.json';
-import I1 from './i1.js';
+import { I0, I1 } from './intro.js';
+import requests from './i1.js';
 import S03 from './s03.js';
 import S04 from './s04.js';
 import S05 from './s05.js';
 import N1 from './n1.js';
-import N2 from './n2.js';
 import N3, { P3, STATE } from './n3.js';
 import s06Text from './s06-text.js';
-import SQ1 from './sq1.js';
-import SQ2 from './sq2-fnv.js';
-import SQ2Shrink from './sq2-shrink.js';
-import SQ4 from './sq4.js';
+import sq1 from './sq1.js';
+import sq2 from './sq2.js';
+import sq3 from './sq3.js';
+import sq4 from './sq4.js';
 
 // R4에서 승인된 장면 그림. 명령의 상태 값은 states.json(미션 실행 결과)에서 읽는다.
-const visuals = { I1, S03, S04, S05, N1, N2, N3, S06: s06Text, SQ1, SQ2, 'SQ2-5': SQ2Shrink, SQ4 };
+const visuals = { I0, I1, S03, S04, S05, N1, N3, S06: s06Text, ...sq1, ...sq2, ...sq3, ...sq4 };
 for (const figure of Object.values(visuals)) figure.html = true; // 승인 시안의 문구는 HTML이다
 const registerScene = (id, config) => { visuals[id] = config; };
 const snapshots = states.commands;
@@ -35,61 +35,15 @@ function add(id, steps, height, alt, status, render, source = modelSource, cauti
   registerScene(id, { steps, height, alt, status, render, source, caution });
 }
 
-const oldI1 = visuals.I1;
-add('I1', ['캐시의 흐름'], 680,
-  '사용자의 요청과 응답은 애플리케이션을 거친다. 앱이 Redis와 원본 DB를 조회하고 복사본을 저장한다.',
-  ['첫 요청은 원본 DB를 한 번 조회하고, 다음 요청은 Redis의 복사본으로 답한다.'], () => {
-    let s = p(20, 26, '사용자', 'key') +
-      R(35, 42, 150, 52, 'quiet', 26) + p(110, 75, 'A 요청', 'key m') +
-      R(605, 42, 160, 52, 'quiet', 26) + p(685, 75, '"노트" 받음', 'key m') +
-      R(922, 42, 164, 52, 'quiet', 26) + p(1004, 75, '곧 다시 A 요청', 'sub m b') +
-      R(1115, 42, 155, 52, 'quiet', 26) + p(1192, 75, '"노트" 받음', 'key m') +
-      p(843, 20, '시간적 지역성', 'key m') +
-      p(843, 52, '최근에 찾은 것을', 'sub m') +
-      p(843, 74, '곧 다시 찾을', 'sub m') + p(843, 96, '가능성이 높다', 'sub m');
-    // All four user arrows terminate at the single application area.
-    s += R(0, 137, 1280, 172, 'py r3-trunk', 14) +
-      p(640, 172, '애플리케이션 · 요청을 받고 전체 과정을 처리', 'result m') +
-      arrow(110, 95, 110, 133, 'py') + p(126, 120, '요청', 'sub') +
-      arrow(685, 133, 685, 95, 'py') + p(701, 120, '응답', 'sub') +
-      arrow(1004, 95, 1004, 133, 'py') + p(1020, 120, '요청', 'sub') +
-      arrow(1192, 133, 1192, 95, 'py') + p(1208, 120, '응답', 'sub') +
-      R(18, 189, 782, 102, 'box') + R(826, 189, 436, 102, 'box') +
-      p(409, 218, '처음 요청 · Miss', 'key m') + p(1044, 218, '다시 요청 · Hit', 'key m') +
-      p(104, 262, '요청 받음', 'sub m b') + arrow(157, 255, 176, 255, 'py') +
-      p(275, 262, '① Redis에 물어봄', 'sub m b') + arrow(370, 255, 393, 255, 'py') +
-      p(474, 250, '없음 확인', 'sub m b') + p(474, 276, '② 원본 조회', 'sub m b') +
-      arrow(553, 255, 578, 255, 'py') + p(684, 250, '값 받음', 'sub m b') +
-      p(684, 276, '③ 저장하고 응답', 'sub m b') +
-      p(893, 262, '요청 받음', 'sub m b') + arrow(945, 255, 961, 255, 'py') +
-      p(1044, 250, '① Redis에 물어봄', 'sub m b') + p(1044, 276, '값 받음', 'sub m b') +
-      arrow(1134, 255, 1148, 255, 'py') + p(1200, 262, '응답', 'sub m b');
-    s += R(355, 398, 255, 136, 'warn') + p(482, 428, '원본 DB', 'key m') +
-      box(372, 443, 221, 48, 'A "노트" 원본', 'warn') + p(482, 519, '조회 1회', 'key m') +
-      R(1020, 409, 148, 104, 'void') + p(1094, 450, '원본 DB', 'key m') + p(1094, 483, '조회 0회', 'key m') +
-      R(0, 555, 1280, 116, 'ok') + p(475, 585, 'Redis · 캐시 (메모리)', 'key m') +
-      R(60, 600, 610, 54, 'void') + p(365, 634, '비어 있음', 'key m') +
-      R(670, 600, 584, 54, 'ok') + p(942, 634, 'A "노트" · 복사본이 남아 있음', 'key m');
-    s += arrow(96, 309, 96, 595, 'ok') + p(110, 357, '① GET A', 'code') +
-      arrow(286, 595, 286, 309, 'ok') + p(272, 389, '값 없음 (nil)', 'sub e') +
-      arrow(398, 309, 398, 394, 'warn') + p(409, 353, '② 원본 조회', 'code') +
-      arrow(566, 394, 566, 309, 'warn') + p(579, 385, '"노트"', 'code') +
-      arrow(670, 309, 670, 595, 'ok') + p(682, 351, '③ SET A', 'code') + p(682, 379, '"노트"', 'code') +
-      arrow(1004, 309, 1004, 595, 'ok') + p(990, 399, '① GET A', 'code e') +
-      arrow(1184, 595, 1184, 309, 'ok') + p(1170, 351, '저장된 값', 'key e') +
-      p(1170, 379, '"노트"', 'code e');
-    return s;
-  }, '교육용 예시 · 상품과 값은 설명을 위해 정했다. 속도를 잰 값이 아니다.', oldI1.caution);
+/** 설명 (P)에 넣는 그림 한 장 */
+const prior = (id, title, height, label, drawing) => `<h3>${title}</h3><div class="b51-prior" tabindex="0" role="group" aria-label="${title} 그림. 가로로 밀어 볼 수 있다">` +
+  `<svg class="fig" viewBox="0 0 1280 ${height}" role="img" aria-label="${label}">${scopeMarkers(id, DEFS + drawing)}</svg></div>`;
 Object.assign(visuals.I1, {
-  detail: oldI1.detail + '<h3>캐시 비교 그림</h3>' +
-    '<div class="b51-prior" tabindex="0" role="group" aria-label="캐시 비교 그림. 가로로 밀어 볼 수 있다"><svg class="fig" viewBox="0 0 1280 ' + oldI1.height +
-    '" role="img" aria-label="A, A, B, A 네 요청의 캐시 조회와 원본 DB 조회 횟수 비교. 캐시가 없으면 4회, 있으면 2회">' +
-    scopeMarkers('I1-prior', DEFS + oldI1.render(4)) + '</svg></div>',
-  evidence: oldI1.evidence,
+  detail: prior('I1-prior', '네 요청의 원본 조회 횟수', requests.height, 'A, A, B, A 네 요청의 캐시 조회와 원본 DB 조회 횟수 비교. 캐시가 없으면 4회, 있으면 2회', requests.render(4)),
+  evidence: requests.evidence,
 });
 
-add('I3', ['구조 선택'], 692, '빠른 조회에는 해시맵, 용량 관리에는 이중 연결 리스트, 유효 기간에는 최소 힙을 연결한다.',
-  ['세 구조는 서로 다른 일을 맡는다. LRU는 무엇을 지울지, TTL은 얼마나 둘지를 정한다.'], () => {
+function structureChoice() {
     let s = p(142, 34, '문제 · 자주 하는 일', 'key m') + p(446, 34, '자료구조', 'key m') +
       p(768, 34, '선택한 이유', 'key m') + p(1100, 34, '비용 · 조건', 'key m');
     const rows = [
@@ -127,18 +81,8 @@ add('I3', ['구조 선택'], 692, '빠른 조회에는 해시맵, 용량 관리�
       R(650, 610, 333, 64, 'warn', 32) + p(816, 649, '정책 = LRU, 무엇을 지울지', 'key m') +
       O(1027,642,34,'ok') + p(1027,649,'TTL','key m') + p(1072,633,'시간 = TTL,','key') + p(1072,663,'얼마나 둘지','key');
     return s;
-  });
-
-const n2 = visuals.N2;
-registerScene('N2', { ...n2, height: n2.height + 164, render(step) {
-  const y = n2.height;
-  return n2.render(step) + R(0, y, 1280, 160, 'area', 14) +
-    R(12, y + 10, 618, 91, 'box') + p(30, y + 43, '배열', 'key') +
-    p(30, y + 79, '인덱스 2 → 2번 칸에 바로 접근', 'key') +
-    R(650, y + 10, 618, 91, 'box') + p(668, y + 43, '연결 리스트', 'key') +
-    p(668, y + 79, 'prev · next → 다른 노드를 참조', 'key') +
-    p(640, y + 136, 'Python의 참조는 포인터와 비슷한 역할 · 주소를 직접 계산하지 않음', 'key m');
-} });
+}
+visuals.I0.detail = prior('I0-prior', '비용과 조건', 692, '문제, 자료구조, 선택한 이유, 비용과 조건을 나란히 놓은 그림', structureChoice());
 
 const n3 = visuals.N3;
 const refs = [['C','next'], ['tail','prev'], ['D','prev'], ['D','next'], ['head','next'], ['A','prev']];
@@ -156,7 +100,7 @@ registerScene('N3', { ...n3, height: n3.height + 144, render(step) {
 const r3 = states.r3;
 const r4 = states.r4;
 add('S01', ['저장과 조회'], 420, 'SET과 GET이 같은 키와 값에 연결되고, 없는 키에는 nil을 반환한다.',
-  ['SET으로 저장한 값을 GET으로 찾고, 없는 키에는 (nil)이 나온다.'], () => {
+  [''], () => {
     const item = at(0).entries[0];
     let s = p(168, 35, '입력', 'key m') + p(645, 35, 'Store', 'key m') + p(1118, 35, '응답', 'key m') +
       R(360, 56, 570, 354, 'area', 14) +
@@ -177,7 +121,7 @@ add('S01', ['저장과 조회'], 420, 'SET과 GET이 같은 키와 값에 연결
   }, storeSource);
 
 add('S02', ['입력 처리'], 640, '하나의 Python 프로세스에서 명령 검사를 통과하면 Store를 호출하고, 실패하면 오류를 출력한다.',
-  ['명령과 인자가 맞으면 Store에 저장하고, 검사에서 걸리면 오류 응답을 출력한다.'], () => {
+  [''], () => {
     const item = at(0).entries[0], tokens = ['SET', item.key, item.value];
     const stations = [['CLI', 'cli.py', 14, 250], ['파서', 'parser.py', 280, 220],
       ['명령 검사', 'commands.py', 516, 210], ['Store', 'store.py', 785, 220],
@@ -198,7 +142,7 @@ add('S02', ['입력 처리'], 640, '하나의 Python 프로세스에서 명령 �
     tokens.forEach((token, i) => {
       s += box(288, 275 + i * 40, 204, 36, token, i ? byteColor(item.key) : 'py', 'code');
     });
-    s += p(621, 308, '아는 명령인가 ✓', 'sub m b') + p(621, 345, '인자 수가 맞는가 ✓', 'sub m b') +
+    s += p(621, 308, '명령 이름 확인 ✓', 'sub m b') + p(621, 345, '인자 수 확인 ✓', 'sub m b') +
       p(756, 203, '통과', 'sub m c-ok') +
       p(895, 304, '저장', 'sub m') + box(794, 318, 99, 49, item.key, byteColor(item.key), 'code') +
       arrow(896, 342, 910, 342, 'ok') + box(913, 318, 83, 49, item.value, byteColor(item.key), 'code') +
@@ -316,7 +260,6 @@ function lookupList(key, step) {
 registerScene('S06', {
   steps: ['처음', '연결 해제', '재연결'], keys: [...'DCBA'], height: 880,
   alt: '해시값으로 버킷 하나를 찾아 Entry에서 값 반환과 노드 직접 참조로 갈라진다. 고른 노드의 연결을 해제하고 맨 앞으로 연결한다.',
-  question: oldS6.question,
   detail: oldS6.detail + '<p>' + escapeHtml(oldS6.caution) + '</p>',
   evidence: oldS6.evidence,
   caution: '두 O(1)은 조건이 다르다. 조회는 키 길이가 일정한 범위이고 키가 고르게 흩어졌을 때 평균 O(1)이고, 이동은 노드의 참조를 이미 알 때 O(1)이다.',
@@ -367,7 +310,7 @@ add('S07', ['한도의 목적', 'used_memory 계산', '세 가지 메모리 측�
   '메모리 한도의 목적과 키·값의 바이트 합, 세 가지 측정 범위를 보여 준다.',
   ['한도는 캐시와 다른 프로세스가 함께 쓸 메모리를 고려해 정한다.',
     '사용량 ' + beforeLimit.used + 'B · 여유 ' + (beforeLimit.max - beforeLimit.used) + 'B · 제거 ' + beforeLimit.evicted + '개',
-    '어디까지 세는지에 따라 답이 달라진다. used_memory는 이 가운데 키와 값의 내용만 센다.'], step => {
+    '어디까지 세는지에 따라 크기가 달라진다. used_memory는 이 가운데 키와 값의 내용만 센다.'], step => {
     if (step === 0) {
       let s = panel(0, 0, 1280, 390, '한 컴퓨터의 메모리') + p(1250, 36, '개념도 · 막대의 비율은 예시이다', 'sub e');
       [300, 620].forEach((cache, i) => {
@@ -685,7 +628,7 @@ add('S10', ['만료 시각 계산', '끝에 추가하고 비교', '교환', '1�
 Object.assign(visuals.S10, { heights: [714, 714, 714, 800, 710, 636] });
 
 add('S11', ['만료 판정'], 720, '0초에는 만료 시각을 덮어쓰고, 3초와 5초에는 꺼낸 알림을 Entry와 비교한다.',
-  ['기한이 된 맨 위 알림을 꺼낸다. 3초에는 알림만 제거하고, 5초에는 Entry의 만료 시각과 일치하므로 데이터를 삭제한다.'], () => {
+  [''], () => {
     const first = at(14), reset = at(15), expired = at(16), removed = at(17);
     const key = reset.heap[0][1], previous = entry(first, key).expire_at, expiry = entry(reset, key).expire_at;
     const xTime = t => 200 + t * 172;
@@ -724,10 +667,10 @@ add('S11', ['만료 판정'], 720, '0초에는 만료 시각을 덮어쓰고, 3�
         return;
       }
       s += L('M' + (x + 18) + ' 330H' + (x + 7) + 'V231H' + (x + 17), 'py') +
-        p(x + 18, 384, '시각이 되었는가 ' + root[0] + ' ≤ ' + state.t + ' ✓ → 꺼냄', 'sub b') +
-        p(x + 18, 407, '키가 있는가 ✓', 'sub b') +
+        p(x + 18, 384, '기한 확인 ' + root[0] + ' ≤ ' + state.t + ' ✓ → 꺼냄', 'sub b') +
+        p(x + 18, 407, '키 있음 ✓', 'sub b') +
         R(x + 16, 417, 388, 38, color) +
-        p(x + 28, 444, 'Entry와 같은가 ' + root[0] + (match ? ' = ' : ' ≠ ') + expiry + (match ? ' ✓' : ' ✗'), 'key c-' + color) +
+        p(x + 28, 444, 'Entry와 비교 ' + root[0] + (match ? ' = ' : ' ≠ ') + expiry + (match ? ' ✓' : ' ✗'), 'key c-' + color) +
         arrow(cx, 458, cx, 473, color) + box(x + 18, 476, 384, 38,
           match ? '데이터 삭제' : '알림만 제거 · 데이터 유지', color, 'key') +
         box(x + 18, 526, 384, 34, match ? 'Entry 삭제됨' : 'Entry 유지 · 만료 ' + expiry,
@@ -791,7 +734,7 @@ add('S12', ['삭제 전', '5초 DEL', '8초 도달', '다음 명령', '세 가�
   }, storeSource);
 
 add('S13', ['기록'], 418, '에이전트의 검증, 학습자의 시연 실행, 학습자의 직접 실습을 별도로 표시한다. 자기 설명 기록은 아직 없다.',
-  ['시연을 본 뒤 명령을 직접 입력하고 예상·관찰·이유를 기록한다.'], () => {
+  [''], () => {
     let s = panel(0, 0, 1280, 124, '에이전트 검증 기록') + result(24, 88, '121 / 121 통과 · 22B', 'ok') +
       p(1254, 88, 'Windows 11 · Python 3.14.6', 'key e') +
       panel(0, 140, 1280, 124, '학습자 시연 실행') + result(24, 228, '확인됨', 'ok') +
@@ -800,30 +743,5 @@ add('S13', ['기록'], 418, '에이전트의 검증, 학습자의 시연 실행,
       p(1254, 316, '자기 설명 · 기록 없음', 'key e c-warn') + p(1254, 368, 'Mac · python3 -m mini_redis', 'code e');
     return s;
   }, '실제 수행 기록 · 에이전트 실행(Windows 11, Python 3.14.6) · 학습자 실행(교육장 Mac, 2026-12-31)', 'Python 3.8에서는 문법만 확인했다. Mac에서 python 명령이 없으면 python3를 쓴다.');
-
-add('SQ3', ['단일 연결', '이중 연결', 'B 분리'], 420, 'B의 참조만 알 때 단일 리스트에서 A를 찾는 경로와 이중 리스트의 prev 참조를 비교한다.',
-  ['B에는 next만 있으므로 앞에서부터 A를 찾아야 한다.', 'B.prev로 A, B.next로 C를 찾는다.', 'A.next와 C.prev를 서로 잇고 B의 두 참조를 비운다.'], step => {
-    let s = panel(0, 0, 1280, 408, step === 0 ? '단일 연결 · B에 next만 있다' : '이중 연결 · B에 prev와 next가 있다');
-    const labels = step === 0 ? [['A', 'next B'], ['B', 'next C'], ['C', 'next 없음']]
-      : step === 1 ? [['A', 'prev head', 'next B'], ['B', 'prev A', 'next C'], ['C', 'prev B', 'next tail']]
-        : [['A', 'prev head', 'next C'], ['B', 'prev 없음', 'next 없음'], ['C', 'prev A', 'next tail']];
-    labels.forEach(([label, ...refs], i) => {
-      const x = 70 + i * 430, y = step === 2 && i === 1 ? 228 : 96;
-      s += R(x, y, 280, 126, label === 'B' ? 'py' : 'box') + p(x + 140, y + 40, label, 'result m');
-      refs.forEach((ref, j) => { s += p(x + 140, y + 76 + j * 29, ref, 'code m'); });
-    });
-    if (step < 2) {
-      [350, 780].forEach(x => { s += arrow(x + 6, 159, x + 144, 159, step ? 'py' : 'ink', step ? 'both' : 'end'); });
-    } else s += L('M350 154H930', 'ok', 'both');
-    if (step === 0) {
-      s += p(74, 280, 'B의 앞 노드를 찾기 위해 head부터 순회한다.', 'key') +
-        box(74, 306, 150, 56, 'head', 'quiet', 'code') + arrow(230, 334, 286, 334, 'warn') +
-        box(292, 306, 230, 56, 'A · 이전 노드', 'warn') + arrow(528, 334, 584, 334, 'warn') +
-        box(590, 306, 150, 56, 'B', 'py') + p(780, 342, 'A.next가 B임을 확인한다.', 'key');
-    }
-    else if (step === 1) s += p(74, 290, 'B.prev → A · B.next → C', 'result c-ok') + p(74, 337, 'B의 참조만으로 이웃에 도달한다.', 'key');
-    else s += p(74, 387, 'A.next = C · C.prev = A', 'key');
-    return s;
-  });
 
 export default visuals;

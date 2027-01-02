@@ -10,7 +10,6 @@
 .b51-story .story-top-nav > a { color: var(--presentation-accent); }
 .b51-story .b51-progress { color: var(--presentation-muted); font-variant-numeric: tabular-nums; }
 .b51-story code { font-family: var(--font-mono); color: inherit; }
-.b51-story .b51-question { margin: 0 0 6px; max-width: none; font-size: var(--story-key); font-weight: 650; line-height: 1.4; color: var(--presentation-python); }
 .b51-story .story-slide > .story-lead { max-width: none; }
 .b51-index-links { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; }
 .b51-index-links a[aria-current="page"] { color: var(--presentation-accent); }
@@ -26,6 +25,26 @@
   border: 1px solid var(--story-line-control); border-radius: .45rem;
   background: var(--story-surface); color: var(--story-ink); font: inherit; font-size: var(--story-ui);
 }
+
+/* 사이드 퀘스트의 영역 */
+.b51-story :is(.b51-areas, .b51-areas-p) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; scroll-margin-top: 12px; }
+.b51-story :is(.b51-areas button, .b51-areas-p button, .b51-next-area) {
+  min-height: 44px; padding: 8px 18px; border: 2px solid var(--story-line-control); border-radius: 10px;
+  background: var(--presentation-panel); color: var(--presentation-ink); font: 650 17px/1.35 var(--font-body);
+}
+.b51-story :is(.b51-areas, .b51-areas-p) button[aria-pressed="true"] { border-color: var(--presentation-python); background: var(--presentation-python-soft); font-weight: 750; }
+.b51-story .b51-areas-p { margin-bottom: 12px; gap: 6px; }
+.b51-story .b51-areas-p button { padding: 6px 12px; font-size: 16px; }
+.b51-story .b51-jumps { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -10px 0 12px; padding: 0; list-style: none; }
+.b51-story .b51-jumps button { min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--presentation-accent); font: 600 16px/1.35 var(--font-body); text-decoration: underline; text-underline-offset: 4px; }
+.b51-story .b51-block { scroll-margin-top: 12px; }
+.b51-story .b51-block + .b51-block { margin-top: 44px; }
+.b51-story .b51-block h2 { margin: 0 0 4px; font-size: 24px; line-height: 1.35; color: inherit; outline-offset: 4px; }
+.b51-story .b51-block > .story-text:not(.story-caution) { margin: 0 0 14px; max-width: none; font-size: var(--story-lead); line-height: 1.5; }
+.b51-story .b51-block .story-caution { margin: 14px 0 0; font-size: var(--story-lead); line-height: 1.5; }
+.b51-story .b51-block .story-source { margin: 8px 0 0; color: var(--presentation-faint); font-size: var(--story-meta); line-height: 1.55; }
+.b51-story .b51-next-area { margin: 28px 0 8px; }
+.b51-story .b51-outro { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--story-line-soft); }
 
 /* 그림과 조작 */
 .b51-story .b51-figure { margin: 0; }
@@ -121,9 +140,7 @@
 .b51-story .b51-prose blockquote { margin: 12px 0; padding: 8px 16px; border: 0; border-inline-start: 3px solid var(--presentation-line); background: none; color: inherit; }
 .b51-story .b51-prose details { margin: 8px 0 16px; padding: 8px 12px; border: 1px solid var(--presentation-line); border-radius: 8px; background: none; }
 .b51-story .b51-prose summary { display: list-item; min-height: 28px; font-weight: 700; color: inherit; }
-.b51-story .b51-prose .b51-theory > summary { min-height: 44px; padding-block: 8px; font-size: 20px; line-height: 1.4; }
 .b51-story .b51-prose .b51-answer > summary { font-size: var(--story-ui); }
-.b51-story .b51-prose .b51-figure { margin: 24px 0 16px; }
 .b51-story .b51-prose .story-source { margin: 8px 0; color: var(--presentation-faint); font-size: var(--story-meta); line-height: 1.55; }
 .b51-story .b51-prose .story-caution { margin: 14px 0 0; }
 

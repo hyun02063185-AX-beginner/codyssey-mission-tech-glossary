@@ -1,6 +1,62 @@
 # RESUME — B5-1 미션 스토리 학습 콘텐츠 보강
 
-## 2026-12-31 KST · 공개 확인과 제작 종료 (최신)
+## 2027-01-02 KST · 게시 뒤 개선: 구현 완료, Owner 최종 검토 대기 (최신)
+
+- **상태** 승인된 시안 v3의 방향과 본편 18장면을 구현했고 **Owner의 최종 구현 검토를 기다린다.** push, 병합, 게시는 하지 않았다. 공개 화면은 기존 19장면 그대로이다.
+- **브랜치** `content/b51-story-learning-refinement`(기준 `main` `942bd0b`). 시연 안내는 미션 저장소의 `docs/b51-demo-story-alignment`(`3fdeef5`, 기준 `main` `6baa50b`).
+- **본편** I0 → I1 → S01~S05 → N1 → N3 → S06~S14. I3은 I0에, N2는 SQ3에 합쳤다. 이전 `I3`, `N2` 주소는 I0과 SQ3의 3-1로 이어진다.
+- **사이드 퀘스트** 4종을 14개 영역으로 나누고 그림을 먼저 보인다. 이론은 설명 (P)에 영역별로 나온다.
+- **문구** 구현 중 Owner가 추가로 지시했다. 화면은 명사형 제목과 평서체만 쓰고, 핵심 질문은 [설계 문서](../../content/mission-stories/main-m09/story-refine-design-v0.1.md#핵심-질문)에만 둔다. 겹치는 문구는 지웠다. 의문문은 이해 확인 문제에만 있다.
+
+| 변경분의 게이트 | 판정 | 근거와 남은 조건 |
+| --- | --- | --- |
+| STORY_GATE | PASS | 장면 목록의 Owner 승인. 연속성은 작성자가 아닌 에이전트가 검토했다(원고 PASS WITH FIXES → 반영, 문구 변경 뒤 재검토 PASS) |
+| VISUAL_DESIGN_GATE | PASS | Owner의 시안 방향 승인 |
+| CONTENT_GATE | PARTIAL | 최종 원고의 **Owner 승인** |
+| VISUAL_QA_GATE | PASS | 구현하지 않은 에이전트의 판정. 1920×1080, 1440×900, 1280×720 × Dark·Light |
+| RELEASE_GATE | 미진행 | Owner의 최종 구현 승인, push, 병합, 배포 확인 |
+
+독립 검토는 구현자와 **같은 모델의 별도 에이전트 2개**(원고, 화면)가 했다. 사람이나 다른 모델의 검토는 아니다.
+
+| 검사 | 결과 |
+| --- | --- |
+| B5-1 브라우저 검사 | 55/55 통과. 18장면, SQ 14영역, 이동, 복귀, 옛 주소, S14 시뮬레이션, 문체 |
+| 전체 브라우저 검사 | 919건 중 실패 76건, 모두 `main`에서도 실패하는 항목(78건). **새 실패 0건.** 문구를 고치기 전 `6581784`에서 실행했고, 이후에는 B5-1 파일만 바뀌어 B5-1 검사만 다시 했다 |
+| 단위 테스트 | 998건 중 실패 5건. `main`과 같은 `glossary_visual_contract` 5건 |
+| 타입 검사, 웹 빌드 | 통과 |
+| 미션 저장소 | 제품 121/121, 시연 31/31, `--auto` 5/5 |
+
+- **기존 실패** `b31-*` 67건, `mission-story-ui-v12` 8건, `b41-story` 1건, `glossary_visual_contract` 5건. 이번에 고치지 않았다.
+- **주의** `playwright/mission-learning-entry.spec.ts`를 실행하면 `reports/mission-learning-entry-ux/`의 과거 기록 64개를 덮어쓴다. 커밋하기 전에 되돌린다.
+- **남은 사소한 지적(게시본에도 있음)** N3·S06의 C–D 선 끝이 반대쪽 칸에 가깝다. S06의 lru_node 선이 A–B 연결선을 지난다. S10 교환 화살표가 번호에 닿는다. SQ4 4-4의 첫 단계에 빈 줄이 있다.
+- **Owner 확인** 미션 학습 페이지(`#/missions/main-M09`)의 「핵심 질문」은 모든 미션이 함께 쓰는 칸이라 그대로 두었다.
+- **미검증** 강의장 화면, 실제 학습자의 이해, 화면 낭독기, Chrome 이외의 브라우저, 공식 원문과의 대조, Python 3.8 실제 실행. I0과 I1의 그림은 1280×720에서 스크롤해야 전체가 보인다.
+- AI 사전평가 17/17 근거는 그대로이고 다시 실행하지 않았다. 스킬 원본도 바꾸지 않았다([개선 후보](learning-log.md#5-my-tech-story-스킬-개선-후보)).
+- WORK_LEVEL: L3 · Claude Opus 5.6 · REVIEW: 같은 모델의 별도 에이전트 2 · USAGE: 미측정
+- **다음** ① Owner 최종 구현 검토 ② 승인 뒤 Owner push: `git push origin content/b51-story-learning-refinement` → PR 병합, 배포 확인 ③ 게시된 다음 미션 저장소의 `docs/b51-demo-story-alignment`를 push하고 병합
+
+## 2027-01-02 KST · 게시 뒤 개선: 구성안과 시안
+
+> 작성 당시 기준이다. 이후 승인받아 구현했다(위 기록).
+
+- **상태** 학습자 피드백에 따른 개선의 1~3단계(확인, 구성안, 대표 시안)를 마쳤고 **Owner 검토를 기다린다.** 공개 화면, 게시 원고, 미션 저장소는 바꾸지 않았다.
+- **브랜치** `content/b51-story-learning-refinement`, 기준 `main` `942bd0b`. 미션 저장소는 main `6baa50b`를 확인만 했고 브랜치는 시연 안내를 고칠 때 만든다.
+- **산출물** [구성안, 사이드 퀘스트 전수 확인, 시안](../../content/mission-stories/main-m09/visual-design/v3/README.md) · [원고 초안](../../content/mission-stories/main-m09/visual-design/v3/manuscript-draft.md)
+- **게이트** 게시된 19장면의 판정은 그대로 유지한다. 이번 변경은 장면 목록을 바꾸므로 `STORY_GATE`부터 다시 판정한다.
+
+| 변경분의 게이트 | 판정 | 남은 조건 |
+| --- | --- | --- |
+| STORY_GATE | PARTIAL | 작성자 이외의 연속성 검토, 장면 목록의 Owner 승인 |
+| VISUAL_DESIGN_GATE | PARTIAL | 독립 검토, Owner 방향 승인 |
+| CONTENT · VISUAL_QA · RELEASE | 미진행 | — |
+
+- **Owner 결정이 필요한 것** ① 본편 18장면(I3를 I0에 통합)과 19장면(I3 유지) 중 선택 ② N2를 SQ3로 옮기고 N3는 리스트만 남기는 안 ③ 시안 3종의 방향 ④ 나머지 사이드 퀘스트 그림의 범위
+- **확인** 시안 36개 상태 문제 0건(PC 3해상도 × Dark·Light × P). 공개 사이드 퀘스트 4종을 열어 23개 절 중 그림이 있는 절이 5개임을 확인. 빌드와 회귀 검사는 `src/`에 변경이 없어 실행하지 않았다.
+- **미검증** 독립 검토, 강의장 화면, 실제 학습자의 이해. 기존 미검증 항목(Python 3.8 등)은 그대로이다.
+- WORK_LEVEL: L3(장면 목록 변경) · Claude Opus 5.6 단독 · REVIEW: pending · USAGE: 미측정
+- **다음** Owner 검토 → 승인된 범위로 게시 원고 반영과 웹 구현 → 독립 시각 QA → 시연 안내 갱신. push: `git push origin content/b51-story-learning-refinement`
+
+## 2026-12-31 KST · 공개 확인과 제작 종료
 
 - **상태** 미션 스토리가 공개되었고 **제작 단계를 종료한다.** 공개 주소: [`#/missions/main-M09/story`](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M09/story)
 - **병합** [PR #80](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/pull/80) → main `d268daed1492b1e8ed5e9208350f17b996d35fed`(2026-12-31 21:01 KST). 병합된 내용은 작업 브랜치의 마지막 커밋 `c6ebafc`(Owner가 승인한 원고 `ba6d14e`와 화면 `8ade72b` 포함)와 같다. 미션 저장소는 [PR #6](https://github.com/hyun02063185-AX-beginner/Codyssey_B5-1/pull/6) → main `e0eccbe`.
