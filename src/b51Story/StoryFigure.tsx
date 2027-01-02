@@ -127,6 +127,6 @@ export default function StoryFigure({ id, label, step, pick, onStep, onPick }: P
       <svg ref={svg} className="fig" viewBox={`0 0 1280 ${figure.heights?.[step] ?? figure.height}`} role="img"
         aria-label={figure.alt || figure.question || label}/>
     </div>
-    {!figure.play && statusLine}
+    {!figure.play && status && statusLine}
   </figure>;
 }

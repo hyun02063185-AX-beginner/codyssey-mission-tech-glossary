@@ -65,6 +65,6 @@ export default function B51Story() {
     <LearningFocusNav missionId="main-m09" active="story"/>
     <MissionStoryOverview missionCode={introCopy.code} title={introCopy.title} subtitle={introCopy.lead}
       question={introCopy.question} orientation={<Orientation/>} openOrientation pcRecommendation scenes={[]}
-      entryActions={<Link className="mission-story-start" to={screenHref('I1')}>강의 시작하기 →</Link>}/>
+      entryActions={<Link className="mission-story-start" to={screenHref('I0')}>강의 시작하기 →</Link>}/>
   </div>;
 }
