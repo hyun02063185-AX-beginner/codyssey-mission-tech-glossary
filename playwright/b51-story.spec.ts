@@ -263,6 +263,7 @@ test.describe('이동', () => {
     await panel(page).getByRole('button', { name: '접근 방식' }).click();
     await expect(panel(page)).toContainText('3-1 · 배열의 인덱스');
     await panel(page).getByRole('button', { name: '연산 방식' }).click();
+    await expect(panel(page)).toContainText('3-4 · 삽입, 삭제, 순서 이동');
     await page.evaluate(() => window.scrollTo(0, 1400));
     await expect(tab('연산 방식')).not.toBeInViewport();
     await panel(page).getByRole('button', { name: '효율과 활용' }).click();
