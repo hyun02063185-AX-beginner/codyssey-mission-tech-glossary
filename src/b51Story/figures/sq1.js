@@ -101,7 +101,7 @@ const ROWS = [
 const commands = {
   steps: ['전체'], height: 520,
   alt: 'GET, SET, EXPIRE는 모두 힙의 맨 위를 먼저 확인한다. GET은 해시맵과 리스트, 새 키의 SET은 해시맵과 리스트, EXPIRE는 해시맵과 힙을 차례로 쓴다.',
-  source: '실제 구현 · 기한이 된 만료 기록이 없고 한도를 넘지 않을 때의 비용 / H는 힙의 항목 수',
+  source: '실제 구현 · 기한이 된 만료 기록이 없고 한도를 넘지 않을 때의 비용 / H는 힙의 항목 수. SET이 해시맵에서 키를 확인하고 저장하는 일은 한 칸에 묶었다.',
   evidence: `<p><a href="${SRC}mini_redis/store.py">store.py</a>의 <code>get</code>, <code>set</code>, <code>expire</code>, <code>_purge_expired</code></p>`,
   render() {
     const X = [180, 510, 840], W = [290, 290, 420];

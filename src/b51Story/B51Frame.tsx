@@ -188,8 +188,17 @@ export function B51Frame({ id, from, part, origin, stepOf, setStep, picks, setPi
     next={nextLine && <p className="story-next story-text"><b>{id === 'S14' ? '자기 확인' : '다음으로'}</b>{' '}
       <span dangerouslySetInnerHTML={{ __html: inlineHtml(nextLine) }}/></p>}
     explanationTitle={`설명 · ${isSide(id) ? areas[current].title : titleOf(id)}`}
-    explanation={isSide(id) ? <SideExplanation id={id} area={areas[current]} first={current === 0} last={current === areas.length - 1}/> : <Explanation id={id}/>}
+    explanation={isSide(id) ? <SideExplanation id={id} area={areas[current]} first={current === 0} last={current === areas.length - 1}
+      tabs={<AreaTabs areas={areas} current={current} openArea={openArea} className="b51-areas-p"/>}/> : <Explanation id={id}/>}
   /></div>;
+}
+
+type TabsProps = { areas: SideArea[]; current: number; openArea: (index: number) => void; className: string };
+function AreaTabs({ areas, current, openArea, className }: TabsProps) {
+  return <div className={className} role="group" aria-label="영역 선택">
+    {areas.map((area, index) => <button key={area.title} type="button" aria-pressed={index === current}
+      onClick={() => openArea(index)}>{index + 1}. {area.title}</button>)}
+  </div>;
 }
 
 type LessonProps = {
@@ -207,10 +216,14 @@ function SideLesson({ id, areas, current, drawing, stepOf, openArea, nextArea }:
   const outro = useMemo(() => markdownHtml(theoryParts(id).outro), [id]);
   const next = areas[current + 1];
   return <>
-    <div className="b51-areas" role="group" aria-label="영역 선택">
-      {areas.map((area, index) => <button key={area.title} type="button" data-area={index} aria-pressed={index === current}
-        onClick={() => openArea(index)}>{index + 1}. {area.title}</button>)}
-    </div>
+    <AreaTabs areas={areas} current={current} openArea={openArea} className="b51-areas"/>
+    {areas[current].blocks.length > 2 && <ul className="b51-jumps" aria-label="이 영역의 그림">
+      {areas[current].blocks.map((block, index) => <li key={block.figure}><button type="button" onClick={() => {
+        const target = document.querySelectorAll<HTMLElement>('.b51-block')[index];
+        target.scrollIntoView({ block: 'start' });
+        target.querySelector('h2')?.focus({ preventScroll: true });
+      }}>{block.title} ↓</button></li>)}
+    </ul>}
     {areas[current].blocks.map(block => <section key={block.figure} className="b51-block" data-b51-part={block.parts.join(' ')}>
       <h2 tabIndex={-1}>{block.title}</h2>
       <p className="story-text" dangerouslySetInnerHTML={{ __html: inlineHtml(block.lead) }}/>
@@ -223,7 +236,7 @@ function SideLesson({ id, areas, current, drawing, stepOf, openArea, nextArea }:
   </>;
 }
 
-function SideExplanation({ id, area, first, last }: { id: SideId; area: SideArea; first: boolean; last: boolean }) {
+function SideExplanation({ id, area, first, last, tabs }: { id: SideId; area: SideArea; first: boolean; last: boolean; tabs: ReactNode }) {
   const html = useMemo(() => {
     const { intro, parts } = theoryParts(id);
     const used = area.blocks.map(block => figures[block.figure]);
@@ -235,7 +248,7 @@ function SideExplanation({ id, area, first, last }: { id: SideId; area: SideArea
       + (evidence && `<h3>근거</h3>${evidence}`)
       + (last ? '<h3>심화 자료</h3>' + markdownHtml(advanced.body) : '');
   }, [id, area, first, last]);
-  return <Html className="b51-prose" html={html}/>;
+  return <>{tabs}<Html className="b51-prose" html={html}/></>;
 }
 
 function Explanation({ id }: { id: MainId }) {

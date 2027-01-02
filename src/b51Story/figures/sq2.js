@@ -16,7 +16,7 @@ const making = {
   evidence: hashmap + '<code>fnv1a_64</code></p>',
   render() {
     let s = R(0, 0, 1280, 262, 'area', 14) + T(24, 38, '한 글자 키 a', 'key') + T(1256, 38, '바이트가 하나이므로 한 번 계산한다', 'sub e mut');
-    s += B(24, 72, 110, 60, 'a', 'py', 'code') + L('M140 102H174', 'py') + B(180, 72, 110, 60, '0x61', 'py', 'code') + T(235, 156, '바이트', 'sub m mut');
+    s += B(24, 72, 110, 60, 'a', 'py', 'code') + L('M140 102H174', 'py') + B(180, 72, 110, 60, '0x61', 'py', 'code') + T(235, 64, '바이트', 'sub m mut');
     s += B(24, 180, 266, 56, 'cbf29ce484222325', 'quiet', 'code') + T(157, 173, '정해진 시작값', 'sub m mut');
     s += L('M296 102H352V124H376', 'py') + L('M296 208H352V150H376');
     s += R(382, 72, 366, 128, 'box') + T(565, 104, '① XOR', 'key m') + T(565, 142, 'cbf29ce484222344', 'code m') + T(565, 180, '다른 비트만 1로 남긴다', 'sub m mut') + L('M754 136H788');
@@ -31,7 +31,7 @@ const making = {
 };
 
 // 2-3 왼쪽은 까닭, 오른쪽은 구분하는 방법. cat, dog, fox의 작은 해시값은 본편 S04와 같은 교육용 예시이다.
-const TOY = [['cat', 19], ['dog', 27], ['fox', 35]];
+const TOY = [['cat', 19], ['dog', 27], ['fox', 19]];
 const collide = {
   steps: ['전체'], height: 520,
   alt: '가능한 문자열은 끝이 없지만 해시값은 2의 64제곱 가지, 칸은 8개이므로 충돌은 막을 수 없다. 같은 3번 칸에 놓인 cat, dog, fox는 노드로 이어지고 fox는 세 번째 비교에서 찾는다.',
@@ -68,6 +68,7 @@ const load = {
       s += R(x, y + 54, w - 4, 126, keys.length ? 'box' : 'void', 5);
       keys.forEach(([n], j) => { s += R(x + (w - 4) / 2 - 12, y + 62 + j * 39, 24, 32, j ? 'warn' : 'py', 4) + T(x + (w - 4) / 2, y + 84 + j * 39, n, 'sub m b'); });
     }
+    if (cap < 32) for (let k = 0; k < cap; k++) s += T(32 + k * w, y + 172, k + '번', 'ev mut');
     return s + T(170, y + 37, say, 'sub mut') + T(950, y + 54, '적재율', 'sub') + T(1256, y + 58, `6 ÷ ${cap} = ${(6 / cap).toFixed(2)}`, 'key e')
       + T(950, y + 108, '가장 많이 비교', 'sub') + T(1256, y + 112, `${most}번`, 'result e' + (most > 1 ? ' c-warn' : ' c-ok'))
       + T(950, y + 162, '빈 칸', 'sub') + T(1256, y + 166, `${Array.from({ length: cap }, (_, k) => at(k)).filter(v => !v.length).length}개`, 'result e');

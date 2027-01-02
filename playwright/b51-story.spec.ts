@@ -259,7 +259,14 @@ test.describe('이동', () => {
     await page.keyboard.press('p');
     await expect(panel(page)).toContainText('3-4 · 삽입, 삭제, 순서 이동');
     await expect(panel(page)).not.toContainText('3-1 · 배열의 인덱스');
+    // 설명을 연 채로 영역을 옮긴다.
+    await panel(page).getByRole('button', { name: '접근 방식' }).click();
+    await expect(panel(page)).toContainText('3-1 · 배열의 인덱스');
+    await panel(page).getByRole('button', { name: '연산 방식' }).click();
     await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: '단일 연결과 이중 연결 ↓' }).click();
+    await expect(page.getByRole('heading', { name: '단일 연결과 이중 연결' })).toBeFocused();
+    await expect(page.getByRole('heading', { name: '단일 연결과 이중 연결' })).toBeInViewport();
     // 단계를 눌러도 보던 자리가 움직이지 않는다.
     await open(page, 'SQ4&part=4-4');
     await page.evaluate(() => scrollTo(0, 500));

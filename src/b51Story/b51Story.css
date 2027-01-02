@@ -28,12 +28,16 @@
 }
 
 /* 사이드 퀘스트의 영역 */
-.b51-story .b51-areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; scroll-margin-top: 12px; }
-.b51-story :is(.b51-areas button, .b51-next-area) {
+.b51-story :is(.b51-areas, .b51-areas-p) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; scroll-margin-top: 12px; }
+.b51-story :is(.b51-areas button, .b51-areas-p button, .b51-next-area) {
   min-height: 44px; padding: 8px 18px; border: 2px solid var(--story-line-control); border-radius: 10px;
   background: var(--presentation-panel); color: var(--presentation-ink); font: 650 17px/1.35 var(--font-body);
 }
-.b51-story .b51-areas button[aria-pressed="true"] { border-color: var(--presentation-python); background: var(--presentation-python-soft); font-weight: 750; }
+.b51-story :is(.b51-areas, .b51-areas-p) button[aria-pressed="true"] { border-color: var(--presentation-python); background: var(--presentation-python-soft); font-weight: 750; }
+.b51-story .b51-areas-p { margin-bottom: 12px; gap: 6px; }
+.b51-story .b51-areas-p button { padding: 6px 12px; font-size: 16px; }
+.b51-story .b51-jumps { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: -10px 0 12px; padding: 0; list-style: none; }
+.b51-story .b51-jumps button { min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--presentation-accent); font: 600 16px/1.35 var(--font-body); text-decoration: underline; text-underline-offset: 4px; }
 .b51-story .b51-block { scroll-margin-top: 12px; }
 .b51-story .b51-block + .b51-block { margin-top: 44px; }
 .b51-story .b51-block h2 { margin: 0 0 4px; font-size: 24px; line-height: 1.35; color: inherit; outline-offset: 4px; }
